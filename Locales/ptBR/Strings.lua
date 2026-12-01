@@ -1095,3 +1095,9 @@ GSI_AddTranslations("ptBR", {
     ["Tailoring"] = "Alfaiataria",
     ["Crafting"] = "Criação",
 })
+
+-- Added 2026-12-01
+GSI_AddTranslations("ptBR", {
+    -- modules/UI_Shared.lua
+    ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800Em combate: a janela abrirá ou fechará quando o combate terminar.|r",
+})

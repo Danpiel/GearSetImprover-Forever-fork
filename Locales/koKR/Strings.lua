@@ -1095,3 +1095,9 @@ GSI_AddTranslations("koKR", {
     ["Tailoring"] = "재봉술",
     ["Crafting"] = "제작",
 })
+
+-- Added 2026-12-01
+GSI_AddTranslations("koKR", {
+    -- modules/UI_Shared.lua
+    ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800전투 중: 전투가 끝나면 창이 열리거나 닫힙니다.|r",
+})

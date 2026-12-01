@@ -1095,3 +1095,9 @@ GSI_AddTranslations("frFR", {
     ["Tailoring"] = "Couture",
     ["Crafting"] = "Artisanat",
 })
+
+-- Added 2026-12-01
+GSI_AddTranslations("frFR", {
+    -- modules/UI_Shared.lua
+    ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800En combat : la fenêtre s’ouvrira ou se fermera à la fin du combat.|r",
+})

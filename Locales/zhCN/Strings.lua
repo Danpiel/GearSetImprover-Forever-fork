@@ -1095,3 +1095,9 @@ GSI_AddTranslations("zhCN", {
     ["Tailoring"] = "裁缝",
     ["Crafting"] = "制造",
 })
+
+-- Added 2026-12-01
+GSI_AddTranslations("zhCN", {
+    -- modules/UI_Shared.lua
+    ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800战斗中：战斗结束后窗口将打开或关闭。|r",
+})
