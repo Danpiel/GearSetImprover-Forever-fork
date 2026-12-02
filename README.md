@@ -54,6 +54,7 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
   Finds obsolete gear sitting in your bags that is strictly worse than what you currently have equipped.
   - **Does NOT vendor gray trash loot** (this is an equipment evaluator, not a junk seller).
   - Items saved in any Blizzard Equipment Set are completely protected.
+  - Profession tools that are weapons (Mining Pick, Blacksmith Hammer, Skinning Knife, Arclight Spanner, Pip's Skinner), fishing poles and quest items are never listed.
   - You can permanently lock specific items so they never appear on the sell list.
 
 * **Custom Stat Weights & Pawn String Support:**

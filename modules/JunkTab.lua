@@ -417,6 +417,37 @@ local function IsOtherArmorClass(link)
     return false
 end
 
+-- Profession tools that are weapons too: sold, they take the profession with
+-- them. The tools that are not gear (enchanting rods, Philosopher's Stone,
+-- Gyromatic Micro-Adjustor) never reach Clean-up.
+local CLEANUP_PROTECTED_TOOLS = {
+    [2901]  = true, -- Mining Pick
+    [5956]  = true, -- Blacksmith Hammer
+    [6219]  = true, -- Arclight Spanner
+    [7005]  = true, -- Skinning Knife
+    [12709] = true, -- Pip's Skinner (Increased Skinning +10)
+}
+
+-- Weapons that are not gear to Clean-up, whatever they score: profession
+-- tools, fishing poles (weapon subclass 20), and quest items (class 12, a
+-- quest objective, or an item that starts a quest).
+local function IsProtectedFromCleanUp(link, itemID, bagID, slotID)
+    if itemID and CLEANUP_PROTECTED_TOOLS[itemID] then return true end
+    local getInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if getInstant then
+        local _, _, _, _, _, classID, subClassID = getInstant(link)
+        if classID == 12 then return true end
+        if classID == 2 and subClassID == 20 then return true end
+    end
+    if C_Container and C_Container.GetContainerItemQuestInfo then
+        local ok, info = pcall(C_Container.GetContainerItemQuestInfo, bagID, slotID)
+        if ok and type(info) == "table" and (info.isQuestItem or info.questID) then
+            return true
+        end
+    end
+    return false
+end
+
 -- Collects all item IDs saved in any player Equipment Set
 local function GetAllEquipmentSetItemIDs()
     local setItemIDs = {}
@@ -526,7 +557,10 @@ local function ScanBagsForJunk()
                                 isLocked = true
                             end
 
-                            if not isTierSet and not isInEquipmentSet and not isLocked then
+                            -- 4. Profession tools, fishing poles, quest items
+                            local isProtected = IsProtectedFromCleanUp(link, itemID, bagID, slotID)
+
+                            if not isTierSet and not isInEquipmentSet and not isLocked and not isProtected then
                                 local isUnusable, unusableType = IsItemUnusableForPlayer(link, bagID, slotID)
                                 if isUnusable then
                                     if includeUnusableGear then
