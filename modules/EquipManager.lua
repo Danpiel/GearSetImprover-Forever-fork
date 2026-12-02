@@ -274,8 +274,10 @@ function GSI_UI:EquipUpgradeItem(up, targetSlotID)
         return true
     end
 
-    -- Pre-check: Can the player actually equip this item?
-    if GSI_OptimizationEngine and GSI_OptimizationEngine.IsItemUsableForPlayer and not GSI_OptimizationEngine:IsItemUsableForPlayer(link, bag, slot) then
+    -- Pre-check: Can the player actually equip this item? (any armor type the class wears: which ones upgrades
+    -- offer is a Setting, not a requirement)
+    if GSI_OptimizationEngine and GSI_OptimizationEngine.IsItemUsableForPlayer
+        and not GSI_OptimizationEngine:IsItemUsableForPlayer(link, bag, slot, nil, nil, true) then
         print(string.format(L["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"], link or L["item"]))
         return false
     end

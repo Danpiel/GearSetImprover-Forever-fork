@@ -243,10 +243,15 @@ function GSI_UI:RegisterBlizzardOptions()
             GSI_OptimizationEngine:SetIgnoreLevelRequirement(val)
         end
     end, false)
+    local cbLowerArmor = AddBlizzCheck(L["Offer armor lighter than your class's main type (e.g. cloth for druids; cloth, leather and mail for paladins)"], "allowLowerArmor", content, cbIgnoreLevel, -6, function(val)
+        if GSI_OptimizationEngine and GSI_OptimizationEngine.SetAllowLowerArmor then
+            GSI_OptimizationEngine:SetAllowLowerArmor(val)
+        end
+    end, false)
 
     -- Section: Tooltip Orientations (Multi-Profile Scores)
     local tooltipSpecHeader = content:CreateFontString(nil, "OVERLAY")
-    tooltipSpecHeader:SetPoint("TOPLEFT", cbIgnoreLevel, "BOTTOMLEFT", 0, -14)
+    tooltipSpecHeader:SetPoint("TOPLEFT", cbLowerArmor, "BOTTOMLEFT", 0, -14)
     GSI_UI:ApplyFont(tooltipSpecHeader, "CARD_TITLE")
     AnchorBlizzLine(tooltipSpecHeader, "LEFT", true)
     tooltipSpecHeader:SetText(L["Tooltip Orientations & Specs (ST, AoE, Tank):"])
@@ -715,6 +720,7 @@ function GSI_UI:RegisterBlizzardOptions()
             cbSituational:SetChecked(GearSetImproverDB.includeSituational == true)
             cbIgnoreEnchants:SetChecked(GearSetImproverDB.ignoreEnchants ~= false)
             cbIgnoreLevel:SetChecked(GearSetImproverDB.ignoreLevelRequirement == true)
+            cbLowerArmor:SetChecked(GearSetImproverDB.allowLowerArmor == true)
 
             for pKey, cbObj in pairs(profileCheckboxes) do
                 local checked = false

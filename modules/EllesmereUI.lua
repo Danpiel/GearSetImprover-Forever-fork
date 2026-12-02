@@ -153,6 +153,16 @@ local function BuildGeneral(pageName, parent, yOffset)
                 end
             end,
             L["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."]); y = y - h
+        _, h = W:Toggle(parent, L["Offer lighter armor types"], y,
+            function() return Flag("allowLowerArmor", false) end,
+            function(v)
+                if GSI_OptimizationEngine and GSI_OptimizationEngine.SetAllowLowerArmor then
+                    GSI_OptimizationEngine:SetAllowLowerArmor(v and true or false)
+                else
+                    DB().allowLowerArmor = v and true or false
+                end
+            end,
+            L["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."]); y = y - h
         _, h = W:Toggle(parent, L["Save Equipment Sets when GSI equips gear"], y,
             function() return Flag("autoSaveEquipmentSet", true) end,
             function(v) DB().autoSaveEquipmentSet = v and true or false end,
