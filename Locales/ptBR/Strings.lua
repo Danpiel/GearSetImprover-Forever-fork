@@ -1077,6 +1077,8 @@ GSI_AddTranslations("ptBR", {
     ["Ranged"] = "À distância",
     ["All sources"] = "Todas as fontes",
     ["World drop"] = "Saque do mundo",
+    ["No sources"] = "Nenhuma fonte",
+    ["Sources: %d of %d"] = "Fontes: %d de %d",
     ["Up to my level"] = "Até o meu nível",
     ["Up to 5 levels above"] = "Até 5 níveis acima",
     ["Any level"] = "Qualquer nível",

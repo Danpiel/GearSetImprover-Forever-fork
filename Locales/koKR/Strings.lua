@@ -1077,6 +1077,8 @@ GSI_AddTranslations("koKR", {
     ["Ranged"] = "원거리",
     ["All sources"] = "모든 출처",
     ["World drop"] = "월드 드랍",
+    ["No sources"] = "출처 없음",
+    ["Sources: %d of %d"] = "출처: %d/%d",
     ["Up to my level"] = "내 레벨까지",
     ["Up to 5 levels above"] = "5레벨 높은 것까지",
     ["Any level"] = "모든 레벨",

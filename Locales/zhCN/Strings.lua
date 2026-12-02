@@ -1077,6 +1077,8 @@ GSI_AddTranslations("zhCN", {
     ["Ranged"] = "远程",
     ["All sources"] = "所有来源",
     ["World drop"] = "世界掉落",
+    ["No sources"] = "未选择来源",
+    ["Sources: %d of %d"] = "来源：%d/%d",
     ["Up to my level"] = "不超过我的等级",
     ["Up to 5 levels above"] = "最多高出 5 级",
     ["Any level"] = "任意等级",

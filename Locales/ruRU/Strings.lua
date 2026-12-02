@@ -112,6 +112,8 @@ GSI_AddTranslations("ruRU", {
     ["Ranged"] = "Дальний бой",
     ["All sources"] = "Все источники",
     ["World drop"] = "Мировая добыча",
+    ["No sources"] = "Источники не выбраны",
+    ["Sources: %d of %d"] = "Источники: %d из %d",
     ["Up to my level"] = "До моего уровня",
     ["Up to 5 levels above"] = "До +5 уровней",
     ["Any level"] = "Любой уровень",
