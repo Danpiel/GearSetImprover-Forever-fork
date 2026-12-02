@@ -1,0 +1,418 @@
+{
+  "name": "Destruction · АоЕ",
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/forever/guide/classes/warlock/destruction/rotation-cooldowns-pve-dps",
+  "tree": 2,
+  "targets": 4,
+  "talents": "2550002013--0050355103101351",
+  "notes": "Вкладка AoE, 3+ цели: пак в симе стоит на дистанции, это «ещё бегут» — Bane of Havoc на второго моба, Bane of Agony на остальных, Corruption (у билда 5/5 Improved Corruption) и Curse of the Elements на каждого, затем подход вплотную и Hellfire без новых DoT; Shadowburn по готовности — из общего правила гайда, его бафф усиливает и Hellfire. Гайд писан для паков, которые умирают за полминуты, поэтому за 3 минуты DoT спадают и на 4 целях ротация чуть ниже сайтовой (та держит DoT на всех целях); если обвесить всех не успели за 30 с, подход всё равно.",
+  "rotation": {
+    "type": "TypeAPL",
+    "prepullActions": [
+      {
+        "action": {
+          "petAttack": {}
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-1s"
+          }
+        }
+      }
+    ],
+    "priorityList": [
+      {
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "variableRef": {
+                  "name": "Running In"
+                }
+              }
+            }
+          },
+          "autocastOtherCooldowns": {}
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "auraIsActive": {
+                  "sourceUnit": {
+                    "type": "Target",
+                    "index": 1
+                  },
+                  "auraId": {
+                    "spellId": 1225228
+                  }
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 1225228
+            },
+            "target": {
+              "type": "Target",
+              "index": 1
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "variableRef": {
+              "name": "Running In"
+            }
+          },
+          "groupReference": {
+            "groupName": "Running In"
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "variableRef": {
+                    "name": "Running In"
+                  }
+                },
+                {
+                  "or": {
+                    "vals": [
+                      {
+                        "variableRef": {
+                          "name": "Curses Done"
+                        }
+                      },
+                      {
+                        "cmp": {
+                          "op": "OpGe",
+                          "lhs": {
+                            "currentTime": {}
+                          },
+                          "rhs": {
+                            "const": {
+                              "val": "30s"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "move": {
+            "rangeFromTarget": {
+              "const": {
+                "val": "5"
+              }
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 18871,
+              "rank": 6
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "channelSpell": {
+            "spellId": {
+              "spellId": 11684,
+              "rank": 3
+            },
+            "interruptIf": {
+              "spellIsReady": {
+                "spellId": {
+                  "spellId": 18871,
+                  "rank": 6
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 11689,
+              "rank": 6
+            }
+          }
+        }
+      }
+    ],
+    "groups": [
+      {
+        "name": "Running In",
+        "actions": [
+          {
+            "action": {
+              "condition": {
+                "and": {
+                  "vals": [
+                    {
+                      "not": {
+                        "val": {
+                          "dotIsActive": {
+                            "targetUnit": {
+                              "type": "CurrentTarget"
+                            },
+                            "spellId": {
+                              "spellId": 11713,
+                              "rank": 6
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "val": {
+                          "auraIsActive": {
+                            "sourceUnit": {
+                              "type": "CurrentTarget"
+                            },
+                            "auraId": {
+                              "spellId": 1225228
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "castSpell": {
+                "spellId": {
+                  "spellId": 11713,
+                  "rank": 6
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "not": {
+                  "val": {
+                    "dotIsActive": {
+                      "targetUnit": {
+                        "type": "CurrentTarget"
+                      },
+                      "spellId": {
+                        "spellId": 11672,
+                        "rank": 6
+                      }
+                    }
+                  }
+                }
+              },
+              "castSpell": {
+                "spellId": {
+                  "spellId": 11672,
+                  "rank": 6
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "and": {
+                  "vals": [
+                    {
+                      "or": {
+                        "vals": [
+                          {
+                            "dotIsActive": {
+                              "targetUnit": {
+                                "type": "CurrentTarget"
+                              },
+                              "spellId": {
+                                "spellId": 11713,
+                                "rank": 6
+                              }
+                            }
+                          },
+                          {
+                            "auraIsActive": {
+                              "sourceUnit": {
+                                "type": "CurrentTarget"
+                              },
+                              "auraId": {
+                                "spellId": 1225228
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "dotIsActive": {
+                        "targetUnit": {
+                          "type": "CurrentTarget"
+                        },
+                        "spellId": {
+                          "spellId": 11672,
+                          "rank": 6
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "val": {
+                          "variableRef": {
+                            "name": "DoTs Done"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "changeTarget": {
+                "newTarget": {
+                  "type": "NextTarget"
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "not": {
+                  "val": {
+                    "auraIsActive": {
+                      "sourceUnit": {
+                        "type": "CurrentTarget"
+                      },
+                      "auraId": {
+                        "spellId": 1311680
+                      }
+                    }
+                  }
+                }
+              },
+              "castSpell": {
+                "spellId": {
+                  "spellId": 1311680,
+                  "rank": 4
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "and": {
+                  "vals": [
+                    {
+                      "variableRef": {
+                        "name": "DoTs Done"
+                      }
+                    },
+                    {
+                      "auraIsActive": {
+                        "sourceUnit": {
+                          "type": "CurrentTarget"
+                        },
+                        "auraId": {
+                          "spellId": 1311680
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "val": {
+                          "variableRef": {
+                            "name": "Curses Done"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "changeTarget": {
+                "newTarget": {
+                  "type": "NextTarget"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "valueVariables": [
+      {
+        "name": "Running In",
+        "value": {
+          "cmp": {
+            "op": "OpGt",
+            "lhs": {
+              "unitDistance": {
+                "sourceUnit": {
+                  "type": "CurrentTarget"
+                }
+              }
+            },
+            "rhs": {
+              "const": {
+                "val": "5"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "DoTs Done",
+        "value": {
+          "and": {
+            "vals": [
+              {
+                "warlockBaneIsActiveOnAllTargets": {}
+              },
+              {
+                "dotIsActiveOnAllTargets": {
+                  "spellId": {
+                    "spellId": 11672,
+                    "rank": 6
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Curses Done",
+        "value": {
+          "auraIsActiveOnAllTargets": {
+            "auraId": {
+              "spellId": 1311680
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,441 @@
+{
+  "name": "Marksmanship · АоЕ",
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/forever/guide/classes/hunter/marksmanship/rotation-cooldowns-pve-dps",
+  "tree": 1,
+  "targets": 4,
+  "talents": "5-0053452511522051-5",
+  "notes": "Вкладка AoE Rotation: Hunter's Mark на текущей цели, Multi-Shot при 4 целях и меньше, Explosive Trap (охотник подбегает на 5 ярдов, ставит её и возвращается на 12), остальное время Volley на всю длительность. «Не бегать за ловушкой, если мана на исходе или нужна другая ловушка» упрощено до «бегать, только если на ловушку хватает маны»; Rapid Fire и прочие кулдауны — автокастом сайта после 5 с. В симе все цели стоят в одной точке и не двигаются.",
+  "rotation": {
+    "type": "TypeAPL",
+    "prepullActions": [
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 14325,
+              "rank": 4
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-22s"
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 14322,
+              "rank": 6
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-20s"
+          }
+        }
+      },
+      {
+        "action": {
+          "move": {
+            "rangeFromTarget": {
+              "variableRef": {
+                "name": "Pull range"
+              }
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-19s"
+          }
+        }
+      }
+    ],
+    "priorityList": [
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpGe",
+              "lhs": {
+                "currentTime": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "5s"
+                }
+              }
+            }
+          },
+          "autocastOtherCooldowns": {}
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "auraIsActive": {
+                  "sourceUnit": {
+                    "type": "CurrentTarget"
+                  },
+                  "auraId": {
+                    "spellId": 14325
+                  }
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 14325,
+              "rank": 4
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLe",
+              "lhs": {
+                "numberTargets": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "4"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 2643
+            }
+          }
+        }
+      },
+      {
+        "notes": "Explosive Trap: run in, place it, run back out, when I have the mana for it.",
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLe",
+              "lhs": {
+                "unitDistance": {
+                  "sourceUnit": {
+                    "type": "Self"
+                  }
+                }
+              },
+              "rhs": {
+                "const": {
+                  "val": "5"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 14317,
+              "rank": 3
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "spellIsReady": {
+                    "spellId": {
+                      "spellId": 14317,
+                      "rank": 3
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLe",
+                    "lhs": {
+                      "spellCurrentCost": {
+                        "spellId": {
+                          "spellId": 14317,
+                          "rank": 3
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "currentMana": {}
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "move": {
+            "rangeFromTarget": {
+              "variableRef": {
+                "name": "Melee spot"
+              }
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "cmp": {
+                    "op": "OpLe",
+                    "lhs": {
+                      "unitDistance": {
+                        "sourceUnit": {
+                          "type": "Self"
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "5"
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "val": {
+                      "spellIsReady": {
+                        "spellId": {
+                          "spellId": 14317,
+                          "rank": 3
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "move": {
+            "rangeFromTarget": {
+              "variableRef": {
+                "name": "Shoot spot"
+              }
+            }
+          }
+        }
+      },
+      {
+        "notes": "Volley for its full duration.",
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "unitIsMoving": {
+                  "sourceUnit": {
+                    "type": "Self"
+                  }
+                }
+              }
+            }
+          },
+          "channelSpell": {
+            "spellId": {
+              "spellId": 14295,
+              "rank": 3
+            }
+          }
+        }
+      },
+      {
+        "notes": "Start of the fight: get to my spot without losing an Auto Shot.",
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpNe",
+              "lhs": {
+                "unitDistance": {
+                  "sourceUnit": {
+                    "type": "Self"
+                  }
+                }
+              },
+              "rhs": {
+                "variableRef": {
+                  "name": "Shoot spot"
+                }
+              }
+            }
+          },
+          "groupReference": {
+            "groupName": "Walk in"
+          }
+        }
+      }
+    ],
+    "groups": [
+      {
+        "name": "Walk in",
+        "actions": [
+          {
+            "notes": "Walk to my spot, looking again every reaction time. Stop while my Auto Shot's windup is close or running, and react to each shot before walking on.",
+            "action": {
+              "condition": {
+                "not": {
+                  "val": {
+                    "and": {
+                      "vals": [
+                        {
+                          "spellInRange": {
+                            "spellId": {
+                              "spellId": 14287,
+                              "rank": 8
+                            }
+                          }
+                        },
+                        {
+                          "or": {
+                            "vals": [
+                              {
+                                "variableRef": {
+                                  "name": "Windup close"
+                                }
+                              },
+                              {
+                                "variableRef": {
+                                  "name": "Just shot"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "move": {
+                "rangeFromTarget": {
+                  "variableRef": {
+                    "name": "Shoot spot"
+                  }
+                },
+                "recheckWhileMoving": true
+              }
+            }
+          },
+          {
+            "notes": "Standing for my Auto Shot.",
+            "action": {
+              "wait": {
+                "duration": {
+                  "inputDelay": {}
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "valueVariables": [
+      {
+        "name": "Pull range",
+        "value": {
+          "const": {
+            "val": "25"
+          }
+        }
+      },
+      {
+        "name": "Shoot spot",
+        "value": {
+          "const": {
+            "val": "12"
+          }
+        }
+      },
+      {
+        "name": "Melee spot",
+        "value": {
+          "const": {
+            "val": "4.99"
+          }
+        }
+      },
+      {
+        "name": "Windup close",
+        "value": {
+          "or": {
+            "vals": [
+              {
+                "cmp": {
+                  "op": "OpLe",
+                  "lhs": {
+                    "autoTimeToNext": {
+                      "autoType": "RangedAuto"
+                    }
+                  },
+                  "rhs": {
+                    "inputDelay": {}
+                  }
+                }
+              },
+              {
+                "cmp": {
+                  "op": "OpGe",
+                  "lhs": {
+                    "autoTimeToNext": {
+                      "autoType": "RangedAuto"
+                    }
+                  },
+                  "rhs": {
+                    "math": {
+                      "op": "OpSub",
+                      "lhs": {
+                        "autoSwingTime": {
+                          "autoType": "Ranged"
+                        }
+                      },
+                      "rhs": {
+                        "autoTimeSinceLast": {
+                          "autoType": "RangedAuto"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Just shot",
+        "value": {
+          "cmp": {
+            "op": "OpLt",
+            "lhs": {
+              "autoTimeSinceLast": {
+                "autoType": "RangedAuto"
+              }
+            },
+            "rhs": {
+              "inputDelay": {}
+            }
+          }
+        }
+      }
+    ]
+  }
+}

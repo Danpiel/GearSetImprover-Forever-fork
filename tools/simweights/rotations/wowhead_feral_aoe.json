@@ -1,0 +1,784 @@
+{
+  "name": "Feral · АоЕ",
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/forever/guide/classes/druid/feral/rotation-cooldowns-pve-dps",
+  "tree": 1,
+  "targets": 4,
+  "talents": "050021-53200032123012125001-055",
+  "notes": "По гайду: Shifting Power ниже 50 энергии, Разорвать на 5 приёмах по основной цели, Глубокая рана на все цели (заново — только когда спадёт), в остальное время Полоснуть (Цапнуть, если Полоснуть не проходит). Приёмы серии привязаны к цели, и Глубокая рана на другой цели их сбрасывает, поэтому до 5 приёмов на основной цели почти не доходит и Разорвать почти не идёт; в симе на 4 целях это вровень с одноцелевой ротацией сайта, не выше. Подход к цели, MCP, Волшебный огонь и расходники взяты из ротации сайта.",
+  "rotation": {
+    "type": "TypeAPL",
+    "prepullActions": [
+      {
+        "action": {
+          "condition": {
+            "spellIsKnown": {
+              "spellId": {
+                "itemId": 9449
+              }
+            }
+          },
+          "itemSwap": {
+            "swapSet": "Swap1"
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-33s"
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "activeItemSwapSet": {
+                  "swapSet": "Swap1"
+                }
+              }
+            }
+          },
+          "itemSwap": {
+            "swapSet": "Main"
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-0.01s"
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 9821
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-0.01s"
+          }
+        }
+      }
+    ],
+    "priorityList": [
+      {
+        "notes": "After MCP haste expires, re-equip the main weapon",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "activeItemSwapSet": {
+                    "swapSet": "Swap1"
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "currentTime": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "30s"
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "val": {
+                      "auraIsActive": {
+                        "auraId": {
+                          "spellId": 13494
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "itemSwap": {
+            "swapSet": "Main"
+          }
+        }
+      },
+      {
+        "notes": "Faerie Fire for the raid, as the site keeps it",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "spellIsKnown": {
+                    "spellId": {
+                      "spellId": 9907
+                    }
+                  }
+                },
+                {
+                  "auraShouldRefresh": {
+                    "auraId": {
+                      "spellId": 9907
+                    },
+                    "maxOverlap": {
+                      "const": {
+                        "val": "0s"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 9907
+            }
+          }
+        }
+      },
+      {
+        "notes": "Run into melee with Dash",
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpGt",
+              "lhs": {
+                "unitDistance": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "5"
+                }
+              }
+            }
+          },
+          "move": {
+            "rangeFromTarget": {
+              "const": {
+                "val": "5"
+              }
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpGt",
+              "lhs": {
+                "unitDistance": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "5"
+                }
+              }
+            }
+          },
+          "waitUntil": {
+            "condition": {
+              "not": {
+                "val": {
+                  "cmp": {
+                    "op": "OpGt",
+                    "lhs": {
+                      "unitDistance": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "5"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "notes": "Activate the equipped MCP once in melee",
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLe",
+              "lhs": {
+                "unitDistance": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "5"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "itemId": 9449
+            }
+          }
+        }
+      },
+      {
+        "notes": "Back to Cat Form after a utility cast",
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "auraIsActive": {
+                  "auraId": {
+                    "spellId": 768
+                  }
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 768
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "autocastOtherCooldowns": {}
+        }
+      },
+      {
+        "notes": "Mana potion below 1400 mana",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "spellIsKnown": {
+                    "spellId": {
+                      "otherId": "OtherActionResourcePotion"
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLe",
+                    "lhs": {
+                      "gcdTimeToReady": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "0s"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLe",
+                    "lhs": {
+                      "spellTimeToReady": {
+                        "spellId": {
+                          "otherId": "OtherActionResourcePotion"
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "0s"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "math": {
+                        "op": "OpSub",
+                        "lhs": {
+                          "maxMana": {}
+                        },
+                        "rhs": {
+                          "currentMana": {}
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "2250"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLt",
+                    "lhs": {
+                      "currentMana": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "1400"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "remainingTime": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "15s"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "otherId": "OtherActionResourcePotion"
+            },
+            "target": {
+              "type": "Self"
+            }
+          }
+        }
+      },
+      {
+        "notes": "Thistle Tea at low energy",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "auraIsActive": {
+                    "auraId": {
+                      "spellId": 768
+                    }
+                  }
+                },
+                {
+                  "or": {
+                    "vals": [
+                      {
+                        "selectedConjured": {
+                          "conjuredId": {
+                            "itemId": 7676
+                          }
+                        }
+                      },
+                      {
+                        "selectedConjured": {
+                          "conjuredId": {
+                            "itemId": 12662
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLe",
+                    "lhs": {
+                      "currentEnergy": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "15"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "itemId": 7676
+            }
+          }
+        }
+      },
+      {
+        "notes": "Demonic Rune after Tea",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "selectedConjured": {
+                    "conjuredId": {
+                      "itemId": 12662
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGt",
+                    "lhs": {
+                      "spellTimeToReady": {
+                        "spellId": {
+                          "itemId": 7676
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "0s"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "math": {
+                        "op": "OpSub",
+                        "lhs": {
+                          "maxMana": {}
+                        },
+                        "rhs": {
+                          "currentMana": {}
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "1500"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGt",
+                    "lhs": {
+                      "currentHealth": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "2000"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "itemId": 12662
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "auraIsActive": {
+              "auraId": {
+                "spellId": 768
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "otherId": "OtherActionOffensivePotion"
+            }
+          }
+        }
+      },
+      {
+        "notes": "Shifting Power below 50 energy",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "auraIsActive": {
+                    "auraId": {
+                      "spellId": 768
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLt",
+                    "lhs": {
+                      "currentEnergy": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "50"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 1322605
+            }
+          }
+        }
+      },
+      {
+        "notes": "Five-point Rip on the kill target",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "auraIsActive": {
+                    "auraId": {
+                      "spellId": 768
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "currentComboPoints": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "5"
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 9896
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "6s"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 9896
+            }
+          }
+        }
+      },
+      {
+        "notes": "Rake every target, each as it falls off",
+        "action": {
+          "condition": {
+            "auraIsActive": {
+              "auraId": {
+                "spellId": 768
+              }
+            }
+          },
+          "multidot": {
+            "spellId": {
+              "spellId": 9904
+            },
+            "maxDots": 4,
+            "maxOverlap": {
+              "const": {
+                "val": "0s"
+              }
+            }
+          }
+        }
+      },
+      {
+        "notes": "Rake is on every target: Shred, or Claw from the front",
+        "action": {
+          "condition": {
+            "auraIsActive": {
+              "auraId": {
+                "spellId": 768
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 9830
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "auraIsActive": {
+                    "auraId": {
+                      "spellId": 768
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "val": {
+                      "spellCanCast": {
+                        "spellId": {
+                          "spellId": 9830
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "currentEnergy": {}
+                    },
+                    "rhs": {
+                      "spellCurrentCost": {
+                        "spellId": {
+                          "spellId": 9830
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 9850
+            }
+          }
+        }
+      },
+      {
+        "notes": "Innervate when mana is low",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "auraIsActive": {
+                    "auraId": {
+                      "spellId": 768
+                    }
+                  }
+                },
+                {
+                  "spellIsReady": {
+                    "spellId": {
+                      "spellId": 29166
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLt",
+                    "lhs": {
+                      "currentMana": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "1400"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLe",
+                    "lhs": {
+                      "gcdTimeToReady": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "0s"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLe",
+                    "lhs": {
+                      "currentEnergy": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "30"
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "val": {
+                      "auraIsActive": {
+                        "auraId": {
+                          "spellId": 16870
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "remainingTime": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "15s"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 29166
+            }
+          }
+        }
+      }
+    ]
+  }
+}

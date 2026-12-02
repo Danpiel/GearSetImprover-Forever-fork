@@ -1,0 +1,434 @@
+{
+  "name": "Combat · АоЕ",
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/forever/guide/classes/rogue/combat/rotation-cooldowns-pve-dps",
+  "tree": 1,
+  "targets": 2,
+  "talents": "00530320201-3200132202012321551",
+  "notes": "Настоящего АоЕ у разбойника нет: гайд советует ту же ротацию, что на одну цель, с Blade Flurry по кулдауну — каждый удар задевает ещё одну цель. Поэтому ротация рассчитана на 2 цели: третью и следующие Blade Flurry не бьёт.",
+  "rotation": {
+    "type": "TypeAPL",
+    "priorityList": [
+      {
+        "notes": "Blade Flurry on cooldown: every melee hit strikes a second target; the rest is the single-target rotation",
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "otherId": "OtherActionOffensivePotion"
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 13877
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "auraIsActive": {
+              "auraId": {
+                "spellId": 6774,
+                "rank": 2
+              },
+              "includeReactionTime": true
+            }
+          },
+          "autocastOtherCooldowns": {}
+        }
+      },
+      {
+        "notes": "Opener: Sinister Strike, then Vanish + Garrote",
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "dotIsActive": {
+                  "spellId": {
+                    "spellId": 11290,
+                    "rank": 6
+                  }
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 11290,
+              "rank": 6
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 11290,
+                          "rank": 6
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "currentComboPoints": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "1"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLt",
+                    "lhs": {
+                      "currentComboPoints": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "5"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "currentEnergy": {}
+                    },
+                    "rhs": {
+                      "spellCurrentCost": {
+                        "spellId": {
+                          "spellId": 11290,
+                          "rank": 6
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 1857,
+              "rank": 2
+            }
+          }
+        }
+      },
+      {
+        "notes": "Slice and Dice up at all times, with as few points as possible",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "cmp": {
+                    "op": "OpLe",
+                    "lhs": {
+                      "auraRemainingTime": {
+                        "auraId": {
+                          "spellId": 6774,
+                          "rank": 2
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "2s"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "currentComboPoints": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "1"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 6774,
+              "rank": 2
+            }
+          }
+        }
+      },
+      {
+        "notes": "Adrenaline Rush once Slice and Dice is up, alongside Blade Flurry",
+        "action": {
+          "condition": {
+            "auraIsActive": {
+              "auraId": {
+                "spellId": 6774,
+                "rank": 2
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 13750
+            }
+          }
+        }
+      },
+      {
+        "notes": "Shank on cooldown for its energy",
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLe",
+              "lhs": {
+                "currentEnergy": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "80"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 1329549
+            }
+          }
+        }
+      },
+      {
+        "notes": "Cold Blood on the first 5-point Eviscerate",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "cmp": {
+                    "op": "OpEq",
+                    "lhs": {
+                      "currentComboPoints": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "5"
+                      }
+                    }
+                  }
+                },
+                {
+                  "spellIsReady": {
+                    "spellId": {
+                      "spellId": 14177
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "currentEnergy": {}
+                    },
+                    "rhs": {
+                      "spellCurrentCost": {
+                        "spellId": {
+                          "spellId": 11300,
+                          "rank": 8
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGt",
+                    "lhs": {
+                      "auraRemainingTime": {
+                        "auraId": {
+                          "spellId": 6774,
+                          "rank": 2
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "2s"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "strictSequence": {
+            "actions": [
+              {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 14177
+                  }
+                }
+              },
+              {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 11300,
+                    "rank": 8
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "cmp": {
+                    "op": "OpEq",
+                    "lhs": {
+                      "currentComboPoints": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "5"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGt",
+                    "lhs": {
+                      "auraRemainingTime": {
+                        "auraId": {
+                          "spellId": 6774,
+                          "rank": 2
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "2s"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 11300,
+              "rank": 8
+            }
+          }
+        }
+      },
+      {
+        "notes": "Thistle Tea once the energy is gone after Adrenaline Rush",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "cmp": {
+                    "op": "OpLe",
+                    "lhs": {
+                      "currentEnergy": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "15"
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "val": {
+                      "auraIsActive": {
+                        "auraId": {
+                          "spellId": 13750
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "val": {
+                      "spellIsReady": {
+                        "spellId": {
+                          "spellId": 13750
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "itemId": 7676
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLe",
+              "lhs": {
+                "currentComboPoints": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "4"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 11294,
+              "rank": 8
+            }
+          }
+        }
+      }
+    ]
+  }
+}

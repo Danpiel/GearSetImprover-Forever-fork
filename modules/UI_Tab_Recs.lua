@@ -54,31 +54,6 @@ local PROFESSIONS = { [1] = L["Alchemy"], [2] = L["Blacksmithing"], [3] = L["Enc
     [8] = L["Leatherworking"], [9] = L["Mining"], [10] = L["Skinning"], [11] = L["Tailoring"] }
 
 local function LFID() return LibStub and LibStub("LibForeverItemData-1.0", true) end
-local function LFTD() return LibStub and LibStub("LibForeverTrinketData-1.0", true) end
-
--- Wowhead's Forever BiS guide for each GSI spec (GSI_ClassicData spec order); trinkets are ranked by it
-local BIS_GUIDES = {
-    WARRIOR = { "warrior/arms", "warrior/fury", "warrior/protection" },
-    PALADIN = { "paladin/holy", "paladin/protection", "paladin/retribution" },
-    HUNTER  = { "hunter/beast-mastery", "hunter/marksmanship", "hunter/survival" },
-    ROGUE   = { "rogue/assassination", "rogue/combat", "rogue/subtlety" },
-    PRIEST  = { "priest/discipline", "priest/holy", "priest/shadow" },
-    SHAMAN  = { "shaman/elemental", "shaman/enhancement", "shaman/restoration" },
-    MAGE    = { "mage/arcane", "mage/fire", "mage/frost" },
-    WARLOCK = { "warlock/affliction", "warlock/demonology", "warlock/destruction" },
-    DRUID   = { "druid/balance", "druid/feral-tank", "druid/feral-dps", "druid/restoration" },
-}
-local BIS_TIERS = { L["BiS"], L["Great"], L["Good"], L["Situational"] }
-local BIS_COLORS = { "ff8000", "a335ee", "0070dd", "888888" }
-
--- The BiS guide of the spec GSI scores for
-local function BiSGuide()
-    local class = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
-        or select(2, UnitClass("player"))
-    local spec = GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex()
-    local list = class and BIS_GUIDES[class]
-    return list and spec and list[spec]
-end
 
 local function State()
     if not GearSetImproverDB then GearSetImproverDB = {} end
@@ -505,7 +480,9 @@ function GSI_UI:DrawRecommendations(parent)
     end
 
     -- Item data arriving, the level: the open tab follows. Gear, talent and weight changes come through the score
-    -- resets below (GearSetImprover.lua and ItemData.lua reset once per burst, after the weights are updated).
+    -- resets below (GearSetImprover.lua and ItemData.lua reset once per burst, after the weights are updated), and
+    -- any change of the weights in use (another profile, mode or spec, an edited or imported profile) through the
+    -- weights cache: the candidates are picked again by the new weights and every item is scored again.
     local ev = CreateFrame("Frame", nil, parent)
     for _, e in ipairs({ "GET_ITEM_INFO_RECEIVED", "PLAYER_LEVEL_UP" }) do
         pcall(ev.RegisterEvent, ev, e)
@@ -523,6 +500,7 @@ function GSI_UI:DrawRecommendations(parent)
         local function ScoresChanged() ClearScores(); QueueUpdate(true) end
         if GSI_ItemScore and GSI_ItemScore.ResetCache then hooksecurefunc(GSI_ItemScore, "ResetCache", ScoresChanged) end
         if GSI_ItemScore and GSI_ItemScore.ResetScores then hooksecurefunc(GSI_ItemScore, "ResetScores", ScoresChanged) end
+        if GSI_StatWeights and GSI_StatWeights.InvalidateCache then hooksecurefunc(GSI_StatWeights, "InvalidateCache", ScoresChanged) end
     end
 end
 
@@ -575,7 +553,6 @@ local function Row(parent, i)
         if self.opens then
             GameTooltip:AddLine(string.format(L["Its raid opens on %s."], date("%d.%m.%Y", self.opens)), 1, 0.6, 0.2, true)
         end
-        if self.bis then GameTooltip:AddLine(self.bis, 1, 0.5, 0, true) end
         GameTooltip:AddLine(L["Shift-click: link in chat, Ctrl-click: try on."], 0.6, 0.6, 0.6, true)
         GameTooltip:Show()
     end)
@@ -657,29 +634,16 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         end)
     end
 
-    -- Rows: scored upgrades first by GSI gain, then the rest of the scored, then those still loading.
-    -- Trinkets: those of the spec's Wowhead BiS guide first, in the guide's order, then the rest by GSI gain.
-    local guide = slot.types[12] and BiSGuide()
-    local lib = guide and LFTD()
+    -- Rows: by GSI gain in every slot (upgrades first), those still loading left out until they are scored
     local scored, loading = {}, 0
     for _, c in ipairs(parent.candidates) do
         if c.gsi then
-            c.bisPos, c.bisTier = nil, nil
-            if lib and lib.GetBiSRank then c.bisPos, c.bisTier = lib:GetBiSRank(guide, c.id) end
             scored[#scored + 1] = c
         elseif c.gsi == nil then
             loading = loading + 1
         end
     end
-    table.sort(scored, function(a, b)
-        if a.bisPos or b.bisPos then
-            if not a.bisPos then return false end
-            if not b.bisPos then return true end
-            if a.bisTier ~= b.bisTier then return a.bisTier < b.bisTier end
-            if a.bisPos ~= b.bisPos then return a.bisPos < b.bisPos end
-        end
-        return a.gsi.delta > b.gsi.delta
-    end)
+    table.sort(scored, function(a, b) return a.gsi.delta > b.gsi.delta end)
     local ups = 0
     for _, c in ipairs(scored) do if c.gsi.delta > 0 then ups = ups + 1 end end
 
@@ -718,11 +682,6 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         end
         local note = string.format(L["Level %d"], c.entry.r or 0)
         if c.opens then note = string.format(L["from %s"], date("%d.%m", c.opens)) .. "  " .. note end
-        r.bis = nil
-        if c.bisPos then
-            note = string.format("|cff%s%s|r  %s", BIS_COLORS[c.bisTier] or "888888", BIS_TIERS[c.bisTier] or "", note)
-            r.bis = string.format(L["Wowhead BiS guide: #%d, %s"], c.bisPos, BIS_TIERS[c.bisTier] or "")
-        end
         r.note:SetText(note)
         r:Show()
         y = y + 42
