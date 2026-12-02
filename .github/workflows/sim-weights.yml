@@ -51,7 +51,7 @@ jobs:
           REF: ${{ inputs.wowsims_ref }}
         run: |
           git clone --quiet --filter=blob:none https://github.com/wowsims/forever.git wowsims
-          git -C wowsims checkout --quiet "$REF"
+          git -C wowsims checkout --quiet "${REF:-master}"
           echo "WOWSIMS=$(git -C wowsims rev-parse HEAD)" >> "$GITHUB_ENV"
           git -C wowsims log -1 --format='wowsims %H (%cs) %s'
 
