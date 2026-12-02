@@ -336,9 +336,10 @@ local function IsItemUnusableForPlayer(link, bagID, slotID)
         if subClassID == 9 and playerClass ~= "SHAMAN" then return true, "Relic" end
     end
 
-    -- 5. Deep inspection via OptimizationEngine / Tooltip
+    -- 5. Deep inspection via OptimizationEngine / Tooltip (armor lighter than the main type is wearable here
+    -- whatever the upgrade Settings say: Clean-up has its own "other armor classes" option)
     if GSI_OptimizationEngine and GSI_OptimizationEngine.IsItemUsableForPlayer then
-        if not GSI_OptimizationEngine:IsItemUsableForPlayer(link, bagID, slotID, true) then
+        if not GSI_OptimizationEngine:IsItemUsableForPlayer(link, bagID, slotID, true, nil, true) then
             if classID == 2 then return true, "Weapon"
             elseif equipLoc == "INVTYPE_SHIELD" then return true, "Shield"
             elseif classID == 4 and ARMOR_SLOTS[equipLoc] then return true, "Armor"
