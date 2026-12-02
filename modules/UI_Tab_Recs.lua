@@ -480,7 +480,9 @@ function GSI_UI:DrawRecommendations(parent)
     end
 
     -- Item data arriving, the level: the open tab follows. Gear, talent and weight changes come through the score
-    -- resets below (GearSetImprover.lua and ItemData.lua reset once per burst, after the weights are updated).
+    -- resets below (GearSetImprover.lua and ItemData.lua reset once per burst, after the weights are updated), and
+    -- any change of the weights in use (another profile, mode or spec, an edited or imported profile) through the
+    -- weights cache: the candidates are picked again by the new weights and every item is scored again.
     local ev = CreateFrame("Frame", nil, parent)
     for _, e in ipairs({ "GET_ITEM_INFO_RECEIVED", "PLAYER_LEVEL_UP" }) do
         pcall(ev.RegisterEvent, ev, e)
@@ -498,6 +500,7 @@ function GSI_UI:DrawRecommendations(parent)
         local function ScoresChanged() ClearScores(); QueueUpdate(true) end
         if GSI_ItemScore and GSI_ItemScore.ResetCache then hooksecurefunc(GSI_ItemScore, "ResetCache", ScoresChanged) end
         if GSI_ItemScore and GSI_ItemScore.ResetScores then hooksecurefunc(GSI_ItemScore, "ResetScores", ScoresChanged) end
+        if GSI_StatWeights and GSI_StatWeights.InvalidateCache then hooksecurefunc(GSI_StatWeights, "InvalidateCache", ScoresChanged) end
     end
 end
 
