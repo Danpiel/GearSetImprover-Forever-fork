@@ -3,8 +3,7 @@
 -- Source: Theorycrafting Review v2.2 (2026-11-03 / Client 1.60.1.70707 Official Launch)
 -- 2026-12-02: the single-target weights of every damage spec and the threat weights of the
 -- tanks are the EP wowsims/forever (commit 6fc57db) sims on that spec's pre-raid BiS set
--- (wowtbc.gg's, the one the Recommendations tab ranks by), scaled so the profile's 1.00 stat
--- stays 1.00. Hit and expertise were only raised, never lowered (a set at its cap reads low
+-- (wowtbc.gg's), scaled so the profile's 1.00 stat stays 1.00. Hit and expertise were only raised, never lowered (a set at its cap reads low
 -- there; the caps below handle what is above it). Hunters' weapon DPS is from wowsims's EP
 -- presets (its EP sim does not weigh it); Survival, a melee profile here while the sim's
 -- build weaves, takes only the Melee preset's weapon DPS. Healer, tank survival and AoE

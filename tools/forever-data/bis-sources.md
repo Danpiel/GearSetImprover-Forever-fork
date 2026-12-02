@@ -1,8 +1,9 @@
 # WoW Forever BiS lists: sources compared (2 December 2026)
 
-Which pre-raid Best in Slot list GearSetImprover's Recommendations tab ranks
-items by (`Libs/LibForeverItemData-1.0/Data/BiS.lua`, built by `bislist.js`),
-and why.
+How the public pre-raid Best in Slot lists of WoW Forever compare, which of
+them a sim confirms, and what that showed about GearSetImprover's stat weights.
+The Recommendations tab ranks by GSI's own score, not by any of these lists;
+the lists are the yardstick the weights were checked against.
 
 ## The sources and where their lists come from
 
@@ -57,16 +58,14 @@ A wowtbc.gg spot check in wowsims: its Fury neck values (0, -0.5, -1%) match
 (-1.5/-2% vs -2.5/-3%), and one legs value disagrees (+0.5% there, -0.96% in
 wowsims, the Devilsaur set bonus).
 
-## The choice: wowtbc.gg
+## Which list to trust
 
-The best lists by the sim cannot go into the addon: Col-Verger has no licence,
-mythicsim's terms forbid mirroring, and the wowsims presets are one set with no
-alternatives. Of the rest, wowtbc.gg has every spec, about ten ranked
-alternatives per slot with a value against the BiS, and the best worst case of
-the full-coverage lists. Its limits: anonymous, healer lists not simmed (no
-values: their alternatives show as options), values in 0.5% steps. If
-Col-Verger's author agrees to a licence, `bislist.js` can read its data the
-same way.
+The sim-built lists win: Col-Verger's per-slot WoWSims searches and the
+wowsims presets. They cannot be shipped in an addon as they are (Col-Verger has
+no licence, mythicsim's terms forbid mirroring, the presets are one set with no
+alternatives). Of the hand-made ones with every spec and ranked alternatives,
+wowtbc.gg has the best worst case; it is anonymous and its healer lists are not
+simmed. The weights below were simmed on wowtbc.gg's sets.
 
 ## GSI's stat weights, from EP simmed on the BiS sets
 
@@ -82,9 +81,8 @@ preset values hit at half of what the sim gives on the Fury BiS set), so the
 weights were simmed again.
 
 **How.** simbot `weights` (EP, each stat simmed above and below, to within
-±0.07 of the reference stat at 90%) on every spec's wowtbc.gg BiS set, the
-gear the Recommendations tab ranks by, with the same talents and enchants as
-the comparison above. It ran on hive, the guild sim server's cluster: a one-off
+±0.07 of the reference stat at 90%) on every spec's wowtbc.gg BiS set, with the
+same talents and enchants as the comparison above. It ran on hive, the guild sim server's cluster: a one-off
 indexed Job with the server's image, wowsims/forever commit 6fc57db
 (1 December 2026), 22 damage specs and Feral Bear, about 6 minutes in all.
 
@@ -136,3 +134,38 @@ indexed Job with the server's image, wowsims/forever commit 6fc57db
 | druid/feral-tank (threat) | 5.5 → **6.36** |  |  | 14 | 12 → **10.53** | 11.5 → **4.54** | 13.5 → **26.32** |
 
 Per spec, every stat and its old value: the profiles diff of this change.
+
+## Does GSI's own ranking match the BiS lists?
+
+Every BiS pick of the best simmed set of each damage spec (and of the wowtbc.gg
+and Wowhead sets) was ranked among all the catalog's gear of its slot that the
+class can use and can have now, by the Recommendations tab's quick score:
+catalog stats times the profile weights, weapon DPS times its weight. That
+score has no set bonuses, procs, hit caps or trinkets (GSI's full score in the
+game has set bonuses and its proc overrides), so it is the stats-only part of
+the answer.
+
+| BiS picks | Picks | GSI's #1, old → new weights | GSI's top 3, old → new |
+|---|---|---|---|
+| best simmed set, armor and jewelry | 236 | 47% → 47% | 73% → 76% |
+| best simmed set, weapons | 45 | 13% → 20% | 38% → 51% |
+| wowtbc.gg, armor and jewelry | 240 | 38% → 38% | 62% → 64% |
+| wowtbc.gg, weapons | 53 | 25% → 32% | 47% → 51% |
+| Wowhead, armor and jewelry | 240 | 39% → 38% | 64% → 67% |
+| Wowhead, weapons | 51 | 18% → 27% | 47% → 53% |
+
+So the new weights move GSI's picks toward the BiS sets, most for weapons, but
+they do not reproduce them. Of the 281 picks of the best simmed sets, 120 are
+GSI's #1 with the new weights; of the other 161:
+
+- 61 are pieces of a set whose other pieces are in the same BiS set (Tier 0.5,
+  Devilsaur, Feralheart, Five Thunders, Sorcerer's ...): their bonus is not in
+  the stats, GSI's full score counts it once you wear pieces;
+- 39 are GSI's 2nd or 3rd, mostly within a point or two;
+- 20 lose to PvP rank gear (Premier ...) that the lists leave out;
+- 11 have a proc or Use effect the stats do not show;
+- 30 are 4th or lower by stats alone, mostly rings (Cutthroat's Signet,
+  Channeler's Ring behind Don Julio's Band, Warden's Signet of Brilliance),
+  items valued for hit a capped set does not need (Battleborn Armbraces over
+  Vambraces of the Sadist for Arms), and the Survival hunter, whose GSI profile
+  is a melee one while the best simmed SV set weaves.

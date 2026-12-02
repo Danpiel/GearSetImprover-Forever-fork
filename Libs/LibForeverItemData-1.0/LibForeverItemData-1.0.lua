@@ -31,18 +31,6 @@
 --   lib.Catalog                              -> the gear that can be had in WoW
 --                                               Forever: slot, level, stats and
 --                                               sources (layout in Data\Catalog.lua)
---   lib:GetBiSList(guide, slot)              -> a spec's pre-raid Best in Slot list
---                                               for a slot, best first, from
---                                               wowtbc.gg (Data\BiS.lua):
---                                               { { itemID, tier [, pct] }, ... }
---                                               guide "warrior/fury", "druid/feral-dps"
---                                               ...; slot head neck shoulders back
---                                               chest wrists hands waist legs feet
---                                               finger trinket mainhand offhand ranged
---   lib:GetBiSRank(guide, slot, itemID)      -> position, tier (1 BiS, 2 Great,
---                                               3 Good, 4 the rest), pct (value
---                                               against the BiS), src ("wowtbc"),
---                                               simmed, or nil
 --   lib.DATA_DATE, lib.LOCALES
 --
 -- An entry's texts are { enUS = ..., deDE = ..., ruRU = ..., frFR = ... }.
@@ -114,38 +102,4 @@ function lib:GetSetBonusStats(setID, pieces)
         if b.pieces <= pieces then AddStats(out, b.stats) end
     end
     return out
-end
-
--- ------------------------------------------------------------
--- Best in Slot lists (Data\BiS.lua)
--- ------------------------------------------------------------
--- A spec's list for a slot, best first: { { itemID, tier [, pct] }, ... }
-function lib:GetBiSList(guide, slot)
-    local g = self.BiS and self.BiS[guide]
-    return g and g[slot] or nil
-end
-
--- Where the spec's list puts an item in a slot: position (1 = best), tier
--- (1 BiS, 2 Great, 3 Good, 4 the rest), its value against the BiS in percent
--- (nil for the BiS picks), where the list comes from ("wowtbc") and whether
--- that site simmed it (false for its healer lists); nil when the list does
--- not have the item
-function lib:GetBiSRank(guide, slot, itemID)
-    local g = self.BiS and self.BiS[guide]
-    local list = g and g[slot]
-    if not list then return nil end
-    self._bisIndex = self._bisIndex or {}
-    local key = guide .. ":" .. slot
-    local index = self._bisIndex[key]
-    if not index then
-        index = {}
-        for pos, e in ipairs(list) do
-            if not index[e[1]] then index[e[1]] = pos end
-        end
-        self._bisIndex[key] = index
-    end
-    local pos = index[tonumber(itemID) or 0]
-    if not pos then return nil end
-    local e = list[pos]
-    return pos, e[2], e[3], g.src, g.simmed
 end

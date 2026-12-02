@@ -8,9 +8,7 @@
 -- Forever has; loot of raids opening on a date is marked). A quick sum of the
 -- catalog's stats times the spec's weights picks the best candidates of the
 -- slot; those are then scored with GSI itself (GSI_CompareEngine, against what
--- you wear) as the client loads their data, a few per frame. The items of the
--- spec's Best in Slot list for the slot (LibForeverItemData Data/BiS.lua) come
--- first, in its order.
+-- you wear) as the client loads their data, a few per frame.
 -- ============================================================
 
 GSI_UI = GSI_UI or {}
@@ -26,24 +24,23 @@ local SHOWN = 40        -- rows at most
 local PER_TICK = 6      -- GSI scores per frame
 
 -- The slots, in the character window's order: catalog item type (and hands
--- for weapons) -> the inventory slots it is compared in; bis: the slot's name
--- in LibForeverItemData's Best in Slot lists
+-- for weapons) -> the inventory slots it is compared in
 local SLOTS = {
-    { id = 1,  label = L["Head"],      types = { [1] = true }, bis = "head" },
-    { id = 2,  label = L["Neck"],      types = { [2] = true }, bis = "neck" },
-    { id = 3,  label = L["Shoulders"], types = { [3] = true }, bis = "shoulders" },
-    { id = 15, label = L["Back"],      types = { [4] = true }, bis = "back" },
-    { id = 5,  label = L["Chest"],     types = { [5] = true }, bis = "chest" },
-    { id = 9,  label = L["Wrists"],    types = { [6] = true }, bis = "wrists" },
-    { id = 10, label = L["Hands"],     types = { [7] = true }, bis = "hands" },
-    { id = 6,  label = L["Waist"],     types = { [8] = true }, bis = "waist" },
-    { id = 7,  label = L["Legs"],      types = { [9] = true }, bis = "legs" },
-    { id = 8,  label = L["Feet"],      types = { [10] = true }, bis = "feet" },
-    { id = 11, label = L["Rings"],     types = { [11] = true }, also = 12, bis = "finger" },
-    { id = 13, label = L["Trinkets"],  types = { [12] = true }, also = 14, bis = "trinket" },
-    { id = 16, label = L["Main Hand"], types = { [13] = true }, hands = { [1] = true, [2] = true, [4] = true }, bis = "mainhand" },
-    { id = 17, label = L["Off Hand"],  types = { [13] = true }, hands = { [3] = true }, dualWield = true, bis = "offhand" },
-    { id = 18, label = L["Ranged"],    types = { [14] = true }, bis = "ranged" },
+    { id = 1,  label = L["Head"],      types = { [1] = true } },
+    { id = 2,  label = L["Neck"],      types = { [2] = true } },
+    { id = 3,  label = L["Shoulders"], types = { [3] = true } },
+    { id = 15, label = L["Back"],      types = { [4] = true } },
+    { id = 5,  label = L["Chest"],     types = { [5] = true } },
+    { id = 9,  label = L["Wrists"],    types = { [6] = true } },
+    { id = 10, label = L["Hands"],     types = { [7] = true } },
+    { id = 6,  label = L["Waist"],     types = { [8] = true } },
+    { id = 7,  label = L["Legs"],      types = { [9] = true } },
+    { id = 8,  label = L["Feet"],      types = { [10] = true } },
+    { id = 11, label = L["Rings"],     types = { [11] = true }, also = 12 },
+    { id = 13, label = L["Trinkets"],  types = { [12] = true }, also = 14 },
+    { id = 16, label = L["Main Hand"], types = { [13] = true }, hands = { [1] = true, [2] = true, [4] = true } },
+    { id = 17, label = L["Off Hand"],  types = { [13] = true }, hands = { [3] = true }, dualWield = true },
+    { id = 18, label = L["Ranged"],    types = { [14] = true } },
 }
 
 -- Source kinds for the filter; "world": the catalog knows no source (world drops, BoE)
@@ -57,55 +54,6 @@ local PROFESSIONS = { [1] = L["Alchemy"], [2] = L["Blacksmithing"], [3] = L["Enc
     [8] = L["Leatherworking"], [9] = L["Mining"], [10] = L["Skinning"], [11] = L["Tailoring"] }
 
 local function LFID() return LibStub and LibStub("LibForeverItemData-1.0", true) end
-
--- The Best in Slot list of each GSI spec (GSI_ClassicData spec order) in LibForeverItemData Data/BiS.lua: every
--- slot's items are ranked by it
-local BIS_GUIDES = {
-    WARRIOR = { "warrior/arms", "warrior/fury", "warrior/protection" },
-    PALADIN = { "paladin/holy", "paladin/protection", "paladin/retribution" },
-    HUNTER  = { "hunter/beast-mastery", "hunter/marksmanship", "hunter/survival" },
-    ROGUE   = { "rogue/assassination", "rogue/combat", "rogue/subtlety" },
-    PRIEST  = { "priest/discipline", "priest/holy", "priest/shadow" },
-    SHAMAN  = { "shaman/elemental", "shaman/enhancement", "shaman/restoration" },
-    MAGE    = { "mage/arcane", "mage/fire", "mage/frost" },
-    WARLOCK = { "warlock/affliction", "warlock/demonology", "warlock/destruction" },
-    DRUID   = { "druid/balance", "druid/feral-tank", "druid/feral-dps", "druid/restoration" },
-}
--- tier 1 BiS (or as good), 2 within 1% of it, 3 within 2.5%, 4 further behind or an option the list gives no
--- value for (its healer lists)
-local BIS_TIERS = { L["BiS"], L["Great"], L["Good"], L["Option"] }
-local BIS_COLORS = { "ff8000", "a335ee", "0070dd", "888888" }
-local BIS_SOURCES = { wowtbc = "wowtbc.gg" }
-
--- An item's place in the spec's list for the slot: position, tier, % against the BiS, list source, simmed
-local function BiSRank(guide, slot, id)
-    local lib = guide and slot.bis and LFID()
-    if not (lib and lib.GetBiSRank) then return nil end
-    return lib:GetBiSRank(guide, slot.bis, id)
-end
-
--- The row's tier label and the tooltip line for a ranked item
-local function BiSTexts(pos, tier, pct, src, simmed)
-    local label = BIS_TIERS[tier] or ""
-    local detail = label
-    if pct and pct < 0 then
-        detail = string.format(L["%s, %.1f%% behind the BiS"], label, -pct)
-    elseif pct and pct > 0 then
-        detail = string.format(L["%s, %.1f%% ahead of the BiS"], label, pct)
-    end
-    local line = string.format(L["BiS list (%s): #%d, %s"], BIS_SOURCES[src] or tostring(src or "?"), pos, detail)
-    if simmed == false then line = line .. " " .. L["(not simmed)"] end
-    return label, line
-end
-
--- The BiS guide of the spec GSI scores for
-local function BiSGuide()
-    local class = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
-        or select(2, UnitClass("player"))
-    local spec = GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex()
-    local list = class and BIS_GUIDES[class]
-    return list and spec and list[spec]
-end
 
 local function State()
     if not GearSetImproverDB then GearSetImproverDB = {} end
@@ -206,9 +154,8 @@ local function QuickScore(e, w)
     return v
 end
 
--- The slot's candidates: { id, quick, src, opens, bisPos, bisTier, bisPct, bisSrc, bisSimmed }, best quick score
--- first; the items of the spec's BiS list for the slot are always kept
-local function Collect(slot, st, guide)
+-- The slot's candidates: { id, quick, src, opens }, best quick score first
+local function Collect(slot, st)
     local lib = LFID()
     local cat = lib and lib.Catalog
     if not cat then return {}, 0 end
@@ -246,10 +193,8 @@ local function Collect(slot, st, guide)
                     end
                     if usable then
                         total = total + 1
-                        local c = { id = id, quick = QuickScore(e, w), src = src, entry = e,
+                        list[#list + 1] = { id = id, quick = QuickScore(e, w), src = src, entry = e,
                             opens = (e.o and e.o > now) and e.o or nil }
-                        c.bisPos, c.bisTier, c.bisPct, c.bisSrc, c.bisSimmed = BiSRank(guide, slot, id)
-                        list[#list + 1] = c
                     end
                 end
             end
@@ -261,11 +206,7 @@ local function Collect(slot, st, guide)
     -- a proc weapon (Felstriker, Persuader) falls behind plain high-DPS PvP weapons it beats in the full score.
     if not (slot.types[12] or slot.types[14]) then
         local keep = slot.types[13] and WEAPON_CANDIDATES or CANDIDATES
-        local kept = {}
-        for i, c in ipairs(list) do
-            if i <= keep or c.bisPos then kept[#kept + 1] = c end
-        end
-        list = kept
+        for i = #list, keep + 1, -1 do list[i] = nil end
     end
     return list, total
 end
@@ -609,7 +550,6 @@ local function Row(parent, i)
         if self.opens then
             GameTooltip:AddLine(string.format(L["Its raid opens on %s."], date("%d.%m.%Y", self.opens)), 1, 0.6, 0.2, true)
         end
-        if self.bis then GameTooltip:AddLine(self.bis, 1, 0.5, 0, true) end
         GameTooltip:AddLine(L["Shift-click: link in chat, Ctrl-click: try on."], 0.6, 0.6, 0.6, true)
         GameTooltip:Show()
     end)
@@ -659,11 +599,9 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         return
     end
 
-    local guide = BiSGuide()
-    if recollect or not parent.candidates or parent.candidateSlot ~= slot.id or parent.candidateGuide ~= guide then
-        parent.candidates, parent.total = Collect(slot, st, guide)
+    if recollect or not parent.candidates or parent.candidateSlot ~= slot.id then
+        parent.candidates, parent.total = Collect(slot, st)
         parent.candidateSlot = slot.id
-        parent.candidateGuide = guide
         parent.cursor = 1
     end
 
@@ -693,8 +631,7 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         end)
     end
 
-    -- Rows: the items of the spec's BiS list for the slot first, in its order (tier, then place), then the rest by
-    -- GSI gain; those still loading are left out until they are scored.
+    -- Rows: by GSI gain in every slot (upgrades first), those still loading left out until they are scored
     local scored, loading = {}, 0
     for _, c in ipairs(parent.candidates) do
         if c.gsi then
@@ -703,15 +640,7 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
             loading = loading + 1
         end
     end
-    table.sort(scored, function(a, b)
-        if a.bisPos or b.bisPos then
-            if not a.bisPos then return false end
-            if not b.bisPos then return true end
-            if a.bisTier ~= b.bisTier then return a.bisTier < b.bisTier end
-            if a.bisPos ~= b.bisPos then return a.bisPos < b.bisPos end
-        end
-        return a.gsi.delta > b.gsi.delta
-    end)
+    table.sort(scored, function(a, b) return a.gsi.delta > b.gsi.delta end)
     local ups = 0
     for _, c in ipairs(scored) do if c.gsi.delta > 0 then ups = ups + 1 end end
 
@@ -750,12 +679,6 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         end
         local note = string.format(L["Level %d"], c.entry.r or 0)
         if c.opens then note = string.format(L["from %s"], date("%d.%m", c.opens)) .. "  " .. note end
-        r.bis = nil
-        if c.bisPos then
-            local label, line = BiSTexts(c.bisPos, c.bisTier, c.bisPct, c.bisSrc, c.bisSimmed)
-            note = string.format("|cff%s%s|r  %s", BIS_COLORS[c.bisTier] or "888888", label, note)
-            r.bis = line
-        end
         r.note:SetText(note)
         r:Show()
         y = y + 42
