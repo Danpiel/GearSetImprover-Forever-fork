@@ -48,6 +48,7 @@ end
 
 local ScoreCache = {}
 local PlayerTotalsCache = {}
+local NO_STATS = {} -- never written to
 
 local function IsItemCurrentlyEquipped(itemLink, targetSlotID)
     if GSI_TooltipScanner and GSI_TooltipScanner.IsItemCurrentlyEquipped then
@@ -659,6 +660,12 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
 
     -- 3. Base stats: Linear sum + marginal cap tier calculation
     local stats = self:GetParsedStats(itemLink)
+    -- A relic that wowsims has simmed for the spec is worth its sim value instead (5b): relics have no stats of
+    -- their own, only Equip effects on a spell or two, which the tooltip scan reads at best as a stat for all spells
+    -- ("healing done by Flash of Light by up to 53" as 53 healing).
+    local relicSim = equipLoc == "INVTYPE_RELIC"
+        and self:GetTrinketSimScore(itemLink, weights, self:RelicSimSpecKey(class, specIndex, modeKey))
+    if relicSim then stats = NO_STATS end
     local isUniversalSP = self:IsUniversalSpellPower(itemLink)
     local healerDmgWeight = (GSI_Config and GSI_Config.Rules_v2_2 and GSI_Config.Rules_v2_2.healer_spell_damage_weight)
         or (GSI_Config and GSI_Config.Rules and GSI_Config.Rules.HealerSpellDamageWeight)
@@ -990,9 +997,11 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
 
     -- 5b. Trinket Use and proc effects, averaged over time (LibForeverTrinketData).
     -- The tooltip scan above already holds the Equip stats; items with a
-    -- hand-tuned override keep that instead.
+    -- hand-tuned override keep that instead. A simmed relic: its Equip effects.
     if equipLoc == "INVTYPE_TRINKET" then
         score = score + self:GetTrinketEffectScore(itemLink, weights, role, self:SimSpecKey(class, specIndex, modeKey))
+    elseif relicSim then
+        score = score + relicSim
     end
 
     -- 6. Active Resistance Priorities
@@ -1099,6 +1108,21 @@ function GSI_ItemScore:SimSpecKey(class, specIndex, modeKey)
     return key
 end
 
+-- Healers with relics: their relics are simmed (healing in HealingPower
+-- points), their trinkets not yet
+local SIM_RELIC_HEALERS = {
+    PALADIN = { "paladin_holy" },
+    SHAMAN  = { nil, nil, "shaman_restoration" },
+    DRUID   = { nil, nil, nil, "druid_restoration" },
+}
+
+-- The wowsims spec for a relic's simmed value (LibForeverTrinketData
+-- RelicSimValues): SimSpecKey's, or a healer's
+function GSI_ItemScore:RelicSimSpecKey(class, specIndex, modeKey)
+    return self:SimSpecKey(class, specIndex, modeKey)
+        or (SIM_RELIC_HEALERS[class or ""] and SIM_RELIC_HEALERS[class][specIndex or 0])
+end
+
 -- Stats a simmed DPS value already holds: they are left out of the estimate
 -- when a sim value is used (survival and mana parts stay).
 local SIM_COVERS = {
@@ -1117,7 +1141,8 @@ local function SimRefWeight(weights, ref)
     return w
 end
 
--- The simmed DPS of the trinket's Use and proc effects as score, or nil
+-- The simmed DPS of the trinket's Use and proc effects as score, or nil; for a
+-- relic, of its Equip effects
 function GSI_ItemScore:GetTrinketSimScore(itemLink, weights, simSpec)
     if not LFTD or not LFTD.GetSimValue or not simSpec or type(itemLink) ~= "string" then return nil end
     local itemID = tonumber(itemLink:match("item:(%d+)"))

@@ -29,7 +29,9 @@
 --                                           makes the Effect calls return {}
 --   lib:GetSimValue(itemID, specKey)     -> value, ref: the Use/proc effects'
 --                                           DPS from wowsims, in points of ref
---                                           (Data\SimValues.lua), or nil
+--                                           (Data\SimValues.lua), or nil; for
+--                                           a libram, idol or totem its Equip
+--                                           effects' (Data\RelicSimValues.lua)
 --   lib:GetBiSTrinkets(guide)            -> { { itemID, tier }, ... }: the
 --                                           trinkets of Wowhead's Forever BiS
 --                                           guide ("shaman/elemental", ...) in
@@ -217,16 +219,23 @@ function lib:GetTrinketEffectStats(itemID, opts)
     return out
 end
 
--- What wowsims says a trinket's Use and proc effects add for a spec, in points
--- of the stat it names ("AttackPower", "RangedAttackPower", "SpellPower"), or
--- nil where it was not simmed (no sim code for the effect, healer specs).
--- specKey is wowsims's: "rogue_dps", "druid_feralcat", "warrior_protection" ...
-function lib:GetSimValue(itemID, specKey)
-    local sv = self.SimValues
+local function SimValue(sv, itemID, specKey)
     local spec = sv and sv.specs and sv.specs[specKey]
-    local v = spec and spec.items[tonumber(itemID) or 0]
+    local v = spec and spec.items[itemID]
     if v == nil then return nil end
     return v, spec.ref
+end
+
+-- What wowsims says a trinket's Use and proc effects add for a spec, in points
+-- of the stat it names ("AttackPower", "RangedAttackPower", "SpellPower",
+-- "HealingPower"), or nil where it was not simmed (no sim code for the effect,
+-- a spec without a sim). For a relic (libram, idol, totem): its Equip effects.
+-- specKey is wowsims's: "rogue_dps", "druid_feralcat", "warrior_protection" ...
+function lib:GetSimValue(itemID, specKey)
+    itemID = tonumber(itemID) or 0
+    local v, ref = SimValue(self.SimValues, itemID, specKey)
+    if v == nil then v, ref = SimValue(self.RelicSimValues, itemID, specKey) end
+    return v, ref
 end
 
 -- Wowhead's WoW Forever Best in Slot guides (Data\BiS.lua): a guide's trinkets
