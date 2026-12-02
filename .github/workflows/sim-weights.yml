@@ -1,0 +1,135 @@
+name: Sim weights
+
+# GearSetImprover's default stat weights from wowsims/forever (tools/simweights/README.md): sims every damage, AoE
+# and tank-threat profile, writes modules/profiles/Profiles_Sim.lua and a report. Releases take the newest
+# successful run's weights (release.yml).
+
+on:
+  workflow_dispatch:
+    inputs:
+      wowsims_ref:
+        description: "wowsims/forever commit, tag or branch to sim with"
+        required: false
+        default: master
+      ep_ci:
+        description: "EP precision: the 90% ± of each weight, in the profile's 1.00 stat"
+        required: false
+        default: "0.05"
+      only:
+        description: "Only these profile ids, comma-separated (empty: all)"
+        required: false
+        default: ""
+      commit:
+        description: "Commit the new Profiles_Sim.lua to this branch"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sim-weights-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sim:
+    name: Sim the weights
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/simweights
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Checkout wowsims/forever
+        env:
+          REF: ${{ inputs.wowsims_ref }}
+        run: |
+          git clone --quiet --filter=blob:none https://github.com/wowsims/forever.git wowsims
+          git -C wowsims checkout --quiet "$REF"
+          echo "WOWSIMS=$(git -C wowsims rev-parse HEAD)" >> "$GITHUB_ENV"
+          git -C wowsims log -1 --format='wowsims %H (%cs) %s'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/simweights/wowsims/go.mod
+          cache: false
+
+      - name: Generate the wowsims protos
+        working-directory: tools/simweights/wowsims
+        run: |
+          go install "google.golang.org/protobuf/cmd/protoc-gen-go@$(go list -m -f '{{.Version}}' google.golang.org/protobuf)"
+          go install github.com/bufbuild/buf/cmd/buf@v1.61.0
+          buf generate proto --template '{"version":"v2","plugins":[{"local":"protoc-gen-go","out":"sim/core","opt":["Mgoogle/protobuf/descriptor.proto=google.golang.org/protobuf/types/descriptorpb"]}]}'
+          ls sim/core/proto/*.pb.go | wc -l
+
+      - name: Build simweights
+        run: |
+          go mod tidy
+          go vet -tags with_db .
+          go build -tags with_db -o simweights .
+
+      - name: Check every setup
+        run: ./simweights -wowsims wowsims -dry
+
+      - name: Sim
+        env:
+          EP_CI: ${{ inputs.ep_ci }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          args=(-wowsims wowsims -out sim-weights.json -run "${{ github.run_id }}" -epci "${EP_CI:-0.05}")
+          [[ -n "$ONLY" ]] && args+=(-only "$ONLY")
+          ./simweights "${args[@]}"
+
+      - name: Write Profiles_Sim.lua and the report
+        if: ${{ !cancelled() && hashFiles('tools/simweights/sim-weights.json') != '' }}
+        run: |
+          node apply.js sim-weights.json --lua ../../modules/profiles/Profiles_Sim.lua --report report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install luacheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua-check
+
+      - name: Run luacheck
+        working-directory: .
+        run: luacheck .
+
+      - name: Upload the weights
+        uses: actions/upload-artifact@v4
+        with:
+          name: sim-weights
+          path: |
+            modules/profiles/Profiles_Sim.lua
+            tools/simweights/sim-weights.json
+            tools/simweights/report.md
+
+      - name: Upload what there is of a failed run
+        if: ${{ failure() && hashFiles('tools/simweights/sim-weights.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sim-weights-failed
+          path: |
+            tools/simweights/sim-weights.json
+            tools/simweights/report.md
+
+      - name: Commit the weights
+        if: ${{ inputs.commit }}
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/profiles/Profiles_Sim.lua
+          if git diff --cached --quiet; then
+            echo "Profiles_Sim.lua has not changed"
+            exit 0
+          fi
+          git commit -m "Weights from wowsims ${WOWSIMS:0:7} (Sim weights run ${{ github.run_id }})"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
