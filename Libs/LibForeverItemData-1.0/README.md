@@ -16,6 +16,10 @@ WoW Forever item data as a standalone library:
   reputation, PvP), from wowsims/forever: the classic raids Forever has not
   opened are left out, loot of raids that open on a date carries the date.
 
+- the pre-raid Best in Slot list of every spec for every slot (`Data/BiS.lua`,
+  `lib:GetBiSList`, `lib:GetBiSRank`), from wowtbc.gg's WoW Forever lists: the
+  site's BiS picks, then its alternatives with their value against the BiS.
+
 Trinkets live in the sibling library LibForeverTrinketData-1.0.
 
 ## Use in another addon
@@ -63,3 +67,13 @@ node catalog.js <wowsims>/assets/database/db.json
 
 `catalog.js` writes `Data/Catalog.lua`; its list of raids not in Forever and
 of raid opening dates is at the top of the script.
+
+`Data/BiS.lua` comes from wowtbc.gg (one page per spec, cached; `--refresh`
+fetches them again):
+
+```
+node bislist.js
+```
+
+Why that site, and how the 15 Forever BiS sources compared on 2 December 2026,
+is at the top of `bislist.js`.

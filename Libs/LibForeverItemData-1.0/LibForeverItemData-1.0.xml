@@ -3,4 +3,5 @@
     <Script file="Data\Sets.lua"/>
     <Script file="Data\Items.lua"/>
     <Script file="Data\Catalog.lua"/>
+    <Script file="Data\BiS.lua"/>
 </Ui>
