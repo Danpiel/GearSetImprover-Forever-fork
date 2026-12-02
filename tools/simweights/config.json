@@ -1,7 +1,7 @@
 {
   "iterations": 5000,
   "epCi": 0.05,
-  "maxMultiplier": 40,
+  "maxMultiplier": 100,
   "seed": 20261202,
   "caps": [
     {"stat": "StatHitRating", "below": -50, "above": 100},

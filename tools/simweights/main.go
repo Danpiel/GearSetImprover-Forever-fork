@@ -32,7 +32,7 @@ import (
 type Config struct {
 	Iterations int                `json:"iterations"`    // the baseline sim's iterations (the report's DPS)
 	EpCi       float64            `json:"epCi"`          // the 90% ± each EP runs extra iterations to reach
-	MaxMult    int32              `json:"maxMultiplier"` // caps each EP run at this multiple of its first pass
+	MaxMult    int32              `json:"maxMultiplier"` // caps each EP run at this multiple of its 1000-iteration probe
 	Seed       int64              `json:"seed"`
 	Caps       []CapRun           `json:"caps"` // capped stats simmed again below and above the set's own value
 	Groups     map[string]EPGroup `json:"groups"`
@@ -76,11 +76,15 @@ type Result struct {
 	Name       string             `json:"name"`
 	Metric     string             `json:"metric"`
 	Reference  string             `json:"reference"`
-	Value      float64            `json:"value"`           // the setup's DPS or TPS
-	EP         map[string]float64 `json:"ep"`              // GSI keys and units: rating stats per 1%, weapon DPS per point
-	CI         map[string]float64 `json:"ci"`              // the 90% ± of each
-	Below      map[string]float64 `json:"below,omitempty"` // capped stats' weight below the cap
-	Above      map[string]float64 `json:"above,omitempty"` // and above it
+	Value      float64            `json:"value"`             // the setup's DPS or TPS
+	EP         map[string]float64 `json:"ep"`                // GSI keys and units: rating stats per 1%, weapon DPS per point
+	CI         map[string]float64 `json:"ci"`                // the 90% ± of each, in the same units
+	Below      map[string]float64 `json:"below,omitempty"`   // capped stats' weight below the cap
+	Above      map[string]float64 `json:"above,omitempty"`   // and above it
+	BelowCI    map[string]float64 `json:"belowCi,omitempty"` // their 90% ±
+	AboveCI    map[string]float64 `json:"aboveCi,omitempty"`
+	Rating     map[string]float64 `json:"rating,omitempty"`  // the set's own rating of each capped stat
+	Lowered    map[string]float64 `json:"lowered,omitempty"` // how far the below run lowered it (less than the config's when the set has less)
 	Iterations int                `json:"iterations"`
 	Setup      SetupInfo          `json:"setup"`
 	Notes      []string           `json:"notes,omitempty"`
@@ -199,8 +203,19 @@ func main() {
 		if res.Error != "" {
 			status = "FAILED: " + res.Error
 		}
-		fmt.Fprintf(os.Stderr, "%-28s %-26s %s %d items, %d APL rows, talents %s, %d target(s), %.0fs: %s\n", p.ID, p.Name,
-			strings.TrimPrefix(info.Race, "Race"), worn(info.Gear), aplRows(req), info.Talents, info.Targets, res.Seconds, status)
+		sheet := ""
+		if req != nil {
+			// the set's own hit and expertise: the cap runs lower them only as far as 0
+			for _, c := range cfg.Caps {
+				if sv, ok := proto.Stat_value[c.Stat]; ok {
+					if have, err := ratingOf(req, proto.Stat(sv)); err == nil {
+						sheet += fmt.Sprintf(", %s %.0f", gsiKey(c.Stat), have)
+					}
+				}
+			}
+		}
+		fmt.Fprintf(os.Stderr, "%-28s %-26s %s %d items, %d APL rows, talents %s, %d target(s)%s, %.0fs: %s\n", p.ID, p.Name,
+			strings.TrimPrefix(info.Race, "Race"), worn(info.Gear), aplRows(req), info.Talents, info.Targets, sheet, res.Seconds, status)
 		for _, n := range notes {
 			fmt.Fprintf(os.Stderr, "    note: %s\n", n)
 		}
@@ -571,17 +586,36 @@ func runEP(swr *proto.StatWeightsRequest) (res *proto.StatWeightsResult, err err
 	return res, nil
 }
 
-// epOf reads a stat's EP (per wowsims unit, against the reference) and its 90% ± from a result
-func epOf(v *proto.StatWeightValues, stat int32, pseudo bool, ref proto.Stat) (float64, float64) {
+// epOf reads a stat's EP (per wowsims unit, against the reference) and its 90% ± from a result. WeightsStdev is the
+// spread of single paired samples, so the ± of their mean divides it by √samples, as wowsims's own top-up does
+// (planStatWeightTopUp).
+func epOf(out *proto.StatWeightsResult, v *proto.StatWeightValues, stat int32, pseudo bool, ref proto.Stat) (float64, float64) {
 	w, sd := v.GetWeights(), v.GetWeightsStdev()
 	r := at(w.GetStats(), int32(ref))
 	if r == 0 {
 		return 0, 0
 	}
+	weight, spread, samples := at(w.GetStats(), stat), at(sd.GetStats(), stat), at(out.GetSampleCounts().GetStats(), stat)
 	if pseudo {
-		return at(w.GetPseudoStats(), stat) / r, core.StatWeightZ90 * at(sd.GetPseudoStats(), stat) / math.Abs(r)
+		weight, spread, samples = at(w.GetPseudoStats(), stat), at(sd.GetPseudoStats(), stat), at(out.GetSampleCounts().GetPseudoStats(), stat)
 	}
-	return at(w.GetStats(), stat) / r, core.StatWeightZ90 * at(sd.GetStats(), stat) / math.Abs(r)
+	if samples < 1 {
+		samples = 1
+	}
+	return weight / r, core.StatWeightZ90 * spread / math.Abs(r) / math.Sqrt(samples)
+}
+
+// ratingOf is the set's own value of a stat on its character sheet: gear, enchants, talents, buffs and consumables
+func ratingOf(req *proto.RaidSimRequest, stat proto.Stat) (float64, error) {
+	cs := core.ComputeStats(&proto.ComputeStatsRequest{Raid: req.Raid, Encounter: req.Encounter, SkipRotation: true})
+	if cs.GetErrorResult() != "" {
+		return 0, fmt.Errorf("compute stats: %s", cs.GetErrorResult())
+	}
+	parties := cs.GetRaidStats().GetParties()
+	if len(parties) == 0 || len(parties[0].GetPlayers()) == 0 {
+		return 0, fmt.Errorf("compute stats: no player")
+	}
+	return at(parties[0].GetPlayers()[0].GetFinalStats().GetStats(), int32(stat)), nil
 }
 
 func round2(v float64) float64 { return math.Round(v*100) / 100 }
@@ -622,7 +656,7 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 	res.EP, res.CI = map[string]float64{}, map[string]float64{}
 	for _, s := range stats {
 		g := gsiStats[s.String()]
-		ep, ci := epOf(v, int32(s), false, ref)
+		ep, ci := epOf(out, v, int32(s), false, ref)
 		if g.key == "" {
 			continue
 		}
@@ -631,7 +665,7 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 	}
 	for _, s := range pseudo {
 		g := gsiStats[s.String()]
-		ep, ci := epOf(v, int32(s), true, ref)
+		ep, ci := epOf(out, v, int32(s), true, ref)
 		if g.key == "" {
 			continue
 		}
@@ -644,9 +678,12 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 
 	// Hit and expertise are weighed only above the set's own value (the next points): a set at the cap reads about 0,
 	// which is not what they are worth to someone below it. So each is simmed again with the set's value lowered
-	// (the weight below the cap) and raised (GSI's caps' above_w).
+	// (the weight below the cap) and raised (GSI's caps' above_w). The lowered value stops at 0: below it the next
+	// points only bring the stat back up to nothing (a Feral Cat set with 20 hit rating, lowered by 50, read 0.96).
 	if p.Caps {
 		res.Below, res.Above = map[string]float64{}, map[string]float64{}
+		res.BelowCI, res.AboveCI = map[string]float64{}, map[string]float64{}
+		res.Rating, res.Lowered = map[string]float64{}, map[string]float64{}
 		for _, c := range cfg.Caps {
 			sv, ok := proto.Stat_value[c.Stat]
 			if !ok {
@@ -661,10 +698,28 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 				continue
 			}
 			g := gsiStats[c.Stat]
+			have, err := ratingOf(req, stat)
+			if err != nil {
+				return err
+			}
+			res.Rating[g.key] = round2(have)
+			below := -math.Min(math.Abs(c.Below), math.Max(have, 0))
+			res.Lowered[g.key] = round2(below)
+			if below == 0 {
+				// nothing to lower: below the cap is where the set already is
+				res.Below[g.key], res.BelowCI[g.key] = res.EP[g.key], res.CI[g.key]
+				res.Notes = append(res.Notes, fmt.Sprintf("%s: the set has none, so its weight below the cap is the set's own", g.key))
+			} else if below != c.Below {
+				res.Notes = append(res.Notes, fmt.Sprintf("%s: the set has %.0f, so the below-cap run lowers it by %.0f, not %.0f", g.key, have, -below, -c.Below))
+			}
 			for _, side := range []struct {
 				delta float64
 				into  map[string]float64
-			}{{c.Below, res.Below}, {c.Above, res.Above}} {
+				ci    map[string]float64
+			}{{below, res.Below, res.BelowCI}, {c.Above, res.Above, res.AboveCI}} {
+				if side.delta == 0 {
+					continue
+				}
 				r := googleProto.Clone(req).(*proto.RaidSimRequest)
 				pl := r.Raid.Parties[0].Players[0]
 				if pl.BonusStats == nil {
@@ -678,8 +733,9 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 				if err != nil {
 					return fmt.Errorf("%s %+.0f: %w", g.key, side.delta, err)
 				}
-				ep, _ := epOf(values(o, p.Metric), int32(stat), false, ref)
+				ep, ci := epOf(o, values(o, p.Metric), int32(stat), false, ref)
 				side.into[g.key] = round2(ep * g.scale)
+				side.ci[g.key] = round2(ci * g.scale)
 			}
 		}
 	}

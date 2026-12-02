@@ -22,15 +22,36 @@ const ORDER = ['Strength', 'Agility', 'Intellect', 'Spirit', 'AttackPower', 'Ran
   'Haste', 'AvoidanceReduction', 'ArmorPenetration', 'SpellPenetration', 'MP5', 'Mana', 'WeaponDamage', 'WeaponDamageOH',
   'RangedDPS', 'WeaponSkill'];
 const num = v => (Math.round(v * 100) / 100).toFixed(2);
+// rating per GSI unit (per 1%): each ± is shown per rating point, like the sim's target (epCi)
+const PER_UNIT = { Hit: 10, Crit: 14, Haste: 10, AvoidanceReduction: 10, Dodge: 12, Parry: 15, Block: 5 };
+const perPoint = (k, v) => v / (PER_UNIT[k] || 1);
 
+// A stat the sim reads below 0 (Shadow's haste: the rotation's fixed timings lose a little with it) counts 0: a
+// player adapts the rotation, and an item should not score lower for having it.
+const floor0 = v => Math.max(v, 0);
 function weightsOf(p) {
   const w = {};
-  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k)) w[k] = v;
+  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k)) w[k] = floor0(v);
   // capped stats (hit, expertise): the weight is the value below the cap; above it, GSI's caps take p.above
-  for (const [k, v] of Object.entries(p.below || {})) w[k] = v;
+  for (const [k, v] of Object.entries(p.below || {})) w[k] = floor0(v);
   // GSI's rule for damage specs: healing counts a third of spell damage
   if (typeof w.SpellPower === 'number') w.HealingPower = Math.round(w.SpellPower / 3 * 100) / 100;
   return w;
+}
+function floored(p) {
+  const out = [];
+  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k) && v < 0 && !(p.below && k in p.below)) out.push(`${k} ${num(v)}`);
+  for (const [k, v] of Object.entries(p.below || {})) if (v < 0) out.push(`${k} below the cap ${num(v)}`);
+  for (const [k, v] of Object.entries(p.above || {})) if (v < 0) out.push(`${k} above the cap ${num(v)}`);
+  return out;
+}
+// every ± of a profile per rating point: the EP's and the cap runs'
+function intervals(p) {
+  const out = [];
+  for (const [k, v] of Object.entries(p.ci || {})) if (!SKIP.has(k)) out.push([k, perPoint(k, v)]);
+  for (const [k, v] of Object.entries(p.belowCi || {})) out.push([k + ' below the cap', perPoint(k, v)]);
+  for (const [k, v] of Object.entries(p.aboveCi || {})) out.push([k + ' above the cap', perPoint(k, v)]);
+  return out.sort((a, b) => b[1] - a[1]);
 }
 
 const ok = sim.profiles.filter(p => !p.error && p.ep);
@@ -53,7 +74,7 @@ for (const p of ok) {
   lua += `        ["${p.id}"] = { -- ${p.name}: ${p.metric.toUpperCase()} ${num(p.value)}\n`;
   lua += `            weights = { ${keys.map(k => `${k} = ${num(w[k])}`).join(', ')} },\n`;
   const above = Object.entries(p.above || {});
-  if (above.length) lua += `            above = { ${above.map(([k, v]) => `${k} = ${num(v)}`).join(', ')} },\n`;
+  if (above.length) lua += `            above = { ${above.map(([k, v]) => `${k} = ${num(floor0(v))}`).join(', ')} },\n`;
   lua += '        },\n';
 }
 lua += `    },
@@ -65,18 +86,26 @@ console.log(`wrote ${luaOut}: ${ok.length} profiles${sim.profiles.length > ok.le
 
 if (reportOut) {
   let md = `## Sim weights\n\nwowsims/forever [${(sim.wowsims || '').slice(0, 7)}](https://github.com/wowsims/forever/commit/${sim.wowsims}) (${sim.wowsimsDate}), ${sim.date}`;
-  md += `, EP to ±${sim.epCi} at 90%. Weights in GSI units (rating stats per 1%, weapon DPS per point), against the profile's 1.00 stat.\n\n`;
-  md += '| Profile | Metric | Hit below / above cap | Crit | Haste | Expertise below / above cap | Weapon DPS | Off hand | Ranged | Weapon skill | Largest ± | Iterations |\n';
+  md += `, EP to ±${sim.epCi} per rating point at 90%. Weights in GSI units (rating stats per 1%, weapon DPS per point), against the profile's 1.00 stat.`;
+  md += ' Hit and expertise: the set\'s own rating, then the weight below the cap (the profile\'s weight) and above it (the cap\'s `above_w`).\n\n';
+  md += '| Profile | Metric | Hit: set, below / above cap | Crit | Haste | Expertise: set, below / above cap | Weapon DPS | Off hand | Ranged | Weapon skill | Largest ± per point | Iterations |\n';
   md += '|---|---|---|---|---|---|---|---|---|---|---|---|\n';
+  const over = [], low = [];
   for (const p of sim.profiles) {
     if (p.error) { md += `| ${p.name} (\`${p.id}\`) | **failed**: ${p.error.replace(/\|/g, '/')} |||||||||||\n`; continue; }
-    const e = p.ep, c = p.ci || {};
+    const e = p.ep;
     const f = k => (typeof e[k] === 'number' ? num(e[k]) : '');
-    const capped = k => (p.below && typeof p.below[k] === 'number') ? `${num(p.below[k])} / ${num((p.above || {})[k] || 0)}` : f(k);
-    const hit = capped('Hit');
-    const worst = Math.max(...Object.entries(c).filter(([k]) => !SKIP.has(k)).map(([, v]) => v), 0);
-    md += `| ${p.name} (\`${p.id}\`) | ${p.metric.toUpperCase()} ${num(p.value)} | ${hit} | ${f('Crit')} | ${f('Haste')} | ${capped('AvoidanceReduction')} | ${f('WeaponDamage')} | ${f('WeaponDamageOH')} | ${f('RangedDPS')} | ${f('WeaponSkill')} | ${num(worst)} | ${p.iterations} |\n`;
+    const capped = k => (p.below && typeof p.below[k] === 'number')
+      ? `${Math.round((p.rating || {})[k] || 0)}: ${num(p.below[k])} / ${num((p.above || {})[k] || 0)}` : f(k);
+    const iv = intervals(p);
+    const worst = iv.length ? iv[0] : ['', 0];
+    if (worst[1] > sim.epCi + 1e-9) over.push(`\`${p.id}\` ${worst[0]} ±${num(worst[1])}`);
+    const fl = floored(p);
+    if (fl.length) low.push(`\`${p.id}\` ${fl.join(', ')}`);
+    md += `| ${p.name} (\`${p.id}\`) | ${p.metric.toUpperCase()} ${num(p.value)} | ${capped('Hit')} | ${f('Crit')} | ${f('Haste')} | ${capped('AvoidanceReduction')} | ${f('WeaponDamage')} | ${f('WeaponDamageOH')} | ${f('RangedDPS')} | ${f('WeaponSkill')} | ${num(worst[1])} ${worst[0]} | ${p.iterations} |\n`;
   }
+  md += `\nOver the ±${sim.epCi} target (the run reached its iteration ceiling first): ${over.length ? over.join('; ') : 'none'}.\n`;
+  md += `\nRead below 0 and put into the addon as 0: ${low.length ? low.join('; ') : 'none'}.\n`;
   md += '\n<details><summary>Setups</summary>\n\n| Profile | Race | Talents | Rotation | Files | Targets | Notes |\n|---|---|---|---|---|---|---|\n';
   for (const p of sim.profiles) {
     const s = p.setup || {};
