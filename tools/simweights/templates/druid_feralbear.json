@@ -1,0 +1,1770 @@
+{
+  "raid": {
+    "parties": [
+      {
+        "players": [
+          {
+            "apiVersion": 2,
+            "name": "Player",
+            "race": "RaceTauren",
+            "class": "ClassDruid",
+            "equipment": {
+              "items": [
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ]
+            },
+            "consumables": {
+              "flaskId": 274275,
+              "foodId": 21023,
+              "conjuredId": 9421,
+              "mhImbueId": 18262,
+              "potions": [
+                118,
+                858,
+                929,
+                1710,
+                2456,
+                3384,
+                3928,
+                4623,
+                5631,
+                5633,
+                6048,
+                6049,
+                6050,
+                6051,
+                6052,
+                9036,
+                9144,
+                9224,
+                13442,
+                13446,
+                13455,
+                13456,
+                13457,
+                13458,
+                13459,
+                13460,
+                13461,
+                14894,
+                17348,
+                17349,
+                18253,
+                18839,
+                250938,
+                250939,
+                250940,
+                250941,
+                250942,
+                250943,
+                250951,
+                250953,
+                250955,
+                255663,
+                268881,
+                268882,
+                268883,
+                274935,
+                282011
+              ],
+              "conjuredItems": [
+                1703,
+                5509,
+                5510,
+                5511,
+                5512,
+                7676,
+                9421,
+                11951,
+                11952,
+                15723,
+                17747
+              ],
+              "extraIds": [
+                10646,
+                12460,
+                10307,
+                8411
+              ],
+              "elixirIds": [
+                9088,
+                250351,
+                250328,
+                250329,
+                13445
+              ],
+              "swapMhImbueId": 12643,
+              "defensivePotId": 13455,
+              "offensivePotId": 13442
+            },
+            "bonusStats": {
+              "apiVersion": 2,
+              "stats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "pseudoStats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "enableItemSwap": true,
+            "itemSwap": {
+              "items": [
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {
+                  "id": 9449,
+                  "enchant": 1900
+                },
+                {},
+                {}
+              ],
+              "prepullBonusStats": {
+                "apiVersion": 2,
+                "stats": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "pseudoStats": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "buffs": {
+              "greaterBlessingOfKings": true,
+              "greaterBlessingOfMight": 1,
+              "thorns": true
+            },
+            "feralBearDruid": {
+              "options": {
+                "assumeBleedActive": true
+              }
+            },
+            "talentsString": "050022-5023030212310112501-055",
+            "profession1": "Engineering",
+            "profession2": "Enchanting",
+            "cooldowns": {
+              "hpPercentForDefensives": 0.4
+            },
+            "rotation": {
+              "type": "TypeAPL",
+              "simple": {
+                "cooldowns": {
+                  "hpPercentForDefensives": 0.4
+                }
+              },
+              "prepullActions": [
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 5229
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "e9586b62-36ab-4139-a483-ab51572a152e"
+                    },
+                    "const": {
+                      "val": "-10s"
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "e2c7257b-c16d-47cc-b7c4-7318d1ed3847"
+                      },
+                      "spellIsKnown": {
+                        "spellId": {
+                          "itemId": 9449
+                        }
+                      }
+                    },
+                    "itemSwap": {
+                      "swapSet": "Swap1"
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "7ed4dcde-324c-4041-ae35-dd44888c1225"
+                    },
+                    "const": {
+                      "val": "-33s"
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "88f7883d-a059-4617-84ea-4c3588fff8f9"
+                      },
+                      "not": {
+                        "val": {
+                          "uuid": {
+                            "value": "266af784-d48c-4d73-9c18-1a6a64a873ca"
+                          },
+                          "activeItemSwapSet": {
+                            "swapSet": "Swap1"
+                          }
+                        }
+                      }
+                    },
+                    "itemSwap": {
+                      "swapSet": "Main"
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "2defc9d4-6ecb-4635-b167-20e0535759e4"
+                    },
+                    "const": {
+                      "val": "-0.01s"
+                    }
+                  }
+                }
+              ],
+              "priorityList": [
+                {
+                  "notes": "Charge into melee when available",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "63c79bfd-c2b3-4773-bcdd-cfe9d3d7af64"
+                      },
+                      "cmp": {
+                        "op": "OpGt",
+                        "lhs": {
+                          "uuid": {
+                            "value": "ad407738-1eac-40b7-85a1-63cbef066673"
+                          },
+                          "unitDistance": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "ed4172d2-dbd6-40c6-ab04-97063e0895f1"
+                          },
+                          "const": {
+                            "val": "5"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 16979
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Run into melee when Charge cannot close the gap",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "c1f63f04-0957-44b0-857e-db349039cbad"
+                      },
+                      "cmp": {
+                        "op": "OpGt",
+                        "lhs": {
+                          "uuid": {
+                            "value": "dfb4a8ce-5318-4225-8d6b-522e06db4aaa"
+                          },
+                          "unitDistance": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "80161b4e-c9e7-43b2-b635-3a19dac2862a"
+                          },
+                          "const": {
+                            "val": "5"
+                          }
+                        }
+                      }
+                    },
+                    "move": {
+                      "rangeFromTarget": {
+                        "uuid": {
+                          "value": "148bd1b7-69b2-449b-a87c-88e504c09e30"
+                        },
+                        "const": {
+                          "val": "5"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Finish closing to melee before damage abilities",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "99614b26-f993-455c-b29a-83639298342b"
+                      },
+                      "cmp": {
+                        "op": "OpGt",
+                        "lhs": {
+                          "uuid": {
+                            "value": "2df3a339-6be2-44a7-bf90-4059952f696a"
+                          },
+                          "unitDistance": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "24a9d294-82f9-4389-b2d3-abdbf4284b39"
+                          },
+                          "const": {
+                            "val": "5"
+                          }
+                        }
+                      }
+                    },
+                    "waitUntil": {
+                      "condition": {
+                        "uuid": {
+                          "value": "614c6d72-dd22-4804-a29a-f1b74cd70e4d"
+                        },
+                        "not": {
+                          "val": {
+                            "uuid": {
+                              "value": "3bd4a477-08bf-4a06-b41e-a48e85d045c5"
+                            },
+                            "cmp": {
+                              "op": "OpGt",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "88aaa0b6-91d5-44ef-8e81-267064fd251f"
+                                },
+                                "unitDistance": {}
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "97f66ad9-42e9-48d3-a9f1-6381dd48d8c9"
+                                },
+                                "const": {
+                                  "val": "5"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Activate the equipped MCP once in melee",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "16b87ccc-9c88-4ff5-a654-1ac63ecc5775"
+                      },
+                      "cmp": {
+                        "op": "OpLe",
+                        "lhs": {
+                          "uuid": {
+                            "value": "bfcfc4c5-9207-4729-8119-b2301fcf29f3"
+                          },
+                          "unitDistance": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "780ef223-b1c0-46b3-97e2-f2701046586c"
+                          },
+                          "const": {
+                            "val": "5"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "itemId": 9449
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Use Barkskin when health falls to the chosen threshold",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "0e13f498-3e18-40d8-9507-640b436b31b7"
+                      },
+                      "cmp": {
+                        "op": "OpLe",
+                        "lhs": {
+                          "uuid": {
+                            "value": "e1f385fe-be11-4d9b-bc7c-f18e1eefd588"
+                          },
+                          "currentHealthPercent": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "43670bda-aa26-4b4a-a6c3-016fe1060536"
+                          },
+                          "variableRef": {
+                            "name": "Barkskin health threshold"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 22812
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Use Elune's Light when available",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "22b21993-0872-4c53-a006-6f11032820ac"
+                      },
+                      "spellIsKnown": {
+                        "spellId": {
+                          "spellId": 1259799
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 1259799
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Use Sapper without leaving Bear Form",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "f6e8e500-4c09-40b4-8023-6693fbbc468b"
+                      },
+                      "spellIsKnown": {
+                        "spellId": {
+                          "itemId": 10646
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "itemId": 10646
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Use the selected defensive potion on cooldown",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "a6ca6d4d-2930-4669-b3d7-8716bf7e7690"
+                      },
+                      "spellIsKnown": {
+                        "spellId": {
+                          "otherId": "OtherActionDefensivePotion"
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "otherId": "OtherActionDefensivePotion"
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Otherwise use the selected offensive potion when rage is low",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "b6120c72-a253-41f6-aa8d-0c19955e5ad7"
+                      },
+                      "and": {
+                        "vals": [
+                          {
+                            "uuid": {
+                              "value": "1e40f7d4-5119-442c-8cd7-da932470963d"
+                            },
+                            "spellIsKnown": {
+                              "spellId": {
+                                "otherId": "OtherActionOffensivePotion"
+                              }
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "7d5fe084-aa4d-48e5-ab22-d506e95e7567"
+                            },
+                            "not": {
+                              "val": {
+                                "uuid": {
+                                  "value": "a18c6ddf-854d-48ad-9943-60b2cc2143bd"
+                                },
+                                "spellIsKnown": {
+                                  "spellId": {
+                                    "otherId": "OtherActionDefensivePotion"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "ec18ec18-b151-4e80-8b16-83f12f4fa334"
+                            },
+                            "cmp": {
+                              "op": "OpLt",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "f3c043d1-07e6-4754-bb20-0b2ae3e1e77a"
+                                },
+                                "currentRage": {}
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "9c59186b-a6c2-4775-871a-7e586d6d5730"
+                                },
+                                "const": {
+                                  "val": "20"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "otherId": "OtherActionOffensivePotion"
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Use Major Healthstone at the low-health threshold",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "b21cc7a2-74d3-447c-9350-87924525a5a1"
+                      },
+                      "and": {
+                        "vals": [
+                          {
+                            "uuid": {
+                              "value": "ca21c530-dc44-4c3e-a6a4-d85751a3b389"
+                            },
+                            "selectedConjured": {
+                              "conjuredId": {
+                                "itemId": 9421
+                              }
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "24d24d51-1256-4975-a2bf-c3a5e5752fa6"
+                            },
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "e3a4bbad-5602-4ae3-a713-c0a925686c86"
+                                },
+                                "currentHealthPercent": {}
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "e9a9a637-842a-4c80-8bca-c604e96f0d6a"
+                                },
+                                "variableRef": {
+                                  "name": "Healthstone health threshold"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "itemId": 9421
+                      },
+                      "target": {
+                        "type": "Self"
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Optional on-use items: enable the rows for equipped items",
+                  "action": {
+                    "groupReference": {
+                      "groupName": "Optional on-use items"
+                    }
+                  }
+                },
+                {
+                  "notes": "Use Frenzied Regeneration at the low-health threshold",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "b62b5ee3-fee6-45af-8d16-3d370f4b6d91"
+                      },
+                      "cmp": {
+                        "op": "OpLt",
+                        "lhs": {
+                          "uuid": {
+                            "value": "38373f66-a661-4678-b7b9-8f99b3f0c218"
+                          },
+                          "currentHealthPercent": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "1feef136-67bd-41c8-956d-1525d71c2373"
+                          },
+                          "const": {
+                            "val": "25%"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 22842
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Use Enrage when rage is below Lacerate’s cost",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "abc070da-4b37-4c23-b9f8-e252cc8d4fe9"
+                      },
+                      "and": {
+                        "vals": [
+                          {
+                            "uuid": {
+                              "value": "62e934b7-bb80-4239-bf46-69adff42cc9c"
+                            },
+                            "spellIsKnown": {
+                              "spellId": {
+                                "spellId": 1235827
+                              }
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "c90c6fc5-6ba1-4b7b-af32-d96a84888441"
+                            },
+                            "gcdIsReady": {}
+                          },
+                          {
+                            "uuid": {
+                              "value": "f1f58620-6cb5-46a7-a803-d1e7bf06c519"
+                            },
+                            "cmp": {
+                              "op": "OpLt",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "0b3df00d-39f2-4d13-aa88-d12cbc25febf"
+                                },
+                                "currentRage": {}
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "2ee796ea-37af-4c1d-8ca1-6a2f8ae2c72d"
+                                },
+                                "spellCurrentCost": {
+                                  "spellId": {
+                                    "spellId": 1235827
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 5229
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "After the MCP opener, return to the main weapon just after a Bear swing",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "224f5147-4a67-4d6d-9e10-611c6f635180"
+                      },
+                      "variableRef": {
+                        "name": "Ready to return to the main weapon"
+                      }
+                    },
+                    "itemSwap": {
+                      "swapSet": "Main"
+                    }
+                  }
+                },
+                {
+                  "notes": "Apply Faerie Fire when missing; maintain it unless the raid supplies it",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "90a6d08b-716e-4cb8-9ee6-709d2b612ab9"
+                      },
+                      "and": {
+                        "vals": [
+                          {
+                            "uuid": {
+                              "value": "7352235f-79d5-4f61-b6d1-b962ba46bb7b"
+                            },
+                            "spellIsKnown": {
+                              "spellId": {
+                                "spellId": 9907
+                              }
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "fff71fac-298e-42b0-a12c-fd811f8900e5"
+                            },
+                            "auraShouldRefresh": {
+                              "sourceUnit": {
+                                "type": "CurrentTarget"
+                              },
+                              "auraId": {
+                                "spellId": 9907
+                              },
+                              "maxOverlap": {
+                                "uuid": {
+                                  "value": "a7baefe5-0289-4805-b4f0-7f5e9560c7cc"
+                                },
+                                "const": {
+                                  "val": "0s"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 9907
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Maintain the attack-power debuff when the raid does not cover it",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "a37fd521-e603-411f-9a8c-d8b8646ea3e7"
+                      },
+                      "not": {
+                        "val": {
+                          "uuid": {
+                            "value": "fe3ef736-28a8-47db-a1ac-d8d64b338eee"
+                          },
+                          "variableRef": {
+                            "name": "Attack-power reduction is covered"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 9898
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Use Primal Bite before spending rage on filler",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "da401d75-61de-4be4-a623-81166cd3d107"
+                      },
+                      "spellIsKnown": {
+                        "spellId": {
+                          "spellId": 1238070
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 1238070
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Build or refresh Lacerate when no higher-priority attack needs the global",
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 1235827
+                      }
+                    }
+                  }
+                },
+                {
+                  "notes": "Queue Maul with enough rage left for a nearby Primal Bite",
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "378ce0d4-a538-4ad0-95cb-b6c244f5dcf8"
+                      },
+                      "and": {
+                        "vals": [
+                          {
+                            "uuid": {
+                              "value": "780c885a-74f4-4011-9cf5-c2257dfc5784"
+                            },
+                            "cmp": {
+                              "op": "OpGe",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "ac04c9bb-7dea-4ed7-bf37-ff9785f1af11"
+                                },
+                                "currentRage": {}
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "1a3d274f-8895-4578-b71b-e8b8b9ba22f7"
+                                },
+                                "variableRef": {
+                                  "name": "Maul minimum rage"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "b6696fea-6d60-480f-9694-f7ca7caf2d38"
+                            },
+                            "variableRef": {
+                              "name": "Maul leaves rage for a nearby Primal Bite"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 9881
+                      }
+                    }
+                  }
+                }
+              ],
+              "groups": [
+                {
+                  "name": "Optional on-use items",
+                  "actions": [
+                    {
+                      "hide": true,
+                      "notes": "Enable Earthstrike when equipped",
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "0d24a7ff-974a-40ed-9939-34f0b2b4e524"
+                          },
+                          "spellIsKnown": {
+                            "spellId": {
+                              "itemId": 21180
+                            }
+                          }
+                        },
+                        "castSpell": {
+                          "spellId": {
+                            "itemId": 21180
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "hide": true,
+                      "notes": "Enable Slayer’s Crest when equipped",
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "78aff8e4-f5b2-43d8-95c6-b6696ab7277e"
+                          },
+                          "spellIsKnown": {
+                            "spellId": {
+                              "itemId": 23041
+                            }
+                          }
+                        },
+                        "castSpell": {
+                          "spellId": {
+                            "itemId": 23041
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "hide": true,
+                      "notes": "Enable Badge of the Swarmguard when equipped",
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "5490abbb-e698-4e78-9255-c924b50db9f7"
+                          },
+                          "spellIsKnown": {
+                            "spellId": {
+                              "itemId": 21670
+                            }
+                          }
+                        },
+                        "castSpell": {
+                          "spellId": {
+                            "itemId": 21670
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "hide": true,
+                      "notes": "Enable Jom Gabbar when equipped",
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "03d11963-b040-4fba-b186-92209309e0cb"
+                          },
+                          "spellIsKnown": {
+                            "spellId": {
+                              "spellId": 29602
+                            }
+                          }
+                        },
+                        "castSpell": {
+                          "spellId": {
+                            "spellId": 29602
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "hide": true,
+                      "notes": "Enable Kiss of the Spider when equipped",
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "e5697e67-1408-4965-b874-a20dea151f2a"
+                          },
+                          "spellIsKnown": {
+                            "spellId": {
+                              "itemId": 22954
+                            }
+                          }
+                        },
+                        "castSpell": {
+                          "spellId": {
+                            "itemId": 22954
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "hide": true,
+                      "notes": "Enable Molten Heart of the Mountain when equipped",
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "b93377ce-7c24-4d04-b2da-01e541da38da"
+                          },
+                          "spellIsKnown": {
+                            "spellId": {
+                              "itemId": 249470
+                            }
+                          }
+                        },
+                        "castSpell": {
+                          "spellId": {
+                            "itemId": 249470
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "hide": true,
+                      "notes": "Enable Flamebreak Talisman when equipped",
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "83e1c3f7-05e6-4454-bd21-98cc2d487b4e"
+                          },
+                          "spellIsKnown": {
+                            "spellId": {
+                              "itemId": 280071
+                            }
+                          }
+                        },
+                        "castSpell": {
+                          "spellId": {
+                            "itemId": 280071
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "hide": true,
+                      "notes": "Enable Adaptive Combat Assistant at 40% health or lower",
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "aab26135-12a8-4526-8be1-fd1f9d1a4086"
+                          },
+                          "and": {
+                            "vals": [
+                              {
+                                "uuid": {
+                                  "value": "9d99883c-454d-4d5a-a2d6-1b8e013cd5a9"
+                                },
+                                "spellIsKnown": {
+                                  "spellId": {
+                                    "itemId": 272437
+                                  }
+                                }
+                              },
+                              {
+                                "uuid": {
+                                  "value": "1a255c9a-c6a9-4f8d-9e7b-84a4f5ea0deb"
+                                },
+                                "cmp": {
+                                  "op": "OpLe",
+                                  "lhs": {
+                                    "uuid": {
+                                      "value": "8bcac4df-3964-4b9d-b0af-a1244a8390a6"
+                                    },
+                                    "currentHealthPercent": {}
+                                  },
+                                  "rhs": {
+                                    "uuid": {
+                                      "value": "a10a093a-7e0c-4dfe-86eb-ffb5b574c62d"
+                                    },
+                                    "const": {
+                                      "val": "40%"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "castSpell": {
+                          "spellId": {
+                            "itemId": 272437
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "hide": true,
+                      "notes": "Enable Smoking Heart of the Mountain at 40% health or lower",
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "e49e45df-2e38-4298-97e7-beeaed689d77"
+                          },
+                          "and": {
+                            "vals": [
+                              {
+                                "uuid": {
+                                  "value": "34af9d0a-3e8d-4d96-b6c4-1c6f033b60f5"
+                                },
+                                "spellIsKnown": {
+                                  "spellId": {
+                                    "itemId": 11811
+                                  }
+                                }
+                              },
+                              {
+                                "uuid": {
+                                  "value": "5df97f9b-58a6-4f2a-b5fe-d88d831cc666"
+                                },
+                                "cmp": {
+                                  "op": "OpLe",
+                                  "lhs": {
+                                    "uuid": {
+                                      "value": "ffdcc289-0587-4b89-add3-6f496ed70ea6"
+                                    },
+                                    "currentHealthPercent": {}
+                                  },
+                                  "rhs": {
+                                    "uuid": {
+                                      "value": "59c66580-1f5a-4fce-854e-3271466dbd26"
+                                    },
+                                    "const": {
+                                      "val": "40%"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "castSpell": {
+                          "spellId": {
+                            "itemId": 11811
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "hide": true,
+                      "notes": "Enable Arena Grand Master at 40% health or lower",
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "aedfac22-74c1-4900-b1ef-99e530ad0a42"
+                          },
+                          "and": {
+                            "vals": [
+                              {
+                                "uuid": {
+                                  "value": "fcd72fa3-272c-4687-b659-a81c2f2bfc0d"
+                                },
+                                "spellIsKnown": {
+                                  "spellId": {
+                                    "itemId": 19024
+                                  }
+                                }
+                              },
+                              {
+                                "uuid": {
+                                  "value": "e1da6451-f246-4ea3-9c4f-8348ccfe3ce6"
+                                },
+                                "cmp": {
+                                  "op": "OpLe",
+                                  "lhs": {
+                                    "uuid": {
+                                      "value": "26a4f92b-0b0c-4a41-84f8-c39375a0db50"
+                                    },
+                                    "currentHealthPercent": {}
+                                  },
+                                  "rhs": {
+                                    "uuid": {
+                                      "value": "fa88ec83-d446-4c9e-a49a-6639626a2c6b"
+                                    },
+                                    "const": {
+                                      "val": "40%"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "castSpell": {
+                          "spellId": {
+                            "itemId": 19024
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "valueVariables": [
+                {
+                  "name": "Healthstone health threshold",
+                  "value": {
+                    "uuid": {
+                      "value": "f85d35fa-757e-4afe-9c51-aac22f312a9c"
+                    },
+                    "const": {
+                      "val": "30%"
+                    }
+                  }
+                },
+                {
+                  "name": "Barkskin health threshold",
+                  "value": {
+                    "uuid": {
+                      "value": "5590ec2c-23cc-4412-afa4-c1db1ee221f8"
+                    },
+                    "const": {
+                      "val": "60%"
+                    }
+                  }
+                },
+                {
+                  "name": "Maul minimum rage",
+                  "value": {
+                    "uuid": {
+                      "value": "52c994ae-384f-4f00-9880-0f27c9f59bce"
+                    },
+                    "const": {
+                      "val": "20"
+                    }
+                  }
+                },
+                {
+                  "name": "Attack-power reduction is covered",
+                  "value": {
+                    "uuid": {
+                      "value": "2ccf9344-183e-41b0-87f7-b1813658a0b2"
+                    },
+                    "or": {
+                      "vals": [
+                        {
+                          "uuid": {
+                            "value": "9529a421-cb40-4eba-b36c-d260711e55a2"
+                          },
+                          "not": {
+                            "val": {
+                              "uuid": {
+                                "value": "00424046-1b07-456b-89f2-c96b548759c3"
+                              },
+                              "auraShouldRefresh": {
+                                "auraId": {
+                                  "spellId": 9898
+                                },
+                                "maxOverlap": {
+                                  "uuid": {
+                                    "value": "f7752a57-8ecb-4857-a1e1-292f19118996"
+                                  },
+                                  "const": {
+                                    "val": "0s"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "uuid": {
+                            "value": "be47078f-754f-44cd-9127-a1a35b6bd82c"
+                          },
+                          "and": {
+                            "vals": [
+                              {
+                                "uuid": {
+                                  "value": "d2381fb0-bdfa-4eeb-a451-8fc242eb0312"
+                                },
+                                "auraIsKnown": {
+                                  "sourceUnit": {
+                                    "type": "CurrentTarget"
+                                  },
+                                  "auraId": {
+                                    "spellId": 440667,
+                                    "tag": -1
+                                  }
+                                }
+                              },
+                              {
+                                "uuid": {
+                                  "value": "33b4f6c2-3d89-4e36-b8e0-298245b50555"
+                                },
+                                "auraIsActive": {
+                                  "sourceUnit": {
+                                    "type": "CurrentTarget"
+                                  },
+                                  "auraId": {
+                                    "spellId": 440667,
+                                    "tag": -1
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Ready to return to the main weapon",
+                  "value": {
+                    "uuid": {
+                      "value": "075300fc-2c96-4649-8b24-9ce48a010084"
+                    },
+                    "and": {
+                      "vals": [
+                        {
+                          "uuid": {
+                            "value": "8e636c06-e393-4fb8-b53c-ff44c7547a69"
+                          },
+                          "activeItemSwapSet": {
+                            "swapSet": "Swap1"
+                          }
+                        },
+                        {
+                          "uuid": {
+                            "value": "9748bd0b-a835-4ecf-92da-f48b24fffae0"
+                          },
+                          "cmp": {
+                            "op": "OpGe",
+                            "lhs": {
+                              "uuid": {
+                                "value": "c775e20e-f83e-4da4-9ca0-de3ef82948f4"
+                              },
+                              "currentTime": {}
+                            },
+                            "rhs": {
+                              "uuid": {
+                                "value": "6ab4a354-c7a1-4f28-b03b-b156802e60dd"
+                              },
+                              "const": {
+                                "val": "30s"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "uuid": {
+                            "value": "05cb0a2f-cdb5-4718-b072-7ef715374898"
+                          },
+                          "cmp": {
+                            "op": "OpLe",
+                            "lhs": {
+                              "uuid": {
+                                "value": "c616b391-06ee-4966-b93b-edf6cfb3820d"
+                              },
+                              "autoTimeSinceLast": {
+                                "autoType": "MainHandAuto"
+                              }
+                            },
+                            "rhs": {
+                              "uuid": {
+                                "value": "71a7dbb0-2d4b-438c-afc8-790d77d9b3b8"
+                              },
+                              "const": {
+                                "val": "0.1s"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "uuid": {
+                            "value": "01f951c3-33c3-4224-a8cc-505b2ff8cba7"
+                          },
+                          "not": {
+                            "val": {
+                              "uuid": {
+                                "value": "de9e7b13-68e7-4c54-83d2-b79e1c5e37ca"
+                              },
+                              "auraIsActive": {
+                                "auraId": {
+                                  "spellId": 13494
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Maul leaves rage for a nearby Primal Bite",
+                  "value": {
+                    "uuid": {
+                      "value": "5094ac94-be4a-4069-8f02-1f09c556ec1a"
+                    },
+                    "or": {
+                      "vals": [
+                        {
+                          "uuid": {
+                            "value": "2931ad40-ccf0-43f4-bcf6-eb01729bb8a6"
+                          },
+                          "not": {
+                            "val": {
+                              "uuid": {
+                                "value": "71be546f-ad0a-4e0c-b13e-b7c4b46dae83"
+                              },
+                              "spellIsKnown": {
+                                "spellId": {
+                                  "spellId": 1238070
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "uuid": {
+                            "value": "38ad8667-c264-4306-908d-b6be9d7921f4"
+                          },
+                          "cmp": {
+                            "op": "OpGt",
+                            "lhs": {
+                              "uuid": {
+                                "value": "a00a4b48-1985-4d4b-b371-84afb584c548"
+                              },
+                              "spellTimeToReady": {
+                                "spellId": {
+                                  "spellId": 1238070
+                                }
+                              }
+                            },
+                            "rhs": {
+                              "uuid": {
+                                "value": "608471f6-d714-491c-b6c7-cb8e925e43d8"
+                              },
+                              "const": {
+                                "val": "1.5s"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "uuid": {
+                            "value": "c0023364-3a28-4582-ae14-76c72e54855c"
+                          },
+                          "cmp": {
+                            "op": "OpGe",
+                            "lhs": {
+                              "uuid": {
+                                "value": "acaba767-2202-4ef9-926b-bd59e4961854"
+                              },
+                              "math": {
+                                "op": "OpSub",
+                                "lhs": {
+                                  "uuid": {
+                                    "value": "d080ff6a-9fd0-46b6-8a26-1df88bae88f3"
+                                  },
+                                  "currentRage": {}
+                                },
+                                "rhs": {
+                                  "uuid": {
+                                    "value": "ae41f8a9-1e55-4f85-8f66-3ccc4079ddc9"
+                                  },
+                                  "spellCurrentCost": {
+                                    "spellId": {
+                                      "spellId": 9881,
+                                      "tag": 1
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "rhs": {
+                              "uuid": {
+                                "value": "48cd7413-4ed2-4c8a-b452-ce857d544d9e"
+                              },
+                              "spellCurrentCost": {
+                                "spellId": {
+                                  "spellId": 1238070
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "reactionTimeMs": 250,
+            "inFrontOfTarget": true,
+            "distanceFromTarget": 25,
+            "healingModel": {
+              "hps": 2200,
+              "cadenceSeconds": 0.4,
+              "cadenceVariation": 1.2,
+              "absorbFrac": 0.02,
+              "burstWindow": 6,
+              "inspirationUptime": 0.25
+            }
+          }
+        ],
+        "buffs": {
+          "devotionAura": true,
+          "manaSpringTotem": "TristateEffectRegular",
+          "retributionAura": true
+        }
+      }
+    ],
+    "numActiveParties": 1,
+    "buffs": {
+      "arcaneIntellect": true,
+      "prayerOfSpirit": true,
+      "markOfTheWild": true,
+      "powerWordFortitude": true,
+      "shadowProtection": true,
+      "strengthOfEarthTotem": 1,
+      "graceOfAirTotem": 1,
+      "windfuryTotem": true,
+      "battleShout": 1
+    },
+    "debuffs": {
+      "judgementOfLight": true,
+      "judgementOfWisdom": true,
+      "exposeArmor": true,
+      "sunderArmor": true,
+      "vindication": true
+    },
+    "tanks": [
+      {
+        "type": "Player"
+      }
+    ]
+  },
+  "encounter": {
+    "apiVersion": 2,
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "id": 31146,
+        "name": "Raid Target",
+        "level": 63,
+        "mobType": "MobTypeMechanical",
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          320,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0,
+          3731,
+          0,
+          1428900,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minBaseDamage": 6000,
+        "damageSpread": 0.5,
+        "swingSpeed": 2,
+        "parryHaste": true,
+        "canCrush": true
+      }
+    ],
+    "areaTypes": [
+      "AreaTypeForestGrassland",
+      "AreaTypeMountainous"
+    ],
+    "zoneId": 616
+  },
+  "simOptions": {
+    "iterations": 12500
+  },
+  "type": "SimTypeIndividual"
+}

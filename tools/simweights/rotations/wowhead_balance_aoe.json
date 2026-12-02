@@ -1,0 +1,726 @@
+{
+  "name": "Balance · АоЕ",
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/forever/guide/classes/druid/balance/rotation-cooldowns-pve-dps",
+  "tree": 0,
+  "targets": 5,
+  "talents": "5232220115501351--5053",
+  "notes": "По гайду: на каждую цель по очереди Рой насекомых, затем Лунный огонь (если цель проживёт всю их длительность), с 5 целей между обновлениями ДоТов — Гроза, на 4 и меньше — цикл Гнев/Звёздный огонь по основной цели; Озарение на 10% маны. Совет «следить за маной и первым снимать Лунный огонь с побочных целей» заложен порогом: на побочные цели Лунный огонь идёт только при мане выше 50% (порог наш, в гайде числа нет). В трёхминутном бою на 5 целей поддержка ДоТов на всех съедает ману и время Грозы, поэтому ротация сайта (ДоТы только на основной цели и сплошная Гроза) заметно сильнее.",
+  "rotation": {
+    "type": "TypeAPL",
+    "prepullActions": [],
+    "priorityList": [
+      {
+        "action": {
+          "autocastOtherCooldowns": {}
+        }
+      },
+      {
+        "notes": "Innervate at 10% mana",
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLt",
+              "lhs": {
+                "currentManaPercent": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "10%"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 29166
+            }
+          }
+        }
+      },
+      {
+        "notes": "Insect Swarm, then Moonfire, one target at a time",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 24977
+                        },
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 0
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "dotBaseDuration": {
+                        "spellId": {
+                          "spellId": 24977
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 24977
+            },
+            "target": {
+              "type": "Target",
+              "index": 0
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 9835
+                        },
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 0
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "dotBaseDuration": {
+                        "spellId": {
+                          "spellId": 9835
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 9835
+            },
+            "target": {
+              "type": "Target",
+              "index": 0
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 24977
+                        },
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 1
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "dotBaseDuration": {
+                        "spellId": {
+                          "spellId": 24977
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 24977
+            },
+            "target": {
+              "type": "Target",
+              "index": 1
+            }
+          }
+        }
+      },
+      {
+        "notes": "Short on mana: Moonfire leaves the side targets first",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 9835
+                        },
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 1
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "dotBaseDuration": {
+                        "spellId": {
+                          "spellId": 9835
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGt",
+                    "lhs": {
+                      "currentManaPercent": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "50%"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 9835
+            },
+            "target": {
+              "type": "Target",
+              "index": 1
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 24977
+                        },
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 2
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 2
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "dotBaseDuration": {
+                        "spellId": {
+                          "spellId": 24977
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 24977
+            },
+            "target": {
+              "type": "Target",
+              "index": 2
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 9835
+                        },
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 2
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 2
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "dotBaseDuration": {
+                        "spellId": {
+                          "spellId": 9835
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGt",
+                    "lhs": {
+                      "currentManaPercent": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "50%"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 9835
+            },
+            "target": {
+              "type": "Target",
+              "index": 2
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 24977
+                        },
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 3
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 3
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "dotBaseDuration": {
+                        "spellId": {
+                          "spellId": 24977
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 24977
+            },
+            "target": {
+              "type": "Target",
+              "index": 3
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 9835
+                        },
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 3
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 3
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "dotBaseDuration": {
+                        "spellId": {
+                          "spellId": 9835
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGt",
+                    "lhs": {
+                      "currentManaPercent": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "50%"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 9835
+            },
+            "target": {
+              "type": "Target",
+              "index": 3
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 24977
+                        },
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 4
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 4
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "dotBaseDuration": {
+                        "spellId": {
+                          "spellId": 24977
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 24977
+            },
+            "target": {
+              "type": "Target",
+              "index": 4
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "not": {
+                    "val": {
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 9835
+                        },
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 4
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGe",
+                    "lhs": {
+                      "timeUntilTargetDies": {
+                        "targetUnit": {
+                          "type": "Target",
+                          "index": 4
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "dotBaseDuration": {
+                        "spellId": {
+                          "spellId": 9835
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGt",
+                    "lhs": {
+                      "currentManaPercent": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "50%"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 9835
+            },
+            "target": {
+              "type": "Target",
+              "index": 4
+            }
+          }
+        }
+      },
+      {
+        "notes": "Five or more enemies: Hurricane once the DoTs are out",
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpGe",
+              "lhs": {
+                "numberTargets": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "5"
+                }
+              }
+            }
+          },
+          "channelSpell": {
+            "spellId": {
+              "spellId": 17402
+            }
+          }
+        }
+      },
+      {
+        "notes": "Up to four: the main target cycle",
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "auraIsActive": {
+                    "auraId": {
+                      "spellId": 408255
+                    }
+                  }
+                },
+                {
+                  "or": {
+                    "vals": [
+                      {
+                        "cmp": {
+                          "op": "OpGt",
+                          "lhs": {
+                            "auraNumStacks": {
+                              "auraId": {
+                                "spellId": 408255
+                              }
+                            }
+                          },
+                          "rhs": {
+                            "const": {
+                              "val": "1"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "not": {
+                          "val": {
+                            "spellIsCasting": {
+                              "spellId": {
+                                "spellId": 9876
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 9876
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 9912
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "Arms · АоЕ",
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/forever/guide/classes/warrior/arms/rotation-cooldowns-pve-dps",
+  "tree": 0,
+  "targets": 4,
+  "talents": "30303213132215201-55050000002-2",
+  "notes": "Вкладка AoE: Rend на основной цели, Sweeping Strikes по откату, Mortal Strike, Overpower, Cleave от 45 ярости, пока до Sweeping Strikes больше 5 с, Whirlwind со сменой на Berserker Stance и обратно, затем Spearing Strike и Slam. Recklessness — в окне Sweeping Strikes, по разделу кулдаунов; Execute в АоЕ-списке гайда нет, поэтому нет и здесь, а Thunder Clap и Demoralizing Shout опущены, как в одиночной ротации.",
+  "rotation": {
+    "type": "TypeAPL",
+    "prepullActions": [
+      {"action":{"castSpell":{"spellId":{"spellId":18499}}},"doAtValue":{"const":{"val":"-4.5s"}}},
+      {"action":{"castSpell":{"spellId":{"spellId":2457}}},"doAtValue":{"const":{"val":"-4s"}}},
+      {"action":{"castSpell":{"spellId":{"spellId":2687}}},"doAtValue":{"const":{"val":"-3s"}}},
+      {"action":{"castSpell":{"spellId":{"spellId":11551}}},"doAtValue":{"const":{"val":"-3s"}}},
+      {"action":{"groupReference":{"groupName":"Pre-pull: Move"}},"doAtValue":{"const":{"val":"-0.9s"}}}
+    ],
+    "priorityList": [
+      {"action":{"groupReference":{"groupName":"Engineering"}}},
+      {"action":{"groupReference":{"groupName":"CD: Trinkets"}}},
+      {"action":{"condition":{"and":{"vals":[{"not":{"val":{"variableRef":{"name":"Offensive Potion: Rage"}}}},{"multipleCdUsages":{"targetSpellId":{"otherId":"OtherActionOffensivePotion"},"offset":{"const":{"val":"0ms"}},"alignCdEnd":true}}]}},"castSpell":{"spellId":{"otherId":"OtherActionOffensivePotion"}}}},
+      {"action":{"condition":{"or":{"vals":[{"not":{"val":{"variableRef":{"name":"Resource Potion: Rage"}}}},{"cmp":{"op":"OpLe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"15"}}}}]}},"castSpell":{"spellId":{"otherId":"OtherActionResourcePotion"}}}},
+      {"action":{"condition":{"and":{"vals":[{"variableRef":{"name":"Offensive Potion: Rage"}},{"cmp":{"op":"OpLe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"15"}}}}]}},"castSpell":{"spellId":{"otherId":"OtherActionOffensivePotion"}}}},
+      {"action":{"groupReference":{"groupName":"CD: Racials"}}},
+      {"action":{"condition":{"and":{"vals":[{"auraIsActive":{"auraId":{"spellId":12723}}},{"not":{"val":{"auraIsActive":{"auraId":{"spellId":2458}}}}},{"cmp":{"op":"OpLe","lhs":{"spellTimeToReady":{"spellId":{"spellId":2458}}},"rhs":{"const":{"val":"0s"}}}},{"cmp":{"op":"OpLe","lhs":{"spellTimeToReady":{"spellId":{"spellId":1719}}},"rhs":{"const":{"val":"0s"}}}}]}},"strictSequence":{"actions":[{"castSpell":{"spellId":{"spellId":2458}}},{"castSpell":{"spellId":{"spellId":1719}}}]}}},
+      {"action":{"condition":{"and":{"vals":[{"auraIsActive":{"auraId":{"spellId":12723}}},{"auraIsActive":{"auraId":{"spellId":2458}}}]}},"castSpell":{"spellId":{"spellId":1719}}}},
+      {"action":{"condition":{"and":{"vals":[{"auraIsActive":{"auraId":{"spellId":2457}}},{"cmp":{"op":"OpLe","lhs":{"dotRemainingTime":{"spellId":{"spellId":11574}}},"rhs":{"spellGcdHastedDuration":{"spellId":{"spellId":11574}}}}}]}},"castSpell":{"spellId":{"spellId":11574}}}},
+      {"action":{"castSpell":{"spellId":{"spellId":12723}}}},
+      {"action":{"castSpell":{"spellId":{"spellId":21553}}}},
+      {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2457}}},"castSpell":{"spellId":{"spellId":11585}}}},
+      {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"45"}}}},{"cmp":{"op":"OpGt","lhs":{"spellTimeToReady":{"spellId":{"spellId":12723}}},"rhs":{"const":{"val":"5s"}}}}]}},"castSpell":{"spellId":{"spellId":20569,"tag":1}}}},
+      {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLe","lhs":{"spellTimeToReady":{"spellId":{"spellId":1680,"tag":14}}},"rhs":{"const":{"val":"0s"}}}},{"cmp":{"op":"OpLe","lhs":{"spellTimeToReady":{"spellId":{"spellId":2458}}},"rhs":{"const":{"val":"0s"}}}},{"not":{"val":{"auraIsActive":{"auraId":{"spellId":2458}}}}},{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"25"}}}}]}},"strictSequence":{"actions":[{"castSpell":{"spellId":{"spellId":2458}}},{"castSpell":{"spellId":{"spellId":1680,"tag":14}}}]}}},
+      {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2458}}},"castSpell":{"spellId":{"spellId":1680,"tag":14}}}},
+      {"action":{"condition":{"and":{"vals":[{"auraIsActive":{"auraId":{"spellId":2457}}},{"or":{"vals":[{"targetIsMobType":{"mobType":"MobTypeGiant"}},{"targetIsMobType":{"mobType":"MobTypeDragonkin"}}]}}]}},"castSpell":{"spellId":{"spellId":1310222}}}},
+      {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"spellCastTime":{"spellId":{"spellId":11605}}},"rhs":{"spellGcdHastedDuration":{"spellId":{"spellId":21553}}}}},"castSpell":{"spellId":{"spellId":11605}}}},
+      {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGe","lhs":{"spellCastTime":{"spellId":{"spellId":11605}}},"rhs":{"spellGcdHastedDuration":{"spellId":{"spellId":21553}}}}},{"cmp":{"op":"OpLe","lhs":{"autoTimeSinceLast":{"autoType":"MainHandAuto"}},"rhs":{"math":{"op":"OpAdd","lhs":{"inputDelay":{}},"rhs":{"const":{"val":"300ms"}}}}}}]}},"castSpell":{"spellId":{"spellId":11605}}}},
+      {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2457}}},"castSpell":{"spellId":{"spellId":1310222}}}},
+      {"action":{"groupReference":{"groupName":"Sunder Armor"}}},
+      {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentRage":{}},"rhs":{"const":{"val":"90"}}}},"castSpell":{"spellId":{"spellId":2687}}}},
+      {"action":{"condition":{"and":{"vals":[{"variableRef":{"name":"Delay Check"}},{"variableRef":{"name":"Battle Shout: No Raid Buff"}},{"cmp":{"op":"OpLe","lhs":{"auraRemainingTime":{"auraId":{"spellId":11551}}},"rhs":{"const":{"val":"10s"}}}}]}},"castSpell":{"spellId":{"spellId":11551}}}},
+      {"action":{"condition":{"and":{"vals":[{"not":{"val":{"auraIsActive":{"auraId":{"spellId":2457}}}}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":1680,"tag":14}}}}}]}},"castSpell":{"spellId":{"spellId":2457}}}}
+    ],
+    "groups": [
+      {"name":"Pre-pull: Move","actions":[{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2457}}},"castSpell":{"spellId":{"spellId":11578,"rank":3}}}},{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2458}}},"castSpell":{"spellId":{"spellId":20617,"rank":3}}}}]},
+      {"name":"Engineering","actions":[{"action":{"castSpell":{"spellId":{"itemId":10646}}}},{"action":{"castSpell":{"spellId":{"itemId":11566}}}},{"action":{"castSpell":{"spellId":{"itemId":260814}}}},{"action":{"castSpell":{"spellId":{"itemId":18588}}}}]},
+      {"name":"CD: Trinkets","actions":[{"action":{"castAllStatBuffCooldowns":{"statType1":0,"statType2":14,"statType3":19}}},{"action":{"castAllStatBuffCooldowns":{"statType1":18,"statType2":20,"statType3":-1}}},{"action":{"castSpell":{"spellId":{"itemId":21670}}}},{"action":{"castSpell":{"spellId":{"itemId":23041}}}},{"action":{"castSpell":{"spellId":{"itemId":22954}}}},{"action":{"castSpell":{"spellId":{"spellId":29602}}}},{"action":{"castSpell":{"spellId":{"itemId":21891}}}},{"action":{"castSpell":{"spellId":{"itemId":274759}}}},{"action":{"condition":{"and":{"vals":[{"not":{"val":{"variableRef":{"name":"Recklessness: Used"}}}},{"or":{"vals":[{"cmp":{"op":"OpLe","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"20s"}}}},{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"310s"}}}}]}}]}},"castSpell":{"spellId":{"itemId":13965}}}},{"action":{"condition":{"and":{"vals":[{"variableRef":{"name":"Recklessness: Used"}},{"auraIsInactive":{"auraId":{"spellId":1719}}},{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"15s"}}}},{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"320s"}}}},{"cmp":{"op":"OpLe","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"35s"}}}}]}}]}},"castSpell":{"spellId":{"itemId":13965}}}}]},
+      {"name":"CD: Racials","actions":[{"action":{"condition":{"multipleCdUsages":{"targetSpellId":{"spellId":20572},"offset":{"const":{"val":"0ms"}},"alignCdEnd":true}},"castSpell":{"spellId":{"spellId":20572}}}},{"action":{"condition":{"multipleCdUsages":{"targetSpellId":{"spellId":20554},"offset":{"const":{"val":"0ms"}},"alignCdEnd":true}},"castSpell":{"spellId":{"spellId":20554}}}},{"action":{"condition":{"multipleCdUsages":{"targetSpellId":{"spellId":1259813},"offset":{"const":{"val":"0ms"}},"alignCdEnd":true}},"castSpell":{"spellId":{"spellId":1259813}}}},{"action":{"condition":{"and":{"vals":[{"not":{"val":{"variableRef":{"name":"Recklessness: Used"}}}},{"multipleCdUsages":{"targetSpellId":{"spellId":1259799},"offset":{"const":{"val":"0ms"}},"alignCdEnd":true}}]}},"castSpell":{"spellId":{"spellId":1259799}}}},{"action":{"condition":{"and":{"vals":[{"variableRef":{"name":"Recklessness: Used"}},{"auraIsInactive":{"auraId":{"spellId":1719}}},{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"15s"}}}},{"or":{"vals":[{"cmp":{"op":"OpGt","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"195s"}}}},{"cmp":{"op":"OpLe","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"30s"}}}}]}}]}},"castSpell":{"spellId":{"spellId":1259799}}}}]},
+      {"name":"Sunder Armor","actions":[{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"auraNumStacks":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":11597},"includeReactionTime":true}},"rhs":{"const":{"val":"5"}}}},"castSpell":{"spellId":{"spellId":11597}}}}]}
+    ],
+    "valueVariables": [
+      {"name":"Battle Shout: No Raid Buff","value":{"not":{"val":{"or":{"vals":[{"auraIsKnown":{"auraId":{"spellId":11551,"tag":-1}}},{"auraIsKnown":{"auraId":{"spellId":25289,"tag":-1}}}]}}}}},
+      {"name":"Delay Check","value":{"and":{"vals":[{"cmp":{"op":"OpGe","lhs":{"spellTimeToReady":{"spellId":{"spellId":21553}}},"rhs":{"spellGcdHastedDuration":{"spellId":{"spellId":21553}}}}},{"or":{"vals":[{"cmp":{"op":"OpLt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"2"}}}},{"cmp":{"op":"OpGe","lhs":{"spellTimeToReady":{"spellId":{"spellId":1680,"tag":14}}},"rhs":{"spellGcdHastedDuration":{"spellId":{"spellId":1680,"tag":14}}}}}]}}]}}},
+      {"name":"Recklessness: Used","value":{"const":{"val":"true"}}},
+      {"name":"Resource Potion: Rage","value":{"or":{"vals":[{"selectedPotion":{"potionId":{"itemId":5631},"slot":"OtherActionResourcePotion"}},{"selectedPotion":{"potionId":{"itemId":5633},"slot":"OtherActionResourcePotion"}},{"selectedPotion":{"potionId":{"itemId":13442},"slot":"OtherActionResourcePotion"}}]}}},
+      {"name":"Offensive Potion: Rage","value":{"or":{"vals":[{"selectedPotion":{"potionId":{"itemId":5631},"slot":"OtherActionOffensivePotion"}},{"selectedPotion":{"potionId":{"itemId":5633},"slot":"OtherActionOffensivePotion"}},{"selectedPotion":{"potionId":{"itemId":13442},"slot":"OtherActionOffensivePotion"}}]}}}
+    ]
+  }
+}

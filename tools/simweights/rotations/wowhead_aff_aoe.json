@@ -1,0 +1,422 @@
+{
+  "name": "Affliction · АоЕ",
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/forever/guide/classes/warlock/affliction/rotation-cooldowns-pve-dps",
+  "tree": 0,
+  "targets": 4,
+  "talents": "25500020135201351-0050203001-05",
+  "notes": "Вкладка AoE, 3+ цели, живущие дольше ~20 с: пак в симе стоит на дистанции, это «ещё бегут» — на каждого моба Corruption, Bane of Agony (первая с Amplify Curse) и Siphon Life, затем подход вплотную и Hellfire без повторных DoT, Shadow Trance уходит в мгновенный Shadow Bolt; кулдауны и зелье — с Hellfire. Если обвесить всех не успели за 30 с (большой пак), подход всё равно; проклятие, Rain of Fire и взрывчатка не используются.",
+  "rotation": {
+    "type": "TypeAPL",
+    "priorityList": [
+      {
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "variableRef": {
+                  "name": "Running In"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "otherId": "OtherActionOffensivePotion"
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "variableRef": {
+                  "name": "Running In"
+                }
+              }
+            }
+          },
+          "autocastOtherCooldowns": {}
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "variableRef": {
+              "name": "Running In"
+            }
+          },
+          "groupReference": {
+            "groupName": "Running In"
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "auraIsActive": {
+              "auraId": {
+                "spellId": 17941
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 11661,
+              "rank": 9
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "variableRef": {
+                    "name": "Running In"
+                  }
+                },
+                {
+                  "or": {
+                    "vals": [
+                      {
+                        "variableRef": {
+                          "name": "DoTs Done"
+                        }
+                      },
+                      {
+                        "cmp": {
+                          "op": "OpGe",
+                          "lhs": {
+                            "currentTime": {}
+                          },
+                          "rhs": {
+                            "const": {
+                              "val": "30s"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "move": {
+            "rangeFromTarget": {
+              "const": {
+                "val": "5"
+              }
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "cmp": {
+                    "op": "OpLt",
+                    "lhs": {
+                      "currentManaPercent": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "40%"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpGt",
+                    "lhs": {
+                      "remainingTime": {}
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "60s"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 11689,
+              "rank": 6
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "channelSpell": {
+            "spellId": {
+              "spellId": 11684,
+              "rank": 3
+            },
+            "interruptIf": {
+              "auraIsActive": {
+                "auraId": {
+                  "spellId": 17941
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 11689,
+              "rank": 6
+            }
+          }
+        }
+      }
+    ],
+    "groups": [
+      {
+        "name": "Running In",
+        "actions": [
+          {
+            "action": {
+              "condition": {
+                "not": {
+                  "val": {
+                    "dotIsActive": {
+                      "targetUnit": {
+                        "type": "CurrentTarget"
+                      },
+                      "spellId": {
+                        "spellId": 11713,
+                        "rank": 6
+                      }
+                    }
+                  }
+                }
+              },
+              "castSpell": {
+                "spellId": {
+                  "spellId": 18288
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "not": {
+                  "val": {
+                    "dotIsActive": {
+                      "targetUnit": {
+                        "type": "CurrentTarget"
+                      },
+                      "spellId": {
+                        "spellId": 11672,
+                        "rank": 6
+                      }
+                    }
+                  }
+                }
+              },
+              "castSpell": {
+                "spellId": {
+                  "spellId": 11672,
+                  "rank": 6
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "not": {
+                  "val": {
+                    "dotIsActive": {
+                      "targetUnit": {
+                        "type": "CurrentTarget"
+                      },
+                      "spellId": {
+                        "spellId": 11713,
+                        "rank": 6
+                      }
+                    }
+                  }
+                }
+              },
+              "castSpell": {
+                "spellId": {
+                  "spellId": 11713,
+                  "rank": 6
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "not": {
+                  "val": {
+                    "dotIsActive": {
+                      "targetUnit": {
+                        "type": "CurrentTarget"
+                      },
+                      "spellId": {
+                        "spellId": 18881,
+                        "rank": 4
+                      }
+                    }
+                  }
+                }
+              },
+              "castSpell": {
+                "spellId": {
+                  "spellId": 18881,
+                  "rank": 4
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "and": {
+                  "vals": [
+                    {
+                      "variableRef": {
+                        "name": "Target Done"
+                      }
+                    },
+                    {
+                      "not": {
+                        "val": {
+                          "variableRef": {
+                            "name": "DoTs Done"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "changeTarget": {
+                "newTarget": {
+                  "type": "NextTarget"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "valueVariables": [
+      {
+        "name": "Running In",
+        "value": {
+          "cmp": {
+            "op": "OpGt",
+            "lhs": {
+              "unitDistance": {
+                "sourceUnit": {
+                  "type": "CurrentTarget"
+                }
+              }
+            },
+            "rhs": {
+              "const": {
+                "val": "5"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "Target Done",
+        "value": {
+          "and": {
+            "vals": [
+              {
+                "dotIsActive": {
+                  "targetUnit": {
+                    "type": "CurrentTarget"
+                  },
+                  "spellId": {
+                    "spellId": 11672,
+                    "rank": 6
+                  }
+                }
+              },
+              {
+                "dotIsActive": {
+                  "targetUnit": {
+                    "type": "CurrentTarget"
+                  },
+                  "spellId": {
+                    "spellId": 11713,
+                    "rank": 6
+                  }
+                }
+              },
+              {
+                "dotIsActive": {
+                  "targetUnit": {
+                    "type": "CurrentTarget"
+                  },
+                  "spellId": {
+                    "spellId": 18881,
+                    "rank": 4
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "DoTs Done",
+        "value": {
+          "and": {
+            "vals": [
+              {
+                "dotIsActiveOnAllTargets": {
+                  "spellId": {
+                    "spellId": 11672,
+                    "rank": 6
+                  }
+                }
+              },
+              {
+                "dotIsActiveOnAllTargets": {
+                  "spellId": {
+                    "spellId": 11713,
+                    "rank": 6
+                  }
+                }
+              },
+              {
+                "dotIsActiveOnAllTargets": {
+                  "spellId": {
+                    "spellId": 18881,
+                    "rank": 4
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

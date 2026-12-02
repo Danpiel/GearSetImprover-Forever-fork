@@ -1,0 +1,1086 @@
+{
+  "raid": {
+    "parties": [
+      {
+        "players": [
+          {
+            "apiVersion": 2,
+            "name": "Player",
+            "race": "RaceWindshaperSkyborne",
+            "class": "ClassShaman",
+            "equipment": {
+              "items": [
+                {
+                  "id": 227002,
+                  "enchant": 2544
+                },
+                {
+                  "id": 22403,
+                  "enchant": 8218
+                },
+                {
+                  "id": 227003
+                },
+                {
+                  "id": 272411,
+                  "enchant": 2621
+                },
+                {
+                  "id": 280057,
+                  "enchant": 8492
+                },
+                {
+                  "id": 227001,
+                  "enchant": 7665
+                },
+                {
+                  "id": 227006,
+                  "enchant": 8213
+                },
+                {
+                  "id": 227008
+                },
+                {
+                  "id": 252486,
+                  "enchant": 2544
+                },
+                {
+                  "id": 227007,
+                  "enchant": 8492
+                },
+                {
+                  "id": 272406
+                },
+                {
+                  "id": 22339
+                },
+                {
+                  "id": 272438
+                },
+                {
+                  "id": 13968
+                },
+                {
+                  "id": 20214,
+                  "enchant": 8217
+                },
+                {
+                  "id": 19315
+                },
+                {
+                  "id": 23199
+                }
+              ]
+            },
+            "consumables": {
+              "flaskId": 13512,
+              "foodId": 13935,
+              "conjuredId": 12662,
+              "mhImbueId": 20750,
+              "potions": [
+                1072,
+                2455,
+                2456,
+                3087,
+                3385,
+                3827,
+                6048,
+                6049,
+                6050,
+                6051,
+                6052,
+                6149,
+                9144,
+                13443,
+                13444,
+                13456,
+                13457,
+                13458,
+                13459,
+                13460,
+                13461,
+                14894,
+                17351,
+                17352,
+                18253,
+                18841,
+                250932,
+                250933,
+                250934,
+                250935,
+                250936,
+                250937,
+                250951,
+                250953,
+                250954,
+                255663,
+                274935,
+                282013
+              ],
+              "conjuredItems": [
+                11952,
+                12662,
+                15723,
+                17747
+              ],
+              "extraIds": [
+                8423
+              ],
+              "elixirIds": [
+                250343,
+                9155,
+                250338,
+                250341,
+                250337,
+                250335
+              ],
+              "resourcePotId": 13444
+            },
+            "bonusStats": {
+              "apiVersion": 2,
+              "stats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "pseudoStats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "itemSwap": {
+              "items": [
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              "prepullBonusStats": {
+                "apiVersion": 2,
+                "stats": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "pseudoStats": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "buffs": {
+              "greaterBlessingOfKings": true,
+              "greaterBlessingOfWisdom": 1
+            },
+            "elementalShaman": {
+              "options": {
+                "classOptions": {}
+              }
+            },
+            "talentsString": "5500331023001351-05500001-053",
+            "profession1": "Leatherworking",
+            "profession2": "Enchanting",
+            "cooldowns": {},
+            "rotation": {
+              "type": "TypeAPL",
+              "prepullActions": [
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 408510
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "fec15dd8-ace2-49f2-b4a0-daad2286fb5c"
+                    },
+                    "const": {
+                      "val": "-5.5s"
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10442,
+                        "rank": 4
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "20b444e2-3e08-4c03-ae1f-b26c8808caf0"
+                    },
+                    "const": {
+                      "val": "-4s"
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10614
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "f0646e02-2df5-476c-9440-c8170af3f5de"
+                    },
+                    "const": {
+                      "val": "-3s"
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10497
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "f5fcc6ed-22f9-4847-aacb-a94a68fc2d8b"
+                    },
+                    "const": {
+                      "val": "-2s"
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "05a6053e-6b33-430e-9f94-511f3820e18c"
+                      },
+                      "cmp": {
+                        "op": "OpEq",
+                        "lhs": {
+                          "uuid": {
+                            "value": "7107e2b2-dec7-4017-bebe-4380ae8d1e30"
+                          },
+                          "numberTargets": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "60fa8754-42aa-4a49-8ca7-cc42dbb97b02"
+                          },
+                          "const": {
+                            "val": "1"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10438
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "d3550a18-5857-4f97-95b4-ddc5de7b8359"
+                    },
+                    "const": {
+                      "val": "-1s"
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "67a8df5e-994f-41b5-998f-7dc21b498987"
+                      },
+                      "cmp": {
+                        "op": "OpGt",
+                        "lhs": {
+                          "uuid": {
+                            "value": "06aa7dbb-ffbf-4bb9-9bea-e34c8faae1b1"
+                          },
+                          "numberTargets": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "9bf2dd9b-be07-408c-9476-8165254bb091"
+                          },
+                          "const": {
+                            "val": "1"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10587
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "6bee6a5b-8c33-4049-8309-a943c3cbab1a"
+                    },
+                    "const": {
+                      "val": "-1s"
+                    }
+                  }
+                }
+              ],
+              "priorityList": [
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "269f2dac-a7e7-4fdd-a51b-81c6b2d972e2"
+                      },
+                      "cmp": {
+                        "op": "OpLt",
+                        "lhs": {
+                          "uuid": {
+                            "value": "9b414370-5e33-431b-922a-b52fe4438133"
+                          },
+                          "currentManaPercent": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "c945780f-00b3-4a51-812d-297528d16990"
+                          },
+                          "const": {
+                            "val": "80%"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "otherId": "OtherActionResourcePotion"
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "48e9808b-883f-4104-86c6-534add271ff9"
+                      },
+                      "cmp": {
+                        "op": "OpLt",
+                        "lhs": {
+                          "uuid": {
+                            "value": "48d6acb8-1ba5-4528-9eab-3dbdf5e227d9"
+                          },
+                          "currentManaPercent": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "d86f961d-c21a-49b8-9c08-6f5647d95495"
+                          },
+                          "const": {
+                            "val": "70%"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "itemId": 12662
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "81d8ebab-d484-46e4-9e09-34f06355a53c"
+                      },
+                      "cmp": {
+                        "op": "OpLt",
+                        "lhs": {
+                          "uuid": {
+                            "value": "af84d844-139e-435c-b401-93d6f8db20f3"
+                          },
+                          "currentManaPercent": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "4d9e83e3-5e09-4f7e-ae0e-bd393fd068b6"
+                          },
+                          "const": {
+                            "val": "50%"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 1325256
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "b64d7328-94a1-45c7-9e92-72d2abb0dae6"
+                      },
+                      "not": {
+                        "val": {
+                          "uuid": {
+                            "value": "7ccdceb8-f598-4738-bbec-16f153e3f32b"
+                          },
+                          "auraIsActive": {
+                            "auraId": {
+                              "spellId": 408510
+                            },
+                            "includeReactionTime": true
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 408510
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "autocastOtherCooldowns": {}
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "29acf2ce-7a35-4f09-8e1d-f9cdf9594993"
+                      },
+                      "and": {
+                        "vals": [
+                          {
+                            "uuid": {
+                              "value": "3cbcf2c1-7da8-40dd-bdf6-84e73813cca0"
+                            },
+                            "cmp": {
+                              "op": "OpEq",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "4b393565-c34e-456a-b4c5-47e0f3f5052d"
+                                },
+                                "numberTargets": {}
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "10115e7c-3bcc-4de5-8574-8aafcfcde417"
+                                },
+                                "const": {
+                                  "val": "1"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "8e43fd50-d78b-4b53-b34e-98d715703717"
+                            },
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "fc23be27-0927-4f2a-8ee1-24186f819f76"
+                                },
+                                "totemRemainingTime": {
+                                  "totemType": "Fire"
+                                }
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "fd291abb-f011-4199-ad90-928d95256fa3"
+                                },
+                                "const": {
+                                  "val": "0s"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10438
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "305c3472-6b89-4dfa-9035-cf1c157be304"
+                      },
+                      "and": {
+                        "vals": [
+                          {
+                            "uuid": {
+                              "value": "900e92d3-3ec4-4f65-8ed0-aa17d91f7b47"
+                            },
+                            "cmp": {
+                              "op": "OpGt",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "a957e8d4-6183-40ac-9db0-4fec76a03978"
+                                },
+                                "numberTargets": {}
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "3795913a-d0c1-40e3-9e1a-56981253b858"
+                                },
+                                "const": {
+                                  "val": "1"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "64b06d7d-0ab0-488a-9531-c0b60d028a38"
+                            },
+                            "cmp": {
+                              "op": "OpLe",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "8ee35948-bc7c-44dd-9f36-160144b9ef6d"
+                                },
+                                "totemRemainingTime": {
+                                  "totemType": "Fire"
+                                }
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "75eeecb2-71e4-4b30-923b-04489647d609"
+                                },
+                                "const": {
+                                  "val": "0s"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10587
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "6a84eded-7091-48a2-95c7-3894acd815a5"
+                      },
+                      "cmp": {
+                        "op": "OpGt",
+                        "lhs": {
+                          "uuid": {
+                            "value": "4378bc2a-0883-49ca-bf9c-e2a9dbbbcb83"
+                          },
+                          "numberTargets": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "fd80a32e-cf5b-434f-a903-7596fef70c02"
+                          },
+                          "const": {
+                            "val": "1"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 408345
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "1a1a55da-a497-4075-9c7a-bb1b7c051c9d"
+                      },
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 10448,
+                          "rank": 5
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 16166
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "757d4874-2b2c-4344-94d4-2062f771b757"
+                      },
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 10448,
+                          "rank": 5
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 20572
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "9d2afa11-0972-45af-9197-2c14b9d8f3d0"
+                      },
+                      "dotIsActive": {
+                        "spellId": {
+                          "spellId": 10448,
+                          "rank": 5
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 20554
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "660a7a30-0374-451e-ac65-89bc04f8e59f"
+                      },
+                      "and": {
+                        "vals": [
+                          {
+                            "uuid": {
+                              "value": "f163aded-33c7-4616-ba8d-2d5ffd02380d"
+                            },
+                            "cmp": {
+                              "op": "OpGt",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "639e974e-bdbe-4fab-8835-533a2791aad1"
+                                },
+                                "currentManaPercent": {}
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "a1fb4023-87e5-49ab-9413-ca16c0d06689"
+                                },
+                                "const": {
+                                  "val": "40%"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "0fbdf2f8-2403-4c90-9a45-9870dcc679c0"
+                            },
+                            "not": {
+                              "val": {
+                                "uuid": {
+                                  "value": "5774b96d-910c-4227-9fee-8b612c6ce655"
+                                },
+                                "auraIsActive": {
+                                  "auraId": {
+                                    "spellId": 16166
+                                  },
+                                  "includeReactionTime": true
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10605
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "multidot": {
+                      "spellId": {
+                        "spellId": 10448,
+                        "rank": 5
+                      },
+                      "maxDots": 3,
+                      "maxOverlap": {
+                        "uuid": {
+                          "value": "b2bcaa2a-7645-49c9-829f-59dde96c9a06"
+                        },
+                        "const": {
+                          "val": "0ms"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "6ba8bf3f-8dcb-476d-87b3-e7c35f593371"
+                      },
+                      "and": {
+                        "vals": [
+                          {
+                            "uuid": {
+                              "value": "ef9efae9-5ecc-4c5f-8932-5800050796e4"
+                            },
+                            "auraIsKnown": {
+                              "auraId": {
+                                "spellId": 1323418
+                              }
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "41037532-700e-4978-a0fd-235af5ff8edc"
+                            },
+                            "auraIsActive": {
+                              "auraId": {
+                                "spellId": 1323418
+                              },
+                              "includeReactionTime": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10414,
+                        "rank": 7
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "1160b12a-dce9-4728-98e1-5272896421c6"
+                      },
+                      "cmp": {
+                        "op": "OpLt",
+                        "lhs": {
+                          "uuid": {
+                            "value": "c21e60da-b581-4b64-a26e-9d6b43d3ba81"
+                          },
+                          "currentManaPercent": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "573f7ff6-816e-490c-9b0f-10f661465405"
+                          },
+                          "const": {
+                            "val": "20%"
+                          }
+                        }
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10392,
+                        "rank": 8
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 15208
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "reactionTimeMs": 100,
+            "distanceFromTarget": 20,
+            "healingModel": {}
+          }
+        ],
+        "buffs": {}
+      }
+    ],
+    "numActiveParties": 1,
+    "buffs": {
+      "arcaneIntellect": true,
+      "prayerOfSpirit": true,
+      "markOfTheWild": true,
+      "powerWordFortitude": true,
+      "moonkinAura": true
+    },
+    "debuffs": {
+      "judgementOfWisdom": true,
+      "curseOfElements": true
+    }
+  },
+  "encounter": {
+    "apiVersion": 2,
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "id": 31146,
+        "name": "Raid Target",
+        "level": 63,
+        "mobType": "MobTypeMechanical",
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          320,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0,
+          3731,
+          0,
+          1428900,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minBaseDamage": 15113,
+        "damageSpread": 0.5,
+        "swingSpeed": 2,
+        "parryHaste": true,
+        "canCrush": true
+      }
+    ]
+  },
+  "simOptions": {
+    "iterations": 12500
+  },
+  "type": "SimTypeIndividual"
+}
