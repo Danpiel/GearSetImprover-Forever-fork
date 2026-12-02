@@ -788,14 +788,9 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
         -- One two-column line per score: "[icon] Restoration AoE" on the left,
         -- "11.19 (+4.05)" on the right edge. The spec played comes first, in
         -- the class colour, larger and outlined; an empty line; the other
-        -- specs in grey. A set's name is shown only when the line does not
-        -- say it already: your own sets, or two lines of a spec in one mode.
+        -- specs in grey. A line scored against a set names the set, GSI's own
+        -- too: its "vs Finger N" is a slot of that set, not of the gear worn.
         if #rows > 0 then
-            local perMode = {}
-            for _, r in ipairs(rows) do
-                local k = tostring(r.spec) .. "|" .. ModeShort(r.mode)
-                perMode[k] = (perMode[k] or 0) + 1
-            end
             local classHex = "ffffff"
             if GSI_UI and GSI_UI.GetClassColor then
                 local okC, _, _, _, hex = pcall(GSI_UI.GetClassColor, GSI_UI)
@@ -809,16 +804,8 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                     .. ((sData and sData.name and L[sData.name]) or string.format(L["Spec %s"], tostring(r.spec))) .. COLOR_END
                     .. (isActive and " |cffe6e6e6" or " |cff8c8c8c") .. L[ModeShort(r.mode)] .. COLOR_END
                 if r.setName then
-                    local isOwnSet
-                    if GSI_UI and GSI_UI.IsGSISetName then
-                        isOwnSet = not GSI_UI:IsGSISetName(r.spec, r.setName)
-                    else
-                        isOwnSet = not r.setName:find("^GSI: ")
-                    end
-                    if isOwnSet or (perMode[tostring(r.spec) .. "|" .. ModeShort(r.mode)] or 0) > 1 then
-                        local shownSet = (r.setName:gsub("^GSI: ", ""))
-                        left = left .. " |cff707070" .. shownSet .. COLOR_END
-                    end
+                    local shownSet = (r.setName:gsub("^GSI: ", ""))
+                    left = left .. " |cff707070" .. shownSet .. COLOR_END
                 end
                 local right = (isActive and COLOR_VALUE or "|cffc8c8c8") .. r.score .. COLOR_END .. r.tail
                 AddTipLine(left, 1, 1, 1, nil, isActive, right)

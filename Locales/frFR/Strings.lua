@@ -727,6 +727,7 @@ GSI_AddTranslations("frFR", {
     ["Score upgrade over equipped gear"] = "Amélioration de score par rapport à l'équipement porté",
     ["|cff00ff88[GearSetImprover]|r Equipped: %s"] = "|cff00ff88[GearSetImprover]|r Équipé : %s",
     ["|cffffcc00[GearSetImprover]|r %d upgrades in your bags for these weights: they come one by one."] = "|cffffcc00[GearSetImprover]|r %d améliorations dans vos sacs pour ces poids : elles s'affichent une par une.",
+    ["|cffffcc00[GearSetImprover]|r Level %d: upgrades in your bags you can now wear: %d."] = "|cffffcc00[GearSetImprover]|r Niveau %d : améliorations dans vos sacs que vous pouvez désormais équiper : %d.",
     ["Upgraded Item"] = "Objet amélioré",
     ["|cffffcc00[GearSetImprover]|r Showing real bag upgrade in toast: %s"] = "|cffffcc00[GearSetImprover]|r Affichage d'une vraie amélioration de sac dans l'alerte : %s",
     ["|cffffcc00[GearSetImprover]|r Triggering Plumber HUD Test Toast..."] = "|cffffcc00[GearSetImprover]|r Déclenchement de l'alerte de test Plumber HUD...",

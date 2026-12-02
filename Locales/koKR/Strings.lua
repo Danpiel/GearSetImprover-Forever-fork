@@ -727,6 +727,7 @@ GSI_AddTranslations("koKR", {
     ["Score upgrade over equipped gear"] = "착용 장비 대비 점수 상승",
     ["|cff00ff88[GearSetImprover]|r Equipped: %s"] = "|cff00ff88[GearSetImprover]|r 장착: %s",
     ["|cffffcc00[GearSetImprover]|r %d upgrades in your bags for these weights: they come one by one."] = "|cffffcc00[GearSetImprover]|r 이 가중치에 맞는 개선이 가방에 %d개 있습니다. 하나씩 표시됩니다.",
+    ["|cffffcc00[GearSetImprover]|r Level %d: upgrades in your bags you can now wear: %d."] = "|cffffcc00[GearSetImprover]|r 레벨 %d: 이제 착용할 수 있는 가방 속 개선: %d개.",
     ["Upgraded Item"] = "개선된 아이템",
     ["|cffffcc00[GearSetImprover]|r Showing real bag upgrade in toast: %s"] = "|cffffcc00[GearSetImprover]|r 알림에 실제 가방 개선 표시 중: %s",
     ["|cffffcc00[GearSetImprover]|r Triggering Plumber HUD Test Toast..."] = "|cffffcc00[GearSetImprover]|r Plumber HUD 테스트 알림 실행 중...",

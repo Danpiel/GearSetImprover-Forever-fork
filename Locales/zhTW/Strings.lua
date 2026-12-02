@@ -727,6 +727,7 @@ GSI_AddTranslations("zhTW", {
     ["Score upgrade over equipped gear"] = "分數高於已裝備的裝備",
     ["|cff00ff88[GearSetImprover]|r Equipped: %s"] = "|cff00ff88[GearSetImprover]|r 已裝備:%s",
     ["|cffffcc00[GearSetImprover]|r %d upgrades in your bags for these weights: they come one by one."] = "|cffffcc00[GearSetImprover]|r 你的背包中有 %d 件適用這些權重的升級:它們會逐一出現。",
+    ["|cffffcc00[GearSetImprover]|r Level %d: upgrades in your bags you can now wear: %d."] = "|cffffcc00[GearSetImprover]|r 等級 %d:背包中現在可以裝備的升級:%d 件。",
     ["Upgraded Item"] = "已升級的物品",
     ["|cffffcc00[GearSetImprover]|r Showing real bag upgrade in toast: %s"] = "|cffffcc00[GearSetImprover]|r 在通知中顯示真實的背包升級:%s",
     ["|cffffcc00[GearSetImprover]|r Triggering Plumber HUD Test Toast..."] = "|cffffcc00[GearSetImprover]|r 正在觸發 Plumber HUD 測試通知...",

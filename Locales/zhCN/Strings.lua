@@ -727,6 +727,7 @@ GSI_AddTranslations("zhCN", {
     ["Score upgrade over equipped gear"] = "相比已装备装备的评分升级",
     ["|cff00ff88[GearSetImprover]|r Equipped: %s"] = "|cff00ff88[GearSetImprover]|r 已装备：%s",
     ["|cffffcc00[GearSetImprover]|r %d upgrades in your bags for these weights: they come one by one."] = "|cffffcc00[GearSetImprover]|r 你的背包中有%d件适用于这些权重的升级：它们会逐个出现。",
+    ["|cffffcc00[GearSetImprover]|r Level %d: upgrades in your bags you can now wear: %d."] = "|cffffcc00[GearSetImprover]|r 等级%d：背包中现在可以装备的升级：%d件。",
     ["Upgraded Item"] = "已升级的物品",
     ["|cffffcc00[GearSetImprover]|r Showing real bag upgrade in toast: %s"] = "|cffffcc00[GearSetImprover]|r 在提示中显示真实的背包升级：%s",
     ["|cffffcc00[GearSetImprover]|r Triggering Plumber HUD Test Toast..."] = "|cffffcc00[GearSetImprover]|r 正在触发Plumber HUD测试提示...",

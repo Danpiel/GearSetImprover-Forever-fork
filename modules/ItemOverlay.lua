@@ -177,9 +177,26 @@ local WORK_MS = 3
 local worker = CreateFrame("Frame")
 worker:Hide()
 
+-- The weights ratings use: those of the GSI set worn (its spec and mode), else the ones picked in GSI
+-- (false). Looked up once per cache: gear, spec and weight changes clear it.
+local rateWeights = nil
+
+local function RateWeights()
+    if rateWeights == nil then
+        rateWeights = false
+        if GSI_UI and GSI_UI.GetWornSetWeights then
+            local ok, spec, mode = pcall(GSI_UI.GetWornSetWeights, GSI_UI)
+            if ok and spec then rateWeights = { spec = spec, mode = mode } end
+        end
+    end
+    return rateWeights
+end
+
 local function Compute(link)
     if GSI_CompareEngine and GSI_CompareEngine.Compare then
-        local ok, _, base, score, delta = pcall(GSI_CompareEngine.Compare, GSI_CompareEngine, link)
+        local w = RateWeights()
+        local ok, _, base, score, delta = pcall(GSI_CompareEngine.Compare, GSI_CompareEngine, link, nil, nil,
+            w and w.spec or nil, w and w.mode or nil)
         if ok and type(delta) == "number" then
             return { delta = delta, base = base or 0, score = score or 0 }
         end
@@ -203,7 +220,19 @@ function M:ClearCache()
     wipe(cache)
     wipe(queue)
     wipe(queued)
+    rateWeights = nil
     self:Refresh()
+end
+
+-- A set saved anew can make another set the one worn: the ratings are made again when its weights differ
+local function RecheckWornSet()
+    local old = rateWeights
+    if old == nil then return end -- nothing rated since the last clear
+    rateWeights = nil
+    local new = RateWeights()
+    if not old and not new then return end
+    if old and new and old.spec == new.spec and old.mode == new.mode then return end
+    M:ClearCache()
 end
 
 -- { delta, base, score } of an item against what you wear, false when none, nil while it waits its turn
@@ -729,10 +758,14 @@ function M:Initialize()
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "MERCHANT_SHOW", "MERCHANT_UPDATE",
                          "LOOT_OPENED", "BANKFRAME_OPENED", "GET_ITEM_INFO_RECEIVED", "ADDON_LOADED", "PLAYER_LEVEL_UP",
-                         "QUEST_DETAIL", "QUEST_COMPLETE" }) do
+                         "QUEST_DETAIL", "QUEST_COMPLETE", "EQUIPMENT_SETS_CHANGED" }) do
         pcall(ev.RegisterEvent, ev, e)
     end
     ev:SetScript("OnEvent", function(_, e, arg1)
+        if e == "EQUIPMENT_SETS_CHANGED" then
+            RecheckWornSet()
+            return
+        end
         if e == "ADDON_LOADED" then
             if arg1 == "Baganator" then RegisterBaganator() end
             if arg1 == "EllesmereUIBags" then RegisterEllesmereBags() end
