@@ -130,3 +130,9 @@ GSI_AddTranslations("ruRU", {
     ["Tailoring"] = "Портняжное дело",
     ["Crafting"] = "Ремесло",
 })
+
+-- Added 2026-12-01
+GSI_AddTranslations("ruRU", {
+    -- modules/UI_Shared.lua
+    ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800В бою: окно откроется или закроется, когда бой закончится.|r",
+})

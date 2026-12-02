@@ -14,6 +14,117 @@ local BackdropTemplateMixin = _G.BackdropTemplateMixin
 local BACKDROP_TEMPLATE = BackdropTemplateMixin and "BackdropTemplate" or nil
 GSI_UI.BACKDROP_TEMPLATE = BACKDROP_TEMPLATE
 
+-- ----------------------------------------------------------------------------
+-- COMBAT: GSI's windows stay free to open and close
+-- The Disenchant buttons (Clean-up tab and its rows, merchant panel, Disenchant
+-- warning) are SecureActionButtonTemplate. A frame with such a child is
+-- protected itself, so in combat the game blocked Show/Hide of the main window
+-- (X, ESC, /gsi, minimap button, Character tab) with "Interface action failed
+-- because of an AddOn". When combat starts (PLAYER_REGEN_DISABLED still allows
+-- it) these buttons move to a hidden holder; they come back when it ends.
+-- Nobody can disenchant in combat anyway.
+-- ----------------------------------------------------------------------------
+local function InCombat()
+    return (InCombatLockdown and InCombatLockdown()) and true or false
+end
+
+local secureButtons = {}   -- button -> onChange(button, parked) or true
+local afterCombat = {}     -- functions to run when combat ends
+local pendingShown = {}    -- window -> shown, asked for while it was protected
+local securePark = CreateFrame("Frame", "GSI_SecureButtonPark", UIParent)
+securePark:Hide()
+
+local function ParkSecureButton(btn)
+    if btn._gsiPark then return end
+    local points = {}
+    for i = 1, btn:GetNumPoints() do points[i] = { btn:GetPoint(i) } end
+    btn._gsiPark = { parent = btn:GetParent(), points = points, shown = btn:IsShown(),
+                     strata = btn:GetFrameStrata(), level = btn:GetFrameLevel() }
+    btn:ClearAllPoints()
+    btn:SetParent(securePark)
+end
+
+local function RestoreSecureButton(btn)
+    local p = btn._gsiPark
+    if not p then return end
+    btn._gsiPark = nil
+    btn:SetParent(p.parent)
+    btn:ClearAllPoints()
+    for _, pt in ipairs(p.points) do btn:SetPoint(unpack(pt)) end
+    btn:SetFrameStrata(p.strata)
+    btn:SetFrameLevel(p.level)
+    btn:SetShown(p.shown)
+end
+
+local function NotifyParked(btn, cb, parked)
+    if type(cb) == "function" then pcall(cb, btn, parked) end
+end
+
+-- A secure button inside one of GSI's windows: it leaves the window for the
+-- length of every combat. onChange(button, parked) runs after it left (true)
+-- and after it came back (false), e.g. to lay out what is anchored to it.
+function GSI_UI:RegisterCombatSecureButton(btn, onChange)
+    if not btn then return end
+    secureButtons[btn] = onChange or true
+end
+
+function GSI_UI:IsSecureButtonParked(btn)
+    return (btn and btn._gsiPark ~= nil) and true or false
+end
+
+-- Runs fn now, or when combat ends when protected frames cannot change now
+-- (creating and placing a secure button).
+function GSI_UI:WhenOutOfCombat(fn)
+    if not InCombat() then
+        fn()
+    else
+        afterCombat[#afterCombat + 1] = fn
+    end
+end
+
+-- Shows or hides one of GSI's windows. When it is still protected in combat
+-- (a secure child that is not registered above), the change waits for the
+-- end of combat instead of failing; returns false then.
+function GSI_UI:SetWindowShown(frame, show)
+    if not frame then return false end
+    show = show and true or false
+    if InCombat() and frame.IsProtected and frame:IsProtected() then
+        pendingShown[frame] = show
+        if not (GearSetImproverDB and GearSetImproverDB.disableChatOutput) then
+            print(L["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"])
+        end
+        return false
+    end
+    pendingShown[frame] = nil
+    frame:SetShown(show)
+    return true
+end
+
+local combatWatcher = CreateFrame("Frame")
+combatWatcher:RegisterEvent("PLAYER_REGEN_DISABLED")
+combatWatcher:RegisterEvent("PLAYER_REGEN_ENABLED")
+combatWatcher:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_REGEN_DISABLED" then
+        for btn, cb in pairs(secureButtons) do
+            if pcall(ParkSecureButton, btn) then NotifyParked(btn, cb, true) end
+        end
+        return
+    end
+    for btn, cb in pairs(secureButtons) do
+        if btn._gsiPark and pcall(RestoreSecureButton, btn) then NotifyParked(btn, cb, false) end
+    end
+    local queued = afterCombat
+    afterCombat = {}
+    for _, fn in ipairs(queued) do
+        local ok, err = pcall(fn)
+        if not ok and GSI_Logger and GSI_Logger.Add then GSI_Logger:Add("after combat: " .. tostring(err)) end
+    end
+    for frame, show in pairs(pendingShown) do
+        pendingShown[frame] = nil
+        frame:SetShown(show)
+    end
+end)
+
 local function SafeGetItemIcon(item)
     if _G.GSI_GetItemIcon then return _G.GSI_GetItemIcon(item) end
     if not item then return "Interface\\Icons\\INV_Misc_QuestionMark" end

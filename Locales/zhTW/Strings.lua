@@ -1095,3 +1095,9 @@ GSI_AddTranslations("zhTW", {
     ["Tailoring"] = "裁縫",
     ["Crafting"] = "製造",
 })
+
+-- Added 2026-12-01
+GSI_AddTranslations("zhTW", {
+    -- modules/UI_Shared.lua
+    ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800戰鬥中：戰鬥結束後視窗將開啟或關閉。|r",
+})
