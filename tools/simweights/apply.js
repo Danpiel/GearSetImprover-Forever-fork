@@ -16,6 +16,12 @@ if (!input) { console.error('usage: node apply.js <sim-weights.json> [--lua file
 const luaOut = opt('--lua', path.join(__dirname, '..', '..', 'modules', 'profiles', 'Profiles_Sim.lua'));
 const reportOut = opt('--report', null);
 const sim = JSON.parse(fs.readFileSync(input, 'utf8'));
+// Stats a profile keeps hand-made: config.json's "handMade", with its "why"
+const handMade = {};
+for (const p of JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')).profiles || []) {
+  if ((p.handMade || []).length) handMade[p.id] = { stats: new Set(p.handMade), why: p.why || '' };
+}
+const kept = (p, k) => !!(handMade[p.id] && handMade[p.id].stats.has(k));
 
 const SKIP = new Set(['Stamina', 'Armor', 'Defense', 'Dodge', 'Parry', 'Block', 'BlockValue', 'FlatWeaponDamage']);
 const ORDER = ['Strength', 'Agility', 'Intellect', 'Spirit', 'AttackPower', 'RangedAttackPower', 'SpellPower', 'HealingPower',
@@ -34,15 +40,15 @@ const floor0 = v => Math.max(v, 0);
 // The weights, without the capped stats measured at points: ApplySimWeights sets those from the points.
 function weightsOf(p) {
   const w = {};
-  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k) && !(p.caps && p.caps[k])) w[k] = floor0(v);
+  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k) && !(p.caps && p.caps[k]) && !kept(p, k)) w[k] = floor0(v);
   // GSI's rule for damage specs: healing counts a third of spell damage
   if (typeof w.SpellPower === 'number') w.HealingPower = Math.round(w.SpellPower / 3 * 100) / 100;
   return w;
 }
 function floored(p) {
   const out = [];
-  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k) && v < 0 && !(p.caps && p.caps[k])) out.push(`${k} ${num(v)}`);
-  for (const [k, pts] of Object.entries(p.caps || {})) for (const x of pts) if (x.w < 0) out.push(`${k} at ${pct(x.pct)}% ${num(x.w)}`);
+  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k) && v < 0 && !(p.caps && p.caps[k]) && !kept(p, k)) out.push(`${k} ${num(v)}`);
+  for (const [k, pts] of Object.entries(p.caps || {})) if (!kept(p, k)) for (const x of pts) if (x.w < 0) out.push(`${k} at ${pct(x.pct)}% ${num(x.w)}`);
   return out;
 }
 // every ± of a profile per rating point: the EP's and the cap points'
@@ -73,7 +79,7 @@ for (const p of ok) {
   const keys = Object.keys(w).sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
   lua += `        ["${p.id}"] = { -- ${p.name}: ${p.metric.toUpperCase()} ${num(p.value)}\n`;
   lua += `            weights = { ${keys.map(k => `${k} = ${num(w[k])}`).join(', ')} },\n`;
-  const caps = Object.entries(p.caps || {});
+  const caps = Object.entries(p.caps || {}).filter(([k]) => !kept(p, k));
   if (caps.length) {
     lua += `            spellHit = ${p.hitKind === 'spell'},\n`;
     lua += `            points = { ${caps.map(([k, pts]) => `${k} = { ${pts.map(x => `{ ${pct(x.pct)}, ${num(floor0(x.w))} }`).join(', ')} }`).join(', ')} },\n`;
@@ -98,7 +104,8 @@ if (reportOut) {
     if (p.error) { md += `| ${p.name} (\`${p.id}\`) | **failed**: ${p.error.replace(/\|/g, '/')} |||||||||||\n`; continue; }
     const e = p.ep;
     const f = k => (typeof e[k] === 'number' ? num(e[k]) : '');
-    const capped = k => (p.caps && p.caps[k]) ? p.caps[k].map(x => `${pct(x.pct)}%: ${num(x.w)}`).join('<br>') : f(k);
+    const capped = k => kept(p, k) ? `hand-made${typeof e[k] === 'number' ? ` (sim ${num(e[k])})` : ''}`
+      : (p.caps && p.caps[k]) ? p.caps[k].map(x => `${pct(x.pct)}%: ${num(x.w)}`).join('<br>') : f(k);
     const iv = intervals(p);
     const worst = iv.length ? iv[0] : ['', 0];
     if (worst[1] > sim.epCi + 1e-9) over.push(`\`${p.id}\` ${worst[0]} ±${num(worst[1])}`);
@@ -108,6 +115,10 @@ if (reportOut) {
   }
   md += `\nOver the ±${sim.epCi} target (the run reached its iteration ceiling, or wowsims's three top-up passes, first): ${over.length ? over.join('; ') : 'none'}.\n`;
   md += `\nRead below 0 and put into the addon as 0: ${low.length ? low.join('; ') : 'none'}.\n`;
+  const keptList = Object.entries(handMade).map(([id, h]) => `\`${id}\` ${[...h.stats].join(', ')}`);
+  md += `\nKept hand-made (config.json \`handMade\`): ${keptList.length ? keptList.join('; ') : 'none'}.`;
+  const whys = [...new Set(Object.values(handMade).map(h => h.why).filter(Boolean))];
+  md += whys.length ? ` Why: ${whys.join(' / ')}.\n` : '\n';
   md += '\n<details><summary>Setups</summary>\n\n| Profile | Race | Talents | Rotation | Files | Targets | Notes |\n|---|---|---|---|---|---|---|\n';
   for (const p of sim.profiles) {
     const s = p.setup || {};

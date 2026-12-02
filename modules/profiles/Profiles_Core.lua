@@ -297,6 +297,18 @@ local function ApplyCapPoints(p, stat, points, spellHit)
                 break
             end
         end
+        -- The sim's cap can sit lower than GSI's: a later point below GSI's that is worth next to nothing (under a
+        -- tenth of the lowest) is already past it (Shadow AoE: 7.6 at 0%, 0.1 at 4%, GSI's cap 10%), so the cap
+        -- moves down to it.
+        if type(below) == "number" and below > 0 then
+            for _, pt in ipairs(points) do
+                if type(pt[1]) == "number" and type(pt[2]) == "number" and pt[1] < limit and pt[2] < below * 0.1 then
+                    limit = pt[1]
+                    cap.cap_total_pct = limit
+                    break
+                end
+            end
+        end
         local above = MeanOfPoints(points, limit, math.huge)
         if above then cap.above_w = above end
     end

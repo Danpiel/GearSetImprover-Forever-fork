@@ -66,10 +66,20 @@ on the profile's own caps (`caps.HIT`, `caps.SPELL_HIT`, `caps.AVOID_RED`): a
 tier (the dual-wield rogues' and Survival's 0-9% and 9-27% hit, Fury and
 Combat AoE's) takes the mean of the points inside it, what is past the last
 tier or the cap goes to `above_w`, and the profile's weight is the first
-tier's, or without tiers the lowest point's below the cap. A tier or side
-without a point keeps its hand-made value; a profile without the cap gets one
-at GSI's default (9% melee, 16% spell, 5.6% expertise). The set's rating and %
-are in `-dry`'s output, the points in the report.
+tier's, or without tiers the lowest point's below the cap. Where a later point
+below GSI's cap is worth next to nothing (under a tenth of the lowest point),
+the sim's cap is lower than GSI's, and the cap moves down to that point (Shadow
+AoE: 7.6 at 0%, 0.1 at 4%, GSI's cap 10% → 4%). A tier or side without a point
+keeps its hand-made value; a profile without the cap gets one at GSI's default
+(9% melee, 16% spell, 5.6% expertise). The set's rating and % are in `-dry`'s
+output, the points in the report.
+
+**Kept hand-made on purpose** (`handMade` and `why` in a profile's config
+entry): a stat whose simmed value is an artefact of the sim, not of the game.
+Now: the mages' AoE hit. Raising hit changed nothing in any iteration of the
+three mage AoE sims (weight and spread exactly 0, also at 0% hit), though
+wowsims gives spells 6% miss against level 62 and its AoE damage path rolls for
+hit; single-target Fire on the same gear reads 18.3. Worth a look upstream.
 
 **What goes into the addon** (`apply.js`): every simmed stat except the
 survival ones (stamina, armor, defense, dodge, parry, block), which the damage
@@ -113,8 +123,10 @@ checked the same way before its weights were taken, and so was the second
 
 Still not simmed: healers (wowsims simulates no healing), tank survival
 (threat only), AoE for Assassination, Subtlety and Survival (no AoE rotation
-for those builds), raid gear (the sets are pre-raid), and settings other than
-a raid's (the template's raid buffs and consumables are kept).
+for those builds), the mages' AoE hit (above), raid gear (the sets are
+pre-raid), and settings other than a raid's (the template's raid buffs,
+debuffs and consumables are kept, so a cap the sim finds can sit below the
+bare level-based one).
 
 ## Running it
 
@@ -149,3 +161,9 @@ node apply.js sim-weights.json --report report.md
   wowsims.com (Export → CLI, keep `raid.parties[0]` with its first player).
 - Saved AoE rotations: from simbot's `templates/rotations/`, with their
   talents and target count.
+- Before taking a run's weights, read its report: the widest ± per profile,
+  weights floored at 0, and each capped stat's points (below the cap they
+  should not fall as the % rises, past it they should be near 0 unless the
+  stat still works there, as dual-wield hit and tanks' expertise do). A value
+  that is an artefact of the sim goes into `handMade` with its `why`; take it
+  out once wowsims fixes it.

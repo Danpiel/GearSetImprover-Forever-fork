@@ -18,6 +18,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -82,6 +83,10 @@ type Profile struct {
 	Group     string   `json:"group"`
 	Caps      bool     `json:"caps"` // also sim the capped stats without the set's rating and above it
 	Hit       string   `json:"hit"`  // which hit GSI caps: melee, ranged or spell (default: spell for spell power profiles, else melee)
+	// GSI stats (keys) the addon keeps hand-made for this profile, and why: apply.js leaves them out, and their cap
+	// runs are skipped
+	HandMade []string `json:"handMade"`
+	Why      string   `json:"why"`
 }
 
 type Result struct {
@@ -766,6 +771,9 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 				continue
 			}
 			g := gsiStats[c.Stat]
+			if slices.Contains(p.HandMade, g.key) {
+				continue
+			}
 			have := at(base.GetStats(), int32(stat))
 			points := []CapPoint{{Run: "set", Rating: round2(have), Pct: round2(pctOf(base, stat, res.HitKind)), W: res.EP[g.key], CI: res.CI[g.key]}}
 			for _, side := range []struct {
