@@ -158,6 +158,9 @@ local CLASS_ALLOWED_WEAPONS = {
     DRUID   = { [4]=true, [5]=true, [6]=true, [10]=true, [13]=true, [14]=true, [15]=true, [20]=true },
 }
 
+-- Relics (armor subclasses, worn in the ranged slot): the class each kind is for
+local RELIC_CLASS = { [7] = "PALADIN", [8] = "DRUID", [9] = "SHAMAN" }
+
 local _optScanTip = nil
 local TOOLTIP_LINE_PREFIXES = { "GSI_OptScanTooltipTextLeft", "GSI_OptScanTooltipTextRight" }
 local function EnsureOptScanTooltip()
@@ -582,8 +585,11 @@ function GSI_OptimizationEngine:IsItemUsableForPlayer(link, bag, slot, ignoreLev
     end
 
     -- Armor types (classID == 4)
-    -- subClassID: 0=Generic, 1=Cloth, 2=Leather, 3=Mail, 4=Plate, 6=Shield
-    if classID == 4 then
+    -- subClassID: 0=Generic, 1=Cloth, 2=Leather, 3=Mail, 4=Plate, 6=Shield; relics 7=Libram, 8=Idol, 9=Totem
+    if classID == 4 and equipLoc == "INVTYPE_RELIC" then
+        -- a relic has no armor type: each kind is one class's
+        if RELIC_CLASS[subClassID] ~= playerClass then return false end
+    elseif classID == 4 then
         if equipLoc == "INVTYPE_SHIELD" or subClassID == 6 then
             if playerClass ~= "WARRIOR" and playerClass ~= "PALADIN" and playerClass ~= "SHAMAN" then
                 return false
@@ -1079,6 +1085,12 @@ local function GetItemSetupEntry(link, specIndex, effectiveMode, slotID, class, 
 
     -- 2. Non-cap stats (capped stats Hit, Defense, AvoidanceReduction, WeaponSkill are accumulated setup-wide)
     local stats = (GSI_ItemScore and GSI_ItemScore.GetParsedStats and GSI_ItemScore:GetParsedStats(link)) or {}
+    -- a relic wowsims has simmed: its sim value instead of the stats the tooltip scan reads (as GSI_ItemScore:Calculate)
+    local simMode = (effectiveMode == "Threat") and "DMG" or effectiveMode
+    local relicSpec = equipLoc == "INVTYPE_RELIC" and GSI_ItemScore and GSI_ItemScore.RelicSimSpecKey
+        and GSI_ItemScore:RelicSimSpecKey(class, specIndex, simMode)
+    local relicSim = relicSpec and GSI_ItemScore:GetTrinketSimScore(link, weights, relicSpec)
+    if relicSim then stats = {} end
     local isUniSP = GSI_ItemScore and GSI_ItemScore.IsUniversalSpellPower and GSI_ItemScore:IsUniversalSpellPower(link) or false
     local hasAnyStat = false
     local itemHit = 0
@@ -1146,9 +1158,10 @@ local function GetItemSetupEntry(link, specIndex, effectiveMode, slotID, class, 
     -- 4b. Trinket Use and proc effects (LibForeverTrinketData), as in GSI_ItemScore:Calculate. Without them a
     -- trinket that is all effect scores 0 here and any trinket with a bit of stamina "beats" it.
     if equipLoc == "INVTYPE_TRINKET" and GSI_ItemScore and GSI_ItemScore.GetTrinketEffectScore then
-        local simMode = (effectiveMode == "Threat") and "DMG" or effectiveMode
         local simSpec = GSI_ItemScore.SimSpecKey and GSI_ItemScore:SimSpecKey(class, specIndex, simMode)
         score = score + (GSI_ItemScore:GetTrinketEffectScore(link, weights, role, simSpec) or 0)
+    elseif relicSim then
+        score = score + relicSim
     end
 
     -- 5. Required Boss Resists extra weight
