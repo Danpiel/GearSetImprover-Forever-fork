@@ -1105,6 +1105,33 @@ local function SpecOfSet(setName, active)
     return nil
 end
 
+-- The weights of the GSI set worn now (fully on): its spec and the set's
+-- mode, else the spec's current one, and its name; nil when none is on. A
+-- set of the spec played wins over another spec's. The arrows on item icons
+-- score with these, so they compare with the set worn in its own weights.
+function GSI_UI:GetWornSetWeights()
+    local CE = C_EquipmentSet
+    if not (CE and CE.GetEquipmentSetIDs and CE.GetEquipmentSetInfo) then return nil end
+    local SW = GSI_StatWeights
+    local active = SW and SW.GetActiveSpecIndex and SW:GetActiveSpecIndex()
+    if not active then return nil end
+    local okIds, ids = pcall(CE.GetEquipmentSetIDs)
+    if not okIds or type(ids) ~= "table" then return nil end
+    local spec, setName
+    for _, id in ipairs(ids) do
+        local okI, name, _, _, isEquipped = pcall(CE.GetEquipmentSetInfo, id)
+        if okI and name and isEquipped then
+            local s = SpecOfSet(name, active)
+            if s and (s == active or not spec) then
+                spec, setName = s, name
+                if s == active then break end
+            end
+        end
+    end
+    if not spec then return nil end
+    return spec, self:GetSetMode(spec, setName) or CurrentModeFor(spec), setName
+end
+
 do
     local swapFrame = CreateFrame and CreateFrame("Frame")
     if swapFrame then
