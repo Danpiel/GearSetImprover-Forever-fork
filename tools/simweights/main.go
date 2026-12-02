@@ -18,6 +18,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -34,17 +35,28 @@ type Config struct {
 	EpCi       float64            `json:"epCi"`          // the 90% ± each EP runs extra iterations to reach
 	MaxMult    int32              `json:"maxMultiplier"` // caps each EP run at this multiple of its 1000-iteration probe
 	Seed       int64              `json:"seed"`
-	Caps       []CapRun           `json:"caps"` // capped stats simmed again below and above the set's own value
+	AoELevel   int32              `json:"aoeLevel"` // the level of the targets of a sim with more than one (trash), 0: the setup's
+	Caps       []CapRun           `json:"caps"`     // capped stats simmed again without the set's rating and above it
 	Groups     map[string]EPGroup `json:"groups"`
 	Profiles   []Profile          `json:"profiles"`
 }
 
-// CapRun: a stat wowsims weighs only above the set's own value (hit, expertise), simmed again with the stat
-// moved by Below (the weight below the cap) and by Above (GSI's caps' above_w), in rating points.
+// CapRun: a stat wowsims weighs only above the set's own value (hit, expertise), simmed again without any of the
+// set's rating (what is left is talents') and with Above rating points more, so GSI can place the three points
+// on its caps.
 type CapRun struct {
 	Stat  string  `json:"stat"`
-	Below float64 `json:"below"`
 	Above float64 `json:"above"`
+}
+
+// CapPoint is a capped stat's weight measured at one point: the next points above the character sheet's total
+// percent there (gear, talents, buffs).
+type CapPoint struct {
+	Run    string  `json:"run"`    // none (without the set's rating), set, above
+	Rating float64 `json:"rating"` // the rating on the sheet
+	Pct    float64 `json:"pct"`    // the total percent on the sheet
+	W      float64 `json:"w"`      // GSI units, against the profile's 1.00 stat
+	CI     float64 `json:"ci"`     // its 90% ±
 }
 
 // EPGroup is what a kind of spec has weighed, wowsims's stat and pseudo stat names.
@@ -68,28 +80,25 @@ type Profile struct {
 	Metric    string   `json:"metric"`    // dps or tps
 	Reference string   `json:"reference"` // EP reference stat: the profile's 1.00 stat
 	Group     string   `json:"group"`
-	Caps      bool     `json:"caps"` // also sim the capped stats below and above the cap
+	Caps      bool     `json:"caps"` // also sim the capped stats without the set's rating and above it
+	Hit       string   `json:"hit"`  // which hit GSI caps: melee, ranged or spell (default: spell for spell power profiles, else melee)
 }
 
 type Result struct {
-	ID         string             `json:"id"`
-	Name       string             `json:"name"`
-	Metric     string             `json:"metric"`
-	Reference  string             `json:"reference"`
-	Value      float64            `json:"value"`             // the setup's DPS or TPS
-	EP         map[string]float64 `json:"ep"`                // GSI keys and units: rating stats per 1%, weapon DPS per point
-	CI         map[string]float64 `json:"ci"`                // the 90% ± of each, in the same units
-	Below      map[string]float64 `json:"below,omitempty"`   // capped stats' weight below the cap
-	Above      map[string]float64 `json:"above,omitempty"`   // and above it
-	BelowCI    map[string]float64 `json:"belowCi,omitempty"` // their 90% ±
-	AboveCI    map[string]float64 `json:"aboveCi,omitempty"`
-	Rating     map[string]float64 `json:"rating,omitempty"`  // the set's own rating of each capped stat
-	Lowered    map[string]float64 `json:"lowered,omitempty"` // how far the below run lowered it (less than the config's when the set has less)
-	Iterations int                `json:"iterations"`
-	Setup      SetupInfo          `json:"setup"`
-	Notes      []string           `json:"notes,omitempty"`
-	Error      string             `json:"error,omitempty"`
-	Seconds    float64            `json:"seconds"`
+	ID         string                `json:"id"`
+	Name       string                `json:"name"`
+	Metric     string                `json:"metric"`
+	Reference  string                `json:"reference"`
+	Value      float64               `json:"value"`          // the setup's DPS or TPS
+	EP         map[string]float64    `json:"ep"`             // GSI keys and units: rating stats per 1%, weapon DPS per point
+	CI         map[string]float64    `json:"ci"`             // the 90% ± of each, in the same units
+	Caps       map[string][]CapPoint `json:"caps,omitempty"` // capped stats (GSI keys) measured at up to three points
+	HitKind    string                `json:"hitKind,omitempty"`
+	Iterations int                   `json:"iterations"`
+	Setup      SetupInfo             `json:"setup"`
+	Notes      []string              `json:"notes,omitempty"`
+	Error      string                `json:"error,omitempty"`
+	Seconds    float64               `json:"seconds"`
 }
 
 type SetupInfo struct {
@@ -189,6 +198,13 @@ func main() {
 		start := time.Now()
 		res := Result{ID: p.ID, Name: p.Name, Metric: p.Metric, Reference: gsiKey(p.Reference)}
 		req, info, notes, err := buildRequest(p)
+		// GSI's AoE profiles are for trash packs (their caps: 6% melee hit, 4.5% expertise), not for several bosses
+		if err == nil && cfg.AoELevel > 0 && len(req.GetEncounter().GetTargets()) > 1 {
+			for _, t := range req.Encounter.Targets {
+				t.Level = cfg.AoELevel
+			}
+			notes = append(notes, fmt.Sprintf("targets at level %d (trash)", cfg.AoELevel))
+		}
 		res.Setup, res.Notes = info, notes
 		if err == nil && !*dry {
 			err = weigh(&cfg, p, req, &res)
@@ -205,11 +221,11 @@ func main() {
 		}
 		sheet := ""
 		if req != nil {
-			// the set's own hit and expertise: the cap runs lower them only as far as 0
-			for _, c := range cfg.Caps {
-				if sv, ok := proto.Stat_value[c.Stat]; ok {
-					if have, err := ratingOf(req, proto.Stat(sv)); err == nil {
-						sheet += fmt.Sprintf(", %s %.0f", gsiKey(c.Stat), have)
+			// the set's own hit and expertise, rating and total percent: where the cap runs start
+			if st, err := sheetOf(req); err == nil {
+				for _, c := range cfg.Caps {
+					if sv, ok := proto.Stat_value[c.Stat]; ok {
+						sheet += fmt.Sprintf(", %s %.0f (%.1f%%)", gsiKey(c.Stat), at(st.GetStats(), sv), pctOf(st, proto.Stat(sv), hitKindOf(p)))
 					}
 				}
 			}
@@ -605,17 +621,65 @@ func epOf(out *proto.StatWeightsResult, v *proto.StatWeightValues, stat int32, p
 	return weight / r, core.StatWeightZ90 * spread / math.Abs(r) / math.Sqrt(samples)
 }
 
-// ratingOf is the set's own value of a stat on its character sheet: gear, enchants, talents, buffs and consumables
-func ratingOf(req *proto.RaidSimRequest, stat proto.Stat) (float64, error) {
+// sheetOf is the player's character sheet: gear, enchants, talents, buffs and consumables
+func sheetOf(req *proto.RaidSimRequest) (*proto.UnitStats, error) {
 	cs := core.ComputeStats(&proto.ComputeStatsRequest{Raid: req.Raid, Encounter: req.Encounter, SkipRotation: true})
 	if cs.GetErrorResult() != "" {
-		return 0, fmt.Errorf("compute stats: %s", cs.GetErrorResult())
+		return nil, fmt.Errorf("compute stats: %s", cs.GetErrorResult())
 	}
 	parties := cs.GetRaidStats().GetParties()
 	if len(parties) == 0 || len(parties[0].GetPlayers()) == 0 {
-		return 0, fmt.Errorf("compute stats: no player")
+		return nil, fmt.Errorf("compute stats: no player")
 	}
-	return at(parties[0].GetPlayers()[0].GetFinalStats().GetStats(), int32(stat)), nil
+	return parties[0].GetPlayers()[0].GetFinalStats(), nil
+}
+
+// hitKindOf: which hit GSI caps for the profile
+func hitKindOf(p Profile) string {
+	if p.Hit != "" {
+		return p.Hit
+	}
+	if p.Reference == "StatSpellPower" {
+		return "spell"
+	}
+	return "melee"
+}
+
+// pctOf is a capped stat's total percent on the sheet, the number GSI's caps compare: melee, ranged or spell hit
+// (the best school's, which holds the spec's school talents) for hit, and expertise
+func pctOf(sheet *proto.UnitStats, stat proto.Stat, hitKind string) float64 {
+	ps := sheet.GetPseudoStats()
+	get := func(s proto.PseudoStat) float64 { return at(ps, int32(s)) }
+	if stat == proto.Stat_StatExpertiseRating {
+		return get(proto.PseudoStat_PseudoStatExpertisePercent)
+	}
+	switch hitKind {
+	case "ranged":
+		return get(proto.PseudoStat_PseudoStatRangedHitPercent)
+	case "spell":
+		best := get(proto.PseudoStat_PseudoStatSpellHitPercent)
+		for _, s := range []proto.PseudoStat{proto.PseudoStat_PseudoStatSchoolHitPercentArcane, proto.PseudoStat_PseudoStatSchoolHitPercentFire,
+			proto.PseudoStat_PseudoStatSchoolHitPercentFrost, proto.PseudoStat_PseudoStatSchoolHitPercentHoly,
+			proto.PseudoStat_PseudoStatSchoolHitPercentNature, proto.PseudoStat_PseudoStatSchoolHitPercentShadow} {
+			best = max(best, get(s))
+		}
+		return best
+	}
+	return get(proto.PseudoStat_PseudoStatMeleeHitPercent)
+}
+
+// withBonus is the request with a stat moved by delta rating points on the player
+func withBonus(req *proto.RaidSimRequest, stat proto.Stat, delta float64) *proto.RaidSimRequest {
+	r := googleProto.Clone(req).(*proto.RaidSimRequest)
+	pl := r.Raid.Parties[0].Players[0]
+	if pl.BonusStats == nil {
+		pl.BonusStats = &proto.UnitStats{}
+	}
+	for len(pl.BonusStats.Stats) <= int(stat) {
+		pl.BonusStats.Stats = append(pl.BonusStats.Stats, 0)
+	}
+	pl.BonusStats.Stats[stat] += delta
+	return r
 }
 
 func round2(v float64) float64 { return math.Round(v*100) / 100 }
@@ -677,13 +741,17 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 	}
 
 	// Hit and expertise are weighed only above the set's own value (the next points): a set at the cap reads about 0,
-	// which is not what they are worth to someone below it. So each is simmed again with the set's value lowered
-	// (the weight below the cap) and raised (GSI's caps' above_w). The lowered value stops at 0: below it the next
-	// points only bring the stat back up to nothing (a Feral Cat set with 20 hit rating, lowered by 50, read 0.96).
+	// which is not what they are worth to someone below it. So each is simmed again without any of the set's rating
+	// (only talents' percent is left: never below 0 rating, where the next points only bring the stat back up to
+	// nothing) and with more of it. Each point keeps its total percent on the sheet, so GSI can place it on its own
+	// caps and tiers (ApplySimWeights): a rogue set at 14% hit lowered by 5% is still past the 9% yellow cap.
 	if p.Caps {
-		res.Below, res.Above = map[string]float64{}, map[string]float64{}
-		res.BelowCI, res.AboveCI = map[string]float64{}, map[string]float64{}
-		res.Rating, res.Lowered = map[string]float64{}, map[string]float64{}
+		res.HitKind = hitKindOf(p)
+		res.Caps = map[string][]CapPoint{}
+		base, err := sheetOf(req)
+		if err != nil {
+			return err
+		}
 		for _, c := range cfg.Caps {
 			sv, ok := proto.Stat_value[c.Stat]
 			if !ok {
@@ -698,45 +766,30 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 				continue
 			}
 			g := gsiStats[c.Stat]
-			have, err := ratingOf(req, stat)
-			if err != nil {
-				return err
-			}
-			res.Rating[g.key] = round2(have)
-			below := -math.Min(math.Abs(c.Below), math.Max(have, 0))
-			res.Lowered[g.key] = round2(below)
-			if below == 0 {
-				// nothing to lower: below the cap is where the set already is
-				res.Below[g.key], res.BelowCI[g.key] = res.EP[g.key], res.CI[g.key]
-				res.Notes = append(res.Notes, fmt.Sprintf("%s: the set has none, so its weight below the cap is the set's own", g.key))
-			} else if below != c.Below {
-				res.Notes = append(res.Notes, fmt.Sprintf("%s: the set has %.0f, so the below-cap run lowers it by %.0f, not %.0f", g.key, have, -below, -c.Below))
-			}
+			have := at(base.GetStats(), int32(stat))
+			points := []CapPoint{{Run: "set", Rating: round2(have), Pct: round2(pctOf(base, stat, res.HitKind)), W: res.EP[g.key], CI: res.CI[g.key]}}
 			for _, side := range []struct {
+				run   string
 				delta float64
-				into  map[string]float64
-				ci    map[string]float64
-			}{{below, res.Below, res.BelowCI}, {c.Above, res.Above, res.AboveCI}} {
+			}{{"none", -math.Max(have, 0)}, {"above", c.Above}} {
 				if side.delta == 0 {
 					continue
 				}
-				r := googleProto.Clone(req).(*proto.RaidSimRequest)
-				pl := r.Raid.Parties[0].Players[0]
-				if pl.BonusStats == nil {
-					pl.BonusStats = &proto.UnitStats{}
+				r := withBonus(req, stat, side.delta)
+				st, err := sheetOf(r)
+				if err != nil {
+					return err
 				}
-				for len(pl.BonusStats.Stats) <= int(stat) {
-					pl.BonusStats.Stats = append(pl.BonusStats.Stats, 0)
-				}
-				pl.BonusStats.Stats[stat] += side.delta
 				o, err := runEP(epRequest(cfg, p, r, []proto.Stat{stat}, nil, ref))
 				if err != nil {
 					return fmt.Errorf("%s %+.0f: %w", g.key, side.delta, err)
 				}
 				ep, ci := epOf(o, values(o, p.Metric), int32(stat), false, ref)
-				side.into[g.key] = round2(ep * g.scale)
-				side.ci[g.key] = round2(ci * g.scale)
+				points = append(points, CapPoint{Run: side.run, Rating: round2(at(st.GetStats(), int32(stat))),
+					Pct: round2(pctOf(st, stat, res.HitKind)), W: round2(ep * g.scale), CI: round2(ci * g.scale)})
 			}
+			sort.Slice(points, func(i, j int) bool { return points[i].Pct < points[j].Pct })
+			res.Caps[g.key] = points
 		}
 	}
 	return nil

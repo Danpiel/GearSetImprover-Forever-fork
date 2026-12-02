@@ -2,10 +2,11 @@
   "iterations": 5000,
   "epCi": 0.05,
   "maxMultiplier": 100,
+  "aoeLevel": 62,
   "seed": 20261202,
   "caps": [
-    {"stat": "StatHitRating", "below": -50, "above": 100},
-    {"stat": "StatExpertiseRating", "below": -30, "above": 80}
+    {"stat": "StatHitRating", "above": 100},
+    {"stat": "StatExpertiseRating", "above": 80}
   ],
   "groups": {
     "warrior": {
@@ -75,8 +76,8 @@
     {"id": "krieger_schutz_threat", "name": "Protection Warrior (threat)", "template": "warrior_protection", "apl": "warrior/protection/apls/default.apl.json", "gear": "warrior/protection/gear_sets/prebis_balanced.gear.json", "talents": "05-05050005-150531120300001351", "race": "RaceNightElf", "metric": "tps", "reference": "StatStrength", "group": "warrior_tank", "caps": true},
     {"id": "paladin_schutz_threat", "name": "Protection Paladin (threat)", "template": "paladin_protection", "setup": ["paladin/protection/defaults.siml"], "race": "RaceDwarf", "metric": "tps", "reference": "StatStrength", "group": "paladin_tank", "caps": true},
     {"id": "paladin_vergeltung", "name": "Retribution", "template": "paladin_retribution", "setup": ["paladin/retribution/defaults.siml", "paladin/retribution/builds/unsealed_wrath.siml"], "race": "RaceDwarf", "metric": "dps", "reference": "StatStrength", "group": "paladin_ret", "caps": true},
-    {"id": "j_ger_tierherrschaft", "name": "Beast Mastery", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/bm.siml"], "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true},
-    {"id": "j_ger_treffsicherheit", "name": "Marksmanship", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/mm.siml"], "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true},
+    {"id": "j_ger_tierherrschaft", "name": "Beast Mastery", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/bm.siml"], "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true, "hit": "ranged"},
+    {"id": "j_ger_treffsicherheit", "name": "Marksmanship", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/mm.siml"], "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true, "hit": "ranged"},
     {"id": "j_ger_ueberleben", "name": "Survival (melee)", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/sv_melee.siml"], "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter_melee", "caps": true},
     {"id": "schurke_meucheln", "name": "Assassination", "template": "rogue_dps", "apl": "rogue/dps/apls/default.apl.json", "gear": "rogue/dps/gear_sets/muti.gear.json", "talents": "00530311231251031-32030302020103-001", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "rogue", "caps": true},
     {"id": "schurke_kampf", "name": "Combat", "template": "rogue_dps", "apl": "rogue/dps/apls/default.apl.json", "gear": "rogue/dps/gear_sets/sinister.gear.json", "talents": "00530320201-3200132202012321551", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "rogue", "caps": true},
@@ -97,8 +98,8 @@
     {"id": "krieger_waffen_aoe", "name": "Arms AoE", "template": "warrior_dps", "rotation": "wowhead_arms_aoe", "gear": "warrior/dps/gear_sets/prebis_arms.gear.json", "race": "RaceNightElf", "metric": "dps", "reference": "StatStrength", "group": "warrior", "caps": true},
     {"id": "krieger_furor_aoe", "name": "Fury AoE", "template": "warrior_dps", "rotation": "wowhead_fury_aoe", "gear": "warrior/dps/gear_sets/prebis_fury.gear.json", "race": "RaceNightElf", "metric": "dps", "reference": "StatStrength", "group": "warrior", "caps": true},
     {"id": "paladin_vergeltung_aoe", "name": "Retribution AoE", "template": "paladin_retribution", "setup": ["paladin/retribution/defaults.siml", "paladin/retribution/builds/unsealed_wrath.siml"], "rotation": "wowhead_uw_aoe", "race": "RaceDwarf", "metric": "dps", "reference": "StatStrength", "group": "paladin_ret", "caps": true},
-    {"id": "j_ger_tierherrschaft_aoe", "name": "Beast Mastery AoE", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/bm.siml"], "rotation": "wowhead_bm_aoe", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true},
-    {"id": "j_ger_treffsicherheit_aoe", "name": "Marksmanship AoE", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/mm.siml"], "rotation": "wowhead_mm_aoe", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true},
+    {"id": "j_ger_tierherrschaft_aoe", "name": "Beast Mastery AoE", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/bm.siml"], "rotation": "wowhead_bm_aoe", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true, "hit": "ranged"},
+    {"id": "j_ger_treffsicherheit_aoe", "name": "Marksmanship AoE", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/mm.siml"], "rotation": "wowhead_mm_aoe", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true, "hit": "ranged"},
     {"id": "schurke_kampf_aoe", "name": "Combat AoE", "template": "rogue_dps", "rotation": "wowhead_combat_aoe", "gear": "rogue/dps/gear_sets/sinister.gear.json", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "rogue", "caps": true},
     {"id": "priester_schatten_aoe", "name": "Shadow AoE", "template": "priest_dps", "setup": ["priest/dps/defaults.siml"], "rotation": "wowhead_shadow_aoe", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "priest_shadow", "caps": true},
     {"id": "schamane_elementar_aoe", "name": "Elemental AoE", "template": "shaman_elemental", "setup": ["shaman/elemental/defaults.siml"], "rotation": "wowhead_elemental_aoe", "race": "RaceTauren", "metric": "dps", "reference": "StatSpellDamage", "group": "shaman_ele", "caps": true},

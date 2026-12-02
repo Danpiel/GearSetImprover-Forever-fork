@@ -28,15 +28,17 @@ Each entry of `config.json` is one GSI profile (`krieger_furor`,
    files.
 3. **AoE profiles**: the rotation, talents and target count of a saved rotation
    written from Wowhead's class guide (`rotations/wowhead_*_aoe.json`, from
-   simbot): 4 targets (Combat 2, Balance 5).
+   simbot): 4 targets (Combat 2, Balance 5), at level 62 (`aoeLevel`): GSI's
+   AoE profiles are for trash packs, and their caps are trash caps (6% melee
+   hit, 4.5% expertise), not a boss's.
 4. **Race**: one without weapon or stat racials for the class (Night Elf
    warriors, hunters, rogues and Balance druids, Dwarf paladins, Tauren
    shamans and Feral druids, Undead priests, mages and warlocks). GSI adds racials itself
    (`RaceBonus.lua`), so the base weights must not hold them.
 
 The encounter is the template's (or the site build's, where it sets one): one
-level 63 boss (four or five for AoE), a 3-minute fight with ±5 s variation, the
-last 20% as execute.
+level 63 boss (four or five level 62 targets for AoE), a 3-minute fight with
+±5 s variation, the last 20% as execute.
 
 **Stat weights.** wowsims's own stat weights (`core.StatWeights`, as the site's
 "Stat weights" button): each stat is added and taken away in the same fights
@@ -54,13 +56,20 @@ that reached the ceiling before the target. Units are GSI's: rating stats per
 
 **Caps.** wowsims weighs hit and expertise only above the set's own value (the
 next points): a set at its cap reads about 0, though both are worth a lot
-below it. So each is simmed twice more: with the set's value lowered (hit by
-50 rating, expertise by 30, but never below 0 rating: a set with less is
-lowered to 0, and one with none keeps its own value) — that is the profile's
-weight — and raised (hit by 100, expertise by 80) — that becomes the cap's
-`above_w`, the weight GSI's ItemScore gives what is past the cap (`caps.HIT`,
-`caps.SPELL_HIT`, `caps.AVOID_RED`; a profile without a cap gets one, at GSI's
-default caps). The set's own rating is in the report and in `-dry`'s output.
+below it. So each is measured at three points: at the set, without any of the
+set's rating (what is left is talents', never below 0 rating), and with more
+(hit +100 rating, expertise +80). Each point keeps its total % on the character
+sheet (`ComputeStats`: melee, ranged or spell hit, the profile's `hit`; spell
+hit of the best school, which holds the spec's school talents), the number
+GSI's caps compare. `ApplySimWeights` (`Profiles_Core.lua`) places the points
+on the profile's own caps (`caps.HIT`, `caps.SPELL_HIT`, `caps.AVOID_RED`): a
+tier (the dual-wield rogues' and Survival's 0-9% and 9-27% hit, Fury and
+Combat AoE's) takes the mean of the points inside it, what is past the last
+tier or the cap goes to `above_w`, and the profile's weight is the first
+tier's, or without tiers the lowest point's below the cap. A tier or side
+without a point keeps its hand-made value; a profile without the cap gets one
+at GSI's default (9% melee, 16% spell, 5.6% expertise). The set's rating and %
+are in `-dry`'s output, the points in the report.
 
 **What goes into the addon** (`apply.js`): every simmed stat except the
 survival ones (stamina, armor, defense, dodge, parry, block), which the damage
@@ -90,14 +99,17 @@ each is fixed in this tool:
 | EP to ±0.07 | | ±0.05 |
 
 The first run of this tool (Sim weights run 46792709901, wowsims d7a4d67) was
-checked the same way before its weights were taken; three more errors, fixed:
+checked the same way before its weights were taken, and so was the second
+(46797266709); these errors, fixed:
 
 | Problem | Effect | Now |
 |---|---|---|
 | The report's ± was the spread of single samples, not of their mean (wowsims's `WeightsStdev` is per sample) | every ± read about √iterations too wide (Feral Cat hit ±46.6 per 1%, really ±0.46) | divided by √samples, shown per rating point as the target is |
-| The below-cap run lowered hit by 50 rating whatever the set had | Feral Cat's set has 20 hit rating and no hit talent: at -30 the next points are worth nothing, so its hit read 0.96 below the cap, 8.85 at the set | lowered only to 0 rating |
+| The below-cap run lowered hit by 50 rating whatever the set had | Feral Cat's set has 20 hit rating and no hit talent: at -30 the next points are worth nothing, so its hit read 0.96 below the cap, 8.85 at the set | the run removes the set's rating, never more |
+| The runs were labelled "below" and "above" the cap without knowing where the cap is | a rogue set at 14.3% hit lowered by 5% is still past the 9% yellow cap, so its "below" was a white-hit value; GSI's tiered caps (rogues, Survival, Fury and Combat AoE) score hit by their tiers, so the simmed hit never reached them | each point keeps its total % from the character sheet and is placed on GSI's caps and tiers |
+| AoE sims on four level 63 bosses | hit and expertise valued at boss caps, while GSI's AoE profiles cap them for trash (6% hit) | targets at level 62 |
 | Weights the sim reads below 0 went in as they were | Shadow (haste -1.41 ±0.21) and Frost AoE (haste -2.04 ±0.81) would score haste items lower | floored at 0 and listed in the report |
-| Iterations capped at 40 times the probe | 8 profiles stopped at 40,000 iterations, up to ±0.10 per point | 100 times |
+| Iterations capped at 40 times the probe | 8 profiles stopped at 40,000 iterations, up to ±0.10 per point | 100 times; weapon skill, weighed on one side only, still ends at up to ±0.25 per skill point after wowsims's three top-up passes (under 3% of its weight), named in the report |
 
 Still not simmed: healers (wowsims simulates no healing), tank survival
 (threat only), AoE for Assassination, Subtlety and Survival (no AoE rotation
