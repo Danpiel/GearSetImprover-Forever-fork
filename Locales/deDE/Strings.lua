@@ -1078,6 +1078,8 @@ GSI_AddTranslations("deDE", {
     ["Ranged"] = "Fernkampf",
     ["All sources"] = "Alle Quellen",
     ["World drop"] = "Weltbeute",
+    ["No sources"] = "Keine Quellen",
+    ["Sources: %d of %d"] = "Quellen: %d von %d",
     ["Up to my level"] = "Bis zu meiner Stufe",
     ["Up to 5 levels above"] = "Bis zu 5 Stufen darüber",
     ["Any level"] = "Jede Stufe",

@@ -1078,6 +1078,8 @@ GSI_AddTranslations("zhTW", {
     ["Ranged"] = "遠程",
     ["All sources"] = "所有來源",
     ["World drop"] = "世界掉落",
+    ["No sources"] = "未選擇來源",
+    ["Sources: %d of %d"] = "來源：%d/%d",
     ["Up to my level"] = "不超過我的等級",
     ["Up to 5 levels above"] = "最多高出 5 級",
     ["Any level"] = "任意等級",

@@ -1078,6 +1078,8 @@ GSI_AddTranslations("frFR", {
     ["Ranged"] = "À distance",
     ["All sources"] = "Toutes les sources",
     ["World drop"] = "Butin du monde",
+    ["No sources"] = "Aucune source",
+    ["Sources: %d of %d"] = "Sources : %d sur %d",
     ["Up to my level"] = "Jusqu'à mon niveau",
     ["Up to 5 levels above"] = "Jusqu'à 5 niveaux au-dessus",
     ["Any level"] = "Tous les niveaux",
