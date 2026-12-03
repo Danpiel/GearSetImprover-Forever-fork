@@ -760,7 +760,8 @@ function GSI_SetBonus:GetActiveSetBonusScore(setup, weights, role)
 end
 
 -- Returns threshold progression info for an item:
--- count (excluding the inspected item itself), countWithItem, isItemEquipped, maxEquipped, nextThreshold, nextStats, nextScoreDelta
+-- count (the set's pieces worn besides the inspected item, and besides the piece it would replace),
+-- countWithItem, isItemEquipped, replacesSetPiece, maxEquipped, nextThreshold, nextStats, nextScoreDelta
 function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, role)
     local rawSetName = self:GetSetNameFromLink(itemLink)
     if not rawSetName then return nil end
@@ -774,9 +775,10 @@ function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, r
     local itemID = itemLink and tonumber(itemLink:match("item:(%d+)"))
     local totalCount = 0
     local isItemEquipped = false
+    local setSlots = {} -- [slotID] = true: a piece of this set is worn there
 
     if currentSetup then
-        for _, obj in pairs(currentSetup) do
+        for slotID, obj in pairs(currentSetup) do
             local objLink = obj and obj.link
             if objLink then
                 local objRaw = self:GetSetNameFromLink(objLink)
@@ -784,6 +786,7 @@ function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, r
                     local _, objCanon = self:GetSetDefinition(objRaw)
                     if (objCanon or objRaw) == setName then
                         totalCount = totalCount + 1
+                        setSlots[slotID] = true
                         if objLink == itemLink or (itemID and tonumber(objLink:match("item:(%d+)")) == itemID) then
                             isItemEquipped = true
                         end
@@ -794,15 +797,36 @@ function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, r
     else
         self:EnsureEquippedSetsUpdated()
         totalCount = self._equippedSets[setName] or 0
-        for _, eqInfo in pairs(self._equippedSetLinks or {}) do
-            if eqInfo.setName == setName and (eqInfo.link == itemLink or (itemID and eqInfo.itemID == itemID)) then
-                isItemEquipped = true
-                break
+        for slotID, eqInfo in pairs(self._equippedSetLinks or {}) do
+            if eqInfo.setName == setName then
+                setSlots[slotID] = true
+                if eqInfo.link == itemLink or (itemID and eqInfo.itemID == itemID) then
+                    isItemEquipped = true
+                end
             end
         end
     end
 
-    local countWithoutItem = isItemEquipped and math.max(0, totalCount - 1) or totalCount
+    -- An item not worn goes into its slot in place of what is there. When every slot it fits holds a piece of
+    -- the same set (Feralheart healer gloves with the tank ones on), the set keeps its count: the piece there is
+    -- not counted, as the item itself is not when it is worn.
+    local replacesSetPiece = false
+    if not isItemEquipped and totalCount > 0 then
+        local equipLoc = select(4, GetItemInfoInstant(itemLink))
+        local slots = (equipLoc and GSI_ClassicData and GSI_ClassicData.GetEquipSlots
+            and GSI_ClassicData:GetEquipSlots(equipLoc)) or {}
+        if #slots > 0 then
+            replacesSetPiece = true
+            for _, slotID in ipairs(slots) do
+                if not setSlots[slotID] then
+                    replacesSetPiece = false
+                    break
+                end
+            end
+        end
+    end
+
+    local countWithoutItem = (isItemEquipped or replacesSetPiece) and math.max(0, totalCount - 1) or totalCount
     local countWithItem = countWithoutItem + 1
 
     local nextThreshold = nil
@@ -841,6 +865,7 @@ function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, r
         count = countWithoutItem,
         countWithItem = countWithItem,
         isItemEquipped = isItemEquipped,
+        replacesSetPiece = replacesSetPiece,
         maxEquipped = maxEq,
         nextThreshold = nextThreshold,
         nextStats = nextStats,
