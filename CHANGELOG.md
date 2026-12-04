@@ -1,3 +1,21 @@
+# GearSetImprover Forever v1.6.4
+
+### Simmed Stat Weights, Every Client Language, Combat-Safe Windows, Relics & Dual Spec Fixes
+
+* **Stat weights from wowsims sims (`Profiles_Sim.lua`):** 40 damage and tank threat profiles now take weights simmed with wowsims/forever over the hand-made ones. Weapon DPS was weighted 1.6-4x too high in every melee and hunter profile, so high-DPS weapons beat better stat and proc weapons; hit and expertise follow each profile's caps. Healers, tank survival and a few AoE profiles stay hand-made.
+* **Recommendations tab:** every slot is ranked by GSI's own score with the weights in use and ranked again when they change. The source filter takes any set of sources (checkboxes; the button shows "Sources: 3 of 7" when they do not fit).
+* **Item stats the same in every client language (`TooltipScanner.lua`):** stats are read with WoW Forever's own stat formats first. German, French, Spanish, Italian and Russian clients now read items the same as English; resistance names and Defense fixed.
+* **GSI's windows in combat:** the Clean-up and merchant panel Disenchant buttons no longer make GSI's window protected ("Interface action failed"). They leave the window when combat starts and come back after it.
+* **Main armor type only:** Best in Bag, upgrade toasts, tooltip comparisons and Recommendations offer the class's main armor type: plate (warriors, paladins) or mail (hunters, shamans) from level 40, leather for druids and rogues. The new option **Offer lighter armor types** (off by default) brings the lighter types back.
+* **Relics:** librams, idols and totems are wearable by their class (Clean-up no longer calls a paladin's libram junk) and are scored from wowsims/simbot sims, healers included.
+* **Dual spec weights:** each spec's weights take the talents of its own talent group. Putting on the Restoration set while the Feral group was active scored Restoration with the Feral build, so an item's score changed with the outfit worn.
+* **Tooltips:** lines against an Equipment Set always name the set, and the spec played no longer shows the same comparison twice. Arrows on item icons score with the weights of the GSI set worn.
+* **Upgrade toasts** skip gear above your level; a level up toasts the best upgrade per slot it lets you wear.
+* **Clean-up** keeps profession tools, fishing poles and quest items.
+* **Set bonus preview:** a set piece that can only replace a piece of the same set no longer counts as one more piece.
+
+---
+
 # GearSetImprover Forever v1.6.3
 
 ### Bugfixes, Recommendations Dropdowns & New Icon
