@@ -623,8 +623,12 @@ func epOf(out *proto.StatWeightsResult, v *proto.StatWeightValues, stat int32, p
 	if samples < 1 {
 		samples = 1
 	}
-	return weight / r, core.StatWeightZ90 * spread / math.Abs(r) / math.Sqrt(samples)
+	return weight / r, z90 * spread / math.Abs(r) / math.Sqrt(samples)
 }
+
+// z90 is the normal quantile of a two-sided 90% interval, the ± every weight here carries. Kept here: wowsims
+// moved its own copy from core (StatWeightZ90) to core/rounds (Z90) in December 2026.
+const z90 = 1.645
 
 // sheetOf is the player's character sheet: gear, enchants, talents, buffs and consumables
 func sheetOf(req *proto.RaidSimRequest) (*proto.UnitStats, error) {
