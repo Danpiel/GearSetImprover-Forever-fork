@@ -342,7 +342,17 @@ function GSI_TalentIntegration:GetSnapshot(explicitConfigID)
     for _, nodeID in ipairs(nodeIDs) do
         local okN, n = pcall(C_Traits.GetNodeInfo, cfg, nodeID)
         if okN and n then
-            local rank = n.activeRank or n.ranksPurchased or n.currentRank or 0
+            -- The ranks the config holds, read the same for both talent groups.
+            -- activeRank is what the game has applied: for the group that is not
+            -- active it can be 0, and 0 is true in Lua, so "activeRank or
+            -- ranksPurchased" never reached the ranks bought (the build other
+            -- addons read a config by). Restoration, on its own group while the
+            -- Feral one was active, then had no talents, and its full build once
+            -- the dual spec switch made its group active. A rank granted without
+            -- points shows in activeRank only.
+            local purchased, active = tonumber(n.ranksPurchased), tonumber(n.activeRank)
+            local rank = (purchased or active) and math_max(purchased or 0, active or 0)
+                or tonumber(n.currentRank) or 0
             local maxR = n.maxRanks or 0
             local entryID = (n.activeEntry and n.activeEntry.entryID) or (n.entryIDs and n.entryIDs[1])
             local spellID, spellName
