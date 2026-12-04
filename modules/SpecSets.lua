@@ -548,6 +548,11 @@ function GSI_UI:SetSpecTalentGroup(specIndex, group)
     GearSetImproverDB.specTalentGroups[key] = GearSetImproverDB.specTalentGroups[key] or {}
     group = tonumber(group)
     GearSetImproverDB.specTalentGroups[key][specIndex] = (group == 1 or group == 2) and group or nil
+    -- The spec's weights take the talents of its group (StatWeights.lua)
+    if GSI_StatWeights and GSI_StatWeights.InvalidateCache then
+        pcall(GSI_StatWeights.InvalidateCache, GSI_StatWeights)
+        if GSI_StatWeights.RefreshScores then pcall(GSI_StatWeights.RefreshScores, GSI_StatWeights) end
+    end
     -- A Feral group bound to Bear or Cat changes the dual spec macro's icon
     if self.ScheduleDualSpecIconRefresh then self:ScheduleDualSpecIconRefresh(0.2) end
 end

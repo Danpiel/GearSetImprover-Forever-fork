@@ -610,21 +610,47 @@ function GSI_StatWeights:InvalidateCache()
     self._cacheRev = (self._cacheRev or 1) + 1
 end
 
+-- The talents a spec's weights take: those of the talent group that plays
+-- the spec (chosen in Settings, else the only group on its tree; without dual
+-- spec the one group), whichever spec GSI scores as active. The game's active
+-- group is read as the active config, the other one by its combat config.
+-- The spec scored as active used to take the active group's talents always:
+-- Restoration turned on by its set while the Feral group was active got the
+-- Feral build (Natural Instinct, healing from 25% of Intellect), so its scores
+-- differed from the ones it had while another spec was scored.
+-- A spec no group plays gets no talents, unless the active group is on its
+-- tree (two groups on it, e.g. Cat and Bear builds, neither chosen) or the
+-- groups' builds cannot be read (then the spec scored as active keeps the
+-- active group's talents).
 local function ResolveEvalConfigForSpec(specIndex, activeSpecIndex)
-    if specIndex == activeSpecIndex then
-        return true, nil
+    local SW = GSI_StatWeights
+    local group, how = nil, nil
+    if GSI_UI and GSI_UI.ResolveSpecTalentGroup then
+        local ok, g, h = pcall(GSI_UI.ResolveSpecTalentGroup, GSI_UI, specIndex)
+        if ok then group, how = g, h end
     end
-    if GSI_SpecSets and GSI_SpecSets.GetSpecBoundTalentGroup
-       and C_SpecializationInfo and C_SpecializationInfo.GetCombatConfigIDForSpecGroup then
-        local group = GSI_SpecSets:GetSpecBoundTalentGroup(specIndex)
-        if group then
-            local ok, cfg = pcall(C_SpecializationInfo.GetCombatConfigIDForSpecGroup, group)
-            if ok and cfg and cfg > 0 then
+    if not how then
+        return specIndex == activeSpecIndex, nil
+    end
+    local activeGroup = SW:GetActiveTalentGroup()
+    if group then
+        if how == "single" or group == activeGroup then
+            return true, nil
+        end
+        local SI = C_SpecializationInfo
+        if SI and SI.GetCombatConfigIDForSpecGroup then
+            local ok, cfg = pcall(SI.GetCombatConfigIDForSpecGroup, group)
+            if ok and type(cfg) == "number" and cfg > 0 then
                 return true, cfg
             end
         end
+        return false, nil
     end
-    return false, nil
+    local activeLead = SW:GetTalentGroupLeadTree(activeGroup)
+    if activeLead == nil then
+        return specIndex == activeSpecIndex, nil
+    end
+    return activeLead == SW:SpecTree(specIndex), nil
 end
 
 -- Returns a read-only cached weight table for hot scoring loops (do NOT mutate!)

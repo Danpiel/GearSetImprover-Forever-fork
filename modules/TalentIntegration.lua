@@ -281,9 +281,12 @@ local function ConfigHoldsTree(cfg, treeID)
     return false
 end
 
+-- explicitConfigID: the build of a talent group other than the active one.
+-- When it cannot be read there is no build (nil), never the active group's:
+-- those talents belong to another spec.
 function GSI_TalentIntegration:ResolveConfigID(treeID, explicitConfigID)
-    if explicitConfigID and ConfigHoldsTree(explicitConfigID, treeID) then
-        return explicitConfigID
+    if explicitConfigID then
+        return ConfigHoldsTree(explicitConfigID, treeID) and explicitConfigID or nil
     end
     if C_ClassTalents and C_ClassTalents.GetActiveConfigID then
         local ok, cfg = pcall(C_ClassTalents.GetActiveConfigID)
@@ -428,7 +431,8 @@ function GSI_TalentIntegration:GetTalentRankByDef(def, explicitConfigID)
         return 0
     end
 
-    -- 2. Legacy fallback: GetNumTalentTabs / GetTalentInfo
+    -- 2. Legacy fallback: GetNumTalentTabs / GetTalentInfo (the active group's talents only)
+    if explicitConfigID then return nil end
     return self:GetTalentRank(def.patterns, def.tab, def.tier, def.col, def.exact)
 end
 
@@ -519,7 +523,8 @@ function GSI_TalentIntegration:GetStatModifiers(explicitConfigID)
                 ApplyModifierRule(mods, rule, matchedRec.rank, matchedRec.max)
             end
         end
-    elseif type(GetNumTalentTabs) == "function" and type(GetNumTalents) == "function" and type(GetTalentInfo) == "function" then
+    elseif not explicitConfigID
+        and type(GetNumTalentTabs) == "function" and type(GetNumTalents) == "function" and type(GetTalentInfo) == "function" then
         pcall(function()
             local numTabs = GetNumTalentTabs() or 0
             for tab = 1, numTabs do
@@ -560,6 +565,7 @@ function GSI_TalentIntegration:GetTalentRankByPattern(pattern, fallbackTab, fall
         end
         return 0
     end
+    if explicitConfigID then return nil end
     return self:GetTalentRank(pattern, fallbackTab, fallbackTier, fallbackCol, exactOnly)
 end
 
