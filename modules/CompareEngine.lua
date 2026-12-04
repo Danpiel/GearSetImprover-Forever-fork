@@ -77,6 +77,8 @@ function GSI_CompareEngine:ResetCache()
     cachedOptVersion = -1
     cachedTooltipRev = -1
     if self._ClearSetSetups then self._ClearSetSetups() end
+    -- which hand items are usable can change with level, skills and settings: sorted again when asked
+    if self._ClearHandPool then self._ClearHandPool() end
 end
 
 -- A setup's score and whether every item of it had data (OptimizationEngine:EvaluateSetup's 2nd value; kept
@@ -254,6 +256,162 @@ function GSI_CompareEngine:GetSetSetup(setName, specIndex, overrideMode)
     return entry.setup, base, complete
 end
 
+-- ------------------------------------------------------------
+-- The other hand. A one-hander or an off-hand that takes a two-hander's
+-- place leaves the other hand empty, and alone against the two-hander it
+-- looked worse than the pair it makes: the two hands are compared together,
+-- so the other one gets the best main hand or off-hand the player has (worn
+-- or in the bags), as the two-hander is compared with both hands it frees.
+-- The hand items are looked at again at most once a frame and after the bags
+-- change; when they changed, tooltip lines and bag ratings made with the old
+-- ones are dropped.
+-- ------------------------------------------------------------
+local HAND_LOCS = {
+    INVTYPE_WEAPON = true, INVTYPE_WEAPONMAINHAND = true,
+    INVTYPE_WEAPONOFFHAND = true, INVTYPE_SHIELD = true, INVTYPE_HOLDABLE = true,
+}
+local MAIN_HAND_LOCS = { INVTYPE_WEAPON = true, INVTYPE_WEAPONMAINHAND = true }
+local PARTNER_TRIES = 3 -- the best few by their own score are tried in the setup
+
+local handSig = nil     -- the hand items' links, sorted: nil until a comparison asked for them
+local handItems = nil   -- { { link =, equipLoc = }, ... } worn and in the bags
+local handPool = nil    -- [INVSLOT_MAINHAND] / [INVSLOT_OFFHAND] = the usable ones; nil: to make
+local handSigAt = nil   -- GetTime() of the last look
+local partnerObj = { link = nil, source = "partner", slot = nil }
+GSI_CompareEngine._ClearHandPool = function() handPool = nil end
+
+-- Whether the spec counts an off-hand (OptimizationEngine:EvaluateSetup's rule): Cat and Bear Form none,
+-- a shield tank only a shield, a class without Dual Wield no off-hand weapon
+local function SpecUsesOffHand(class, specIndex)
+    return not (class == "DRUID" and (specIndex == 2 or specIndex == 3))
+end
+
+local function OffHandCounts(ohLoc, class, specIndex, canDualWield)
+    if not SpecUsesOffHand(class, specIndex) then return false end
+    local isShieldTank = (class == "WARRIOR" and specIndex == 3) or (class == "PALADIN" and specIndex == 2)
+    if isShieldTank and ohLoc ~= "INVTYPE_SHIELD" then return false end
+    if (ohLoc == "INVTYPE_WEAPON" or ohLoc == "INVTYPE_WEAPONOFFHAND") and not canDualWield then return false end
+    return true
+end
+
+local function ScanHandItems()
+    local items, links = {}, {}
+    local function Add(link)
+        local loc = link and GetItemEquipLoc(link)
+        if loc and HAND_LOCS[loc] then
+            items[#items + 1] = { link = link, equipLoc = loc }
+            links[#links + 1] = link
+        end
+    end
+    if GetInventoryItemLink then
+        Add(GetInventoryItemLink("player", INVSLOT_MAINHAND))
+        Add(GetInventoryItemLink("player", INVSLOT_OFFHAND))
+    end
+    local CC = C_Container
+    if CC and CC.GetContainerNumSlots and CC.GetContainerItemLink then
+        local lastBag = _G.NUM_TOTAL_EQUIPPED_BAG_SLOTS or _G.NUM_BAG_SLOTS or 4
+        for bag = 0, lastBag do
+            local okN, n = pcall(CC.GetContainerNumSlots, bag)
+            for slot = 1, (okN and n) or 0 do
+                Add(CC.GetContainerItemLink(bag, slot))
+            end
+        end
+    end
+    table.sort(links)
+    return table.concat(links, "\031"), items
+end
+
+local function ResetHandDependents()
+    if GSI_TooltipHook then
+        GSI_TooltipHook._revision = (GSI_TooltipHook._revision or 1) + 1
+    end
+    if GSI_ItemOverlay and GSI_ItemOverlay.ClearCache then
+        pcall(GSI_ItemOverlay.ClearCache, GSI_ItemOverlay)
+    end
+end
+
+local function RefreshHandItems(force)
+    local now = (GetTime and GetTime()) or 0
+    if handSig ~= nil and handSigAt == now and not force then return end
+    handSigAt = now
+    local sig, items = ScanHandItems()
+    if sig ~= handSig then
+        local hadOne = (handSig ~= nil)
+        handSig, handItems, handPool = sig, items, nil
+        if hadOne then
+            -- not while a tooltip or a bag rating is being made with them
+            if C_Timer and C_Timer.After then C_Timer.After(0, ResetHandDependents) else ResetHandDependents() end
+        end
+    end
+end
+
+local function GetHandPool()
+    RefreshHandItems()
+    if not handPool then
+        local OE = GSI_OptimizationEngine
+        handPool = { [INVSLOT_MAINHAND] = {}, [INVSLOT_OFFHAND] = {} }
+        for _, it in ipairs(handItems or {}) do
+            -- by link: a bag slot kept since could hold another item by now
+            if not (OE and OE.IsItemUsableForPlayer) or OE:IsItemUsableForPlayer(it.link) then
+                if MAIN_HAND_LOCS[it.equipLoc] then
+                    table.insert(handPool[INVSLOT_MAINHAND], it)
+                end
+                if it.equipLoc ~= "INVTYPE_WEAPONMAINHAND" then
+                    table.insert(handPool[INVSLOT_OFFHAND], it)
+                end
+            end
+        end
+    end
+    return handPool
+end
+
+if CreateFrame then
+    local handEvents = CreateFrame("Frame")
+    if pcall(handEvents.RegisterEvent, handEvents, "BAG_UPDATE_DELAYED") then
+        handEvents:SetScript("OnEvent", function()
+            if handSig ~= nil then RefreshHandItems(true) end
+        end)
+    end
+end
+
+-- The best setup score with the other hand (partnerSlot) holding one of the player's items, or nil when
+-- none fits. setupObjs already holds the compared item; the partner slot is put back as it was.
+local function BestPairScore(setupObjs, partnerSlot, itemLink, class, specIndex, effectiveMode, canDualWield)
+    local OE = GSI_OptimizationEngine
+    local pool = GetHandPool()
+    local list = pool and pool[partnerSlot]
+    if not (OE and OE.EvaluateSetup and list and #list > 0) then return nil end
+
+    local tries = {}
+    local skippedSelf = false
+    for _, it in ipairs(list) do
+        if it.link == itemLink and not skippedSelf then
+            skippedSelf = true -- the compared item itself (one copy): it is not in both hands
+        elseif partnerSlot == INVSLOT_MAINHAND or OffHandCounts(it.equipLoc, class, specIndex, canDualWield) then
+            tries[#tries + 1] = {
+                link = it.link, equipLoc = it.equipLoc,
+                score = (GSI_ItemScore and GSI_ItemScore:Calculate(it.link, specIndex, nil, effectiveMode, partnerSlot)) or 0,
+            }
+        end
+    end
+    table.sort(tries, function(a, b) return a.score > b.score end)
+
+    local saved = setupObjs[partnerSlot]
+    local best = nil
+    for i = 1, math.min(#tries, PARTNER_TRIES) do
+        local t = tries[i]
+        if not (OE.HasUniqueConflict and OE:HasUniqueConflict(t.link, setupObjs, partnerSlot, t.equipLoc)) then
+            partnerObj.link = t.link
+            setupObjs[partnerSlot] = partnerObj
+            local ok, score = pcall(OE.EvaluateSetup, OE, setupObjs, specIndex, effectiveMode)
+            setupObjs[partnerSlot] = saved
+            if ok and type(score) == "number" and (best == nil or score > best) then best = score end
+        end
+    end
+    partnerObj.link = nil
+    return best
+end
+
 -- Compares itemLink against the best replacement slot in currentSetupObjs (or player's equipped gear).
 -- Returns: bestEquippedLink, bestEquippedScore, bestNewScore, finalDelta, isUpgrade, bestSlotID, isLevelTooHigh, minLevel
 function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, overrideSpecIndex, overrideMode)
@@ -320,6 +478,7 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
     local bestEquippedScore = 0
     local bestSlotID = nil
     local bestNewScore = newScore
+    local dualWield = GSI_ClassicData and GSI_ClassicData.CanDualWield and GSI_ClassicData:CanDualWield()
 
     local function TestReplacement(slotID)
         if not slotID then return end
@@ -340,6 +499,22 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
 
         local savedOH = nil
         local savedMH = nil
+
+        -- A one-hander or an off-hand in a two-hander's place: the other hand gets the player's best for it
+        -- (in a hand the spec does not count, an off-hand gains nothing from a main hand beside it)
+        local partnerSlot = nil
+        if equipLoc ~= "INVTYPE_2HWEAPON" and (slotID == INVSLOT_MAINHAND or slotID == INVSLOT_OFFHAND) then
+            local mhObj = setupObjs[INVSLOT_MAINHAND]
+            if mhObj and mhObj.link and GetItemEquipLoc(mhObj.link) == "INVTYPE_2HWEAPON" then
+                if slotID == INVSLOT_MAINHAND then
+                    if SpecUsesOffHand(class, specIndex) then
+                        partnerSlot = INVSLOT_OFFHAND
+                    end
+                elseif OffHandCounts(equipLoc, class, specIndex, dualWield) then
+                    partnerSlot = INVSLOT_MAINHAND
+                end
+            end
+        end
 
         if slotID == INVSLOT_MAINHAND and equipLoc == "INVTYPE_2HWEAPON" then
             savedOH = setupObjs[INVSLOT_OFFHAND]
@@ -372,6 +547,13 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
         end
 
         local okEval, newFullScore = pcall(GSI_OptimizationEngine.EvaluateSetup, GSI_OptimizationEngine, setupObjs, specIndex, effectiveMode)
+        if okEval and type(newFullScore) == "number" and partnerSlot then
+            local okPair, pairScore = pcall(BestPairScore, setupObjs, partnerSlot, itemLink, class, specIndex,
+                effectiveMode, dualWield)
+            if okPair and type(pairScore) == "number" and pairScore > newFullScore then
+                newFullScore = pairScore
+            end
+        end
 
         setupObjs[slotID] = oldObj
         if savedOH ~= nil then
