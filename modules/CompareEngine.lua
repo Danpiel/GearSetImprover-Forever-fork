@@ -601,16 +601,13 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
         local isShieldTank = (playerClass == "WARRIOR" and specIndex == 3) or (playerClass == "PALADIN" and specIndex == 2)
         local canDW = GSI_ClassicData and GSI_ClassicData.CanDualWield and GSI_ClassicData:CanDualWield()
         if canDW and not isShieldTank then
-            local mhObj = setupObjs[INVSLOT_MAINHAND]
-            local mhLoc = mhObj and mhObj.link and GetItemEquipLoc(mhObj.link)
-            if mhLoc ~= "INVTYPE_2HWEAPON" then
-                local role = (GSI_StatWeights and GSI_StatWeights.GetRole and GSI_StatWeights:GetRole(specIndex, effectiveMode)) or "dps"
-                local ohObj = setupObjs[INVSLOT_OFFHAND]
-                local ohLoc = ohObj and ohObj.link and GetItemEquipLoc(ohObj.link)
-                local protectShield = (role == "tank" and effectiveMode == "Survival" and ohLoc == "INVTYPE_SHIELD")
-                if not protectShield then
-                    TestReplacement(INVSLOT_OFFHAND)
-                end
+            -- In a two-hander's place too: in the off-hand, beside the best main hand the player has
+            local role = (GSI_StatWeights and GSI_StatWeights.GetRole and GSI_StatWeights:GetRole(specIndex, effectiveMode)) or "dps"
+            local ohObj = setupObjs[INVSLOT_OFFHAND]
+            local ohLoc = ohObj and ohObj.link and GetItemEquipLoc(ohObj.link)
+            local protectShield = (role == "tank" and effectiveMode == "Survival" and ohLoc == "INVTYPE_SHIELD")
+            if not protectShield then
+                TestReplacement(INVSLOT_OFFHAND)
             end
         end
     elseif equipLoc == "INVTYPE_WEAPONOFFHAND" then
