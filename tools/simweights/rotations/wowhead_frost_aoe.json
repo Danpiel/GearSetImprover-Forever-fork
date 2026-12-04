@@ -1,0 +1,29 @@
+{
+	"name": "Frost · АоЕ",
+	"source": "Wowhead",
+	"url": "https://www.wowhead.com/forever/guide/classes/mage/frost/rotation-cooldowns-pve-dps",
+	"tree": 2,
+	"targets": 4,
+	"talents": "203205-5-053500011121331251",
+	"notes": "Вкладка «3+ Targets»: до пула Ice Barrier за 4 с и Frostbolt за 2,5 с, в бою с зарядом Fingers of Frost — Cold Snap (если откат Cone of Cold больше 5 с), Cone of Cold и Ice Lance, Ice Barrier после спада щита, иначе Blizzard (канал до конца). Расовые способности и тринкеты — с первым Fingers of Frost, Mana Ruby — когда не переполнит ману, Evocation на 5% маны; подход к целям сим делает Blink'ом до пула, кайт и Flamestrike/Arcane Explosion при перемещениях мобов не моделируются.",
+	"rotation": {
+		"type": "TypeAPL",
+		"prepullActions": [
+			{"action":{"castSpell":{"spellId":{"spellId":1953}}},"doAtValue":{"const":{"val":"-6s"}}},
+			{"action":{"castSpell":{"spellId":{"spellId":13033}}},"doAtValue":{"const":{"val":"-4s"}}},
+			{"action":{"castSpell":{"spellId":{"spellId":10181}}},"doAtValue":{"const":{"val":"-2.5s"}}}
+		],
+		"priorityList": [
+			{"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"5%"}}}},"groupReference":{"groupName":"Evocation"}}},
+			{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":400669},"includeReactionTime":true}},"autocastOtherCooldowns":{}}},
+			{"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGt","lhs":{"spellTimeToReady":{"spellId":{"spellId":10161}}},"rhs":{"const":{"val":"5s"}}}},{"auraIsActive":{"auraId":{"spellId":400669},"includeReactionTime":true}}]}},"castSpell":{"spellId":{"spellId":12472}}}},
+			{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":400669},"includeReactionTime":true}},"castSpell":{"spellId":{"spellId":10161}}}},
+			{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":400669},"includeReactionTime":true}},"castSpell":{"spellId":{"spellId":1240047}}}},
+			{"action":{"condition":{"auraIsInactive":{"auraId":{"spellId":13033},"includeReactionTime":true}},"castSpell":{"spellId":{"spellId":13033}}}},
+			{"action":{"castSpell":{"spellId":{"spellId":10187}}}}
+		],
+		"groups": [
+			{"name":"Evocation","actions":[{"action":{"condition":{"and":{"vals":[{"not":{"val":{"auraIsActive":{"auraId":{"spellId":1270842}}}}},{"spellIsKnown":{"spellId":{"spellId":1259705}}}]}},"strictSequence":{"actions":[{"castSpell":{"spellId":{"spellId":1259705}}},{"channelSpell":{"spellId":{"spellId":12051},"interruptIf":{"cmp":{"op":"OpGe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"99%"}}}}}}]}}},{"action":{"condition":{"or":{"vals":[{"not":{"val":{"spellIsKnown":{"spellId":{"spellId":1259705}}}}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":1259705}}}}},{"auraIsActive":{"auraId":{"spellId":1270842}}}]}},"channelSpell":{"spellId":{"spellId":12051},"interruptIf":{"cmp":{"op":"OpGe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"99%"}}}}}}}]}
+		]
+	}
+}

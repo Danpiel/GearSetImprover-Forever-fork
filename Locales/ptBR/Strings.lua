@@ -22,6 +22,9 @@ GSI_AddTranslations("ptBR", {
     ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "Efeitos como bônus contra Mortos-vivos ou Dracônicos contam na pontuação.",
     ["Ignore item level requirements"] = "Ignorar requisitos de nível dos itens",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Itens acima do seu nível contam como utilizáveis: Melhor na Bolsa e seus botões Equipar os oferecem, e os alertas de melhoria os mostram, por mais acima do seu nível que estejam. O jogo decide se um item pode ser equipado; um item que ele recusar volta para a bolsa. As dicas de item e a Limpeza sempre os comparam.",
+    ["Offer armor lighter than your class's main type (e.g. cloth for druids; cloth, leather and mail for paladins)"] = "Oferecer armaduras mais leves que a principal da sua classe (ex.: tecido para druidas; tecido, couro e malha para paladinos)",
+    ["Offer lighter armor types"] = "Oferecer tipos de armadura mais leves",
+    ["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."] = "Melhor na Bolsa, os alertas de melhoria, as comparações das dicas de item e as Recomendações também oferecem armaduras mais leves que a principal da sua classe: tecido para druidas e ladinos; tecido, couro e malha para guerreiros e paladinos. Desativado, oferecem só o tipo principal. A Limpeza tem sua própria opção.",
     ["Save Equipment Sets when GSI equips gear"] = "Salvar Conjuntos de Equipamento quando o GSI equipar itens",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip salva o que equipou como o conjunto da especialização (\"Cat ST\", \"Resto AoE\", ...).",
     ["Debug: stat weights in tooltips"] = "Depuração: pesos dos atributos nas dicas de item",
@@ -727,6 +730,7 @@ GSI_AddTranslations("ptBR", {
     ["Score upgrade over equipped gear"] = "Melhoria de pontuação em relação ao equipamento usado",
     ["|cff00ff88[GearSetImprover]|r Equipped: %s"] = "|cff00ff88[GearSetImprover]|r Equipado: %s",
     ["|cffffcc00[GearSetImprover]|r %d upgrades in your bags for these weights: they come one by one."] = "|cffffcc00[GearSetImprover]|r %d melhorias nas suas bolsas para estes pesos: elas aparecem uma a uma.",
+    ["|cffffcc00[GearSetImprover]|r Level %d: upgrades in your bags you can now wear: %d."] = "|cffffcc00[GearSetImprover]|r Nível %d: melhorias nas suas bolsas que você já pode equipar: %d.",
     ["Upgraded Item"] = "Item melhorado",
     ["|cffffcc00[GearSetImprover]|r Showing real bag upgrade in toast: %s"] = "|cffffcc00[GearSetImprover]|r Mostrando uma melhoria real das bolsas no alerta: %s",
     ["|cffffcc00[GearSetImprover]|r Triggering Plumber HUD Test Toast..."] = "|cffffcc00[GearSetImprover]|r Acionando o alerta de teste do Plumber HUD...",
@@ -1060,11 +1064,6 @@ GSI_AddTranslations("ptBR", {
     ["Required level"] = "Nível necessário",
     ["Hide raids not open yet"] = "Ocultar raides ainda não abertas",
     ["Its raid opens on %s."] = "A raide dele abre em %s.",
-    ["BiS"] = "BiS",
-    ["Great"] = "Ótimo",
-    ["Good"] = "Bom",
-    ["Situational"] = "Situacional",
-    ["Wowhead BiS guide: #%d, %s"] = "Guia BiS do Wowhead: nº %d, %s",
     ["Shift-click: link in chat, Ctrl-click: try on."] = "Shift+clique: linkar no chat, Ctrl+clique: experimentar.",
     ["The item catalog is not loaded: restart the game client after updating GearSetImprover."] = "O catálogo de itens não foi carregado: reinicie o cliente do jogo após atualizar o GearSetImprover.",
     ["%s: %d items for you in WoW Forever, %d better than what you wear among the best %d."] = "%s: %d itens para você no WoW Forever, %d melhores do que o que você usa entre os %d melhores.",
@@ -1082,6 +1081,8 @@ GSI_AddTranslations("ptBR", {
     ["Ranged"] = "À distância",
     ["All sources"] = "Todas as fontes",
     ["World drop"] = "Saque do mundo",
+    ["No sources"] = "Nenhuma fonte",
+    ["Sources: %d of %d"] = "Fontes: %d de %d",
     ["Up to my level"] = "Até o meu nível",
     ["Up to 5 levels above"] = "Até 5 níveis acima",
     ["Any level"] = "Qualquer nível",
@@ -1094,4 +1095,10 @@ GSI_AddTranslations("ptBR", {
     ["Skinning"] = "Esfolamento",
     ["Tailoring"] = "Alfaiataria",
     ["Crafting"] = "Criação",
+})
+
+-- Added 2026-12-01
+GSI_AddTranslations("ptBR", {
+    -- modules/UI_Shared.lua
+    ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800Em combate: a janela abrirá ou fechará quando o combate terminar.|r",
 })

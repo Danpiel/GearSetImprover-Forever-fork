@@ -1,0 +1,24 @@
+{
+	"name": "Fire · АоЕ",
+	"source": "Wowhead",
+	"url": "https://www.wowhead.com/forever/guide/classes/mage/fire/rotation-cooldowns-pve-dps",
+	"tree": 1,
+	"targets": 4,
+	"talents": "0502052001001-55500001230133031-003",
+	"notes": "АоЕ из гайда Fire: Flamestrike заранее до пула, затем Arcane Explosion без остановки; Blast Wave гайд ставит «если взят», а в билде Deep Fire его нет, поэтому строки нет. До пула маг подходит на 8 ярдов (в гайде мобы стягиваются к нему), кулдауны по готовности, Evocation на 10% маны; перемещение мобов и кайт сим не моделирует.",
+	"rotation": {
+		"type": "TypeAPL",
+		"prepullActions": [
+			{"action":{"move":{"rangeFromTarget":{"const":{"val":"8"}}}},"doAtValue":{"const":{"val":"-6s"}}},
+			{"action":{"castSpell":{"spellId":{"spellId":10216}}},"doAtValue":{"const":{"val":"-3s"}}}
+		],
+		"priorityList": [
+			{"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"10%"}}}},"groupReference":{"groupName":"Evocation"}}},
+			{"action":{"autocastOtherCooldowns":{}}},
+			{"action":{"castSpell":{"spellId":{"spellId":10202}}}}
+		],
+		"groups": [
+			{"name":"Evocation","actions":[{"action":{"condition":{"and":{"vals":[{"not":{"val":{"auraIsActive":{"auraId":{"spellId":1270842}}}}},{"spellIsKnown":{"spellId":{"spellId":1259705}}}]}},"strictSequence":{"actions":[{"castSpell":{"spellId":{"spellId":1259705}}},{"channelSpell":{"spellId":{"spellId":12051},"interruptIf":{"cmp":{"op":"OpGe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"99%"}}}}}}]}}},{"action":{"condition":{"or":{"vals":[{"not":{"val":{"spellIsKnown":{"spellId":{"spellId":1259705}}}}},{"not":{"val":{"spellIsReady":{"spellId":{"spellId":1259705}}}}},{"auraIsActive":{"auraId":{"spellId":1270842}}}]}},"channelSpell":{"spellId":{"spellId":12051},"interruptIf":{"cmp":{"op":"OpGe","lhs":{"currentManaPercent":{}},"rhs":{"const":{"val":"99%"}}}}}}}]}
+		]
+	}
+}

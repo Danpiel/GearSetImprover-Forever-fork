@@ -95,11 +95,6 @@ GSI_AddTranslations("ruRU", {
     ["Required level"] = "Требуемый уровень",
     ["Hide raids not open yet"] = "Скрыть ещё не открытые рейды",
     ["Its raid opens on %s."] = "Его рейд откроется %s.",
-    ["BiS"] = "BiS",
-    ["Great"] = "Отлично",
-    ["Good"] = "Хорошо",
-    ["Situational"] = "Ситуативно",
-    ["Wowhead BiS guide: #%d, %s"] = "BiS-гайд Wowhead: №%d, %s",
     ["Shift-click: link in chat, Ctrl-click: try on."] = "Shift+щелчок — ссылка в чат, Ctrl+щелчок — примерить.",
     ["The item catalog is not loaded: restart the game client after updating GearSetImprover."] = "Каталог предметов не загружен: перезапустите клиент игры после обновления GearSetImprover.",
     ["%s: %d items for you in WoW Forever, %d better than what you wear among the best %d."] = "%s: для вас в WoW Forever %d предметов, лучше надетого — %d из лучших %d.",
@@ -117,6 +112,8 @@ GSI_AddTranslations("ruRU", {
     ["Ranged"] = "Дальний бой",
     ["All sources"] = "Все источники",
     ["World drop"] = "Мировая добыча",
+    ["No sources"] = "Источники не выбраны",
+    ["Sources: %d of %d"] = "Источники: %d из %d",
     ["Up to my level"] = "До моего уровня",
     ["Up to 5 levels above"] = "До +5 уровней",
     ["Any level"] = "Любой уровень",
@@ -129,4 +126,10 @@ GSI_AddTranslations("ruRU", {
     ["Skinning"] = "Снятие шкур",
     ["Tailoring"] = "Портняжное дело",
     ["Crafting"] = "Ремесло",
+})
+
+-- Added 2026-12-01
+GSI_AddTranslations("ruRU", {
+    -- modules/UI_Shared.lua
+    ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800В бою: окно откроется или закроется, когда бой закончится.|r",
 })

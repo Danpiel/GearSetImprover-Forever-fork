@@ -2,5 +2,6 @@
     <Script file="LibForeverTrinketData-1.0.lua"/>
     <Script file="Data\Trinkets.lua"/>
     <Script file="Data\SimValues.lua"/>
+    <Script file="Data\RelicSimValues.lua"/>
     <Script file="Data\BiS.lua"/>
 </Ui>

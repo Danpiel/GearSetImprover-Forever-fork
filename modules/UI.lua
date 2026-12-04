@@ -128,7 +128,7 @@ mainFrame.close:EnableMouse(true)
 mainFrame.close:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 mainFrame.close:SetText("X")
 SkinButton(mainFrame.close, "X", "SECONDARY")
-mainFrame.close:SetScript("OnClick", function() mainFrame:Hide() end)
+mainFrame.close:SetScript("OnClick", function() GSI_UI:SetWindowShown(mainFrame, false) end)
 
 -- Settings-Button (Header Cog Icon)
 mainFrame.settingsBtn = CreateFrame("Button", nil, mainFrame.header, BACKDROP_TEMPLATE)
@@ -681,7 +681,7 @@ escProxy:SetScript("OnHide", function(self)
         end
     elseif mainFrame and mainFrame:IsShown() then
         -- 2. ESC: Hauptfenster schließen
-        mainFrame:Hide()
+        GSI_UI:SetWindowShown(mainFrame, false)
     end
 end)
 
@@ -851,7 +851,7 @@ function GSI_UI:SelectTab(tabId)
         GSI_UI._triggerOverviewFill = true
     end
     if not mainFrame:IsShown() then
-        mainFrame:Show()
+        GSI_UI:SetWindowShown(mainFrame, true)
     end
     GSI_UI.activeTab = tabId
     UpdateTabButtonsVisual(tabId)
@@ -937,12 +937,9 @@ function GSI_UI:RefreshPanel(forceUpdate)
     end
 end
 
+-- Open or close the main window; in combat as well (see GSI_UI:SetWindowShown)
 function GSI_UI:Toggle()
-    if mainFrame:IsShown() then
-        mainFrame:Hide()
-    else
-        mainFrame:Show()
-    end
+    self:SetWindowShown(mainFrame, not mainFrame:IsShown())
 end
 
 -- ----------------------------------------------------------------------------

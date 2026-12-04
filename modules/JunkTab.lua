@@ -336,9 +336,10 @@ local function IsItemUnusableForPlayer(link, bagID, slotID)
         if subClassID == 9 and playerClass ~= "SHAMAN" then return true, "Relic" end
     end
 
-    -- 5. Deep inspection via OptimizationEngine / Tooltip
+    -- 5. Deep inspection via OptimizationEngine / Tooltip (armor lighter than the main type is wearable here
+    -- whatever the upgrade Settings say: Clean-up has its own "other armor classes" option)
     if GSI_OptimizationEngine and GSI_OptimizationEngine.IsItemUsableForPlayer then
-        if not GSI_OptimizationEngine:IsItemUsableForPlayer(link, bagID, slotID, true) then
+        if not GSI_OptimizationEngine:IsItemUsableForPlayer(link, bagID, slotID, true, nil, true) then
             if classID == 2 then return true, "Weapon"
             elseif equipLoc == "INVTYPE_SHIELD" then return true, "Shield"
             elseif classID == 4 and ARMOR_SLOTS[equipLoc] then return true, "Armor"
@@ -414,6 +415,37 @@ local function IsOtherArmorClass(link)
         end
     end
 
+    return false
+end
+
+-- Profession tools that are weapons too: sold, they take the profession with
+-- them. The tools that are not gear (enchanting rods, Philosopher's Stone,
+-- Gyromatic Micro-Adjustor) never reach Clean-up.
+local CLEANUP_PROTECTED_TOOLS = {
+    [2901]  = true, -- Mining Pick
+    [5956]  = true, -- Blacksmith Hammer
+    [6219]  = true, -- Arclight Spanner
+    [7005]  = true, -- Skinning Knife
+    [12709] = true, -- Pip's Skinner (Increased Skinning +10)
+}
+
+-- Weapons that are not gear to Clean-up, whatever they score: profession
+-- tools, fishing poles (weapon subclass 20), and quest items (class 12, a
+-- quest objective, or an item that starts a quest).
+local function IsProtectedFromCleanUp(link, itemID, bagID, slotID)
+    if itemID and CLEANUP_PROTECTED_TOOLS[itemID] then return true end
+    local getInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if getInstant then
+        local _, _, _, _, _, classID, subClassID = getInstant(link)
+        if classID == 12 then return true end
+        if classID == 2 and subClassID == 20 then return true end
+    end
+    if C_Container and C_Container.GetContainerItemQuestInfo then
+        local ok, info = pcall(C_Container.GetContainerItemQuestInfo, bagID, slotID)
+        if ok and type(info) == "table" and (info.isQuestItem or info.questID) then
+            return true
+        end
+    end
     return false
 end
 
@@ -526,7 +558,10 @@ local function ScanBagsForJunk()
                                 isLocked = true
                             end
 
-                            if not isTierSet and not isInEquipmentSet and not isLocked then
+                            -- 4. Profession tools, fishing poles, quest items
+                            local isProtected = IsProtectedFromCleanUp(link, itemID, bagID, slotID)
+
+                            if not isTierSet and not isInEquipmentSet and not isLocked and not isProtected then
                                 local isUnusable, unusableType = IsItemUnusableForPlayer(link, bagID, slotID)
                                 if isUnusable then
                                     if includeUnusableGear then
@@ -1631,6 +1666,7 @@ function GSI_UI:ShowDisenchantWarningModal(item, eval)
                 end
             end
         end)
+        GSI_UI:RegisterCombatSecureButton(confirmBtn)
         f.confirmBtn = confirmBtn
 
         local skipBtn = CreateFrame("Button", nil, f, _BACKDROP_TEMPLATE)
@@ -1925,24 +1961,31 @@ function GSI_UI:DrawJunk(parent)
     lockedBtn:SetScript("OnClick", function() GSI_UI:OpenLockedCleanUpDialog(parent) end)
     parent._lockedBtn = lockedBtn
 
-    local deBtnTemplates = "SecureActionButtonTemplate"
-    if _BACKDROP_TEMPLATE then deBtnTemplates = deBtnTemplates .. ", " .. _BACKDROP_TEMPLATE end
-    local deMacroBtn = CreateFrame("Button", "GSI_CleanUpDisenchantBtn", parent, deBtnTemplates)
-    deMacroBtn:SetSize(115, 24)
-    deMacroBtn:SetPoint("RIGHT", lockedBtn, "LEFT", -6, 0)
-    deMacroBtn:SetText(L["Disenchant"])
-    _SkinButton(deMacroBtn)
-    GSI_UI:BindDisenchantActionButton(deMacroBtn)
-    deMacroBtn:HookScript("OnEnter", function(selfBtn)
-        GameTooltip:SetOwner(selfBtn, "ANCHOR_TOP")
-        GameTooltip:ClearLines()
-        GameTooltip:AddLine(L["|cffffcc00Disenchant Next Item|r"], 1, 1, 1)
-        GameTooltip:AddLine(L["Click repeatedly to disenchant listed obsolete gear items one by one."], 0.9, 0.9, 0.9, true)
-        GameTooltip:AddLine(L["|cff888888Tip: You can also drag out an Action Bar macro in the Settings tab.|r"], 0.7, 0.7, 0.7, true)
-        GameTooltip:Show()
+    -- Secure (it casts Disenchant): made and placed out of combat only, and out
+    -- of the window during combat (GSI_UI:RegisterCombatSecureButton)
+    local deferred = (InCombatLockdown and InCombatLockdown()) and true or false
+    GSI_UI:WhenOutOfCombat(function()
+        local deBtnTemplates = "SecureActionButtonTemplate"
+        if _BACKDROP_TEMPLATE then deBtnTemplates = deBtnTemplates .. ", " .. _BACKDROP_TEMPLATE end
+        local deMacroBtn = CreateFrame("Button", "GSI_CleanUpDisenchantBtn", parent, deBtnTemplates)
+        deMacroBtn:SetSize(115, 24)
+        deMacroBtn:SetPoint("RIGHT", lockedBtn, "LEFT", -6, 0)
+        deMacroBtn:SetText(L["Disenchant"])
+        _SkinButton(deMacroBtn)
+        GSI_UI:BindDisenchantActionButton(deMacroBtn)
+        deMacroBtn:HookScript("OnEnter", function(selfBtn)
+            GameTooltip:SetOwner(selfBtn, "ANCHOR_TOP")
+            GameTooltip:ClearLines()
+            GameTooltip:AddLine(L["|cffffcc00Disenchant Next Item|r"], 1, 1, 1)
+            GameTooltip:AddLine(L["Click repeatedly to disenchant listed obsolete gear items one by one."], 0.9, 0.9, 0.9, true)
+            GameTooltip:AddLine(L["|cff888888Tip: You can also drag out an Action Bar macro in the Settings tab.|r"], 0.7, 0.7, 0.7, true)
+            GameTooltip:Show()
+        end)
+        deMacroBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+        GSI_UI:RegisterCombatSecureButton(deMacroBtn)
+        parent._deMacroBtn = deMacroBtn
+        if deferred and parent:IsVisible() then GSI_UI:UpdateJunkList(parent) end
     end)
-    deMacroBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
-    parent._deMacroBtn = deMacroBtn
 
     local currentThreshold = (GearSetImproverDB and GearSetImproverDB.junkThreshold) or GSI_Config.JunkThreshold or 5
     local sliderLabel = GSI_UI:CreateText(parent, "BODY", string.format(L["Filter Threshold: Worse by at least %d GSI Score"], currentThreshold))
@@ -2302,6 +2345,7 @@ function GSI_UI:UpdateJunkList(parent)
                 end
             end)
             deBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+            GSI_UI:RegisterCombatSecureButton(deBtn)
             row._deBtn = deBtn
 
             row._link = GSI_UI:CreateText(row, "CARD_TITLE", "")

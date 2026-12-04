@@ -1,0 +1,324 @@
+{
+  "name": "Elemental · АоЕ",
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/forever/guide/classes/shaman/elemental/rotation-cooldowns-pve-dps",
+  "tree": 0,
+  "targets": 4,
+  "talents": "5500331023001351-05500001-053",
+  "notes": "Приоритет гайда: тотемы, Magma Totem, Elemental Mastery и кулдауны, Chain Lightning и Fire Nova по откату, затем Flame Shock на 3 целях и Lightning Bolt — только при мане выше 40% (гайд говорит «если хватает маны», порог взят с сайта); без порога шаман уходит в ноль и теряет Magma Totem и Fire Nova. Ловить Clearcasting низкими рангами Lightning Bolt и Earth Shock сим не может: он знает только ранги с 44-го уровня.",
+  "rotation": {
+    "type": "TypeAPL",
+    "prepullActions": [
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 10442,
+              "rank": 4
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-4s"
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 10614,
+              "rank": 3
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-3s"
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 10497,
+              "rank": 4
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-2s"
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 10587,
+              "rank": 4
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-1s"
+          }
+        }
+      }
+    ],
+    "priorityList": [
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLt",
+              "lhs": {
+                "currentManaPercent": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "80%"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "otherId": "OtherActionResourcePotion"
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLt",
+              "lhs": {
+                "currentManaPercent": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "70%"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "itemId": 12662
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "autocastOtherCooldowns": {}
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLe",
+              "lhs": {
+                "totemRemainingTime": {
+                  "totemType": "Earth"
+                }
+              },
+              "rhs": {
+                "const": {
+                  "val": "2s"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 10442,
+              "rank": 4
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLe",
+              "lhs": {
+                "totemRemainingTime": {
+                  "totemType": "Air"
+                }
+              },
+              "rhs": {
+                "const": {
+                  "val": "2s"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 10614,
+              "rank": 3
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLe",
+              "lhs": {
+                "totemRemainingTime": {
+                  "totemType": "Water"
+                }
+              },
+              "rhs": {
+                "const": {
+                  "val": "2s"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 10497,
+              "rank": 4
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpLe",
+              "lhs": {
+                "totemRemainingTime": {
+                  "totemType": "Fire"
+                }
+              },
+              "rhs": {
+                "const": {
+                  "val": "0s"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 10587,
+              "rank": 4
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 16166
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 20572
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 20554
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 10605,
+              "rank": 4
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 408345,
+              "rank": 5
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpGt",
+              "lhs": {
+                "currentManaPercent": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "40%"
+                }
+              }
+            }
+          },
+          "multidot": {
+            "spellId": {
+              "spellId": 10448,
+              "rank": 5
+            },
+            "maxDots": 3,
+            "maxOverlap": {
+              "const": {
+                "val": "0ms"
+              }
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpGt",
+              "lhs": {
+                "currentManaPercent": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "40%"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 15208,
+              "rank": 10
+            }
+          }
+        }
+      }
+    ]
+  }
+}

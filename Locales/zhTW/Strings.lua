@@ -22,6 +22,9 @@ GSI_AddTranslations("zhTW", {
     ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "對不死生物或龍類的加成等效果會計入分數。",
     ["Ignore item level requirements"] = "忽略物品等級需求",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "高於你等級的物品視為可用:「背包最佳裝備」及其裝備按鈕會提供這些物品,升級通知也會顯示它們,無論高出多少級。能否穿上由遊戲決定,被拒絕的物品會回到背包。滑鼠提示與清理一律會比較這些物品。",
+    ["Offer armor lighter than your class's main type (e.g. cloth for druids; cloth, leather and mail for paladins)"] = "提供比職業主要護甲更輕的護甲(例如德魯伊的布甲;聖騎士的布甲、皮甲與鎖甲)",
+    ["Offer lighter armor types"] = "提供更輕的護甲類型",
+    ["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."] = "「背包最佳裝備」、升級通知、滑鼠提示比較與推薦也會提供比職業主要護甲更輕的護甲:德魯伊與盜賊為布甲;戰士與聖騎士為布甲、皮甲與鎖甲。關閉時只提供主要護甲類型。清理有自己的選項。",
     ["Save Equipment Sets when GSI equips gear"] = "GSI 裝備時儲存裝備方案",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip 會將穿上的裝備儲存為該專精的方案(「Cat ST」、「Resto AoE」等)。",
     ["Debug: stat weights in tooltips"] = "除錯:在滑鼠提示中顯示屬性權重",
@@ -727,6 +730,7 @@ GSI_AddTranslations("zhTW", {
     ["Score upgrade over equipped gear"] = "分數高於已裝備的裝備",
     ["|cff00ff88[GearSetImprover]|r Equipped: %s"] = "|cff00ff88[GearSetImprover]|r 已裝備:%s",
     ["|cffffcc00[GearSetImprover]|r %d upgrades in your bags for these weights: they come one by one."] = "|cffffcc00[GearSetImprover]|r 你的背包中有 %d 件適用這些權重的升級:它們會逐一出現。",
+    ["|cffffcc00[GearSetImprover]|r Level %d: upgrades in your bags you can now wear: %d."] = "|cffffcc00[GearSetImprover]|r 等級 %d:背包中現在可以裝備的升級:%d 件。",
     ["Upgraded Item"] = "已升級的物品",
     ["|cffffcc00[GearSetImprover]|r Showing real bag upgrade in toast: %s"] = "|cffffcc00[GearSetImprover]|r 在通知中顯示真實的背包升級:%s",
     ["|cffffcc00[GearSetImprover]|r Triggering Plumber HUD Test Toast..."] = "|cffffcc00[GearSetImprover]|r 正在觸發 Plumber HUD 測試通知...",
@@ -1060,11 +1064,6 @@ GSI_AddTranslations("zhTW", {
     ["Required level"] = "需求等級",
     ["Hide raids not open yet"] = "隱藏尚未開放的團隊副本",
     ["Its raid opens on %s."] = "其團隊副本將於 %s 開放。",
-    ["BiS"] = "BiS",
-    ["Great"] = "很好",
-    ["Good"] = "良好",
-    ["Situational"] = "視情況",
-    ["Wowhead BiS guide: #%d, %s"] = "Wowhead BiS 指南：第%d位，%s",
     ["Shift-click: link in chat, Ctrl-click: try on."] = "Shift+點擊：連結到聊天，Ctrl+點擊：試穿。",
     ["The item catalog is not loaded: restart the game client after updating GearSetImprover."] = "物品目錄尚未載入：更新 GearSetImprover 後請重新啟動遊戲用戶端。",
     ["%s: %d items for you in WoW Forever, %d better than what you wear among the best %d."] = "%s：在 WoW Forever 中有 %d 件適合你的物品，其中 %d 件優於你目前所穿戴的（統計最好的 %d 件）。",
@@ -1082,6 +1081,8 @@ GSI_AddTranslations("zhTW", {
     ["Ranged"] = "遠程",
     ["All sources"] = "所有來源",
     ["World drop"] = "世界掉落",
+    ["No sources"] = "未選擇來源",
+    ["Sources: %d of %d"] = "來源：%d/%d",
     ["Up to my level"] = "不超過我的等級",
     ["Up to 5 levels above"] = "最多高出 5 級",
     ["Any level"] = "任意等級",
@@ -1094,4 +1095,10 @@ GSI_AddTranslations("zhTW", {
     ["Skinning"] = "剝皮",
     ["Tailoring"] = "裁縫",
     ["Crafting"] = "製造",
+})
+
+-- Added 2026-12-01
+GSI_AddTranslations("zhTW", {
+    -- modules/UI_Shared.lua
+    ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800戰鬥中：戰鬥結束後視窗將開啟或關閉。|r",
 })

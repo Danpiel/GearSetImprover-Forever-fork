@@ -126,12 +126,8 @@ button:SetScript("OnClick", function(self, btn)
                 GSI_UI:EquipBestInBag()
             end
         else
-            if GSI_UI and GSI_UI.mainFrame then
-                if GSI_UI.mainFrame:IsShown() then
-                    GSI_UI.mainFrame:Hide()
-                else
-                    GSI_UI.mainFrame:Show()
-                end
+            if GSI_UI and GSI_UI.Toggle then
+                GSI_UI:Toggle()
             end
         end
     elseif btn == "RightButton" then
@@ -207,12 +203,8 @@ function _G.GearSetImprover_OnAddonCompartmentClick(addonName, buttonName)
             GSI_UI:EquipBestInBag()
         end
     else
-        if GSI_UI and GSI_UI.mainFrame then
-            if GSI_UI.mainFrame:IsShown() then
-                GSI_UI.mainFrame:Hide()
-            else
-                GSI_UI.mainFrame:Show()
-            end
+        if GSI_UI and GSI_UI.Toggle then
+            GSI_UI:Toggle()
         end
     end
 end

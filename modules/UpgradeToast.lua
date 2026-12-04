@@ -74,6 +74,16 @@ local holdStarted = 0
 local holdUntil = 0
 local holdGeneration = 0
 local HOLD_CHOOSER_MAX = 30 -- longest wait for the "which set?" prompt
+-- Gear above your level gets no toast; after a level up the bags are checked for the gear it lets you wear
+-- (ScanUnlockedByLevel). knownLevel: the level PLAYER_LEVEL_UP brought (UnitLevel can still give the old one
+-- for a moment); levelScanFrom: the level before the level ups not checked yet (in combat: after it).
+local knownLevel = 0
+local levelScanFrom = nil
+local levelScanTimer = false
+
+local function PlayerLevel()
+    return math.max((UnitLevel and UnitLevel("player")) or 0, knownLevel)
+end
 
 local function SetChooserOpen()
     local chooser = GSI_UI and GSI_UI.setChooser
@@ -2212,18 +2222,13 @@ function GSI_UpgradeToast:HoldAfterSpecChange(seconds)
     C_Timer.After((holdUntil - now) + 0.05, Release)
 end
 
--- After a spec, weights or Equipment Set change (the end of
--- HoldAfterSpecChange): the bags are checked against the gear worn now with
--- the weights now on, and the best upgrade for each slot gets a toast,
--- however long it has been in the bags (also items worn before the swap).
-function GSI_UpgradeToast:ScanBagsForUpgrades()
-    local db = GearSetImproverDB
-    if db and (db.enableUpgradeToast == false or db.toastAlertsEnabled == false) then return 0 end
-    if IsInCombat() then return 0 end
-    if not (GSI_CompareEngine and GSI_CompareEngine.Compare) then return 0 end
+-- The best upgrade in the bags for each slot, against the gear worn now with
+-- the weights now on: { [slotID] = { link, bag, slot, guid, delta } }. Gear
+-- above your level is left out (it would hide a lesser upgrade you can wear);
+-- accept(link, guid, reqLevel) picks the items looked at.
+local function BestBagUpgrades(threshold, accept)
     local instantFn = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
-    local key = CurrentWeightsKey()
-    local threshold = (db and db.toastMinDelta) or (db and db.toastThreshold) or 1.0
+    local level = PlayerLevel()
     local best = {}
     for bag = 0, GetMaxBagIndex() do
         for slot = 1, GetNumBagSlots(bag) do
@@ -2232,7 +2237,8 @@ function GSI_UpgradeToast:ScanBagsForUpgrades()
             if equipLoc and equipLoc ~= "" and equipLoc ~= "INVTYPE_NON_EQUIP"
                 and GSI_ClassicData and GSI_ClassicData.EquipLocToSlot and GSI_ClassicData.EquipLocToSlot[equipLoc] then
                 local guid = GetBagSlotGUID(bag, slot)
-                if not IsDismissedForWeights(key, link, guid) then
+                local reqLevel = select(5, GetItemInfo(link)) or 0
+                if reqLevel <= level and accept(link, guid, reqLevel) then
                     local ok, _, _, newScore, delta, isUpgrade, slotID = pcall(GSI_CompareEngine.Compare, GSI_CompareEngine, link)
                     if ok and newScore and isUpgrade and delta and delta >= threshold and slotID then
                         local cur = best[slotID]
@@ -2244,14 +2250,84 @@ function GSI_UpgradeToast:ScanBagsForUpgrades()
             end
         end
     end
+    return best
+end
+
+-- A toast for each of them (they come one by one); returns how many were asked for
+local function ToastBagUpgrades(best)
     local count = 0
     for _, b in pairs(best) do
         if b.guid then recentNotified[b.guid] = nil end
         recentNotified[b.link] = nil
-        if self:EvaluateNewItem(b.link, b.bag, b.slot, b.guid, true) then count = count + 1 end
+        if GSI_UpgradeToast:EvaluateNewItem(b.link, b.bag, b.slot, b.guid, true) then count = count + 1 end
     end
+    return count
+end
+
+local function ToastThreshold()
+    local db = GearSetImproverDB
+    return (db and db.toastMinDelta) or (db and db.toastThreshold) or 1.0
+end
+
+local function ToastsOff()
+    local db = GearSetImproverDB
+    return db ~= nil and (db.enableUpgradeToast == false or db.toastAlertsEnabled == false)
+end
+
+-- After a spec, weights or Equipment Set change (the end of
+-- HoldAfterSpecChange): the bags are checked against the gear worn now with
+-- the weights now on, and the best upgrade for each slot gets a toast,
+-- however long it has been in the bags (also items worn before the swap).
+function GSI_UpgradeToast:ScanBagsForUpgrades()
+    if ToastsOff() then return 0 end
+    if IsInCombat() then return 0 end
+    if not (GSI_CompareEngine and GSI_CompareEngine.Compare) then return 0 end
+    local key = CurrentWeightsKey()
+    local best = BestBagUpgrades(ToastThreshold(), function(link, guid)
+        return not IsDismissedForWeights(key, link, guid)
+    end)
+    local count = ToastBagUpgrades(best)
     if count > 1 then
         print(string.format(L["|cffffcc00[GearSetImprover]|r %d upgrades in your bags for these weights: they come one by one."], count))
+    end
+    return count
+end
+
+-- A toast closed for an item is forgotten (toastDismissedItems and every
+-- toastDismissedForWeights list)
+local function ForgetDismissed(link, guid)
+    local db = GearSetImproverDB
+    if not db then return end
+    local function Drop(t)
+        if type(t) ~= "table" then return end
+        if guid then t[guid] = nil end
+        if link then t[link] = nil end
+    end
+    Drop(db.toastDismissedItems)
+    for _, t in pairs(db.toastDismissedForWeights or {}) do Drop(t) end
+end
+
+-- After a level up (PLAYER_LEVEL_UP; in combat after it): the gear in the
+-- bags that needs a level above levelScanFrom can be worn now and had no
+-- toast; the best upgrade of it for each slot gets one. Such an item was
+-- never worn, so a toast closed while it was still above your level (older
+-- versions showed those) does not keep it out.
+function GSI_UpgradeToast:ScanUnlockedByLevel()
+    local fromLevel = levelScanFrom
+    if not fromLevel then return 0 end
+    if ToastsOff() or not (GSI_CompareEngine and GSI_CompareEngine.Compare) then
+        levelScanFrom = nil
+        return 0
+    end
+    if IsInCombat() then return 0 end -- PLAYER_REGEN_ENABLED calls again
+    levelScanFrom = nil
+    local best = BestBagUpgrades(ToastThreshold(), function(_, _, reqLevel)
+        return reqLevel > fromLevel
+    end)
+    for _, b in pairs(best) do ForgetDismissed(b.link, b.guid) end
+    local count = ToastBagUpgrades(best)
+    if count > 0 then
+        print(string.format(L["|cffffcc00[GearSetImprover]|r Level %d: upgrades in your bags you can now wear: %d."], PlayerLevel(), count))
     end
     return count
 end
@@ -2547,6 +2623,12 @@ function GSI_UpgradeToast:EvaluateNewItem(itemLink, bag, slot, itemGUID, fromBag
         return
     end
 
+    -- Gear you cannot wear yet for your level: no toast (whatever Settings say about the level requirement);
+    -- the level up that lets you wear it brings it (ScanUnlockedByLevel)
+    if (reqLevel or 0) > PlayerLevel() then
+        return
+    end
+
     -- Check if player's class can wear this weapon / armor
     if GSI_OptimizationEngine and GSI_OptimizationEngine.IsItemUsableForPlayer then
         if not GSI_OptimizationEngine:IsItemUsableForPlayer(itemLink, bag, slot, true) then
@@ -2603,15 +2685,8 @@ function GSI_UpgradeToast:EvaluateNewItem(itemLink, bag, slot, itemGUID, fromBag
 
     local threshold = (db and db.toastMinDelta) or (db and db.toastThreshold) or 1.0
     if delta < threshold then return end
-
-    -- More than 3 levels above you: no toast, unless the level requirement is
-    -- ignored (Settings)
-    local playerLevel = UnitLevel("player") or 60
-    local ignoreLevel = GSI_OptimizationEngine and GSI_OptimizationEngine.IgnoresLevelRequirement
-        and GSI_OptimizationEngine:IgnoresLevelRequirement()
-    if isLevelTooHigh and minLevel and (minLevel - playerLevel) > 3 and not ignoreLevel then
-        return
-    end
+    if minLevel and minLevel > PlayerLevel() then return end
+    isLevelTooHigh = false -- CompareEngine reads UnitLevel, which can lag just after a level up
 
     local now = GetTime and GetTime() or 0
     local dedupeKey = itemGUID or itemLink
@@ -2681,6 +2756,8 @@ function GSI_UpgradeToast:Initialize()
     pcall(function() eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED") end)
     pcall(function() eventFrame:RegisterEvent("EQUIPMENT_SWAP_FINISHED") end)
     pcall(function() eventFrame:RegisterEvent("UNIT_INVENTORY_CHANGED") end)
+    eventFrame:RegisterEvent("PLAYER_LEVEL_UP")
+    knownLevel = (UnitLevel and UnitLevel("player")) or 0
 
     local updateThrottled = false
     local equipFollowupGen = 0
@@ -2729,6 +2806,21 @@ function GSI_UpgradeToast:Initialize()
                 GSI_UpgradeToast:CheckIfCurrentEquipped()
             end
             ScheduleEquipFollowupChecks(false)
+        elseif event == "PLAYER_LEVEL_UP" then
+            -- The gear this level lets you wear: a moment later, once the scores and arrows are made anew
+            -- (several level ups at once are checked together, from the level before the first)
+            local newLevel = tonumber(arg1) or PlayerLevel()
+            local oldLevel = (knownLevel > 0 and knownLevel < newLevel) and knownLevel or (newLevel - 1)
+            knownLevel = math.max(knownLevel, newLevel)
+            levelScanFrom = math.min(levelScanFrom or oldLevel, oldLevel)
+            if not levelScanTimer then
+                levelScanTimer = true
+                local function Run()
+                    levelScanTimer = false
+                    GSI_UpgradeToast:ScanUnlockedByLevel()
+                end
+                if C_Timer and C_Timer.After then C_Timer.After(1.5, Run) else Run() end
+            end
         elseif event == "PLAYER_REGEN_ENABLED" then
             RefreshOverlaySecureAttributes()
             if pendingCombatToast then
@@ -2739,6 +2831,8 @@ function GSI_UpgradeToast:Initialize()
                     GSI_UpgradeToast:EquipPendingItem()
                 end
             end
+            -- A level up in combat: its new gear now
+            if levelScanFrom and not levelScanTimer then GSI_UpgradeToast:ScanUnlockedByLevel() end
         elseif event == "BAG_UPDATE" or event == "BAG_UPDATE_DELAYED" or event == "CHAT_MSG_LOOT" then
             if currentToast or #toastQueue > 0 then
                 GSI_UpgradeToast:CheckIfCurrentEquipped(event == "BAG_UPDATE_DELAYED")

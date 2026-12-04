@@ -1,0 +1,304 @@
+{
+  "name": "Demonology · АоЕ",
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/forever/guide/classes/warlock/demonology/rotation-cooldowns-pve-dps",
+  "tree": 1,
+  "targets": 4,
+  "talents": "011-0305003201220301351-0050055003",
+  "notes": "Вкладка AoE, 3+ цели: пак в симе стоит на дистанции, это «ещё бегут» — Bane of Agony на каждого, затем Curse of the Elements на каждого (Corruption пропускается: в этом билде она с кастом), потом подход вплотную и Hellfire без новых DoT; кулдауны и зелье — с Hellfire. Под Fire-билд сайта (Imp); если обвесить всех не успели за 30 с, подход всё равно; Rain of Fire и взрывчатка не используются.",
+  "rotation": {
+    "type": "TypeAPL",
+    "prepullActions": [
+      {
+        "action": {
+          "petAttack": {}
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-1s"
+          }
+        }
+      }
+    ],
+    "priorityList": [
+      {
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "variableRef": {
+                  "name": "Running In"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "otherId": "OtherActionOffensivePotion"
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "variableRef": {
+                  "name": "Running In"
+                }
+              }
+            }
+          },
+          "autocastOtherCooldowns": {}
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "variableRef": {
+              "name": "Running In"
+            }
+          },
+          "groupReference": {
+            "groupName": "Running In"
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "and": {
+              "vals": [
+                {
+                  "variableRef": {
+                    "name": "Running In"
+                  }
+                },
+                {
+                  "or": {
+                    "vals": [
+                      {
+                        "variableRef": {
+                          "name": "Curses Done"
+                        }
+                      },
+                      {
+                        "cmp": {
+                          "op": "OpGe",
+                          "lhs": {
+                            "currentTime": {}
+                          },
+                          "rhs": {
+                            "const": {
+                              "val": "30s"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "move": {
+            "rangeFromTarget": {
+              "const": {
+                "val": "5"
+              }
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "channelSpell": {
+            "spellId": {
+              "spellId": 11684,
+              "rank": 3
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 11689,
+              "rank": 6
+            }
+          }
+        }
+      }
+    ],
+    "groups": [
+      {
+        "name": "Running In",
+        "actions": [
+          {
+            "action": {
+              "condition": {
+                "not": {
+                  "val": {
+                    "dotIsActive": {
+                      "targetUnit": {
+                        "type": "CurrentTarget"
+                      },
+                      "spellId": {
+                        "spellId": 11713,
+                        "rank": 6
+                      }
+                    }
+                  }
+                }
+              },
+              "castSpell": {
+                "spellId": {
+                  "spellId": 11713,
+                  "rank": 6
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "and": {
+                  "vals": [
+                    {
+                      "dotIsActive": {
+                        "targetUnit": {
+                          "type": "CurrentTarget"
+                        },
+                        "spellId": {
+                          "spellId": 11713,
+                          "rank": 6
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "val": {
+                          "variableRef": {
+                            "name": "Banes Done"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "changeTarget": {
+                "newTarget": {
+                  "type": "NextTarget"
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "not": {
+                  "val": {
+                    "auraIsActive": {
+                      "sourceUnit": {
+                        "type": "CurrentTarget"
+                      },
+                      "auraId": {
+                        "spellId": 1311680
+                      }
+                    }
+                  }
+                }
+              },
+              "castSpell": {
+                "spellId": {
+                  "spellId": 1311680,
+                  "rank": 4
+                }
+              }
+            }
+          },
+          {
+            "action": {
+              "condition": {
+                "and": {
+                  "vals": [
+                    {
+                      "variableRef": {
+                        "name": "Banes Done"
+                      }
+                    },
+                    {
+                      "auraIsActive": {
+                        "sourceUnit": {
+                          "type": "CurrentTarget"
+                        },
+                        "auraId": {
+                          "spellId": 1311680
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "val": {
+                          "variableRef": {
+                            "name": "Curses Done"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "changeTarget": {
+                "newTarget": {
+                  "type": "NextTarget"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "valueVariables": [
+      {
+        "name": "Running In",
+        "value": {
+          "cmp": {
+            "op": "OpGt",
+            "lhs": {
+              "unitDistance": {
+                "sourceUnit": {
+                  "type": "CurrentTarget"
+                }
+              }
+            },
+            "rhs": {
+              "const": {
+                "val": "5"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "Banes Done",
+        "value": {
+          "warlockBaneIsActiveOnAllTargets": {}
+        }
+      },
+      {
+        "name": "Curses Done",
+        "value": {
+          "auraIsActiveOnAllTargets": {
+            "auraId": {
+              "spellId": 1311680
+            }
+          }
+        }
+      }
+    ]
+  }
+}

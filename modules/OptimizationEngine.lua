@@ -158,6 +158,9 @@ local CLASS_ALLOWED_WEAPONS = {
     DRUID   = { [4]=true, [5]=true, [6]=true, [10]=true, [13]=true, [14]=true, [15]=true, [20]=true },
 }
 
+-- Relics (armor subclasses, worn in the ranged slot): the class each kind is for
+local RELIC_CLASS = { [7] = "PALADIN", [8] = "DRUID", [9] = "SHAMAN" }
+
 local _optScanTip = nil
 local TOOLTIP_LINE_PREFIXES = { "GSI_OptScanTooltipTextLeft", "GSI_OptScanTooltipTextRight" }
 local function EnsureOptScanTooltip()
@@ -557,10 +560,35 @@ function GSI_OptimizationEngine:SetIgnoreLevelRequirement(enabled)
     end
 end
 
+-- Armor lighter than the class's main type (cloth for druids; cloth, leather and mail for paladins) counts in
+-- upgrades (Settings, off by default): Best in Bag, toasts, tooltip comparisons and Recommendations. Off, they
+-- offer the main type only: plate from level 40 for warriors and paladins (mail before), mail from 40 for hunters
+-- and shamans (leather before), leather for druids and rogues.
+function GSI_OptimizationEngine:AllowsLowerArmor()
+    return GearSetImproverDB ~= nil and GearSetImproverDB.allowLowerArmor == true
+end
+
+function GSI_OptimizationEngine:SetAllowLowerArmor(enabled)
+    if not GearSetImproverDB then GearSetImproverDB = {} end
+    GearSetImproverDB.allowLowerArmor = enabled and true or false
+    self:ResetCache()
+    -- Everything that offers upgrades looks again: the bags, open tooltips, the Recommendations' scores
+    if GSI_UI and GSI_UI.ClearRecommendationScores then pcall(GSI_UI.ClearRecommendationScores) end
+    if GSI_TooltipHook and GSI_TooltipHook.RefreshShownTooltips then
+        pcall(GSI_TooltipHook.RefreshShownTooltips, GSI_TooltipHook)
+    end
+    if GSI_UI and GSI_UI.MarkScanStale then pcall(GSI_UI.MarkScanStale, GSI_UI) end
+    if GSI_UI and GSI_UI.RefreshPanel and GSI_UI.mainFrame and GSI_UI.mainFrame:IsShown() then
+        pcall(GSI_UI.RefreshPanel, GSI_UI, true)
+    end
+end
+
 -- Checks if an item can be equipped by the player (class, level, armor type, weapon skill, tooltip requirements).
 -- staticOnly: armor, weapon and shield rules only, without the hidden tooltip scan (for long lists; the full
--- check runs when an item of them is compared).
-function GSI_OptimizationEngine:IsItemUsableForPlayer(link, bag, slot, ignoreLevel, staticOnly)
+-- check runs when an item of them is compared). anyArmorType: armor lighter than the main type passes whatever
+-- Settings say (AllowsLowerArmor is about which upgrades to offer, not what can be worn: Clean-up and putting an
+-- item on use this).
+function GSI_OptimizationEngine:IsItemUsableForPlayer(link, bag, slot, ignoreLevel, staticOnly, anyArmorType)
     if not link or link == "" then return false end
     ignoreLevel = ignoreLevel or self:IgnoresLevelRequirement()
 
@@ -582,8 +610,11 @@ function GSI_OptimizationEngine:IsItemUsableForPlayer(link, bag, slot, ignoreLev
     end
 
     -- Armor types (classID == 4)
-    -- subClassID: 0=Generic, 1=Cloth, 2=Leather, 3=Mail, 4=Plate, 6=Shield
-    if classID == 4 then
+    -- subClassID: 0=Generic, 1=Cloth, 2=Leather, 3=Mail, 4=Plate, 6=Shield; relics 7=Libram, 8=Idol, 9=Totem
+    if classID == 4 and equipLoc == "INVTYPE_RELIC" then
+        -- a relic has no armor type: each kind is one class's
+        if RELIC_CLASS[subClassID] ~= playerClass then return false end
+    elseif classID == 4 then
         if equipLoc == "INVTYPE_SHIELD" or subClassID == 6 then
             if playerClass ~= "WARRIOR" and playerClass ~= "PALADIN" and playerClass ~= "SHAMAN" then
                 return false
@@ -594,16 +625,22 @@ function GSI_OptimizationEngine:IsItemUsableForPlayer(link, bag, slot, ignoreLev
                                 or equipLoc == "INVTYPE_TRINKET" or equipLoc == "INVTYPE_NECK"
                                 or equipLoc == "INVTYPE_HOLDABLE")
             if not isGeneralSlot then
+                -- the heaviest armor the class wears at this level: its main type
+                local maxSub
                 if playerClass == "DRUID" or playerClass == "ROGUE" then
-                    if subClassID and subClassID > 2 then return false end
+                    maxSub = 2
                 elseif playerClass == "MAGE" or playerClass == "PRIEST" or playerClass == "WARLOCK" then
-                    if subClassID and subClassID > 1 then return false end
+                    maxSub = 1
                 elseif playerClass == "HUNTER" or playerClass == "SHAMAN" then
-                    local maxSub = (playerLevel >= 40) and 3 or 2
-                    if subClassID and subClassID > maxSub then return false end
+                    maxSub = (playerLevel >= 40) and 3 or 2
                 elseif playerClass == "WARRIOR" or playerClass == "PALADIN" then
-                    local maxSub = (playerLevel >= 40) and 4 or 3
-                    if subClassID and subClassID > maxSub then return false end
+                    maxSub = (playerLevel >= 40) and 4 or 3
+                end
+                if maxSub and subClassID then
+                    if subClassID > maxSub then return false end
+                    if subClassID >= 1 and subClassID < maxSub and not anyArmorType and not self:AllowsLowerArmor() then
+                        return false
+                    end
                 end
             end
         end
@@ -1079,6 +1116,12 @@ local function GetItemSetupEntry(link, specIndex, effectiveMode, slotID, class, 
 
     -- 2. Non-cap stats (capped stats Hit, Defense, AvoidanceReduction, WeaponSkill are accumulated setup-wide)
     local stats = (GSI_ItemScore and GSI_ItemScore.GetParsedStats and GSI_ItemScore:GetParsedStats(link)) or {}
+    -- a relic wowsims has simmed: its sim value instead of the stats the tooltip scan reads (as GSI_ItemScore:Calculate)
+    local simMode = (effectiveMode == "Threat") and "DMG" or effectiveMode
+    local relicSpec = equipLoc == "INVTYPE_RELIC" and GSI_ItemScore and GSI_ItemScore.RelicSimSpecKey
+        and GSI_ItemScore:RelicSimSpecKey(class, specIndex, simMode)
+    local relicSim = relicSpec and GSI_ItemScore:GetTrinketSimScore(link, weights, relicSpec)
+    if relicSim then stats = {} end
     local isUniSP = GSI_ItemScore and GSI_ItemScore.IsUniversalSpellPower and GSI_ItemScore:IsUniversalSpellPower(link) or false
     local hasAnyStat = false
     local itemHit = 0
@@ -1146,9 +1189,10 @@ local function GetItemSetupEntry(link, specIndex, effectiveMode, slotID, class, 
     -- 4b. Trinket Use and proc effects (LibForeverTrinketData), as in GSI_ItemScore:Calculate. Without them a
     -- trinket that is all effect scores 0 here and any trinket with a bit of stamina "beats" it.
     if equipLoc == "INVTYPE_TRINKET" and GSI_ItemScore and GSI_ItemScore.GetTrinketEffectScore then
-        local simMode = (effectiveMode == "Threat") and "DMG" or effectiveMode
         local simSpec = GSI_ItemScore.SimSpecKey and GSI_ItemScore:SimSpecKey(class, specIndex, simMode)
         score = score + (GSI_ItemScore:GetTrinketEffectScore(link, weights, role, simSpec) or 0)
+    elseif relicSim then
+        score = score + relicSim
     end
 
     -- 5. Required Boss Resists extra weight

@@ -1,0 +1,612 @@
+{
+  "name": "Unsealed Wrath · АоЕ",
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/forever/guide/classes/paladin/retribution/rotation-cooldowns-pve-dps",
+  "tree": 2,
+  "targets": 4,
+  "talents": "050250002-501-05233011201301351",
+  "notes": "Вкладка AoE (Unsealed Wrath): та же очередь, что в одной цели, но Consecration сразу после Judgement, пока маны от 10%; число целей гайд не называет, Consecration бьёт первые четыре. Holy Wrath гайд советует лишь изредка против нежити и демонов, в ротации его нет.",
+  "rotation": {
+    "type": "TypeAPL",
+    "prepullActions": [
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 10301,
+              "rank": 5
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-20s"
+          }
+        }
+      },
+      {
+        "action": {
+          "move": {
+            "rangeFromTarget": {
+              "variableRef": {
+                "name": "Pull range"
+              }
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-20s"
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 20308,
+              "rank": 6
+            }
+          }
+        },
+        "doAtValue": {
+          "const": {
+            "val": "-1.5s"
+          }
+        }
+      }
+    ],
+    "priorityList": [
+      {
+        "action": {
+          "condition": {
+            "not": {
+              "val": {
+                "sequenceIsComplete": {
+                  "sequenceName": "Pull"
+                }
+              }
+            }
+          },
+          "sequence": {
+            "name": "Pull",
+            "actions": [
+              {
+                "move": {
+                  "rangeFromTarget": {
+                    "variableRef": {
+                      "name": "Melee range"
+                    }
+                  }
+                }
+              },
+              {
+                "waitUntil": {
+                  "condition": {
+                    "spellInRange": {
+                      "spellId": {
+                        "spellId": 20271
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 20271
+                  }
+                }
+              },
+              {
+                "wait": {
+                  "duration": {
+                    "inputDelay": {}
+                  }
+                }
+              },
+              {
+                "castSpell": {
+                  "spellId": {
+                    "spellId": 20920,
+                    "rank": 5
+                  }
+                }
+              },
+              {
+                "waitUntil": {
+                  "condition": {
+                    "spellInRange": {
+                      "spellId": {
+                        "spellId": 10333,
+                        "rank": 8
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "variableRef": {
+              "name": "Should refresh SoC"
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 20920,
+              "rank": 5
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "castSpell": {
+            "spellId": {
+              "spellId": 20271
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "cmp": {
+              "op": "OpGe",
+              "lhs": {
+                "currentManaPercent": {}
+              },
+              "rhs": {
+                "const": {
+                  "val": "10%"
+                }
+              }
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 20924,
+              "rank": 5
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "autocastOtherCooldowns": {}
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "or": {
+              "vals": [
+                {
+                  "cmp": {
+                    "op": "OpEq",
+                    "lhs": {
+                      "spellCastTime": {
+                        "spellId": {
+                          "spellId": 24239,
+                          "rank": 3
+                        }
+                      }
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "0s"
+                      }
+                    }
+                  }
+                },
+                {
+                  "cmp": {
+                    "op": "OpLt",
+                    "lhs": {
+                      "autoTimeSinceLast": {
+                        "autoType": "MainHandAuto"
+                      }
+                    },
+                    "rhs": {
+                      "const": {
+                        "val": "0.2s"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 24239,
+              "rank": 3
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "variableRef": {
+              "name": "Judge realism protection"
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 10333,
+              "rank": 8
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "variableRef": {
+              "name": "Should swap to SoR"
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 20293,
+              "rank": 8
+            }
+          }
+        }
+      },
+      {
+        "action": {
+          "condition": {
+            "or": {
+              "vals": [
+                {
+                  "targetIsMobType": {
+                    "mobType": "MobTypeUndead"
+                  }
+                },
+                {
+                  "targetIsMobType": {
+                    "mobType": "MobTypeDemon"
+                  }
+                }
+              ]
+            }
+          },
+          "castSpell": {
+            "spellId": {
+              "spellId": 10314,
+              "rank": 6
+            }
+          }
+        }
+      }
+    ],
+    "valueVariables": [
+      {
+        "name": "Max Seal of Command Stacks",
+        "value": {
+          "const": {
+            "val": "3"
+          }
+        }
+      },
+      {
+        "name": "Max Seal of Righteousness Stacks",
+        "value": {
+          "const": {
+            "val": "1"
+          }
+        }
+      },
+      {
+        "name": "Pull range",
+        "value": {
+          "const": {
+            "val": "25"
+          }
+        }
+      },
+      {
+        "name": "Melee range",
+        "value": {
+          "const": {
+            "val": "5"
+          }
+        }
+      },
+      {
+        "name": "Judge realism protection",
+        "value": {
+          "cmp": {
+            "op": "OpLe",
+            "lhs": {
+              "spellTimeToReady": {
+                "spellId": {
+                  "spellId": 20271
+                }
+              }
+            },
+            "rhs": {
+              "math": {
+                "op": "OpSub",
+                "lhs": {
+                  "spellFullCooldown": {
+                    "spellId": {
+                      "spellId": 20271
+                    }
+                  }
+                },
+                "rhs": {
+                  "inputDelay": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "Judgement outlasts the swap",
+        "value": {
+          "cmp": {
+            "op": "OpGe",
+            "lhs": {
+              "spellTimeToReady": {
+                "spellId": {
+                  "spellId": 20271
+                }
+              }
+            },
+            "rhs": {
+              "math": {
+                "op": "OpAdd",
+                "lhs": {
+                  "autoTimeToNext": {
+                    "autoType": "MainHandAuto"
+                  }
+                },
+                "rhs": {
+                  "spellGcdHastedDuration": {
+                    "spellId": {
+                      "spellId": 20293,
+                      "rank": 8
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "Twist has stopped",
+        "value": {
+          "and": {
+            "vals": [
+              {
+                "auraIsInactive": {
+                  "auraId": {
+                    "spellId": 20920
+                  },
+                  "includeReactionTime": true
+                }
+              },
+              {
+                "auraIsInactive": {
+                  "auraId": {
+                    "spellId": 20293
+                  },
+                  "includeReactionTime": true
+                }
+              },
+              {
+                "cmp": {
+                  "op": "OpLt",
+                  "lhs": {
+                    "auraNumStacks": {
+                      "auraId": {
+                        "spellId": 1311703
+                      },
+                      "includeReactionTime": true
+                    }
+                  },
+                  "rhs": {
+                    "variableRef": {
+                      "name": "Max Seal of Command Stacks"
+                    }
+                  }
+                }
+              },
+              {
+                "cmp": {
+                  "op": "OpLt",
+                  "lhs": {
+                    "auraNumStacks": {
+                      "auraId": {
+                        "spellId": 1311704
+                      },
+                      "includeReactionTime": true
+                    }
+                  },
+                  "rhs": {
+                    "variableRef": {
+                      "name": "Max Seal of Righteousness Stacks"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Should refresh SoC",
+        "value": {
+          "and": {
+            "vals": [
+              {
+                "or": {
+                  "vals": [
+                    {
+                      "auraIsInactive": {
+                        "auraId": {
+                          "spellId": 20920
+                        }
+                      }
+                    },
+                    {
+                      "cmp": {
+                        "op": "OpLe",
+                        "lhs": {
+                          "auraRemainingTime": {
+                            "auraId": {
+                              "spellId": 20920
+                            }
+                          }
+                        },
+                        "rhs": {
+                          "autoTimeToNext": {
+                            "autoType": "MainHandAuto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "or": {
+                  "vals": [
+                    {
+                      "not": {
+                        "val": {
+                          "talentIsKnown": {
+                            "talentId": {
+                              "spellId": 1310735
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "and": {
+                        "vals": [
+                          {
+                            "auraIsInactive": {
+                              "auraId": {
+                                "spellId": 20920
+                              },
+                              "includeReactionTime": true
+                            }
+                          },
+                          {
+                            "cmp": {
+                              "op": "OpGe",
+                              "lhs": {
+                                "auraNumStacks": {
+                                  "auraId": {
+                                    "spellId": 1311704
+                                  },
+                                  "includeReactionTime": true
+                                }
+                              },
+                              "rhs": {
+                                "variableRef": {
+                                  "name": "Max Seal of Righteousness Stacks"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "variableRef": {
+                        "name": "Twist has stopped"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "variableRef": {
+                  "name": "Judge realism protection"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Should swap to SoR",
+        "value": {
+          "and": {
+            "vals": [
+              {
+                "talentIsKnown": {
+                  "talentId": {
+                    "spellId": 1310735
+                  }
+                }
+              },
+              {
+                "auraIsInactive": {
+                  "auraId": {
+                    "spellId": 20293
+                  },
+                  "includeReactionTime": true
+                }
+              },
+              {
+                "cmp": {
+                  "op": "OpGe",
+                  "lhs": {
+                    "auraNumStacks": {
+                      "auraId": {
+                        "spellId": 1311703
+                      },
+                      "includeReactionTime": true
+                    }
+                  },
+                  "rhs": {
+                    "variableRef": {
+                      "name": "Max Seal of Command Stacks"
+                    }
+                  }
+                }
+              },
+              {
+                "or": {
+                  "vals": [
+                    {
+                      "auraIsInactive": {
+                        "auraId": {
+                          "spellId": 20920
+                        }
+                      }
+                    },
+                    {
+                      "variableRef": {
+                        "name": "Judgement outlasts the swap"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "variableRef": {
+                  "name": "Judge realism protection"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

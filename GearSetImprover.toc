@@ -52,6 +52,7 @@ modules\profiles\Profiles_Plate.lua
 modules\profiles\Profiles_Mail.lua
 modules\profiles\Profiles_Leather.lua
 modules\profiles\Profiles_Cloth.lua
+modules\profiles\Profiles_Sim.lua
 modules\ClassicData.lua
 modules\RaceBonus.lua
 modules\TalentIntegration.lua

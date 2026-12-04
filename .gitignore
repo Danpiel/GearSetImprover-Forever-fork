@@ -3,3 +3,9 @@
 .claude/settings.local.json
 tools/forever-data/cache/
 dist/
+tools/simweights/wowsims
+tools/simweights/go.sum
+tools/simweights/simweights
+tools/simweights/simweights.exe
+tools/simweights/sim-weights.json
+tools/simweights/report.md

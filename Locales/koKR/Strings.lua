@@ -22,6 +22,9 @@ GSI_AddTranslations("koKR", {
     ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "언데드나 용족 대상 보너스 같은 효과를 점수에 반영합니다.",
     ["Ignore item level requirements"] = "아이템 요구 레벨 무시",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "레벨보다 높은 아이템도 사용 가능한 것으로 취급합니다. 가방 내 최고 장비와 장착 버튼이 해당 아이템을 제안하고, 장비 획득 알림도 레벨 차이와 관계없이 표시합니다. 장착 가능 여부는 게임이 결정하며, 거부된 아이템은 가방으로 돌아갑니다. 툴팁과 정리는 항상 이런 아이템을 비교합니다.",
+    ["Offer armor lighter than your class's main type (e.g. cloth for druids; cloth, leather and mail for paladins)"] = "직업의 주 방어구보다 가벼운 방어구 제안 (예: 드루이드는 천, 성기사는 천·가죽·사슬)",
+    ["Offer lighter armor types"] = "더 가벼운 방어구 유형 제안",
+    ["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."] = "가방 내 최고 장비, 장비 획득 알림, 툴팁 비교와 추천이 직업의 주 방어구보다 가벼운 방어구도 제안합니다: 드루이드와 도적은 천, 전사와 성기사는 천·가죽·사슬. 끄면 주 방어구 유형만 제안합니다. 정리에는 별도 옵션이 있습니다.",
     ["Save Equipment Sets when GSI equips gear"] = "GSI가 장비를 장착할 때 장비 세트 저장",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip은 장착한 장비를 전문화의 세트(\"Cat ST\", \"Resto AoE\" 등)로 저장합니다.",
     ["Debug: stat weights in tooltips"] = "디버그: 툴팁에 능력치 가중치 표시",
@@ -727,6 +730,7 @@ GSI_AddTranslations("koKR", {
     ["Score upgrade over equipped gear"] = "착용 장비 대비 점수 상승",
     ["|cff00ff88[GearSetImprover]|r Equipped: %s"] = "|cff00ff88[GearSetImprover]|r 장착: %s",
     ["|cffffcc00[GearSetImprover]|r %d upgrades in your bags for these weights: they come one by one."] = "|cffffcc00[GearSetImprover]|r 이 가중치에 맞는 개선이 가방에 %d개 있습니다. 하나씩 표시됩니다.",
+    ["|cffffcc00[GearSetImprover]|r Level %d: upgrades in your bags you can now wear: %d."] = "|cffffcc00[GearSetImprover]|r 레벨 %d: 이제 착용할 수 있는 가방 속 개선: %d개.",
     ["Upgraded Item"] = "개선된 아이템",
     ["|cffffcc00[GearSetImprover]|r Showing real bag upgrade in toast: %s"] = "|cffffcc00[GearSetImprover]|r 알림에 실제 가방 개선 표시 중: %s",
     ["|cffffcc00[GearSetImprover]|r Triggering Plumber HUD Test Toast..."] = "|cffffcc00[GearSetImprover]|r Plumber HUD 테스트 알림 실행 중...",
@@ -1060,11 +1064,6 @@ GSI_AddTranslations("koKR", {
     ["Required level"] = "요구 레벨",
     ["Hide raids not open yet"] = "아직 열리지 않은 공격대 숨기기",
     ["Its raid opens on %s."] = "해당 공격대는 %s에 열립니다.",
-    ["BiS"] = "BiS",
-    ["Great"] = "훌륭함",
-    ["Good"] = "좋음",
-    ["Situational"] = "상황별",
-    ["Wowhead BiS guide: #%d, %s"] = "Wowhead BiS 가이드: %d위, %s",
     ["Shift-click: link in chat, Ctrl-click: try on."] = "Shift-클릭: 대화창에 링크, Ctrl-클릭: 입어보기.",
     ["The item catalog is not loaded: restart the game client after updating GearSetImprover."] = "아이템 목록이 불러와지지 않았습니다. GearSetImprover를 업데이트한 후 게임 클라이언트를 다시 시작하세요.",
     ["%s: %d items for you in WoW Forever, %d better than what you wear among the best %d."] = "%s: WoW Forever에서 나에게 맞는 아이템 %d개, 착용 중인 장비보다 나은 아이템 %d개 (상위 %d개 기준).",
@@ -1082,6 +1081,8 @@ GSI_AddTranslations("koKR", {
     ["Ranged"] = "원거리",
     ["All sources"] = "모든 출처",
     ["World drop"] = "월드 드랍",
+    ["No sources"] = "출처 없음",
+    ["Sources: %d of %d"] = "출처: %d/%d",
     ["Up to my level"] = "내 레벨까지",
     ["Up to 5 levels above"] = "5레벨 높은 것까지",
     ["Any level"] = "모든 레벨",
@@ -1094,4 +1095,10 @@ GSI_AddTranslations("koKR", {
     ["Skinning"] = "무두질",
     ["Tailoring"] = "재봉술",
     ["Crafting"] = "제작",
+})
+
+-- Added 2026-12-01
+GSI_AddTranslations("koKR", {
+    -- modules/UI_Shared.lua
+    ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800전투 중: 전투가 끝나면 창이 열리거나 닫힙니다.|r",
 })

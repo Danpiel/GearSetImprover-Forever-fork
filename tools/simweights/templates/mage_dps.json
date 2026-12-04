@@ -1,0 +1,845 @@
+{
+  "raid": {
+    "parties": [
+      {
+        "players": [
+          {
+            "apiVersion": 2,
+            "name": "Player",
+            "race": "RaceHuman",
+            "class": "ClassMage",
+            "equipment": {
+              "items": [
+                {
+                  "id": 226935,
+                  "enchant": 2544
+                },
+                {
+                  "id": 22403,
+                  "enchant": 8218
+                },
+                {
+                  "id": 226936
+                },
+                {
+                  "id": 272411
+                },
+                {
+                  "id": 14152,
+                  "enchant": 1893
+                },
+                {
+                  "id": 226929,
+                  "enchant": 7665
+                },
+                {
+                  "id": 226930,
+                  "enchant": 7647
+                },
+                {
+                  "id": 18405
+                },
+                {
+                  "id": 226933,
+                  "enchant": 2544
+                },
+                {
+                  "id": 226931,
+                  "enchant": 8492
+                },
+                {
+                  "id": 272406
+                },
+                {
+                  "id": 12543
+                },
+                {
+                  "id": 22268
+                },
+                {
+                  "id": 13968
+                },
+                {
+                  "id": 22383,
+                  "enchant": 8217
+                },
+                {
+                  "id": 19315
+                },
+                {
+                  "id": 13938
+                }
+              ]
+            },
+            "consumables": {
+              "flaskId": 13512,
+              "foodId": 13931,
+              "mhImbueId": 20749,
+              "potions": [
+                1072,
+                2455,
+                2456,
+                3087,
+                3385,
+                3827,
+                6048,
+                6049,
+                6050,
+                6051,
+                6052,
+                6149,
+                9144,
+                13443,
+                13444,
+                13456,
+                13457,
+                13458,
+                13459,
+                13460,
+                13461,
+                14894,
+                17351,
+                17352,
+                18253,
+                18841,
+                250932,
+                250933,
+                250934,
+                250935,
+                250936,
+                250937,
+                250951,
+                250953,
+                250954,
+                255663,
+                274935,
+                282013
+              ],
+              "conjuredItems": [
+                5513,
+                8007,
+                8008,
+                11952,
+                12662,
+                15723,
+                17747
+              ],
+              "elixirIds": [
+                13454,
+                13447,
+                250348,
+                20007
+              ],
+              "mhWeaponImbueId": 277502,
+              "resourcePotId": 13444
+            },
+            "bonusStats": {
+              "apiVersion": 2,
+              "stats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "pseudoStats": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "itemSwap": {
+              "items": [
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              "prepullBonusStats": {
+                "apiVersion": 2,
+                "stats": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "pseudoStats": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "buffs": {
+              "greaterBlessingOfKings": true,
+              "greaterBlessingOfWisdom": 1,
+              "innervates": 1
+            },
+            "mage": {
+              "options": {
+                "classOptions": {
+                  "defaultMageArmor": "MageArmorMageArmor"
+                }
+              }
+            },
+            "talentsString": "050205223101311531-5500003-003",
+            "profession1": "Engineering",
+            "profession2": "Tailoring",
+            "cooldowns": {},
+            "rotation": {
+              "type": "TypeAPL",
+              "prepullActions": [
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 1259705
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "0d5ef15d-f0a5-428c-a2e9-669ef23fb4a9"
+                    },
+                    "math": {
+                      "op": "OpMul",
+                      "lhs": {
+                        "uuid": {
+                          "value": "02e15ac2-e14a-4044-8c6e-9b3064223647"
+                        },
+                        "math": {
+                          "op": "OpAdd",
+                          "lhs": {
+                            "uuid": {
+                              "value": "8c174805-39f2-4322-b5a2-d2ac7e4803fe"
+                            },
+                            "spellCastTime": {
+                              "spellId": {
+                                "spellId": 1326082
+                              }
+                            }
+                          },
+                          "rhs": {
+                            "uuid": {
+                              "value": "38615136-f99c-488b-9569-5397d17629f1"
+                            },
+                            "spellGcdHastedDuration": {
+                              "spellId": {
+                                "spellId": 1259705
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "rhs": {
+                        "uuid": {
+                          "value": "df4809e3-5c9a-409e-8b68-77b7d3c203a8"
+                        },
+                        "const": {
+                          "val": "-1"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 1326082
+                      }
+                    }
+                  },
+                  "doAtValue": {
+                    "uuid": {
+                      "value": "93e679b4-3f7e-4d6a-afe6-2a34fbbcda09"
+                    },
+                    "math": {
+                      "op": "OpMul",
+                      "lhs": {
+                        "uuid": {
+                          "value": "3f442ca6-bb0c-4c07-a612-12da6450e94f"
+                        },
+                        "spellCastTime": {
+                          "spellId": {
+                            "spellId": 1326082
+                          }
+                        }
+                      },
+                      "rhs": {
+                        "uuid": {
+                          "value": "a904bcd1-ba37-4574-85e5-3b89cc012241"
+                        },
+                        "const": {
+                          "val": "-1"
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "priorityList": [
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "7142f9f2-664d-4964-8548-9e6475001b8d"
+                      },
+                      "cmp": {
+                        "op": "OpLe",
+                        "lhs": {
+                          "uuid": {
+                            "value": "3ba89747-8af6-468d-977f-f2d4d09ab375"
+                          },
+                          "currentManaPercent": {}
+                        },
+                        "rhs": {
+                          "uuid": {
+                            "value": "54b26e35-9776-4c40-9079-9ceebf803139"
+                          },
+                          "const": {
+                            "val": "10%"
+                          }
+                        }
+                      }
+                    },
+                    "groupReference": {
+                      "groupName": "Evocation"
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "aa9184f8-25c4-4790-a9db-da37e20311dd"
+                      },
+                      "or": {
+                        "vals": [
+                          {
+                            "uuid": {
+                              "value": "530ce243-652f-491f-9bd1-b28b5c2928fb"
+                            },
+                            "auraIsActive": {
+                              "auraId": {
+                                "spellId": 400589
+                              },
+                              "includeReactionTime": true
+                            }
+                          },
+                          {
+                            "uuid": {
+                              "value": "e2177da9-c724-423f-af9c-64c72547f366"
+                            },
+                            "spellIsReady": {
+                              "spellId": {
+                                "spellId": 1326082
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "autocastOtherCooldowns": {}
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "061b79b5-bb85-4c7e-b0fd-2eeb3f73cf86"
+                      },
+                      "auraIsActive": {
+                        "auraId": {
+                          "spellId": 400589
+                        },
+                        "includeReactionTime": true
+                      }
+                    },
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10212
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "condition": {
+                      "uuid": {
+                        "value": "8aaf4800-52bc-4329-aaba-0a06586a29ba"
+                      },
+                      "spellIsReady": {
+                        "spellId": {
+                          "spellId": 1326082
+                        }
+                      }
+                    },
+                    "strictSequence": {
+                      "actions": [
+                        {
+                          "castSpell": {
+                            "spellId": {
+                              "spellId": 12043
+                            }
+                          }
+                        },
+                        {
+                          "castSpell": {
+                            "spellId": {
+                              "spellId": 1326082
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 1326082
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 10199
+                      }
+                    }
+                  }
+                },
+                {
+                  "action": {
+                    "castSpell": {
+                      "spellId": {
+                        "spellId": 1239700
+                      }
+                    }
+                  }
+                }
+              ],
+              "groups": [
+                {
+                  "name": "Evocation",
+                  "actions": [
+                    {
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "39ed4625-d8a3-4dfe-9c44-6db6b8619240"
+                          },
+                          "and": {
+                            "vals": [
+                              {
+                                "uuid": {
+                                  "value": "571e197d-1c46-44b5-a3cb-a45c3550ac5c"
+                                },
+                                "not": {
+                                  "val": {
+                                    "uuid": {
+                                      "value": "19c4a8f4-742d-47e0-ac99-5be1b027f49e"
+                                    },
+                                    "auraIsActive": {
+                                      "auraId": {
+                                        "spellId": 1270842
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "uuid": {
+                                  "value": "ce625ae6-e563-4195-b1f8-bcf82b09b265"
+                                },
+                                "spellIsKnown": {
+                                  "spellId": {
+                                    "spellId": 1259705
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "strictSequence": {
+                          "actions": [
+                            {
+                              "castSpell": {
+                                "spellId": {
+                                  "spellId": 1259705
+                                }
+                              }
+                            },
+                            {
+                              "channelSpell": {
+                                "spellId": {
+                                  "spellId": 12051
+                                },
+                                "interruptIf": {
+                                  "uuid": {
+                                    "value": "becb7130-4cf4-45cc-9dc9-87ef1d2046d3"
+                                  },
+                                  "cmp": {
+                                    "op": "OpGe",
+                                    "lhs": {
+                                      "uuid": {
+                                        "value": "9fb2683b-91ee-4c79-ac7b-5246b91d2967"
+                                      },
+                                      "currentManaPercent": {}
+                                    },
+                                    "rhs": {
+                                      "uuid": {
+                                        "value": "34e7b8f0-c600-400d-92b0-3b07f7aedf49"
+                                      },
+                                      "const": {
+                                        "val": "99%"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "action": {
+                        "condition": {
+                          "uuid": {
+                            "value": "cef2ba03-32dc-44fb-9297-2889a9d3be4c"
+                          },
+                          "or": {
+                            "vals": [
+                              {
+                                "uuid": {
+                                  "value": "0f67d53f-24ef-4e58-93e8-c7a4d32f48c5"
+                                },
+                                "not": {
+                                  "val": {
+                                    "uuid": {
+                                      "value": "9edbf8b0-54bc-4686-9af6-219103306345"
+                                    },
+                                    "spellIsKnown": {
+                                      "spellId": {
+                                        "spellId": 1259705
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "uuid": {
+                                  "value": "bfd1fbe9-8580-4fc7-9b5c-052162c21aec"
+                                },
+                                "not": {
+                                  "val": {
+                                    "uuid": {
+                                      "value": "3d3c4a97-f7f9-4785-bd02-b4b0dd5b308f"
+                                    },
+                                    "spellIsReady": {
+                                      "spellId": {
+                                        "spellId": 1259705
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "uuid": {
+                                  "value": "1279b285-165d-4fd9-a3fa-916cdb4ca129"
+                                },
+                                "auraIsActive": {
+                                  "auraId": {
+                                    "spellId": 1270842
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "channelSpell": {
+                          "spellId": {
+                            "spellId": 12051
+                          },
+                          "interruptIf": {
+                            "uuid": {
+                              "value": "c62ea7b8-a697-40bb-9c7d-d7d9e3ba2cfd"
+                            },
+                            "cmp": {
+                              "op": "OpGe",
+                              "lhs": {
+                                "uuid": {
+                                  "value": "6fae8309-12af-4d99-bcf1-567a4e586c57"
+                                },
+                                "currentManaPercent": {}
+                              },
+                              "rhs": {
+                                "uuid": {
+                                  "value": "cf8f6de1-e0a4-4d8f-9642-1414d8134254"
+                                },
+                                "const": {
+                                  "val": "99%"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "reactionTimeMs": 100,
+            "channelClipDelayMs": 100,
+            "distanceFromTarget": 20,
+            "healingModel": {}
+          }
+        ],
+        "buffs": {
+          "manaSpringTotem": "TristateEffectImproved",
+          "manaTideTotems": 1,
+          "darkInspiration": 1
+        }
+      }
+    ],
+    "numActiveParties": 1,
+    "buffs": {
+      "arcaneIntellect": true,
+      "prayerOfSpirit": true,
+      "markOfTheWild": true,
+      "powerWordFortitude": true,
+      "moonkinAura": true
+    },
+    "debuffs": {
+      "judgementOfWisdom": true,
+      "curseOfElements": true
+    }
+  },
+  "encounter": {
+    "apiVersion": 2,
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "id": 31146,
+        "name": "Raid Target",
+        "level": 63,
+        "mobType": "MobTypeMechanical",
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          320,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0,
+          3731,
+          0,
+          1428900,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minBaseDamage": 2601,
+        "damageSpread": 0.5,
+        "swingSpeed": 2,
+        "parryHaste": true,
+        "canCrush": true
+      }
+    ]
+  },
+  "simOptions": {
+    "iterations": 12500
+  },
+  "type": "SimTypeIndividual"
+}

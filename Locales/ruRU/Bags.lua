@@ -170,4 +170,5 @@ GSI_AddTranslations("ruRU", {
 -- Bag check after a weights change
 GSI_AddTranslations("ruRU", {
     ["|cffffcc00[GearSetImprover]|r %d upgrades in your bags for these weights: they come one by one."] = "|cffffcc00[GearSetImprover]|r Улучшений в сумках для этих весов: %d, уведомления придут по очереди.",
+    ["|cffffcc00[GearSetImprover]|r Level %d: upgrades in your bags you can now wear: %d."] = "|cffffcc00[GearSetImprover]|r Уровень %d: улучшений в сумках, которые теперь можно надеть: %d.",
 })

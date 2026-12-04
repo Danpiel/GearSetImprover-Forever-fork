@@ -1,7 +1,8 @@
 -- ============================================================
 -- GearSetImprover - TooltipScanner.lua (WoW Forever 1.60.1)
 -- Tooltip stat & weapon DPS/speed parser: client GlobalStrings patterns
--- (any language) first, EN/DE and RU text patterns as the fallback.
+-- (any language: WoW Forever's own TOOLTIP_ITEM_STAT_* Equip lines, then the
+-- ITEM_MOD_* formats) first, EN/DE and RU text patterns as the fallback.
 -- ============================================================
 
 GSI_TooltipScanner = GSI_TooltipScanner or {}
@@ -273,13 +274,16 @@ local function ParseRussianLine(l, stats, apiFound)
             Add("Parry", l:match("на " .. RU_NUM .. "%%"))
         elseif l:find("блок") and not l:find("показател") then
             Add("Block", l:match("на " .. RU_NUM .. "%%"))
-        elseif l:find("скорость") and not l:find("передвиж") and not l:find("бега") and not l:find("сек") then
+        elseif l:find("скорость") and not l:find("передвиж") and not l:find("бега") and not l:find("сек")
+               and not l:find("верхов") then
             Add("Haste", l:match("скорость.-на " .. RU_NUM .. "%%"))
         end
     end
 
     -- Defense skill, block value, weapon skill
-    Add("Defense", l:match("навык%S* защиты.-на " .. RU_NUM) or l:match("%+" .. RU_NUM .. " к защите"))
+    Add("Defense", l:match("навык%S* защиты.-на " .. RU_NUM) or l:match("%+" .. RU_NUM .. " к защите")
+        or l:match("повышает защиту на " .. RU_NUM))
+    Add("FlatWeaponDamage", l:match("%+" .. RU_NUM .. " к урону оружием"))
     Add("BlockValue", l:match("показател%S* блокировани.-на " .. RU_NUM)
         or l:match("%+" .. RU_NUM .. " к показателю блокирования") or l:match("^блок:?%s*" .. RU_NUM))
     local ws = l:match("навык%S* владения.-на " .. RU_NUM)
@@ -302,11 +306,14 @@ local function ParseRussianLine(l, stats, apiFound)
 
     -- Spell power family
     local sp = l:match("урон и силу исцеления.-максимум на " .. RU_NUM)
+        or l:match("урон и усиливает исцеление.-максимум на " .. RU_NUM)
+        or l:match("урон от заклинаний и силу исцеления.-максимум на " .. RU_NUM)
     if sp then
         Add("SpellPower", sp)
         universal = true
     else
-        Add("HealingPower", l:match("исцеление максимум на " .. RU_NUM) or l:match("%+" .. RU_NUM .. " к силе исцеления"))
+        Add("HealingPower", l:match("исцеление максимум на " .. RU_NUM) or l:match("%+" .. RU_NUM .. " к силе исцеления")
+            or l:match("силу исцеления.-максимум на " .. RU_NUM))
         local dmg = l:match("урон от магических эффектов и заклинаний.-максимум на " .. RU_NUM)
             or l:match("%+" .. RU_NUM .. " к силе заклинаний")
         if dmg then
@@ -322,7 +329,8 @@ local function ParseRussianLine(l, stats, apiFound)
             end
         end
     end
-    Add("SpellPenetration", l:match("сопротивлени.-целей.-на " .. RU_NUM))
+    Add("SpellPenetration", l:match("сопротивлени.-целей.-на " .. RU_NUM)
+        or l:match("игнорируют " .. RU_NUM .. " ед%. сопротивлени"))
 
     -- Regeneration
     Add("MP5", l:match(RU_NUM .. " ед%. маны раз в 5 сек") or l:match(RU_NUM .. " маны в 5 сек"))
@@ -358,6 +366,10 @@ GSI_ItemScore.ParseRussianLine = ParseRussianLine
 local FMT_NUM = "\1NUM" -- argument marker: capture as a number
 local FMT_STR = "\1STR" -- argument marker: capture as text
 local NUM_CAPTURE = "([%d][%d%.,]*)"
+-- A number argument as the tooltip shows it: Forever's green regeneration
+-- stats carry a sign the format does not ("Restores +8 mana per 5 sec.",
+-- deDE "Stellt alle 5 Sek. +8 Mana wieder her.")
+local NUM_ARG = "%+?" .. NUM_CAPTURE
 
 local function EscapePattern(s)
     return (s:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"))
@@ -394,7 +406,8 @@ end
 -- printf, positional "%2$d" respected); %d/%i/%u/%f/%g/%e capture numbers,
 -- %c captures the sign, %s is skipped (".-") unless opts.numericS or a sub says otherwise.
 -- opts.anchor: "start" (always "^") or "value" ("^" when the format begins with a value).
--- opts.anchorEnd, opts.needPercent (format must contain a literal "%%"),
+-- opts.anchorEnd, opts.keepStop (the closing "." is required, else optional),
+-- opts.needPercent (format must contain a literal "%%"),
 -- opts.numCount (exact number of number captures).
 -- Returns { pat, caps = { {kind, arg}, ... }, sorted = capture indices by argument } or nil.
 local function FormatToPattern(fmt, opts)
@@ -411,7 +424,8 @@ local function FormatToPattern(fmt, opts)
 
     local function Literal(text)
         if text ~= "" then
-            out[#out + 1] = EscapePattern(text)
+            -- a space may be missing or doubled ("+8 精神" / "+8精神")
+            out[#out + 1] = (EscapePattern(text):gsub("%s+", "%%s*"))
             literalLen = literalLen + #(text:gsub("%s", ""))
         end
     end
@@ -428,7 +442,7 @@ local function FormatToPattern(fmt, opts)
             Capture("sign", argIdx, "([%+%-]?)")
         elseif sub == FMT_NUM or conv == "d" or conv == "i" or conv == "u" or conv == "f"
             or conv == "g" or conv == "e" or (conv == "s" and opts.numericS and sub ~= FMT_STR) then
-            Capture("num", argIdx, NUM_CAPTURE)
+            Capture("num", argIdx, NUM_ARG)
         elseif sub == FMT_STR then
             Capture("str", argIdx, FMT_STR) -- resolved after the loop
         else
@@ -457,6 +471,14 @@ local function FormatToPattern(fmt, opts)
                 Argument(argIdx, conv)
                 i = nextI
             end
+        elseif c == "$" and s:sub(i + 1, i + 1) == "l" and s:find(";", i + 2, true) then
+            -- spell-text plural "$lpoint:points;" (frFR) -> shared stem plus any word characters
+            local semi = s:find(";", i + 2, true)
+            local alts = {}
+            for a in s:sub(i + 2, semi - 1):gmatch("[^:]+") do alts[#alts + 1] = a end
+            Literal(CommonPrefix(alts))
+            out[#out + 1] = "[^%s%d]*"
+            i = semi + 1
         elseif c == "|" then
             local code = s:sub(i + 1, i + 1)
             local consumed = false
@@ -485,7 +507,7 @@ local function FormatToPattern(fmt, opts)
                         if sub == FMT_STR then
                             Capture("str", argIdx, FMT_STR)
                         elseif sub == FMT_NUM then
-                            Capture("num", argIdx, NUM_CAPTURE)
+                            Capture("num", argIdx, NUM_ARG)
                         else
                             out[#out + 1] = ".-"
                         end
@@ -536,6 +558,8 @@ local function FormatToPattern(fmt, opts)
     end
 
     local pat = table.concat(out)
+    -- the closing full stop may be left out ("... cada 5 s"), unless the caller needs it
+    if pat:sub(-2) == "%." and not opts.keepStop then pat = pat .. "?" end
     local anchor = opts.anchor
     if anchor == "start" or (anchor == "value" and (s:find("^%%") or s:find("^[%+%-]%%"))) then
         pat = "^" .. pat
@@ -586,7 +610,7 @@ local GLOBAL_SKIP_DEFS = {
 }
 
 -- First match wins per line, so specific wordings come before general ones.
--- value = value-first line ("+10 Stamina"), anchored at the line start;
+-- Each is matched from the start of the line's text (after "Equip:");
 -- percent = only when the client's text is a flat percentage (never a raw rating).
 local GLOBAL_STAT_DEFS = {
     { "ITEM_MOD_FERAL_ATTACK_POWER", "FeralAttackPower" },
@@ -613,15 +637,15 @@ local GLOBAL_STAT_DEFS = {
     { "ITEM_MOD_PARRY_RATING", "Parry", percent = true },
     { "ITEM_MOD_BLOCK_RATING", "Block", percent = true },
     { "ITEM_MOD_EXPERTISE_RATING", "AvoidanceReduction", percent = true },
-    { "ITEM_MOD_STAMINA", "Stamina", value = true },
-    { "ITEM_MOD_AGILITY", "Agility", value = true },
-    { "ITEM_MOD_STRENGTH", "Strength", value = true },
-    { "ITEM_MOD_INTELLECT", "Intellect", value = true },
-    { "ITEM_MOD_SPIRIT", "Spirit", value = true },
-    { "ITEM_MOD_MANA", "Mana", value = true },
-    { "ARMOR_TEMPLATE", "Armor", value = true, max = true },
-    { "ITEM_MOD_EXTRA_ARMOR", "Armor", value = true, max = true },
-    { "SHIELD_BLOCK_TEMPLATE", "BlockValue", value = true },
+    { "ITEM_MOD_STAMINA", "Stamina" },
+    { "ITEM_MOD_AGILITY", "Agility" },
+    { "ITEM_MOD_STRENGTH", "Strength" },
+    { "ITEM_MOD_INTELLECT", "Intellect" },
+    { "ITEM_MOD_SPIRIT", "Spirit" },
+    { "ITEM_MOD_MANA", "Mana" },
+    { "ARMOR_TEMPLATE", "Armor", max = true },
+    { "ITEM_MOD_EXTRA_ARMOR", "Armor", max = true },
+    { "SHIELD_BLOCK_TEMPLATE", "BlockValue" },
 }
 
 local RESIST_SCHOOL_STATS = {
@@ -629,11 +653,78 @@ local RESIST_SCHOOL_STATS = {
 }
 local RESIST_ALL_STATS = { "FireResist", "NatureResist", "FrostResist", "ShadowResist", "ArcaneResist" }
 
+-- WoW Forever writes an item's stats as Equip lines from formats of its own,
+-- TOOLTIP_ITEM_STAT_<NAME>_INCREASE / _DECREASE, in every language of its
+-- client: "Equip: +%1$d Attack Power.", deDE "Anlegen: Verbessert Eure
+-- Trefferchance um %1$.1f%%.", koKR "착용 효과: 전투력이 %1$d만큼 증가합니다.".
+-- They are matched whole (from "Equip:" to the closing full stop) before the
+-- ITEM_MOD formats, so these lines read the same in any language. Lines that
+-- carry no stat GSI scores are recognised and left out: effects against one
+-- kind of foe (Overrides score the known ones by item ID), spell penetration
+-- of a single school, profession skills.
+local FOREVER_STAT_DEFS = {
+    { "ATTACK_POWER", "AttackPower" }, { "RANGED_ATTACK_POWER", "RangedAttackPower" },
+    { "ARMOR_PENETRATION", "ArmorPenetration" }, { "ARMOR", "Armor", max = true },
+    { "BLOCK_CHANCE", "Block" }, { "BLOCK_VALUE", "BlockValue" },
+    { "CRIT_PERCENT", "Crit" }, { "HIT_PERCENT", "Hit" }, { "HASTE_PCT", "Haste" },
+    { "DODGE_PCT", "Dodge" }, { "PARRY_PCT", "Parry" }, { "EXPERTISE_PCT", "AvoidanceReduction" },
+    { "DEFENSE", "Defense" }, { "HEALTH_REGEN", "HP5" }, { "MANA_REGEN", "MP5" },
+    { "SPELL_POWER", "SpellPower", universal = true },
+    { "SPELL_DAMAGE", "SpellPower" }, { "SPELL_HEALING", "HealingPower" },
+    { "ARCANE_DAMAGE", "ArcaneSpellPower" }, { "FIRE_DAMAGE", "FireSpellPower" },
+    { "FROST_DAMAGE", "FrostSpellPower" }, { "HOLY_DAMAGE", "HolySpellPower" },
+    { "NATURE_DAMAGE", "NatureSpellPower" }, { "SHADOW_DAMAGE", "ShadowSpellPower" },
+    { "SPELL_PENETRATION", "SpellPenetration" }, { "WEAPON_DAMAGE", "FlatWeaponDamage" },
+    { "SPELL_RESISTANCE_ALL_SCHOOLS", all = RESIST_ALL_STATS },
+    { "SKILL_AXES", "WeaponSkill", skill = "AXE" }, { "SKILL_BOWS", "WeaponSkill", skill = "BOW" },
+    { "SKILL_CROSSBOWS", "WeaponSkill", skill = "CROSSBOW" }, { "SKILL_DAGGERS", "WeaponSkill", skill = "DAGGER" },
+    { "SKILL_FIST_WEAPONS", "WeaponSkill", skill = "FIST" }, { "SKILL_GUNS", "WeaponSkill", skill = "GUN" },
+    { "SKILL_MACES", "WeaponSkill", skill = "MACE" }, { "SKILL_POLEARMS", "WeaponSkill", skill = "POLEARM" },
+    { "SKILL_STAVES", "WeaponSkill", skill = "STAFF" }, { "SKILL_SWORDS", "WeaponSkill", skill = "SWORD" },
+    { "SKILL_THROWN_WEAPONS", "WeaponSkill", skill = "THROWN" }, { "SKILL_WANDS", "WeaponSkill", skill = "WAND" },
+}
+local FOREVER_SKIP_NAMES = {}
+for _, foe in ipairs({ "BEAST", "DEMON", "DRAGONKIN", "ELEMENTAL", "GIANT", "HUMANOID", "MECHANICAL", "UNDEAD" }) do
+    FOREVER_SKIP_NAMES[#FOREVER_SKIP_NAMES + 1] = "AP_VS_" .. foe
+    FOREVER_SKIP_NAMES[#FOREVER_SKIP_NAMES + 1] = "SD_VS_" .. foe
+end
+for _, school in ipairs({ "ARCANE", "FIRE", "FROST", "NATURE", "SHADOW" }) do
+    FOREVER_SKIP_NAMES[#FOREVER_SKIP_NAMES + 1] = school .. "_PENETRATION"
+end
+for _, skill in ipairs({ "ALCHEMY", "BLACKSMITHING", "COOKING", "DUAL_WIELDING", "ENCHANTING", "ENGINEERING",
+                         "FIRST_AID", "FISHING", "HERBALISM", "JEWELCRAFTING", "LEATHERWORKING", "MINING",
+                         "SKINNING", "TAILORING" }) do
+    FOREVER_SKIP_NAMES[#FOREVER_SKIP_NAMES + 1] = "SKILL_" .. skill
+end
+
+-- One TOOLTIP_ITEM_STAT format as a matcher (sign -1 for _DECREASE); its
+-- closing full stop is required (see MatchStatTemplate)
+local function ForeverStatMatcher(key, sign, numCount)
+    local t = FormatToPattern(_G["TOOLTIP_ITEM_STAT_" .. key], { anchor = "start", keepStop = true, numCount = numCount })
+    if t then t.sign = sign end
+    return t
+end
+
+-- A stat format matched from the start of the text: it must take all of it,
+-- or end on a full stop with another sentence after it ("+14 Attack Power.
+-- This effect is tripled in Forest and Grassland areas."). So "Restores 9
+-- mana per 5 sec to your Imp." and "+150 Attack Power against Demons." are
+-- no match for "Restores %s mana per 5 sec." and "+%1$d Attack Power.".
+local function MatchStatTemplate(t, l)
+    if not t then return nil end
+    local ok, s, e = pcall(string.find, l, t.pat)
+    if not ok or not s then return nil end
+    if e < #l and l:sub(e, e) ~= "." and l:sub(e - 2, e) ~= "\227\128\130" then -- "。"
+        return nil
+    end
+    return MatchTemplate(t, l)
+end
+
 local _globalMatchers = nil
 
 local function GetGlobalMatchers()
     if _globalMatchers then return _globalMatchers end
-    local m = { skip = {}, stats = {}, resistSingle = nil, resistAll = nil, resistNamed = {},
+    local m = { skip = {}, forever = {}, stats = {}, resistSingle = nil, resistAll = nil, resistNamed = {},
                 schoolNames = {}, dps = nil, speed = {} }
 
     for _, def in ipairs(GLOBAL_SKIP_DEFS) do
@@ -641,10 +732,45 @@ local function GetGlobalMatchers()
         if t then m.skip[#m.skip + 1] = t end
     end
 
+    -- WoW Forever's stat lines: the ones GSI leaves out first (they read like
+    -- the plain ones plus "against Undead"), then healing and damage in one line
+    for _, name in ipairs(FOREVER_SKIP_NAMES) do
+        for _, dir in ipairs({ "_INCREASE", "_DECREASE" }) do
+            local t = ForeverStatMatcher(name .. dir, 1)
+            if t then
+                t.skip = true
+                m.forever[#m.forever + 1] = t
+            end
+        end
+    end
+    for _, heal in ipairs({ "INCREASE", "DECREASE" }) do
+        for _, dmg in ipairs({ "INCREASE", "DECREASE" }) do
+            local t = ForeverStatMatcher("SPELL_HEALING_" .. heal .. "_DAMAGE_" .. dmg, heal == "INCREASE" and 1 or -1, 2)
+            if t then
+                t.healDamage, t.sign2 = true, dmg == "INCREASE" and 1 or -1
+                m.forever[#m.forever + 1] = t
+            end
+        end
+    end
+    for _, def in ipairs(FOREVER_STAT_DEFS) do
+        for _, dir in ipairs({ "_INCREASE", "_DECREASE" }) do
+            local t = ForeverStatMatcher(def[1] .. dir, dir == "_INCREASE" and 1 or -1, 1)
+            if t then
+                t.stat, t.max, t.all, t.skill, t.universal = def[2], def.max, def.all, def.skill, def.universal
+                m.forever[#m.forever + 1] = t
+            end
+        end
+    end
+
+    -- Stat formats are matched from the start of the line's text, after "Equip:"
+    -- (ScanGlobalStringLine): an effect against one kind of foe or in some areas
+    -- puts words before them (koKR "언데드에 대한 전투력이 78만큼 증가합니다.",
+    -- zhTW "在鬧鬼區域，每5秒恢復9點法力。"), and is no lasting stat.
+    local equip = _G.ITEM_SPELL_TRIGGER_ONEQUIP
+    if type(equip) == "string" and equip ~= "" then m.equipPrefix = NormalizeTooltipText(equip) end
     for _, def in ipairs(GLOBAL_STAT_DEFS) do
         local t = FormatToPattern(_G[def[1]], {
-            numericS = true, numCount = 1, needPercent = def.percent,
-            anchor = def.value and "value" or nil,
+            numericS = true, numCount = 1, needPercent = def.percent, anchor = "start",
         })
         if t then
             t.stat, t.universal, t.max = def[2], def.universal, def.max
@@ -659,8 +785,10 @@ local function GetGlobalMatchers()
     m.resistAll = FormatToPattern(_G.ITEM_RESIST_ALL, { numericS = true, numCount = 1, anchor = "value" })
     for n, stat in pairs(RESIST_SCHOOL_STATS) do
         local names = {}
+        -- DAMAGE_SCHOOLn counts from 1 (DAMAGE_SCHOOL5 is Frost, SPELL_SCHOOL5 Shadow): one more.
+        -- With the same index Frost resistance was read as Shadow, Nature as Frost, and so on.
         for _, key in ipairs({ "SPELL_SCHOOL" .. n .. "_CAP", "SPELL_SCHOOL" .. n .. "_NAME",
-                               "RESISTANCE" .. n .. "_NAME", "DAMAGE_SCHOOL" .. n }) do
+                               "RESISTANCE" .. n .. "_NAME", "DAMAGE_SCHOOL" .. (n + 1) }) do
             local v = _G[key]
             if type(v) == "string" and v ~= "" then
                 names[#names + 1] = NormalizeTooltipText(v)
@@ -705,10 +833,15 @@ local function ResistStatForName(m, name)
     if type(name) ~= "string" then return nil end
     name = name:match("^%s*(.-)%s*$")
     if not name or #name < 2 then return nil end
+    -- the school's own name first; a part of a name only when nothing matches whole
     for stat, names in pairs(m.schoolNames) do
         for _, cand in ipairs(names) do
-            if cand == name or (#name >= 3 and cand:find(name, 1, true))
-               or (#cand >= 3 and name:find(cand, 1, true)) then
+            if cand == name then return stat end
+        end
+    end
+    for stat, names in pairs(m.schoolNames) do
+        for _, cand in ipairs(names) do
+            if (#name >= 3 and cand:find(name, 1, true)) or (#cand >= 3 and name:find(cand, 1, true)) then
                 return stat
             end
         end
@@ -735,8 +868,36 @@ local function ScanGlobalStringLine(line, stats, apiFound)
         end
     end
 
+    for _, t in ipairs(m.forever) do
+        local r = MatchStatTemplate(t, l)
+        if r and r.nums[1] then
+            if t.skip then return true, false, false end
+            local v = CleanNumber(r.nums[1]) * t.sign
+            if t.healDamage then
+                local dv = CleanNumber(r.nums[2] or "0") * t.sign2
+                Add("HealingPower", v)
+                Add("SpellPower", dv)
+                return true, true, dv > 0 and dv == v
+            elseif t.all then
+                for _, stat in ipairs(t.all) do Add(stat, v) end
+            elseif t.max then
+                if v > (stats[t.stat] or 0) then stats[t.stat] = v end
+            else
+                Add(t.stat, v)
+                if t.skill then stats.WeaponSkillType = t.skill end
+            end
+            return true, true, t.universal == true
+        end
+    end
+
+    local body = l
+    local prefix = m.equipPrefix
+    if prefix and l:sub(1, #prefix) == prefix then
+        body = l:sub(#prefix + 1):match("^%s*(.-)$") or l
+    end
+
     for _, t in ipairs(m.stats) do
-        local r = MatchTemplate(t, l)
+        local r = MatchStatTemplate(t, body)
         if r and r.nums[1] then
             local v = CleanNumber(r.nums[1]) * r.sign
             if t.max then
@@ -888,6 +1049,49 @@ function GSI_ItemScore:GetWeaponInfo(itemLink)
     return info
 end
 
+-- Sentences of an Equip line whose numbers are no lasting stat, cut before
+-- the EN/DE and RU text fallbacks read the line (l is lower case):
+--   against one kind of foe or on the wearer: "+150 Attack Power against
+--     Demons", "Schaden gegen Untote um bis zu 85", "против нежити", "the hit
+--     chance of Stun and Fear effects against you by 1%", "по вам";
+--   lasting a while (procs): "... Spirit by 150 for 15 sec.", "15 Sek. lang",
+--     "на 15 сек.", "с вероятностью 3%";
+--   only in some areas or states (Forever): "Spirit by 16 in Cavernous or
+--     Underground areas.", "in Höhlen oder im Untergrund", "в лесах и полях",
+--     "while affected by a Bleed", "während", "когда на вас";
+--   for a pet: "9 mana per 5 sec to your Imp", "für Euren Wichtel", "бесу".
+-- Before these were read as the item's own stats on the EN/DE/RU clients
+-- only: the other languages take the stats by item ID (LibForeverItemData,
+-- which leaves them out), so the same item scored differently by language.
+-- Procs are scored by item ID (LibForeverTrinketData, Overrides) in every
+-- language. A bonus on top ("+30 Attack Power, doubled against Mechanical
+-- units", "This effect is tripled in Forest ... areas") keeps the base value.
+local CONDITIONAL_MARKERS = {
+    " against ", "when fighting", " gegen ", "против ", "нежит", "по вам",
+    "for %d+ sec", "for %d+ min", "%d+ sek lang", "%d+ min lang", "на %d+ сек", "в течение %d+ сек",
+    "с вероятностью", "с некоторой вероятностью",
+    " areas", " while ", "gebiet", "grünland", "untergrund", "wüste", "städten", "während",
+    "местност", "в лесах", "подземель", "пустын", "когда на вас",
+    "to your imp", "your pet", "wichtel", "вашему бес", "питомц",
+}
+local CONDITIONAL_SENTENCES = {}
+for i, m in ipairs(CONDITIONAL_MARKERS) do CONDITIONAL_SENTENCES[i] = "[^%.]*" .. m .. "[^%.]*%.?" end
+
+local function StripConditionalEffects(l)
+    -- resistance lines ("Widerstand gegen ...", "сопротивление ... против") stay whole
+    if l:find("resist") or l:find("widerstand") or l:find("сопротивлени") or l:find("устойчивост") then return l end
+    -- "Sek. lang" / "сек." are no sentence ends
+    l = l:gsub("(%d+ sek)%.", "%1"):gsub("(%d+ min)%. lang", "%1 lang"):gsub("(%d+ сек)%.", "%1")
+    -- a multiplier on top of the base value goes, the base stays
+    l = l:gsub(",%s*doubled[^%.]*", ""):gsub(",%s*tripled[^%.]*", "")
+         :gsub(",%s*verdoppelt[^%.]*", ""):gsub(",%s*verdreifacht[^%.]*", "")
+    for _, pat in ipairs(CONDITIONAL_SENTENCES) do
+        l = l:gsub(pat, "")
+    end
+    return l
+end
+GSI_ItemScore.StripConditionalEffects = StripConditionalEffects
+
 -- Parses all item stats from client API and tooltip text (bilingual DE & EN)
 function GSI_ItemScore:GetParsedStats(itemLink)
     if not itemLink then return {} end
@@ -960,11 +1164,12 @@ function GSI_ItemScore:GetParsedStats(itemLink)
             -- Skip digit-free lines immediately to cut regex work
             if line and line:find("%d") and line:find("[\208\209]") then
                 -- Cyrillic line: Russian client
-                local found, universal = ParseRussianLine(LowerUTF8(line), stats, apiFoundStats)
+                local found, universal = ParseRussianLine(StripConditionalEffects(LowerUTF8(line)), stats, apiFoundStats)
                 if found then foundAnyStat = true end
                 if universal then hasUniversalSP = true end
             elseif line and line:find("%d") then
-                local l = LowerUTF8(line)
+                -- German spell texts count in "Punkt(e)": "13 Punkt(e) Feuerschaden", "4 Punkt(e) Mana"
+                local l = StripConditionalEffects((LowerUTF8(line):gsub("punkt%(e%)%s*", "")))
                 if not l:find("haltbarkeit") and not l:find("durability")
                    and not l:match("^%(%d+%)%s*set:") and not l:match("^set:")
                    and not l:match("^verzaubert:") and not l:match("^enchanted:")
@@ -1152,6 +1357,7 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                     local bvStr = l:match("blockwert.*um%s+([%d%.,]+)")
                                or l:match("%+?%s*([%d%.,]+)%s+blockwert")
                                or l:match("block value.*by%s+([%d%.,]+)")
+                               or l:match("%+%s*([%d%.,]+)%s+block value")
                                or l:match("([%d%.,]+)%s+blocken$")
                                or l:match("([%d%.,]+)%s+block$")
                                or l:match("^([%d%.,]+)%s+block%s*$")
@@ -1263,6 +1469,8 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                     local arStr = l:match("verringert die chance.*auszuweichen.*um%s+([%d%.,]+)%%")
                                or l:match("verringert die chance.*ausgewichen.*um%s+([%d%.,]+)%%")
                                or l:match("verringert die chance.*pariert.*um%s+([%d%.,]+)%%")
+                               or l:match("verringert die chance.*ausweichen.*um%s+([%d%.,]+)%%")
+                               or l:match("reduces chance to be dodged.*by%s+([%d%.,]+)%%")
                                or l:match("reduces the chance.*to dodge.*by%s+([%d%.,]+)%%")
                                or l:match("reduces the chance.*dodged.*by%s+([%d%.,]+)%%")
                                or l:match("reduces the chance.*parried.*by%s+([%d%.,]+)%%")
@@ -1446,6 +1654,7 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                                    or l:match("zaubermacht.*um%s+([%d%.,]+)")
                                    or l:match("%+?%s*([%d%.,]+)%s+zaubermacht")
                                    or l:match("damage and healing done by magical spells.*by up to%s+([%d%.,]+)")
+                                   or l:match("spell damage and healing by up to%s+([%d%.,]+)")
                                    or l:match("increases spell power by%s+([%d%.,]+)")
                                    or l:match("spell power.*by%s+([%d%.,]+)")
                                    or l:match("%+?%s*([%d%.,]+)%s+spell power")
@@ -1496,7 +1705,7 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                     end
 
                     -- MP5 (Mana per 5 seconds)
-                    local mp5Str = l:match("alle 5 sek%.?%s+([%d%.,]+)%s+mana")
+                    local mp5Str = l:match("alle 5 sek%.?%s+%+?([%d%.,]+)%s+mana")
                                 or l:match("([%d%.,]+)%s+mana alle 5 sek")
                                 or l:match("([%d%.,]+)%s+mana per 5 sec")
                                 or l:match("([%d%.,]+)%s+mana every 5 sec")
@@ -1506,8 +1715,10 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                             stats.MP5 = stats.MP5 + v
                         end
                         foundAnyStat = true
-                    elseif not l:find("sek") and not l:find("sec") then
-                        -- Flat Mana (+X Mana)
+                    elseif not l:find("sek") and not l:find("sec") and not l:find("%%")
+                           and not l:find("kosten") and not l:find("cost")
+                    then
+                        -- Flat Mana (+X Mana); not "Manatränke ... um 20%" or "Manakosten ... um 10"
                         local manaStr = l:match("%+?%s*([%d%.,]+)%s+mana")
                                      or l:match("mana.*um%s+([%d%.,]+)")
                         if manaStr then
@@ -1520,7 +1731,7 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                     end
 
                     -- HP5 (Health per 5 seconds)
-                    local hp5Str = l:match("alle 5 sek%.?%s+([%d%.,]+)%s+gesundheit")
+                    local hp5Str = l:match("alle 5 sek%.?%s+%+?([%d%.,]+)%s+gesundheit")
                                 or l:match("gesundheit.*alle 5 sek%.?%s+([%d%.,]+)")
                                 or l:match("([%d%.,]+)%s+gesundheit alle 5 sek")
                                 or l:match("([%d%.,]+)%s+health per 5 sec")
@@ -1542,7 +1753,7 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                                 or l:match("%+?%s*([%d%.,]+)%s+arkanzauberschaden")
                                 or l:match("%+?%s*([%d%.,]+)%s+arcane spell damage")
                                 or l:match("%+?%s*([%d%.,]+)%s+arcane spell power")
-                                or l:match("%+?%s*([%d%.,]+)%s+arcane damage")
+                                or l:match("%+%s*([%d%.,]+)%s+arcane damage")
                     if arcStr then
                         stats.ArcaneSpellPower = stats.ArcaneSpellPower + CleanNumber(arcStr)
                         foundAnyStat = true
@@ -1555,7 +1766,7 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                                  or l:match("%+?%s*([%d%.,]+)%s+feuermacht")
                                  or l:match("%+?%s*([%d%.,]+)%s+fire spell damage")
                                  or l:match("%+?%s*([%d%.,]+)%s+fire spell power")
-                                 or l:match("%+?%s*([%d%.,]+)%s+fire damage")
+                                 or l:match("%+%s*([%d%.,]+)%s+fire damage")
                     if fireStr then
                         stats.FireSpellPower = stats.FireSpellPower + CleanNumber(fireStr)
                         foundAnyStat = true
@@ -1568,7 +1779,7 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                                   or l:match("%+?%s*([%d%.,]+)%s+frostmacht")
                                   or l:match("%+?%s*([%d%.,]+)%s+frost spell damage")
                                   or l:match("%+?%s*([%d%.,]+)%s+frost spell power")
-                                  or l:match("%+?%s*([%d%.,]+)%s+frost damage")
+                                  or l:match("%+%s*([%d%.,]+)%s+frost damage")
                     if frostStr then
                         stats.FrostSpellPower = stats.FrostSpellPower + CleanNumber(frostStr)
                         foundAnyStat = true
@@ -1581,7 +1792,7 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                                    or l:match("%+?%s*([%d%.,]+)%s+schattenmacht")
                                    or l:match("%+?%s*([%d%.,]+)%s+shadow spell damage")
                                    or l:match("%+?%s*([%d%.,]+)%s+shadow spell power")
-                                   or l:match("%+?%s*([%d%.,]+)%s+shadow damage")
+                                   or l:match("%+%s*([%d%.,]+)%s+shadow damage")
                     if shadowStr then
                         stats.ShadowSpellPower = stats.ShadowSpellPower + CleanNumber(shadowStr)
                         foundAnyStat = true
@@ -1593,7 +1804,7 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                                 or l:match("%+?%s*([%d%.,]+)%s+naturzauberschaden")
                                 or l:match("%+?%s*([%d%.,]+)%s+nature spell damage")
                                 or l:match("%+?%s*([%d%.,]+)%s+nature spell power")
-                                or l:match("%+?%s*([%d%.,]+)%s+nature damage")
+                                or l:match("%+%s*([%d%.,]+)%s+nature damage")
                     if natStr then
                         stats.NatureSpellPower = stats.NatureSpellPower + CleanNumber(natStr)
                         foundAnyStat = true
@@ -1605,7 +1816,7 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                                  or l:match("%+?%s*([%d%.,]+)%s+heiligzauberschaden")
                                  or l:match("%+?%s*([%d%.,]+)%s+holy spell damage")
                                  or l:match("%+?%s*([%d%.,]+)%s+holy spell power")
-                                 or l:match("%+?%s*([%d%.,]+)%s+holy damage")
+                                 or l:match("%+%s*([%d%.,]+)%s+holy damage")
                     if holyStr then
                         stats.HolySpellPower = stats.HolySpellPower + CleanNumber(holyStr)
                         foundAnyStat = true

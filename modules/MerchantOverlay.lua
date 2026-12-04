@@ -87,7 +87,7 @@ local function UpdateMerchantFooterState(overlay)
     if overlay.totalGoldLabel then
         overlay.totalGoldLabel:ClearAllPoints()
         overlay.totalGoldLabel:SetPoint("LEFT", 12, 0)
-        if overlay.deMacroBtn and overlay.deMacroBtn:IsShown() then
+        if overlay.deMacroBtn and overlay.deMacroBtn:IsShown() and not GSI_UI:IsSecureButtonParked(overlay.deMacroBtn) then
             overlay.totalGoldLabel:SetPoint("RIGHT", overlay.deMacroBtn, "LEFT", -8, 0)
         elseif overlay.sellAllBtn then
             overlay.totalGoldLabel:SetPoint("RIGHT", overlay.sellAllBtn, "LEFT", -8, 0)
@@ -220,35 +220,45 @@ function GSI_UI:CreateMerchantOverlay()
     end)
     overlay.sellAllBtn = sellAllBtn
 
-    local deBtnTemplates = "SecureActionButtonTemplate"
-    if self.BACKDROP_TEMPLATE then deBtnTemplates = deBtnTemplates .. ", " .. self.BACKDROP_TEMPLATE end
-    local deMacroBtn = CreateFrame("Button", "GSI_MerchantDisenchantBtn", bottomBar, deBtnTemplates)
-    deMacroBtn:SetSize(78, 24)
-    deMacroBtn:SetPoint("RIGHT", sellAllBtn, "LEFT", -6, 0)
-    deMacroBtn:SetText(L["DE (0)"])
-    if self.SkinButton then
-        self:SkinButton(deMacroBtn, L["DE (0)"], false)
-    end
-    if self.BindDisenchantActionButton then
-        self:BindDisenchantActionButton(deMacroBtn)
-    end
-    deMacroBtn:HookScript("OnEnter", function(selfBtn)
-        GameTooltip:SetOwner(selfBtn, "ANCHOR_TOP")
-        GameTooltip:ClearLines()
-        GameTooltip:AddLine(L["|cffffcc00Disenchant Next Item|r"], 1, 1, 1)
-        GameTooltip:AddLine(L["Click repeatedly to disenchant listed obsolete gear items one by one."], 0.9, 0.9, 0.9, true)
-        GameTooltip:AddLine(L["|cff888888Tip: You can also drag out an Action Bar macro in the Settings tab.|r"], 0.7, 0.7, 0.7, true)
-        GameTooltip:Show()
-    end)
-    deMacroBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
-    overlay.deMacroBtn = deMacroBtn
-
     local totalGoldLabel = self:CreateText(bottomBar, "BODY", "")
     totalGoldLabel:SetPoint("LEFT", 12, 0)
-    totalGoldLabel:SetPoint("RIGHT", deMacroBtn, "LEFT", -8, 0)
+    totalGoldLabel:SetPoint("RIGHT", sellAllBtn, "LEFT", -8, 0)
     totalGoldLabel:SetJustifyH("LEFT")
     totalGoldLabel:SetWordWrap(false)
     overlay.totalGoldLabel = totalGoldLabel
+
+    -- Secure (it casts Disenchant): made and placed out of combat only, and out
+    -- of the panel during combat (GSI_UI:RegisterCombatSecureButton), so the
+    -- panel can still open and close with the merchant then
+    local deferred = (InCombatLockdown and InCombatLockdown()) and true or false
+    self:WhenOutOfCombat(function()
+        local deBtnTemplates = "SecureActionButtonTemplate"
+        if self.BACKDROP_TEMPLATE then deBtnTemplates = deBtnTemplates .. ", " .. self.BACKDROP_TEMPLATE end
+        local deMacroBtn = CreateFrame("Button", "GSI_MerchantDisenchantBtn", bottomBar, deBtnTemplates)
+        deMacroBtn:SetSize(78, 24)
+        deMacroBtn:SetPoint("RIGHT", sellAllBtn, "LEFT", -6, 0)
+        deMacroBtn:SetText(L["DE (0)"])
+        if self.SkinButton then
+            self:SkinButton(deMacroBtn, L["DE (0)"], false)
+        end
+        if self.BindDisenchantActionButton then
+            self:BindDisenchantActionButton(deMacroBtn)
+        end
+        deMacroBtn:HookScript("OnEnter", function(selfBtn)
+            GameTooltip:SetOwner(selfBtn, "ANCHOR_TOP")
+            GameTooltip:ClearLines()
+            GameTooltip:AddLine(L["|cffffcc00Disenchant Next Item|r"], 1, 1, 1)
+            GameTooltip:AddLine(L["Click repeatedly to disenchant listed obsolete gear items one by one."], 0.9, 0.9, 0.9, true)
+            GameTooltip:AddLine(L["|cff888888Tip: You can also drag out an Action Bar macro in the Settings tab.|r"], 0.7, 0.7, 0.7, true)
+            GameTooltip:Show()
+        end)
+        deMacroBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+        overlay.deMacroBtn = deMacroBtn
+        -- the gold total sits left of it, or of Sell All while it is away
+        self:RegisterCombatSecureButton(deMacroBtn, function() UpdateMerchantFooterState(overlay) end)
+        UpdateMerchantFooterState(overlay)
+        if deferred and overlay:IsShown() then self:UpdateMerchantPanel() end
+    end)
 
     overlay:HookScript("OnHide", function()
         if _G["GSI_MerchantToggleBtn"] and GearSetImproverDB and GearSetImproverDB.merchantOverlayEnabled == false then

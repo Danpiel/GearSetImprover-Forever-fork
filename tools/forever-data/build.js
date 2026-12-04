@@ -109,7 +109,7 @@ const WS_STATS = {
   6: ['ArcaneSpellPower'], 7: ['FireSpellPower'], 8: ['FrostSpellPower'], 9: ['HolySpellPower'],
   10: ['NatureSpellPower'], 11: ['ShadowSpellPower'], 12: ['SpellPenetration'], 13: ['Spirit'],
   16: ['FeralAttackPower'], 17: ['Hit', 10], 18: ['Crit', 14], 19: ['Haste', 10],
-  20: ['ArmorPenetration'], 21: ['AvoidanceReduction', 10], 22: ['Defense', 1.5], 23: ['Block', 5],
+  20: ['ArmorPenetration'], 21: ['AvoidanceReduction', 10], 22: ['Defense'], 23: ['Block', 5],
   24: ['BlockValue'], 25: ['Dodge', 12], 26: ['Parry', 15], 27: ['Armor'], 28: ['Armor'], 38: ['Armor'],
   30: ['Mana'], 31: ['MP5'],
   32: ['ArcaneResist'], 33: ['FireResist'], 34: ['FrostResist'], 35: ['NatureResist'], 36: ['ShadowResist'],

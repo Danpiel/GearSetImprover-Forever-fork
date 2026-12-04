@@ -1,0 +1,116 @@
+{
+  "iterations": 5000,
+  "epCi": 0.05,
+  "maxMultiplier": 100,
+  "aoeLevel": 62,
+  "seed": 20261202,
+  "caps": [
+    {"stat": "StatHitRating", "above": 100},
+    {"stat": "StatExpertiseRating", "above": 80}
+  ],
+  "groups": {
+    "warrior": {
+      "stats": ["StatStrength", "StatAgility", "StatAttackPower", "StatArmorPenetration", "StatHitRating", "StatHasteRating", "StatCritRating", "StatExpertiseRating"],
+      "pseudo": ["PseudoStatMainHandDps", "PseudoStatOffHandDps", "PseudoStatMainHandWeaponSkill"]
+    },
+    "warrior_tank": {
+      "stats": ["StatStamina", "StatStrength", "StatAgility", "StatAttackPower", "StatHitRating", "StatHasteRating", "StatCritRating", "StatArmorPenetration", "StatExpertiseRating", "StatDefenseRating", "StatBlockRating", "StatBlockValue", "StatDodgeRating", "StatParryRating", "StatArmor"],
+      "pseudo": ["PseudoStatMainHandDps", "PseudoStatMainHandWeaponSkill"]
+    },
+    "paladin_ret": {
+      "stats": ["StatStrength", "StatAgility", "StatIntellect", "StatSpellDamage", "StatHolyDamage", "StatSpellPiercing", "StatAttackPower", "StatArmorPenetration", "StatHitRating", "StatHasteRating", "StatCritRating", "StatExpertiseRating", "StatMP5"],
+      "pseudo": ["PseudoStatMainHandDps", "PseudoStatMainHandWeaponSkill"]
+    },
+    "paladin_tank": {
+      "stats": ["StatStamina", "StatStrength", "StatSpellDamage", "StatHolyDamage", "StatAgility", "StatAttackPower", "StatHitRating", "StatHasteRating", "StatCritRating", "StatArmorPenetration", "StatExpertiseRating", "StatDefenseRating", "StatBlockRating", "StatBlockValue", "StatDodgeRating", "StatParryRating", "StatArmor"],
+      "pseudo": ["PseudoStatMainHandDps", "PseudoStatMainHandWeaponSkill"]
+    },
+    "hunter": {
+      "stats": ["StatAgility", "StatStrength", "StatIntellect", "StatMP5", "StatAttackPower", "StatRangedAttackPower", "StatArmorPenetration", "StatHitRating", "StatHasteRating", "StatCritRating", "StatExpertiseRating"],
+      "pseudo": ["PseudoStatRangedDps", "PseudoStatMainHandDps"]
+    },
+    "hunter_melee": {
+      "stats": ["StatAgility", "StatStrength", "StatIntellect", "StatMP5", "StatAttackPower", "StatRangedAttackPower", "StatArmorPenetration", "StatHitRating", "StatHasteRating", "StatCritRating", "StatExpertiseRating"],
+      "pseudo": ["PseudoStatMainHandDps", "PseudoStatOffHandDps", "PseudoStatRangedDps", "PseudoStatMainHandWeaponSkill"]
+    },
+    "rogue": {
+      "stats": ["StatAgility", "StatStrength", "StatCritRating", "StatHasteRating", "StatHitRating", "StatExpertiseRating", "StatArmorPenetration", "StatSpellPiercing", "StatAttackPower"],
+      "pseudo": ["PseudoStatMainHandDps", "PseudoStatOffHandDps", "PseudoStatMainHandWeaponSkill"]
+    },
+    "shaman_enh": {
+      "stats": ["StatStrength", "StatAgility", "StatIntellect", "StatAttackPower", "StatHitRating", "StatCritRating", "StatHasteRating", "StatExpertiseRating", "StatArmorPenetration", "StatSpellDamage", "StatNatureDamage", "StatSpellPiercing", "StatMP5"],
+      "pseudo": ["PseudoStatMainHandDps", "PseudoStatOffHandDps", "PseudoStatMainHandWeaponSkill"]
+    },
+    "feral_cat": {
+      "stats": ["StatStrength", "StatAgility", "StatAttackPower", "StatHitRating", "StatExpertiseRating", "StatCritRating", "StatHasteRating", "StatArmorPenetration"],
+      "pseudo": ["PseudoStatMainHandDps", "PseudoStatFeralCombatSkill"]
+    },
+    "feral_bear": {
+      "stats": ["StatStamina", "StatAgility", "StatStrength", "StatAttackPower", "StatArmor", "StatDodgeRating", "StatDefenseRating", "StatHitRating", "StatCritRating", "StatHasteRating", "StatExpertiseRating", "StatArmorPenetration"],
+      "pseudo": ["PseudoStatMainHandDps", "PseudoStatFeralCombatSkill"]
+    },
+    "mage": {
+      "stats": ["StatIntellect", "StatSpirit", "StatSpellDamage", "StatArcaneDamage", "StatFrostDamage", "StatFireDamage", "StatSpellPiercing", "StatHitRating", "StatCritRating", "StatHasteRating", "StatMana", "StatMP5"],
+      "pseudo": []
+    },
+    "priest_shadow": {
+      "stats": ["StatIntellect", "StatSpirit", "StatSpellDamage", "StatShadowDamage", "StatHolyDamage", "StatSpellPiercing", "StatHitRating", "StatCritRating", "StatHasteRating", "StatMana", "StatMP5"],
+      "pseudo": []
+    },
+    "shaman_ele": {
+      "stats": ["StatIntellect", "StatSpirit", "StatSpellDamage", "StatFireDamage", "StatNatureDamage", "StatSpellPiercing", "StatHitRating", "StatCritRating", "StatHasteRating", "StatMP5"],
+      "pseudo": []
+    },
+    "warlock": {
+      "stats": ["StatStamina", "StatIntellect", "StatSpirit", "StatSpellDamage", "StatShadowDamage", "StatFireDamage", "StatHitRating", "StatCritRating", "StatHasteRating", "StatSpellPiercing", "StatMP5"],
+      "pseudo": []
+    },
+    "balance": {
+      "stats": ["StatIntellect", "StatSpirit", "StatSpellDamage", "StatArcaneDamage", "StatNatureDamage", "StatSpellPiercing", "StatHitRating", "StatCritRating", "StatHasteRating", "StatMP5"],
+      "pseudo": []
+    }
+  },
+  "profiles": [
+    {"id": "krieger_waffen", "name": "Arms", "template": "warrior_dps", "apl": "warrior/dps/apls/arms.apl.json", "gear": "warrior/dps/gear_sets/prebis_arms.gear.json", "talents": "30303213132215201-55050000002-2", "race": "RaceNightElf", "metric": "dps", "reference": "StatStrength", "group": "warrior", "caps": true},
+    {"id": "krieger_furor", "name": "Fury", "template": "warrior_dps", "apl": "warrior/dps/apls/fury.apl.json", "gear": "warrior/dps/gear_sets/prebis_fury.gear.json", "talents": "30303213002-050530045122100231", "race": "RaceNightElf", "metric": "dps", "reference": "StatStrength", "group": "warrior", "caps": true},
+    {"id": "krieger_schutz_threat", "name": "Protection Warrior (threat)", "template": "warrior_protection", "apl": "warrior/protection/apls/default.apl.json", "gear": "warrior/protection/gear_sets/prebis_balanced.gear.json", "talents": "05-05050005-150531120300001351", "race": "RaceNightElf", "metric": "tps", "reference": "StatStrength", "group": "warrior_tank", "caps": true},
+    {"id": "paladin_schutz_threat", "name": "Protection Paladin (threat)", "template": "paladin_protection", "setup": ["paladin/protection/defaults.siml"], "race": "RaceDwarf", "metric": "tps", "reference": "StatStrength", "group": "paladin_tank", "caps": true},
+    {"id": "paladin_vergeltung", "name": "Retribution", "template": "paladin_retribution", "setup": ["paladin/retribution/defaults.siml", "paladin/retribution/builds/unsealed_wrath.siml"], "race": "RaceDwarf", "metric": "dps", "reference": "StatStrength", "group": "paladin_ret", "caps": true},
+    {"id": "j_ger_tierherrschaft", "name": "Beast Mastery", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/bm.siml"], "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true, "hit": "ranged"},
+    {"id": "j_ger_treffsicherheit", "name": "Marksmanship", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/mm.siml"], "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true, "hit": "ranged"},
+    {"id": "j_ger_ueberleben", "name": "Survival (melee)", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/sv_melee.siml"], "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter_melee", "caps": true},
+    {"id": "schurke_meucheln", "name": "Assassination", "template": "rogue_dps", "apl": "rogue/dps/apls/default.apl.json", "gear": "rogue/dps/gear_sets/muti.gear.json", "talents": "00530311231251031-32030302020103-001", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "rogue", "caps": true},
+    {"id": "schurke_kampf", "name": "Combat", "template": "rogue_dps", "apl": "rogue/dps/apls/default.apl.json", "gear": "rogue/dps/gear_sets/sinister.gear.json", "talents": "00530320201-3200132202012321551", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "rogue", "caps": true},
+    {"id": "schurke_taeuschung", "name": "Subtlety", "template": "rogue_dps", "apl": "rogue/dps/apls/default.apl.json", "gear": "rogue/dps/gear_sets/hemo.gear.json", "talents": "00530301-320003-005233031321001151", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "rogue", "caps": true},
+    {"id": "priester_schatten", "name": "Shadow", "template": "priest_dps", "setup": ["priest/dps/defaults.siml"], "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "priest_shadow", "caps": true},
+    {"id": "schamane_elementar", "name": "Elemental", "template": "shaman_elemental", "setup": ["shaman/elemental/defaults.siml"], "race": "RaceTauren", "metric": "dps", "reference": "StatSpellDamage", "group": "shaman_ele", "caps": true},
+    {"id": "schamane_verstaerker", "name": "Enhancement", "template": "shaman_enhancement", "setup": ["shaman/enhancement/builds/default.build.json"], "race": "RaceTauren", "metric": "dps", "reference": "StatStrength", "group": "shaman_enh", "caps": true},
+    {"id": "magier_arkan", "name": "Arcane", "template": "mage_dps", "apl": "mage/dps/apls/arcane.apl.json", "gear": "mage/dps/gear_sets/preraid.gear.json", "talents": "050205223101311531-5500003-003", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "mage", "caps": true},
+    {"id": "magier_feuer", "name": "Fire", "template": "mage_dps", "apl": "mage/dps/apls/deepFire.apl.json", "gear": "mage/dps/gear_sets/preraidFire.gear.json", "talents": "0502052001001-55500001230133031-003", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "mage", "caps": true},
+    {"id": "magier_frost", "name": "Frost", "template": "mage_dps", "apl": "mage/dps/apls/frost.apl.json", "gear": "mage/dps/gear_sets/preraidFrost.gear.json", "talents": "2032250100003--053500001121331251", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "mage", "caps": true},
+    {"id": "hexenmeister_gebrechen", "name": "Affliction", "template": "warlock_dps", "setup": ["warlock/dps/builds/aff_wrack.build.json"], "gear": "warlock/dps/gear_sets/aff_wrack.gear.json", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "warlock", "caps": true},
+    {"id": "hexenmeister_daemonologie", "name": "Demonology", "template": "warlock_dps", "setup": ["warlock/dps/builds/demo_fire_brand.build.json"], "gear": "warlock/dps/gear_sets/demo_fire_brand.gear.json", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "warlock", "caps": true},
+    {"id": "hexenmeister_zerstoerung", "name": "Destruction", "template": "warlock_dps", "setup": ["warlock/dps/builds/destro.build.json"], "gear": "warlock/dps/gear_sets/destro.gear.json", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "warlock", "caps": true},
+    {"id": "druide_gleichgewicht", "name": "Balance", "template": "druid_balance", "setup": ["druid/balance/defaults.siml"], "race": "RaceNightElf", "metric": "dps", "reference": "StatSpellDamage", "group": "balance", "caps": true},
+    {"id": "druide_katze", "name": "Feral Cat", "template": "druid_feralcat", "apl": "druid/feralcat/apls/adaptive.apl.siml", "gear": "druid/feralcat/gear_sets/cat.gear.siml", "talents": "050021-53200032123012125001-055", "race": "RaceTauren", "metric": "dps", "reference": "StatStrength", "group": "feral_cat", "caps": true},
+    {"id": "druide_baer_threat", "name": "Feral Bear (threat)", "template": "druid_feralbear", "apl": "druid/feralbear/apls/adaptive.apl.siml", "gear": "druid/feralbear/gear_sets/bear.gear.siml", "talents": "050022-5023030212310112501-055", "race": "RaceTauren", "metric": "tps", "reference": "StatStrength", "group": "feral_bear", "caps": true},
+
+    {"id": "krieger_waffen_aoe", "name": "Arms AoE", "template": "warrior_dps", "rotation": "wowhead_arms_aoe", "gear": "warrior/dps/gear_sets/prebis_arms.gear.json", "race": "RaceNightElf", "metric": "dps", "reference": "StatStrength", "group": "warrior", "caps": true},
+    {"id": "krieger_furor_aoe", "name": "Fury AoE", "template": "warrior_dps", "rotation": "wowhead_fury_aoe", "gear": "warrior/dps/gear_sets/prebis_fury.gear.json", "race": "RaceNightElf", "metric": "dps", "reference": "StatStrength", "group": "warrior", "caps": true},
+    {"id": "paladin_vergeltung_aoe", "name": "Retribution AoE", "template": "paladin_retribution", "setup": ["paladin/retribution/defaults.siml", "paladin/retribution/builds/unsealed_wrath.siml"], "rotation": "wowhead_uw_aoe", "race": "RaceDwarf", "metric": "dps", "reference": "StatStrength", "group": "paladin_ret", "caps": true},
+    {"id": "j_ger_tierherrschaft_aoe", "name": "Beast Mastery AoE", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/bm.siml"], "rotation": "wowhead_bm_aoe", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true, "hit": "ranged"},
+    {"id": "j_ger_treffsicherheit_aoe", "name": "Marksmanship AoE", "template": "hunter_dps", "setup": ["hunter/dps/defaults.siml", "hunter/dps/builds/mm.siml"], "rotation": "wowhead_mm_aoe", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "hunter", "caps": true, "hit": "ranged"},
+    {"id": "schurke_kampf_aoe", "name": "Combat AoE", "template": "rogue_dps", "rotation": "wowhead_combat_aoe", "gear": "rogue/dps/gear_sets/sinister.gear.json", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "rogue", "caps": true},
+    {"id": "priester_schatten_aoe", "name": "Shadow AoE", "template": "priest_dps", "setup": ["priest/dps/defaults.siml"], "rotation": "wowhead_shadow_aoe", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "priest_shadow", "caps": true},
+    {"id": "schamane_elementar_aoe", "name": "Elemental AoE", "template": "shaman_elemental", "setup": ["shaman/elemental/defaults.siml"], "rotation": "wowhead_elemental_aoe", "race": "RaceTauren", "metric": "dps", "reference": "StatSpellDamage", "group": "shaman_ele", "caps": true},
+    {"id": "schamane_verstaerker_aoe", "name": "Enhancement AoE", "template": "shaman_enhancement", "setup": ["shaman/enhancement/builds/default.build.json"], "rotation": "wowhead_enhancement_aoe", "race": "RaceTauren", "metric": "dps", "reference": "StatStrength", "group": "shaman_enh", "caps": true},
+    {"id": "magier_arkan_aoe", "name": "Arcane AoE", "template": "mage_dps", "rotation": "wowhead_arcane_aoe", "gear": "mage/dps/gear_sets/preraid.gear.json", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "mage", "caps": true, "handMade": ["Hit"], "why": "hit changed nothing in any iteration of these sims (weight and its spread exactly 0, also at 0% hit), though wowsims gives spells 6% miss against level 62 and the AoE damage path rolls for hit: an artefact of how these spells are simmed, so the hand-made hit stays"},
+    {"id": "magier_feuer_aoe", "name": "Fire AoE", "template": "mage_dps", "rotation": "wowhead_fire_aoe", "gear": "mage/dps/gear_sets/preraidFire.gear.json", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "mage", "caps": true, "handMade": ["Hit"], "why": "hit changed nothing in any iteration of these sims (weight and its spread exactly 0, also at 0% hit), though wowsims gives spells 6% miss against level 62 and the AoE damage path rolls for hit: an artefact of how these spells are simmed, so the hand-made hit stays"},
+    {"id": "magier_frost_aoe", "name": "Frost AoE", "template": "mage_dps", "rotation": "wowhead_frost_aoe", "gear": "mage/dps/gear_sets/preraidFrost.gear.json", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "mage", "caps": true, "handMade": ["Hit"], "why": "hit changed nothing in any iteration of these sims (weight and its spread exactly 0, also at 0% hit), though wowsims gives spells 6% miss against level 62 and the AoE damage path rolls for hit: an artefact of how these spells are simmed, so the hand-made hit stays"},
+    {"id": "hexenmeister_gebrechen_aoe", "name": "Affliction AoE", "template": "warlock_dps", "setup": ["warlock/dps/builds/aff_wrack.build.json"], "rotation": "wowhead_aff_aoe", "gear": "warlock/dps/gear_sets/aff_wrack.gear.json", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "warlock", "caps": true},
+    {"id": "hexenmeister_daemonologie_aoe", "name": "Demonology AoE", "template": "warlock_dps", "setup": ["warlock/dps/builds/demo_fire_brand.build.json"], "rotation": "wowhead_demo_aoe", "gear": "warlock/dps/gear_sets/demo_fire_brand.gear.json", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "warlock", "caps": true},
+    {"id": "hexenmeister_zerstoerung_aoe", "name": "Destruction AoE", "template": "warlock_dps", "setup": ["warlock/dps/builds/destro.build.json"], "rotation": "wowhead_destro_aoe", "gear": "warlock/dps/gear_sets/destro.gear.json", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "warlock", "caps": true},
+    {"id": "druide_gleichgewicht_aoe", "name": "Balance AoE", "template": "druid_balance", "setup": ["druid/balance/defaults.siml"], "rotation": "wowhead_balance_aoe", "race": "RaceNightElf", "metric": "dps", "reference": "StatSpellDamage", "group": "balance", "caps": true},
+    {"id": "druide_katze_aoe", "name": "Feral Cat AoE", "template": "druid_feralcat", "rotation": "wowhead_feral_aoe", "gear": "druid/feralcat/gear_sets/cat.gear.siml", "race": "RaceTauren", "metric": "dps", "reference": "StatStrength", "group": "feral_cat", "caps": true}
+  ]
+}
