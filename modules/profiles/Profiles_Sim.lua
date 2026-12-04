@@ -9,7 +9,7 @@
 
 GSI_Config = GSI_Config or {}
 GSI_Config.SimWeights = {
-    meta = { wowsims = "1c56a3951fd997cb4755fd771b33e336a63322af", wowsimsDate = "2026-12-04", date = "2026-12-04", run = "47419749135", epCi = 0.05 },
+    meta = { wowsims = "1c56a3951fd997cb4755fd771b33e336a63322af", wowsimsDate = "2026-12-04", date = "2026-12-04", run = "47427177260", epCi = 0.05 },
     profiles = {
         ["krieger_waffen"] = { -- Arms: DPS 877.69
             weights = { Strength = 1.00, Agility = 0.85, AttackPower = 0.45, Crit = 14.95, Haste = 5.83, ArmorPenetration = 0.21, WeaponDamage = 7.71, WeaponDamageOH = 0.00, WeaponSkill = 6.19 },
@@ -126,15 +126,15 @@ GSI_Config.SimWeights = {
             spellHit = false,
             points = { AvoidanceReduction = { { 2.0, 26.87 }, { 10.0, 11.36 } }, Hit = { { 4.0, 14.67 }, { 6.3, 14.33 }, { 16.3, 0.84 } } },
         },
-        ["krieger_waffen_aoe"] = { -- Arms AoE: DPS 1306.56
-            weights = { Strength = 1.00, Agility = 0.72, AttackPower = 0.45, Crit = 13.52, Haste = 6.48, ArmorPenetration = 0.19, WeaponDamage = 7.57, WeaponDamageOH = 0.00, WeaponSkill = 3.70 },
+        ["krieger_waffen_aoe"] = { -- Arms AoE: DPS 1346.15
+            weights = { Strength = 1.00, Agility = 0.66, AttackPower = 0.45, Crit = 12.41, Haste = 7.41, ArmorPenetration = 0.19, WeaponDamage = 7.58, WeaponDamageOH = 0.00, WeaponSkill = 3.47 },
             spellHit = false,
-            points = { AvoidanceReduction = { { 0.0, 10.68 }, { 8.0, 0.00 } }, Hit = { { 2.0, 22.72 }, { 8.0, 0.00 }, { 18.0, 0.00 } } },
+            points = { AvoidanceReduction = { { 0.0, 10.53 }, { 8.0, 0.00 } }, Hit = { { 2.0, 22.31 }, { 8.0, 0.00 }, { 18.0, 0.00 } } },
         },
-        ["krieger_furor_aoe"] = { -- Fury AoE: DPS 656.25
-            weights = { Strength = 1.00, Agility = 0.97, AttackPower = 0.45, Crit = 17.35, Haste = 12.47, ArmorPenetration = 0.16, WeaponDamage = 5.75, WeaponDamageOH = 2.02, WeaponSkill = 4.53 },
+        ["krieger_furor_aoe"] = { -- Fury AoE: DPS 1516.23
+            weights = { Strength = 1.00, Agility = 0.68, AttackPower = 0.45, Crit = 11.95, Haste = 6.53, ArmorPenetration = 0.17, WeaponDamage = 5.19, WeaponDamageOH = 1.59, WeaponSkill = 2.67 },
             spellHit = false,
-            points = { AvoidanceReduction = { { 0.0, 16.68 }, { 1.0, 16.20 }, { 9.0, 0.00 } }, Hit = { { 2.0, 17.71 }, { 9.0, 7.80 }, { 19.0, 4.10 } } },
+            points = { AvoidanceReduction = { { 0.0, 16.24 }, { 1.0, 16.13 }, { 9.0, 0.00 } }, Hit = { { 2.0, 17.03 }, { 9.0, 5.30 }, { 19.0, 1.90 } } },
         },
         ["paladin_vergeltung_aoe"] = { -- Retribution AoE: DPS 1400.35
             weights = { Strength = 1.00, Agility = 0.76, Intellect = 1.08, AttackPower = 0.42, SpellPower = 1.36, HealingPower = 0.45, HolySpellPower = 0.99, Crit = 18.64, Haste = 21.71, ArmorPenetration = 0.09, SpellPenetration = 0.59, MP5 = 0.00, WeaponDamage = 5.89, WeaponSkill = 6.46 },
