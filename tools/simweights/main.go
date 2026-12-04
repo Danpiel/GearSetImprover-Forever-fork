@@ -26,6 +26,7 @@ import (
 	"github.com/wowsims/forever/sim"
 	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
+	"github.com/wowsims/forever/sim/core/rounds"
 	"github.com/wowsims/forever/sim/siml"
 	googleProto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -623,7 +624,7 @@ func epOf(out *proto.StatWeightsResult, v *proto.StatWeightValues, stat int32, p
 	if samples < 1 {
 		samples = 1
 	}
-	return weight / r, core.StatWeightZ90 * spread / math.Abs(r) / math.Sqrt(samples)
+	return weight / r, rounds.Z90 * spread / math.Abs(r) / math.Sqrt(samples)
 }
 
 // sheetOf is the player's character sheet: gear, enchants, talents, buffs and consumables
