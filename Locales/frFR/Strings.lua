@@ -88,6 +88,7 @@ GSI_AddTranslations("frFR", {
     -- modules/EquipManager.lua
     ["|cffff0000[GearSetImprover]|r Items cannot be swapped in combat!"] = "|cffff0000[GearSetImprover]|r Impossible d'échanger des objets en combat !",
     ["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"] = "|cffff0000[GearSetImprover]|r %s ignoré : conditions non remplies pour votre personnage !",
+    ["|cffffcc00[GearSetImprover]|r %s is in the bank: open the bank to equip it."] = "|cffffcc00[GearSetImprover]|r %s est à la banque : ouvrez la banque pour l'équiper.",
     ["item"] = "objet",
     ["|cffffcc00[GearSetImprover]|r Equipped: %s (Slot %d)"] = "|cffffcc00[GearSetImprover]|r Équipé : %s (emplacement %d)",
     -- modules/JunkTab.lua
@@ -509,6 +510,7 @@ GSI_AddTranslations("frFR", {
     ["|cffffffffClick |r|cffffcc00'Optimize Gear'|r|cffffffff to scan bags for the best available gear.|r"] = "|cffffffffCliquez sur |r|cffffcc00'Optimiser l'équipement'|r|cffffffff pour analyser les sacs à la recherche du meilleur équipement disponible.|r",
     ["|cffffff00Spec / talents changed: rescanning bags with the new weights...|r"] = "|cffffff00Spécialisation / talents modifiés : nouvelle analyse des sacs avec les nouveaux poids...|r",
     [" (%d bag items checked)"] = " (%d objets de sac vérifiés)",
+    [" (%d bag items and %d bank items checked)"] = " (%d objets de sac et %d objets de banque vérifiés)",
     ["|cff00ff00Your current gear is already optimal!|r |cff888888[%s%s]|r"] = "|cff00ff00Votre équipement actuel est déjà optimal !|r |cff888888[%s%s]|r",
     ["|cffffcc00[GearSetImprover]|r Gear optimization complete: No upgrades found (gear is optimal)%s."] = "|cffffcc00[GearSetImprover]|r Optimisation de l'équipement terminée : aucune amélioration trouvée (l'équipement est optimal)%s.",
     ["|cff00ff00%d Upgrade(s) found!|r Total Gain: |cff00ff00+%.1f GSI Score|r |cff888888[%s%s]|r"] = "|cff00ff00%d amélioration(s) trouvée(s) !|r Gain total : |cff00ff00+%.1f de score GSI|r |cff888888[%s%s]|r",

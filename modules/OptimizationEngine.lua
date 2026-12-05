@@ -142,6 +142,67 @@ local function GetBagItemLink(bag, slot)
     return nil
 end
 
+-- ------------------------------------------------------------
+-- The character's bank while it is open: its gear counts as available
+-- (Best Available, Equip All), since an item can be equipped straight
+-- from a bank slot at the banker. The warband bank is left out: its gear
+-- is often kept for another character, and equipping BoE gear binds it.
+-- ------------------------------------------------------------
+local bankOpen = false
+if CreateFrame then
+    local bankEvents = CreateFrame("Frame")
+    pcall(bankEvents.RegisterEvent, bankEvents, "BANKFRAME_OPENED")
+    pcall(bankEvents.RegisterEvent, bankEvents, "BANKFRAME_CLOSED")
+    bankEvents:SetScript("OnEvent", function(_, event)
+        bankOpen = (event == "BANKFRAME_OPENED")
+    end)
+end
+
+-- The containers of the character's bank: the bank tabs bought (WoW Forever),
+-- else every character bank tab the client names (a tab not bought has no
+-- slots), else the old bank's own slots and the bags placed in it
+local function GetBankBagIDs()
+    local ids = {}
+    local CB = C_Bank
+    if CB and CB.FetchPurchasedBankTabIDs then
+        local charBank = (Enum and Enum.BankType and Enum.BankType.Character) or 0
+        local ok, tabs = pcall(CB.FetchPurchasedBankTabIDs, charBank)
+        if ok and type(tabs) == "table" and #tabs > 0 then
+            for _, bag in ipairs(tabs) do ids[#ids + 1] = bag end
+            return ids
+        end
+    end
+    local BI = Enum and Enum.BagIndex
+    if BI and BI.CharacterBankTab_1 then
+        for i = 1, 6 do
+            local bag = BI["CharacterBankTab_" .. i]
+            if bag then ids[#ids + 1] = bag end
+        end
+        return ids
+    end
+    ids[1] = _G.BANK_CONTAINER or -1
+    local lastBag = _G.NUM_TOTAL_EQUIPPED_BAG_SLOTS or _G.NUM_BAG_SLOTS or 4
+    for bag = lastBag + 1, lastBag + (_G.NUM_BANKBAGSLOTS or 7) do ids[#ids + 1] = bag end
+    return ids
+end
+
+function GSI_OptimizationEngine:IsBankOpen()
+    return bankOpen
+end
+
+-- The bank's containers while it is open, else none
+function GSI_OptimizationEngine:GetOpenBankBags()
+    if not bankOpen then return {} end
+    return GetBankBagIDs()
+end
+
+-- A bank container: not the backpack or a bag the character carries
+function GSI_OptimizationEngine:IsBankBag(bag)
+    if type(bag) ~= "number" then return false end
+    local lastBag = _G.NUM_TOTAL_EQUIPPED_BAG_SLOTS or _G.NUM_BAG_SLOTS or 4
+    return bag < 0 or bag > lastBag
+end
+
 -- Weapon subclasses per class (WoW Forever 1.60.1):
 -- 0=1H Axe, 1=2H Axe, 2=Bow, 3=Gun, 4=1H Mace, 5=2H Mace, 6=Polearm,
 -- 7=1H Sword, 8=2H Sword, 10=Staff, 13=Fist, 14=Misc, 15=Dagger,
@@ -1759,7 +1820,7 @@ function GSI_OptimizationEngine:EvaluateSetup(setup, overrideSpecIndex, override
     return math.floor(totalScore * 100 + 0.5) / 100, not incomplete
 end
 
--- Scans player bags for equippable upgrade candidates per slot
+-- Scans player bags (and the bank while it is open) for equippable upgrade candidates per slot
 function GSI_OptimizationEngine:ScanBags(overrideSpecIndex, overrideMode)
     local candidatesBySlot = {}
     for _, s in ipairs(self.EQUIP_SLOTS) do
@@ -1773,8 +1834,22 @@ function GSI_OptimizationEngine:ScanBags(overrideSpecIndex, overrideMode)
     local isFeralDruid = (class == "DRUID" and (specIndex == 2 or specIndex == 3))
     local totalScanned = 0
     local equippableFound = 0
+    local bankFound = 0
 
-    for bag = 0, 5 do
+    -- the bags, then the bank while it is open (each container once: on a client without a reagent bag,
+    -- container 5 is the old bank's first bag)
+    local containers, listed = {}, {}
+    local function AddContainer(bag)
+        if not listed[bag] then
+            listed[bag] = true
+            containers[#containers + 1] = bag
+        end
+    end
+    for bag = 0, 5 do AddContainer(bag) end
+    for _, bag in ipairs(self:GetOpenBankBags()) do AddContainer(bag) end
+
+    for _, bag in ipairs(containers) do
+        local inBank = self:IsBankBag(bag)
         local numSlots = GetNumBagSlots(bag)
         for slot = 1, numSlots do
             totalScanned = totalScanned + 1
@@ -1787,7 +1862,11 @@ function GSI_OptimizationEngine:ScanBags(overrideSpecIndex, overrideMode)
                 if equipLoc and equipLoc ~= "INVTYPE_NON_EQUIP"
                     and not (classID == 2 and subClassID == 20) then
                     if self:IsItemUsableForPlayer(link, bag, slot) then
-                        equippableFound = equippableFound + 1
+                        if inBank then
+                            bankFound = bankFound + 1
+                        else
+                            equippableFound = equippableFound + 1
+                        end
                         local targetSlots = (GSI_ClassicData and GSI_ClassicData.GetEquipSlots and GSI_ClassicData:GetEquipSlots(equipLoc))
                                          or (GSI_ClassicData and GSI_ClassicData.EquipLocToSlots and GSI_ClassicData.EquipLocToSlots[equipLoc])
                         if targetSlots then
@@ -1820,7 +1899,7 @@ function GSI_OptimizationEngine:ScanBags(overrideSpecIndex, overrideMode)
         table.sort(candidatesBySlot[slotID], function(a, b) return (a.score or 0) > (b.score or 0) end)
     end
 
-    self.lastScanStats = { totalScanned = totalScanned, equippableFound = equippableFound }
+    self.lastScanStats = { totalScanned = totalScanned, equippableFound = equippableFound, bankFound = bankFound }
     return candidatesBySlot
 end
 

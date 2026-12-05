@@ -88,6 +88,7 @@ GSI_AddTranslations("zhCN", {
     -- modules/EquipManager.lua
     ["|cffff0000[GearSetImprover]|r Items cannot be swapped in combat!"] = "|cffff0000[GearSetImprover]|r 战斗中无法更换物品！",
     ["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"] = "|cffff0000[GearSetImprover]|r 已跳过%s：你的角色不满足需求！",
+    ["|cffffcc00[GearSetImprover]|r %s is in the bank: open the bank to equip it."] = "|cffffcc00[GearSetImprover]|r %s在银行中：打开银行后才能装备。",
     ["item"] = "物品",
     ["|cffffcc00[GearSetImprover]|r Equipped: %s (Slot %d)"] = "|cffffcc00[GearSetImprover]|r 已装备：%s（栏位 %d）",
     -- modules/JunkTab.lua
@@ -509,6 +510,7 @@ GSI_AddTranslations("zhCN", {
     ["|cffffffffClick |r|cffffcc00'Optimize Gear'|r|cffffffff to scan bags for the best available gear.|r"] = "|cffffffff点击|r|cffffcc00“优化装备”|r|cffffffff扫描背包，寻找最佳可用装备。|r",
     ["|cffffff00Spec / talents changed: rescanning bags with the new weights...|r"] = "|cffffff00专精 / 天赋已改变：正在用新权重重新扫描背包...|r",
     [" (%d bag items checked)"] = " （已检查%d件背包物品）",
+    [" (%d bag items and %d bank items checked)"] = " （已检查%d件背包物品和%d件银行物品）",
     ["|cff00ff00Your current gear is already optimal!|r |cff888888[%s%s]|r"] = "|cff00ff00你当前的装备已是最优！|r |cff888888[%s%s]|r",
     ["|cffffcc00[GearSetImprover]|r Gear optimization complete: No upgrades found (gear is optimal)%s."] = "|cffffcc00[GearSetImprover]|r 装备优化完成：没有发现升级（装备已是最优）%s。",
     ["|cff00ff00%d Upgrade(s) found!|r Total Gain: |cff00ff00+%.1f GSI Score|r |cff888888[%s%s]|r"] = "|cff00ff00发现%d件升级！|r总增益：|cff00ff00+%.1f GSI评分|r |cff888888[%s%s]|r",

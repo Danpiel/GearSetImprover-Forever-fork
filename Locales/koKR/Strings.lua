@@ -88,6 +88,7 @@ GSI_AddTranslations("koKR", {
     -- modules/EquipManager.lua
     ["|cffff0000[GearSetImprover]|r Items cannot be swapped in combat!"] = "|cffff0000[GearSetImprover]|r 전투 중에는 장비를 교체할 수 없습니다!",
     ["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"] = "|cffff0000[GearSetImprover]|r %s 건너뜀: 캐릭터가 요구 조건을 충족하지 못합니다!",
+    ["|cffffcc00[GearSetImprover]|r %s is in the bank: open the bank to equip it."] = "|cffffcc00[GearSetImprover]|r %s 아이템이 은행에 있습니다. 착용하려면 은행을 여세요.",
     ["item"] = "아이템",
     ["|cffffcc00[GearSetImprover]|r Equipped: %s (Slot %d)"] = "|cffffcc00[GearSetImprover]|r 장착: %s (칸 %d)",
     -- modules/JunkTab.lua
@@ -509,6 +510,7 @@ GSI_AddTranslations("koKR", {
     ["|cffffffffClick |r|cffffcc00'Optimize Gear'|r|cffffffff to scan bags for the best available gear.|r"] = "|cffffffff|r|cffffcc00'장비 최적화'|r|cffffffff를 클릭하여 가방에서 최고의 장비를 검색하세요.|r",
     ["|cffffff00Spec / talents changed: rescanning bags with the new weights...|r"] = "|cffffff00전문화 / 특성이 변경되었습니다: 새 가중치로 가방을 다시 검색합니다...|r",
     [" (%d bag items checked)"] = " (가방 아이템 %d개 확인)",
+    [" (%d bag items and %d bank items checked)"] = " (가방 아이템 %d개, 은행 아이템 %d개 확인)",
     ["|cff00ff00Your current gear is already optimal!|r |cff888888[%s%s]|r"] = "|cff00ff00현재 장비가 이미 최적입니다!|r |cff888888[%s%s]|r",
     ["|cffffcc00[GearSetImprover]|r Gear optimization complete: No upgrades found (gear is optimal)%s."] = "|cffffcc00[GearSetImprover]|r 장비 최적화 완료: 개선 없음 (장비가 최적)%s.",
     ["|cff00ff00%d Upgrade(s) found!|r Total Gain: |cff00ff00+%.1f GSI Score|r |cff888888[%s%s]|r"] = "|cff00ff00개선 %d개 발견!|r 총 상승: |cff00ff00+%.1f GSI 점수|r |cff888888[%s%s]|r",

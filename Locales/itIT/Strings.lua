@@ -88,6 +88,7 @@ GSI_AddTranslations("itIT", {
     -- modules/EquipManager.lua
     ["|cffff0000[GearSetImprover]|r Items cannot be swapped in combat!"] = "|cffff0000[GearSetImprover]|r Non si possono scambiare gli oggetti in combattimento!",
     ["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"] = "|cffff0000[GearSetImprover]|r %s saltato: requisiti non soddisfatti per il tuo personaggio!",
+    ["|cffffcc00[GearSetImprover]|r %s is in the bank: open the bank to equip it."] = "|cffffcc00[GearSetImprover]|r %s è in banca: apri la banca per equipaggiarlo.",
     ["item"] = "oggetto",
     ["|cffffcc00[GearSetImprover]|r Equipped: %s (Slot %d)"] = "|cffffcc00[GearSetImprover]|r Equipaggiato: %s (Slot %d)",
     -- modules/JunkTab.lua
@@ -509,6 +510,7 @@ GSI_AddTranslations("itIT", {
     ["|cffffffffClick |r|cffffcc00'Optimize Gear'|r|cffffffff to scan bags for the best available gear.|r"] = "|cffffffffClicca |r|cffffcc00'Ottimizza equipaggiamento'|r|cffffffff per analizzare gli zaini e trovare il miglior equipaggiamento disponibile.|r",
     ["|cffffff00Spec / talents changed: rescanning bags with the new weights...|r"] = "|cffffff00Spec / talenti cambiati: nuova analisi degli zaini con i nuovi pesi...|r",
     [" (%d bag items checked)"] = " (%d oggetti degli zaini controllati)",
+    [" (%d bag items and %d bank items checked)"] = " (%d oggetti degli zaini e %d della banca controllati)",
     ["|cff00ff00Your current gear is already optimal!|r |cff888888[%s%s]|r"] = "|cff00ff00Il tuo equipaggiamento attuale è già ottimale!|r |cff888888[%s%s]|r",
     ["|cffffcc00[GearSetImprover]|r Gear optimization complete: No upgrades found (gear is optimal)%s."] = "|cffffcc00[GearSetImprover]|r Ottimizzazione dell'equipaggiamento completata: nessun miglioramento trovato (equipaggiamento ottimale)%s.",
     ["|cff00ff00%d Upgrade(s) found!|r Total Gain: |cff00ff00+%.1f GSI Score|r |cff888888[%s%s]|r"] = "|cff00ff00%d miglioramenti trovati!|r Guadagno totale: |cff00ff00+%.1f Punteggio GSI|r |cff888888[%s%s]|r",

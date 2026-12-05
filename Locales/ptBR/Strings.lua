@@ -88,6 +88,7 @@ GSI_AddTranslations("ptBR", {
     -- modules/EquipManager.lua
     ["|cffff0000[GearSetImprover]|r Items cannot be swapped in combat!"] = "|cffff0000[GearSetImprover]|r Não é possível trocar itens em combate!",
     ["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"] = "|cffff0000[GearSetImprover]|r %s ignorado: os requisitos não foram atendidos pelo seu personagem!",
+    ["|cffffcc00[GearSetImprover]|r %s is in the bank: open the bank to equip it."] = "|cffffcc00[GearSetImprover]|r %s está no banco: abra o banco para equipá-lo.",
     ["item"] = "item",
     ["|cffffcc00[GearSetImprover]|r Equipped: %s (Slot %d)"] = "|cffffcc00[GearSetImprover]|r Equipado: %s (Compartimento %d)",
     -- modules/JunkTab.lua
@@ -509,6 +510,7 @@ GSI_AddTranslations("ptBR", {
     ["|cffffffffClick |r|cffffcc00'Optimize Gear'|r|cffffffff to scan bags for the best available gear.|r"] = "|cffffffffClique em |r|cffffcc00'Otimizar equipamento'|r|cffffffff para examinar as bolsas em busca do melhor equipamento disponível.|r",
     ["|cffffff00Spec / talents changed: rescanning bags with the new weights...|r"] = "|cffffff00Especialização / talentos alterados: examinando as bolsas novamente com os novos pesos...|r",
     [" (%d bag items checked)"] = " (%d itens das bolsas verificados)",
+    [" (%d bag items and %d bank items checked)"] = " (%d itens das bolsas e %d do banco verificados)",
     ["|cff00ff00Your current gear is already optimal!|r |cff888888[%s%s]|r"] = "|cff00ff00Seu equipamento atual já é o ideal!|r |cff888888[%s%s]|r",
     ["|cffffcc00[GearSetImprover]|r Gear optimization complete: No upgrades found (gear is optimal)%s."] = "|cffffcc00[GearSetImprover]|r Otimização de equipamento concluída: nenhuma melhoria encontrada (o equipamento é ideal)%s.",
     ["|cff00ff00%d Upgrade(s) found!|r Total Gain: |cff00ff00+%.1f GSI Score|r |cff888888[%s%s]|r"] = "|cff00ff00%d melhoria(s) encontrada(s)!|r Ganho total: |cff00ff00+%.1f de Pontuação GSI|r |cff888888[%s%s]|r",

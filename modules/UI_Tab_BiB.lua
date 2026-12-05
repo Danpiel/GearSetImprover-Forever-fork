@@ -26,6 +26,7 @@ local function ConfirmPendingBind(slotID) if GSI_EquipManager and GSI_EquipManag
 local function CountBagCopiesByID(idNum) return (GSI_EquipManager and GSI_EquipManager.CountBagCopiesByID and GSI_EquipManager.CountBagCopiesByID(idNum)) or 0 end
 local function ResolveUpgradeBagSlot(up) if GSI_EquipManager and GSI_EquipManager.ResolveUpgradeBagSlot then return GSI_EquipManager.ResolveUpgradeBagSlot(up) end end
 local function IsBagSlotLocked(bag, slot) return GSI_EquipManager and GSI_EquipManager.IsBagSlotLocked and GSI_EquipManager.IsBagSlotLocked(bag, slot) or false end
+local function IsBankBag(bag) return GSI_EquipManager and GSI_EquipManager.IsBankBag and GSI_EquipManager.IsBankBag(bag) or false end
 
 -- ---------------------------------------------------------------
 -- CENTRAL OPTIMIZATION CONTROL (Run & Schedule)
@@ -101,6 +102,22 @@ function GSI_UI:MarkScanStale()
     if mf and mf:IsShown() then
         GSI_UI:ScheduleOptimization(0.5, false)
     end
+end
+
+-- The open bank's gear counts as available (OptimizationEngine:ScanBags): with
+-- the window open the list follows the bank opening and closing (the bank's
+-- contents can come a moment after its frame). A closed window scans when it
+-- opens anyway.
+if CreateFrame then
+    local bankWatcher = CreateFrame("Frame")
+    pcall(bankWatcher.RegisterEvent, bankWatcher, "BANKFRAME_OPENED")
+    pcall(bankWatcher.RegisterEvent, bankWatcher, "BANKFRAME_CLOSED")
+    bankWatcher:SetScript("OnEvent", function(_, event)
+        local mf = GSI_UI.mainFrame
+        if mf and mf:IsShown() then
+            GSI_UI:ScheduleOptimization(event == "BANKFRAME_OPENED" and 0.6 or 0.1, false)
+        end
+    end)
 end
 
 function GSI_UI:RunOptimization(onComplete)
@@ -453,7 +470,11 @@ function GSI_UI:UpdateBiBList(parent)
     local scanStats = parent.scanStats
     local statsDetail = ""
     if scanStats and scanStats.equippableFound then
-        statsDetail = string.format(L[" (%d bag items checked)"], scanStats.equippableFound)
+        if (scanStats.bankFound or 0) > 0 then
+            statsDetail = string.format(L[" (%d bag items and %d bank items checked)"], scanStats.equippableFound, scanStats.bankFound)
+        else
+            statsDetail = string.format(L[" (%d bag items checked)"], scanStats.equippableFound)
+        end
     end
 
     if count == 0 then
@@ -576,7 +597,11 @@ function GSI_UI:UpdateBiBList(parent)
             row.equipBtn:Enable()
             row.equipBtn:SetText(L["Equip"])
         end
-        row.linkText:SetText((GSI_UI.ResolveItemDisplayText and GSI_UI:ResolveItemDisplayText(up.itemLink, nil, up.bag, up.slot)) or up.itemLink)
+        local linkText = (GSI_UI.ResolveItemDisplayText and GSI_UI:ResolveItemDisplayText(up.itemLink, nil, up.bag, up.slot)) or up.itemLink
+        if IsBankBag(up.bag) then
+            linkText = linkText .. " |cff888888(" .. L["Bank"] .. ")|r"
+        end
+        row.linkText:SetText(linkText)
 
         local currentUp = up
         local currentSlotID = tonumber(slotID)
@@ -656,9 +681,11 @@ function GSI_UI:UpdateBiBList(parent)
                                   or currentSlotID == 13 or currentSlotID == 14
                                   or currentSlotID == 16 or currentSlotID == 17)
                 local bagCopies = idNum and CountBagCopiesByID(idNum) or 1
+                -- /equipslot takes the item from the bags: a bank item is equipped by PostClick instead
+                local fromBank = currentUp and IsBankBag(currentUp.bag)
                 GSI_UI.activeEquipTargetSlot = currentSlotID
                 GSI_UI._userInitiatedEquipUntil = ((GetTime and GetTime()) or 0) + 0.6
-                if not isMultiSlot and bagCopies <= 1 and currentSlotID and idNum then
+                if not fromBank and not isMultiSlot and bagCopies <= 1 and currentSlotID and idNum then
                     local macroText = string.format("/equipslot %d item:%d", currentSlotID, idNum)
                     selfBtn:SetAttribute("type", "macro")
                     selfBtn:SetAttribute("macrotext", macroText)
