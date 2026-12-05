@@ -498,11 +498,11 @@ function GSI_UI:DrawRecommendations(parent)
         prev = b
     end
 
-    -- Filters on top of the list
+    -- Filters on top of the list (2 clean rows so German labels never overflow)
     local filters = CreateFrame("Frame", nil, parent)
     filters:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 156, -12)
     filters:SetPoint("RIGHT", parent, "RIGHT", -20, 0)
-    filters:SetHeight(26)
+    filters:SetHeight(52)
     local kindBtn = DropdownButton(filters, 170, KINDS, {
         multi = true,
         label = function()
@@ -521,7 +521,7 @@ function GSI_UI:DrawRecommendations(parent)
             return (not all) and names or nil
         end,
     }, L["Where it comes from"])
-    kindBtn:SetPoint("LEFT", 0, 0)
+    kindBtn:SetPoint("TOPLEFT", filters, "TOPLEFT", 0, 0)
     local levelBtn = DropdownButton(filters, 170, LEVELS, {
         isOn = function(v) return State().level == v end,
         pick = function(v) State().level = v; GSI_UI:UpdateRecommendations(parent, true) end,
@@ -531,11 +531,13 @@ function GSI_UI:DrawRecommendations(parent)
         parent:HookScript("OnHide", CloseRecsMenus)
     end
     local later = CreateFrame("CheckButton", nil, filters, "UICheckButtonTemplate")
-    later:SetSize(22, 22)
-    later:SetPoint("LEFT", levelBtn, "RIGHT", 6, 0)
+    later:SetSize(28, 20)
+    later:SetPoint("TOPLEFT", filters, "TOPLEFT", 0, -30)
     if self.SkinCheckbox then self:SkinCheckbox(later) end
     later.label = self:CreateText(later, "SMALL", L["Hide raids not open yet"], "LEFT")
-    later.label:SetPoint("LEFT", later, "RIGHT", 2, 0)
+    later.label:SetPoint("LEFT", later, "RIGHT", 8, 0)
+    later.label:SetPoint("RIGHT", filters, "RIGHT", 0, 0)
+    later.label:SetWordWrap(false)
     later:SetChecked(st.hideLater and true or false)
     later:SetScript("OnClick", function(cb)
         State().hideLater = cb:GetChecked() and true or nil

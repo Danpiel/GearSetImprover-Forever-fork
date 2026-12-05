@@ -1,3 +1,12 @@
+# GearSetImprover Forever v1.6.6
+
+### UI Modernization & Quality-of-Life
+* **Open-Glass Design & Smooth Animations:** Refined the main window, sidebar, overview, and modals with an open hairline-divider layout, `PopIn` fade transitions, `GlassSheen` hover sweeps, breathing ambient mesh glows, and animated sliding toggle switches.
+* **Material-Style Sidebar Icons:** Replaced legacy WoW icons in the sidebar and header (`Settings`, `Close`) with crisp 32x32 monochrome Material-style vector icons (`Textures/Icons/ic_*.tga`) and a smoothly gliding active indicator.
+* **Macros & Sets 2-Column Grid:** Redesigned the Macro Manager into a clean 2-column grid with created macros grouped at the top and uncreated macros tucked into a collapsible section.
+* **Merchant Bottom Tab `GSI(N)`:** Moved the merchant clean-up toggle to a bottom tab next to the vendor tabs showing the live item count `GSI(N)`, and made the panel auto-collapse when empty.
+* **Layout & Flicker Fixes:** Fixed button text overflows in Macros & Clean-up, moved the Recommendations raid filter to a second row, fixed the 3D character model pedestal glow, and eliminated refresh flickering.
+
 # GearSetImprover Forever v1.6.5
 
 ### Weights for the December Hotfixes, Two-Hander Comparisons, Sets in the Bank & Dual Spec Talents

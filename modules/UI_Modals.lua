@@ -25,7 +25,7 @@ local function GetAddonVersion()
     elseif GetAddOnMetadata then
         ver = GetAddOnMetadata("GearSetImprover", "Version")
     end
-    return (ver and ver ~= "") and ver or "1.6.5"
+    return (ver and ver ~= "") and ver or "1.6.6"
 end
 
 -- CREDITS & ACKNOWLEDGMENTS MODAL
@@ -43,6 +43,10 @@ function GSI_UI:OpenCreditsModal()
         f:SetFrameStrata("FULLSCREEN_DIALOG")
         f:SetFrameLevel(500)
         SkinFrame(f, "dialog")
+        if GSI_UI.AddSoftShadow then GSI_UI:AddSoftShadow(f, 14) end
+        f:HookScript("OnShow", function(selfF)
+            if GSI_UI.PopIn then GSI_UI:PopIn(selfF, { duration = 0.16, startScale = 0.96 }) end
+        end)
 
         -- EllesmereUI Top Accent
         local topAccent = f:CreateTexture(nil, "OVERLAY")
@@ -58,10 +62,10 @@ function GSI_UI:OpenCreditsModal()
         end
 
         local topClose = CreateFrame("Button", nil, f, BACKDROP_TEMPLATE)
-        topClose:SetSize(22, 22)
-        topClose:SetPoint("TOPRIGHT", -8, -8)
+        topClose:SetSize(24, 24)
+        topClose:SetPoint("TOPRIGHT", -10, -10)
         topClose:SetText("X")
-        SkinButton(topClose, true)
+        SkinButton(topClose, "X", "SECONDARY")
         topClose:SetScript("OnClick", function() f:Hide() end)
 
         f.title = GSI_UI:CreateText(f, "TITLE", L["|cffffcc00GearSetImprover Forever (GSI)|r – Credits & Acknowledgments"])
@@ -192,6 +196,10 @@ function GSI_UI:OpenTutorial()
         f:SetFrameStrata("FULLSCREEN_DIALOG")
         f:SetFrameLevel(500)
         SkinFrame(f, "dialog")
+        if GSI_UI.AddSoftShadow then GSI_UI:AddSoftShadow(f, 14) end
+        f:HookScript("OnShow", function(selfF)
+            if GSI_UI.PopIn then GSI_UI:PopIn(selfF, { duration = 0.16, startScale = 0.96 }) end
+        end)
 
         -- EllesmereUI Top Accent
         local topAccent = f:CreateTexture(nil, "OVERLAY")
@@ -341,6 +349,10 @@ function GSI_UI:OpenChangelog()
         f:SetFrameStrata("FULLSCREEN_DIALOG")
         f:SetFrameLevel(500)
         SkinFrame(f, "dialog")
+        if GSI_UI.AddSoftShadow then GSI_UI:AddSoftShadow(f, 14) end
+        f:HookScript("OnShow", function(selfF)
+            if GSI_UI.PopIn then GSI_UI:PopIn(selfF, { duration = 0.16, startScale = 0.96 }) end
+        end)
 
         -- EllesmereUI Top Accent
         local topAccent = f:CreateTexture(nil, "OVERLAY")
@@ -356,10 +368,10 @@ function GSI_UI:OpenChangelog()
         end
 
         local topClose = CreateFrame("Button", nil, f, BACKDROP_TEMPLATE)
-        topClose:SetSize(22, 22)
-        topClose:SetPoint("TOPRIGHT", -8, -8)
+        topClose:SetSize(24, 24)
+        topClose:SetPoint("TOPRIGHT", -10, -10)
         topClose:SetText("X")
-        SkinButton(topClose, true)
+        SkinButton(topClose, "X", "SECONDARY")
         topClose:SetScript("OnClick", function() f:Hide() end)
 
         f.title = GSI_UI:CreateText(f, "TITLE", L["|cffffcc00GearSetImprover Forever|r – Release Notes (Changelog)"])

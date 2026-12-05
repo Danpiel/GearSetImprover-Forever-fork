@@ -1,7 +1,7 @@
 -- ============================================================================
 -- GearSetImprover (GSI) -- UI_Shared.lua (WoW Forever)
--- Premium Design System: "Obsidian Glass & Specular Precision"
--- Inspiriert von moderner SaaS-Ästhetik (Linear, Raycast, Vercel)
+-- Premium Design System: "iOS Liquid Glass & Bento Precision"
+-- Inspiriert von Apple iOS / macOS Liquid Glass & Bento-Ästhetik
 -- ============================================================================
 
 GSI_UI = GSI_UI or {}
@@ -203,42 +203,70 @@ end
 -- ----------------------------------------------------------------------------
 local cr, cg, cb = GSI_UI:GetClassColor()
 
-GSI_UI.THEME = {
-    -- Obsidian Surface Hierarchy (Level 0 bis 3)
-    bgCanvas        = { 0.031, 0.035, 0.051, 0.96 }, -- #08090D Deep Canvas
-    bgSidebar       = { 0.047, 0.055, 0.078, 0.98 }, -- #0C0E14 Sidebar Recessed
-    bgHeader        = { 0.055, 0.063, 0.090, 0.98 }, -- #0E1017 Header Recessed
-    bgCardTop       = { 0.082, 0.094, 0.137, 1.00 }, -- #151823 Elevated Top
-    bgCardBottom    = { 0.063, 0.071, 0.106, 1.00 }, -- #10121B Elevated Bottom
-    bgCardHoverTop  = { 0.110, 0.125, 0.180, 1.00 }, -- #1C202E Hover Top
-    bgCardHoverBot  = { 0.082, 0.094, 0.137, 1.00 }, -- #151823 Hover Bottom
-    bgInput         = { 0.035, 0.040, 0.058, 1.00 }, -- #090A0F Recessed Well
+GSI_UI.ICONS = {
+    OVERVIEW = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_overview.tga",
+    GEAR     = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_gear.tga",
+    BIB      = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_bib.tga",
+    RECS     = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_recs.tga",
+    WEIGHTS  = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_weights.tga",
+    MACROS   = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_macros.tga",
+    JUNK     = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_junk.tga",
+    SETTINGS = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_settings.tga",
+    CLOSE    = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_close.tga",
+}
 
-    -- Micro-Borders & Specular Top Lighting
-    borderSubtle    = { 1.000, 1.000, 1.000, 0.06 }, -- 6% White
-    borderSpecular  = { 1.000, 1.000, 1.000, 0.15 }, -- 15% White (Top light edge)
-    borderHover     = { 1.000, 1.000, 1.000, 0.22 }, -- 22% White
+GSI_UI.TEX = {
+    SQUIRCLE24        = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\Squircle24.tga",
+    SQUIRCLE24_BORDER = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\Squircle24Border.tga",
+    SQUIRCLE16        = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\Squircle16.tga",
+    SQUIRCLE16_BORDER = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\Squircle16Border.tga",
+    SQUIRCLE10        = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\Squircle10.tga",
+    SQUIRCLE10_BORDER = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\Squircle10Border.tga",
+    PILL              = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\Pill.tga",
+    PILL_BORDER       = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\PillBorder.tga",
+    CIRCLE            = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\Circle.tga",
+    RADIAL_GLOW       = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\RadialGlow.tga",
+    SOFT_SHADOW       = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\SoftShadow.tga",
+    GLASS_SHEEN       = "Interface\\AddOns\\GearSetImprover\\Textures\\iOS\\GlassSheen.tga",
+}
+
+GSI_UI.THEME = {
+    -- iOS Liquid Glass Surface Hierarchy (Translucent Midnight Glass)
+    bgCanvas        = { 0.052, 0.058, 0.084, 0.91 },
+    bgSidebar       = { 0.078, 0.088, 0.122, 0.72 },
+    bgHeader        = { 0.086, 0.096, 0.132, 0.62 },
+    bgCardTop       = { 0.132, 0.146, 0.196, 0.78 },
+    bgCardBottom    = { 0.092, 0.102, 0.142, 0.74 },
+    bgCardHoverTop  = { 0.175, 0.192, 0.254, 0.88 },
+    bgCardHoverBot  = { 0.122, 0.136, 0.188, 0.84 },
+    bgInput         = { 0.042, 0.048, 0.068, 0.86 },
+
+    -- Glass Rim Borders & Specular Top Lighting
+    borderSubtle    = { 1.000, 1.000, 1.000, 0.11 },
+    borderSpecular  = { 1.000, 1.000, 1.000, 0.26 },
+    borderHover     = { 1.000, 1.000, 1.000, 0.36 },
 
     -- Dynamic Class Accents
     accent          = { cr, cg, cb, 1.00 },
     accentBright    = { math.min(1, cr + 0.18), math.min(1, cg + 0.18), math.min(1, cb + 0.18), 1.00 },
-    accentGlow      = { cr, cg, cb, 0.40 },
-    accentSurface   = { cr, cg, cb, 0.14 },
-    accentMuted     = { cr, cg, cb, 0.07 },
+    accentGlow      = { cr, cg, cb, 0.42 },
+    accentSurface   = { cr, cg, cb, 0.18 },
+    accentMuted     = { cr, cg, cb, 0.09 },
 
-    -- Semantic Status Colors (FinTech Emerald, Amber & Crimson)
-    success         = { 0.063, 0.725, 0.506, 1.00 }, -- #10B981 (Emerald)
-    successSurface  = { 0.063, 0.725, 0.506, 0.14 },
-    successBorder   = { 0.063, 0.725, 0.506, 0.35 },
-    warning         = { 0.961, 0.620, 0.043, 1.00 }, -- #F59E0B (Amber)
-    warningSurface  = { 0.961, 0.620, 0.043, 0.14 },
-    danger          = { 0.937, 0.267, 0.267, 1.00 }, -- #EF4444 (Rose Crimson)
-    dangerSurface   = { 0.937, 0.267, 0.267, 0.14 },
+    -- Semantic Status Colors (iOS System Palette)
+    success         = { 0.188, 0.820, 0.345, 1.00 }, -- #30D158 (iOS Green)
+    successSurface  = { 0.188, 0.820, 0.345, 0.16 },
+    successBorder   = { 0.188, 0.820, 0.345, 0.42 },
+    warning         = { 1.000, 0.624, 0.039, 1.00 }, -- #FF9F0A (iOS Orange)
+    warningSurface  = { 1.000, 0.624, 0.039, 0.16 },
+    danger          = { 1.000, 0.271, 0.227, 1.00 }, -- #FF453A (iOS Red)
+    dangerSurface   = { 1.000, 0.271, 0.227, 0.16 },
+    iosBlue         = { 0.039, 0.518, 1.000, 1.00 }, -- #0A84FF (iOS Blue)
 
     -- Typography Hierarchy Colors
-    textPrimary     = { 0.949, 0.957, 0.973, 1.00 }, -- #F2F4F8 (Off-White)
-    textSecondary   = { 0.631, 0.663, 0.729, 1.00 }, -- #A1A9BA (Cool Slate)
-    textMuted       = { 0.400, 0.431, 0.502, 1.00 }, -- #666E80 (Muted Graphite)
+    textPrimary     = { 0.960, 0.968, 0.985, 1.00 },
+    textSecondary   = { 0.675, 0.705, 0.770, 1.00 },
+    textMuted       = { 0.450, 0.482, 0.555, 1.00 },
     textHighlight   = { 1.000, 1.000, 1.000, 1.00 },
 
     -- Quality Colors
@@ -608,7 +636,263 @@ function GSI_UI:ApplyFont(fontString, styleOrSize, flags, color)
 end
 
 -- ----------------------------------------------------------------------------
--- 5. MICRO-BORDER & SURFACE SYSTEM
+-- 5. iOS LIQUID GLASS: 9-SLICE ENGINE, ANIMATION TICKER & EFFECTS
+-- ----------------------------------------------------------------------------
+local _animTicker = CreateFrame("Frame")
+local _activeAnims = {}
+local _animRunning = false
+
+local function EaseOutCubic(t)
+    local u = 1.0 - t
+    return 1.0 - (u * u * u)
+end
+
+local function EaseOutBack(t)
+    local c1 = 1.70158
+    local c3 = c1 + 1.0
+    local u = t - 1.0
+    return 1.0 + c3 * (u * u * u) + c1 * (u * u)
+end
+
+local function AnimOnUpdate(_, elapsed)
+    local anyLeft = false
+    local dt = math.min(0.05, elapsed or 0.016)
+    for key, a in pairs(_activeAnims) do
+        a.t = a.t + dt
+        local raw = (a.dur > 0) and math.min(1.0, a.t / a.dur) or 1.0
+        local eased = (a.easing == "easeOutBack") and EaseOutBack(raw) or EaseOutCubic(raw)
+        if a.onUpdate then
+            pcall(a.onUpdate, eased, raw)
+        end
+        if raw >= 1.0 then
+            _activeAnims[key] = nil
+            if a.onDone then pcall(a.onDone) end
+        else
+            anyLeft = true
+        end
+    end
+    if not anyLeft then
+        _animRunning = false
+        _animTicker:SetScript("OnUpdate", nil)
+    end
+end
+
+function GSI_UI:Animate(key, duration, onUpdate, onDone, easing)
+    if self ~= GSI_UI then
+        key, duration, onUpdate, onDone, easing = self, key, duration, onUpdate, onDone
+        self = GSI_UI
+    end
+    if not key then return end
+    _activeAnims[key] = {
+        t = 0,
+        dur = duration or 0.16,
+        onUpdate = onUpdate,
+        onDone = onDone,
+        easing = easing or "easeOutCubic",
+    }
+    if not _animRunning then
+        _animRunning = true
+        _animTicker:SetScript("OnUpdate", AnimOnUpdate)
+    end
+end
+
+function GSI_UI:PopIn(frame, opts)
+    if self ~= GSI_UI then
+        frame, opts = self, frame
+        self = GSI_UI
+    end
+    if not frame or (InCombat() and frame.IsProtected and frame:IsProtected()) then return end
+    opts = opts or {}
+    local dur = opts.duration or 0.14
+    local startAlpha = opts.startAlpha or 0.0
+    frame:SetAlpha(startAlpha)
+    self:Animate(frame, dur, function(eased)
+        if not frame then return end
+        local a = startAlpha + (1.0 - startAlpha) * math.min(1.0, math.max(0.0, eased))
+        frame:SetAlpha(a)
+    end, function()
+        if frame then
+            frame:SetAlpha(1.0)
+        end
+    end, "easeOutCubic")
+end
+
+function GSI_UI:CreateNineSlice(parent, texPath, cornerSize, layer, sublevel, inset)
+    if self ~= GSI_UI then
+        parent, texPath, cornerSize, layer, sublevel, inset = self, parent, texPath, cornerSize, layer, sublevel
+        self = GSI_UI
+    end
+    if not parent or not parent.CreateTexture then return nil end
+    layer = layer or "BACKGROUND"
+    sublevel = sublevel or 0
+    inset = inset or 0
+    local c = cornerSize or 16
+    local texSize = (texPath and (texPath:find("Squircle10") or texPath:find("Pill") or texPath:find("Circle"))) and 64 or 128
+
+    local ctrl = { _parts = nil, _single = nil, _r = 1, _g = 1, _b = 1, _a = 1 }
+
+    -- Feature-detect modern WoW SetTextureSliceMargins
+    local probe = parent:CreateTexture(nil, layer, nil, sublevel)
+    local hasNativeSlice = false
+    if probe.SetTextureSliceMargins and probe.SetTextureSliceMode then
+        local ok = pcall(function()
+            probe:SetTexture(texPath)
+            probe:SetPoint("TOPLEFT", parent, "TOPLEFT", -inset, inset)
+            probe:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", inset, -inset)
+            probe:SetTextureSliceMargins(c, c, c, c)
+            probe:SetTextureSliceMode(Enum and Enum.UITextureSliceMode and Enum.UITextureSliceMode.Stretched or 0)
+        end)
+        if ok then
+            hasNativeSlice = true
+            ctrl._single = probe
+        end
+    end
+
+    if not hasNativeSlice then
+        probe:Hide()
+        local uv = c / texSize
+        local parts = {}
+        local defs = {
+            TL = { 0, uv, 0, uv },
+            T  = { uv, 1 - uv, 0, uv },
+            TR = { 1 - uv, 1, 0, uv },
+            L  = { 0, uv, uv, 1 - uv },
+            C  = { uv, 1 - uv, uv, 1 - uv },
+            R  = { 1 - uv, 1, uv, 1 - uv },
+            BL = { 0, uv, 1 - uv, 1 },
+            B  = { uv, 1 - uv, 1 - uv, 1 },
+            BR = { 1 - uv, 1, 1 - uv, 1 },
+        }
+        for k, tc in pairs(defs) do
+            local t = parent:CreateTexture(nil, layer, nil, sublevel)
+            t:SetTexture(texPath)
+            t:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
+            parts[k] = t
+        end
+        parts.TL:SetSize(c, c); parts.TL:SetPoint("TOPLEFT", parent, "TOPLEFT", -inset, inset)
+        parts.TR:SetSize(c, c); parts.TR:SetPoint("TOPRIGHT", parent, "TOPRIGHT", inset, inset)
+        parts.BL:SetSize(c, c); parts.BL:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", -inset, -inset)
+        parts.BR:SetSize(c, c); parts.BR:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", inset, -inset)
+
+        parts.T:SetPoint("TOPLEFT", parts.TL, "TOPRIGHT", 0, 0)
+        parts.T:SetPoint("BOTTOMRIGHT", parts.TR, "BOTTOMLEFT", 0, 0)
+
+        parts.B:SetPoint("TOPLEFT", parts.BL, "TOPRIGHT", 0, 0)
+        parts.B:SetPoint("BOTTOMRIGHT", parts.BR, "BOTTOMLEFT", 0, 0)
+
+        parts.L:SetPoint("TOPLEFT", parts.TL, "BOTTOMLEFT", 0, 0)
+        parts.L:SetPoint("BOTTOMRIGHT", parts.BL, "TOPRIGHT", 0, 0)
+
+        parts.R:SetPoint("TOPLEFT", parts.TR, "BOTTOMLEFT", 0, 0)
+        parts.R:SetPoint("BOTTOMRIGHT", parts.BR, "TOPRIGHT", 0, 0)
+
+        parts.C:SetPoint("TOPLEFT", parts.TL, "BOTTOMRIGHT", 0, 0)
+        parts.C:SetPoint("BOTTOMRIGHT", parts.BR, "TOPLEFT", 0, 0)
+
+        ctrl._parts = parts
+    end
+
+    function ctrl:SetVertexColor(r, g, b, a)
+        self._r, self._g, self._b, self._a = r or 1, g or 1, b or 1, a or 1
+        if self._single then
+            self._single:SetVertexColor(self._r, self._g, self._b, self._a)
+        elseif self._parts then
+            for _, t in pairs(self._parts) do
+                t:SetVertexColor(self._r, self._g, self._b, self._a)
+            end
+        end
+    end
+
+    function ctrl:SetColorTexture(r, g, b, a)
+        self:SetVertexColor(r, g, b, a)
+    end
+
+    function ctrl:SetAlpha(a)
+        self:SetVertexColor(self._r, self._g, self._b, a)
+    end
+
+    function ctrl:Show()
+        if self._single then self._single:Show()
+        elseif self._parts then for _, t in pairs(self._parts) do t:Show() end end
+    end
+
+    function ctrl:Hide()
+        if self._single then self._single:Hide()
+        elseif self._parts then for _, t in pairs(self._parts) do t:Hide() end end
+    end
+
+    return ctrl
+end
+
+function GSI_UI:AddSoftShadow(frame, pad)
+    if self ~= GSI_UI then frame, pad = self, frame; self = GSI_UI end
+    if not frame or frame._gsiShadow then return end
+    pad = pad or 14
+    local shadow = self:CreateNineSlice(frame, self.TEX.SOFT_SHADOW, 24, "BACKGROUND", -4, pad)
+    if shadow then
+        shadow:SetVertexColor(0, 0, 0, 0.72)
+        frame._gsiShadow = shadow
+    end
+    return shadow
+end
+
+function GSI_UI:AddGlassSheen(frame)
+    if self ~= GSI_UI then frame = self; self = GSI_UI end
+    if not frame or frame._gsiSheen then return end
+    if frame.SetClipsChildren then frame:SetClipsChildren(true) end
+    local sheen = frame:CreateTexture(nil, "OVERLAY", nil, 5)
+    sheen:SetTexture(self.TEX.GLASS_SHEEN)
+    sheen:SetBlendMode("ADD")
+    sheen:SetWidth(90)
+    sheen:SetPoint("TOP", frame, "TOPLEFT", -60, 0)
+    sheen:SetPoint("BOTTOM", frame, "BOTTOMLEFT", -60, 0)
+    sheen:SetAlpha(0)
+    frame._gsiSheen = sheen
+
+    frame:HookScript("OnEnter", function(f)
+        if sheen._sweeping then return end
+        sheen._sweeping = true
+        local w = (f.GetWidth and f:GetWidth()) or 160
+        GSI_UI:Animate(sheen, 0.36, function(p)
+            local x = -50 + (w + 100) * p
+            sheen:ClearAllPoints()
+            sheen:SetPoint("TOP", f, "TOPLEFT", x, 0)
+            sheen:SetPoint("BOTTOM", f, "BOTTOMLEFT", x, 0)
+            sheen:SetAlpha(math.sin(math.pi * math.min(1, math.max(0, p))) * 0.20)
+        end, function()
+            sheen._sweeping = false
+            sheen:SetAlpha(0)
+        end, "easeOutCubic")
+    end)
+end
+
+function GSI_UI:AddAmbientGlow(parent, r, g, b, baseAlpha, size, point, relX, relY, breathe)
+    if self ~= GSI_UI then
+        parent, r, g, b, baseAlpha, size, point, relX, relY, breathe = self, parent, r, g, b, baseAlpha, size, point, relX, relY
+        self = GSI_UI
+    end
+    if not parent or not parent.CreateTexture then return nil end
+    local tex = parent:CreateTexture(nil, "BACKGROUND", nil, -1)
+    tex:SetTexture(self.TEX.RADIAL_GLOW)
+    tex:SetBlendMode("ADD")
+    tex:SetSize(size or 280, size or 280)
+    tex:SetPoint(point or "CENTER", parent, point or "CENTER", relX or 0, relY or 0)
+    tex:SetVertexColor(r or 1, g or 1, b or 1, baseAlpha or 0.12)
+    if breathe and tex.CreateAnimationGroup then
+        local ag = tex:CreateAnimationGroup()
+        ag:SetLooping("BOUNCE")
+        local anim = ag:CreateAnimation("Alpha")
+        anim:SetFromAlpha(0.75)
+        anim:SetToAlpha(1.0)
+        anim:SetDuration(3.6)
+        anim:SetSmoothing("IN_OUT")
+        ag:Play()
+    end
+    return tex
+end
+
+-- ----------------------------------------------------------------------------
+-- 5b. MICRO-BORDER & SURFACE SYSTEM (Sharp 90° Architectural Glass)
 -- ----------------------------------------------------------------------------
 function GSI_UI:ApplyMicroBorder(frame, color, topSpecularColor)
     if self ~= GSI_UI then
@@ -690,6 +974,8 @@ function GSI_UI:SkinFrame(frame, style, hasSpecularTop)
     elseif style == "dialog" then
         col = T.bgCanvas
         isTopSpecular = true
+    elseif style == "pill" then
+        col = T.bgCardTop
     elseif type(style) == "table" then
         col = style
     end
@@ -699,7 +985,7 @@ function GSI_UI:SkinFrame(frame, style, hasSpecularTop)
         frame.bg:SetAllPoints()
         frame.bg:SetColorTexture(1, 1, 1, 1)
     end
-    frame.bg:SetVertexColor(unpack(col))
+    frame.bg:SetVertexColor(col[1], col[2], col[3], col[4] or 1.0)
 
     function frame:SetBackdropColor(r, g, bCol, a)
         if self.bg then
@@ -715,7 +1001,7 @@ function GSI_UI:SkinFrame(frame, style, hasSpecularTop)
     return frame
 end
 
--- Luxus-Card (Gradient-Fläche + Specular Top Light + Interaktiver Hover-Glow)
+-- Luxus-Card (Sharp Frosted Glass Bento Card + Specular Top Light + Hover Sheen)
 function GSI_UI:SkinCard(frame, isInteractive)
     if self ~= GSI_UI then
         frame, isInteractive = self, frame
@@ -755,6 +1041,7 @@ function GSI_UI:SkinCard(frame, isInteractive)
 
     if isInteractive then
         frame:EnableMouse(true)
+        self:AddGlassSheen(frame)
         frame:HookScript("OnEnter", function(selfFrame)
             GSI_UI:SetGradient(
                 selfFrame.bg, "VERTICAL",
@@ -764,7 +1051,7 @@ function GSI_UI:SkinCard(frame, isInteractive)
             if selfFrame.SetBorderColor then
                 selfFrame:SetBorderColor(
                     T.borderHover[1], T.borderHover[2], T.borderHover[3], T.borderHover[4],
-                    T.accent[1], T.accent[2], T.accent[3], 0.65
+                    T.accentBright[1], T.accentBright[2], T.accentBright[3], 0.70
                 )
             end
         end)
@@ -789,6 +1076,8 @@ function GSI_UI:SkinButton(btn, isRedOrLabel, isPrimaryOrVariant)
 
     local isRed = false
     local isPrimary = false
+    local isPill = false
+    local isCircle = false
     local label = nil
 
     if type(isRedOrLabel) == "string" then
@@ -799,6 +1088,11 @@ function GSI_UI:SkinButton(btn, isRedOrLabel, isPrimaryOrVariant)
 
     if isPrimaryOrVariant == true or isPrimaryOrVariant == "PRIMARY" then
         isPrimary = true
+    elseif isPrimaryOrVariant == "PILL" then
+        isPrimary = true
+        isPill = true
+    elseif isPrimaryOrVariant == "CIRCLE" then
+        isCircle = true
     elseif isPrimaryOrVariant == "DANGER" or isPrimaryOrVariant == "RED" then
         isRed = true
     end
@@ -825,6 +1119,10 @@ function GSI_UI:SkinButton(btn, isRedOrLabel, isPrimaryOrVariant)
     end
 
     self:ApplyMicroBorder(btn, T.borderSubtle, T.borderSpecular)
+
+    if isPrimary or isPill then
+        self:AddGlassSheen(btn)
+    end
 
     if btn.EnableMouse then
         btn:EnableMouse(true)
@@ -866,10 +1164,10 @@ function GSI_UI:SkinButton(btn, isRedOrLabel, isPrimaryOrVariant)
 
     local function ApplyVisual(state)
         if btn.IsEnabled and not btn:IsEnabled() then
-            btn.bg:SetVertexColor(0.04, 0.04, 0.05, 0.7)
-            if btn.SetBorderColor then btn:SetBorderColor(0.1, 0.1, 0.12, 0.5) end
+            btn.bg:SetVertexColor(0.07, 0.08, 0.11, 0.75)
+            if btn.SetBorderColor then btn:SetBorderColor(1, 1, 1, 0.08) end
             local fStr = btn.GetFontString and btn:GetFontString()
-            if fStr then fStr:SetTextColor(0.35, 0.35, 0.40) end
+            if fStr then fStr:SetTextColor(0.54, 0.58, 0.66) end
             return
         end
 
@@ -888,14 +1186,14 @@ function GSI_UI:SkinButton(btn, isRedOrLabel, isPrimaryOrVariant)
             end
         elseif isPrimary then
             if state == "HOVER" then
-                GSI_UI:SetGradient(btn.bg, "VERTICAL", T.accent[1]*0.8, T.accent[2]*0.8, T.accent[3]*0.8, 1, T.accentBright[1], T.accentBright[2], T.accentBright[3], 1)
-                if btn.SetBorderColor then btn:SetBorderColor(T.accentBright[1], T.accentBright[2], T.accentBright[3], 0.9, 1, 1, 1, 0.45) end
+                btn.bg:SetVertexColor(T.accentBright[1], T.accentBright[2], T.accentBright[3], 0.96)
+                if btn.SetBorderColor then btn:SetBorderColor(T.accentBright[1], T.accentBright[2], T.accentBright[3], 0.95, 1, 1, 1, 0.55) end
                 if fStr then fStr:SetTextColor(1, 1, 1) end
             elseif state == "PUSHED" then
-                btn.bg:SetVertexColor(T.accent[1]*0.6, T.accent[2]*0.6, T.accent[3]*0.6, 1)
+                btn.bg:SetVertexColor(T.accent[1]*0.65, T.accent[2]*0.65, T.accent[3]*0.65, 1)
             else
-                GSI_UI:SetGradient(btn.bg, "VERTICAL", T.accent[1]*0.6, T.accent[2]*0.6, T.accent[3]*0.6, 1, T.accent[1], T.accent[2], T.accent[3], 1)
-                if btn.SetBorderColor then btn:SetBorderColor(T.accent[1], T.accent[2], T.accent[3], 0.6, 1, 1, 1, 0.3) end
+                btn.bg:SetVertexColor(T.accent[1]*0.86, T.accent[2]*0.86, T.accent[3]*0.86, 0.94)
+                if btn.SetBorderColor then btn:SetBorderColor(T.accent[1], T.accent[2], T.accent[3], 0.72, 1, 1, 1, 0.40) end
                 if fStr then fStr:SetTextColor(1, 1, 1) end
             end
         else
@@ -949,6 +1247,7 @@ function GSI_UI:CreatePill(parent, text, variant)
     pill.bg = pill:CreateTexture(nil, "BACKGROUND")
     pill.bg:SetAllPoints()
     pill.bg:SetColorTexture(1, 1, 1, 1)
+    self:ApplyMicroBorder(pill, T.borderSubtle, T.borderSubtle)
 
     pill.label = self:CreateText(pill, "SMALL", text, "CENTER")
     pill.label:SetPoint("CENTER", 0, 0)
@@ -958,24 +1257,25 @@ function GSI_UI:CreatePill(parent, text, variant)
         local v = newVariant or variant or "NEUTRAL"
         if newText then self.label:SetText(newText) end
 
-        local bgCol, textCol
+        local bgCol, textCol, rimCol
         if v == "ACCENT" then
-            bgCol, textCol = T.accentSurface, T.accentBright
+            bgCol, textCol, rimCol = T.accentSurface, T.accentBright, T.accentGlow
         elseif v == "SUCCESS" then
-            bgCol, textCol = T.successSurface, T.success
+            bgCol, textCol, rimCol = T.successSurface, T.success, T.successBorder
         elseif v == "WARNING" then
-            bgCol, textCol = T.warningSurface, T.warning
+            bgCol, textCol, rimCol = T.warningSurface, T.warning, { T.warning[1], T.warning[2], T.warning[3], 0.40 }
         elseif v == "DANGER" then
-            bgCol, textCol = T.dangerSurface, T.danger
+            bgCol, textCol, rimCol = T.dangerSurface, T.danger, { T.danger[1], T.danger[2], T.danger[3], 0.40 }
         else
-            bgCol, textCol = { 1, 1, 1, 0.06 }, T.textSecondary
+            bgCol, textCol, rimCol = { 1, 1, 1, 0.08 }, T.textSecondary, T.borderSubtle
         end
 
-        self.bg:SetVertexColor(unpack(bgCol))
+        if self.bg then self.bg:SetVertexColor(unpack(bgCol)) end
+        if self.SetBorderColor then self:SetBorderColor(unpack(rimCol)) end
         self.label:SetTextColor(unpack(textCol))
 
         local textWidth = math.ceil(self.label:GetStringWidth() or 30)
-        self:SetWidth(math.max(34, textWidth + 14))
+        self:SetWidth(math.max(36, textWidth + 16))
     end
 
     pill:SetPillStyle(text, variant)
@@ -993,7 +1293,7 @@ function GSI_UI:CreateBadge(parent, text, dotColor)
     self:SkinFrame(badge, T.bgCardBottom, true)
 
     badge.dot = badge:CreateTexture(nil, "OVERLAY")
-    badge.dot:SetSize(6, 6)
+    badge.dot:SetSize(5, 5)
     badge.dot:SetPoint("LEFT", 8, 0)
     badge.dot:SetColorTexture(1, 1, 1, 1)
     badge.dot:SetVertexColor(unpack(dotColor or T.accent))
@@ -1029,6 +1329,15 @@ function GSI_UI:SkinSlider(slider, sliderBg, width, height)
     if sliderBg then
         sliderBg:SetSize(width, height)
         self:SkinFrame(sliderBg, T.bgInput, false)
+        if not sliderBg._gsiFill then
+            local fill = sliderBg:CreateTexture(nil, "ARTWORK", nil, 1)
+            fill:SetColorTexture(1, 1, 1, 1)
+            fill:SetPoint("TOPLEFT", sliderBg, "TOPLEFT", 1, -1)
+            fill:SetPoint("BOTTOMLEFT", sliderBg, "BOTTOMLEFT", 1, 1)
+            fill:SetWidth(1)
+            fill:SetVertexColor(unpack(T.accent))
+            sliderBg._gsiFill = fill
+        end
     end
 
     slider:SetSize(width, 18)
@@ -1044,7 +1353,7 @@ function GSI_UI:SkinSlider(slider, sliderBg, width, height)
             if selfSlider:IsEnabled() then
                 thumb:SetVertexColor(unpack(T.accentBright))
                 if sliderBg and sliderBg.SetBorderColor then
-                    sliderBg:SetBorderColor(T.accent[1], T.accent[2], T.accent[3], 0.7)
+                    sliderBg:SetBorderColor(T.accentBright[1], T.accentBright[2], T.accentBright[3], 0.85)
                 end
             end
         end)
@@ -1058,6 +1367,20 @@ function GSI_UI:SkinSlider(slider, sliderBg, width, height)
                 thumb:SetVertexColor(0.35, 0.35, 0.35, 0.5)
             end
         end)
+    end
+
+    if sliderBg and sliderBg._gsiFill and not slider._gsiFillHooked then
+        slider._gsiFillHooked = true
+        local function UpdateSliderFill(s)
+            local minV, maxV = s:GetMinMaxValues()
+            local val = s:GetValue() or 0
+            local span = (maxV or 1) - (minV or 0)
+            local pct = (span > 0) and math.max(0, math.min(1, (val - minV) / span)) or 0
+            local w = math.max(2, math.floor((width - 2) * pct))
+            sliderBg._gsiFill:SetWidth(w)
+        end
+        slider:HookScript("OnValueChanged", UpdateSliderFill)
+        UpdateSliderFill(slider)
     end
 end
 
@@ -1093,13 +1416,13 @@ function GSI_UI:SkinScrollBar(scrollFrame)
     if thumb then
         thumb:SetTexture("Interface\\Buttons\\WHITE8x8")
         thumb:SetSize(5, 24)
-        thumb:SetVertexColor(0.24, 0.24, 0.30, 1.0)
+        thumb:SetVertexColor(1, 1, 1, 0.22)
 
         scrollBar:HookScript("OnEnter", function()
-            thumb:SetVertexColor(unpack(T.accent))
+            thumb:SetVertexColor(unpack(T.accentBright))
         end)
         scrollBar:HookScript("OnLeave", function()
-            thumb:SetVertexColor(0.24, 0.24, 0.30, 1.0)
+            thumb:SetVertexColor(1, 1, 1, 0.22)
         end)
     end
 end
@@ -1423,83 +1746,78 @@ function GSI_UI:SkinCheckbox(cb)
     if cb.bg then StripBlizzTex(cb.bg) end
 
     local w = cb.GetWidth and cb:GetWidth() or 32
-    if w > 24 then
-        cb:SetSize(22, 22)
+    if w < 28 or w > 34 then
+        cb:SetSize(28, 20)
     end
 
-    local box = CreateFrame("Frame", nil, cb)
-    box:SetSize(16, 16)
-    box:SetPoint("CENTER", cb, "CENTER", 0, 0)
-    box:EnableMouse(false)
-    self:SkinFrame(box, T.bgInput, false)
-    cb._gsiBox = box
+    -- Animated Sharp Sliding Toggle Switch (26x13 track + 9x9 gliding thumb)
+    local track = CreateFrame("Frame", nil, cb)
+    track:SetSize(26, 13)
+    track:SetPoint("CENTER", cb, "CENTER", 0, 0)
+    track:EnableMouse(false)
+    self:SkinFrame(track, T.bgInput, false)
+    cb._gsiBox = track
 
-    local fill = box:CreateTexture(nil, "ARTWORK", nil, 0)
-    fill:SetPoint("TOPLEFT", box, "TOPLEFT", 1, -1)
-    fill:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -1, 1)
-    fill:SetTexture("Interface\\Buttons\\WHITE8x8")
-    fill:Hide()
-    box.fill = fill
+    local knob = track:CreateTexture(nil, "OVERLAY", nil, 2)
+    knob:SetSize(9, 9)
+    knob:SetColorTexture(1, 1, 1, 1)
+    knob:SetPoint("LEFT", track, "LEFT", 2, 0)
+    track.knob = knob
+    cb._gsiKnobX = 2
 
-    local l1, l2, fallbackMark
-    if type(box.CreateLine) == "function" then
-        local ok1, a = pcall(box.CreateLine, box, nil, "OVERLAY", nil, 2)
-        local ok2, b = pcall(box.CreateLine, box, nil, "OVERLAY", nil, 2)
-        if ok1 and ok2 and a and b then
-            l1, l2 = a, b
-            l1:SetThickness(1.8)
-            l2:SetThickness(1.8)
-            l1:SetStartPoint("CENTER", box, -3.6, -0.2)
-            l1:SetEndPoint("CENTER", box, -0.8, -3.0)
-            l2:SetStartPoint("CENTER", box, -1.1, -3.0)
-            l2:SetEndPoint("CENTER", box, 3.8, 2.6)
-            l1:SetColorTexture(1, 1, 1, 1)
-            l2:SetColorTexture(1, 1, 1, 1)
-            l1:Hide()
-            l2:Hide()
+    local function ApplyToggleVisual(t, checked, hovered)
+        local offR, offG, offB, offA = 0.22, 0.24, 0.30, 0.88
+        local onR, onG, onB, onA = T.success[1], T.success[2], T.success[3], 1.0
+        local r = offR + (onR - offR) * t
+        local g = offG + (onG - offG) * t
+        local b = offB + (onB - offB) * t
+        local a = offA + (onA - offA) * t
+        if track.bg then track.bg:SetVertexColor(r, g, b, a) end
+        if track.SetBorderColor then
+            if hovered then
+                track:SetBorderColor(1, 1, 1, 0.38)
+            else
+                track:SetBorderColor(1, 1, 1, 0.14 + 0.16 * t)
+            end
         end
-    end
-    if not l1 or not l2 then
-        fallbackMark = self:CreateText(box, "SMALL", "x", "CENTER")
-        fallbackMark:SetAllPoints()
-        fallbackMark:SetTextColor(1, 1, 1, 1)
-        fallbackMark:Hide()
+        local x = 2 + 13 * t
+        cb._gsiKnobX = x
+        knob:ClearAllPoints()
+        knob:SetPoint("LEFT", track, "LEFT", x, 0)
     end
 
-    local function SyncVisual()
+    local function SyncVisual(instant)
         local checked = cb.GetChecked and cb:GetChecked() and true or false
-        local cr, cg, cbCol = GSI_UI:GetClassColor()
-        if checked then
-            fill:SetVertexColor(cr, cg, cbCol, 1.0)
-            fill:Show()
-            if l1 and l2 then l1:Show(); l2:Show() end
-            if fallbackMark then fallbackMark:Show() end
-            if box.SetBorderColor then
-                box:SetBorderColor(cr, cg, cbCol, 1.0)
-            end
-        else
-            fill:Hide()
-            if l1 and l2 then l1:Hide(); l2:Hide() end
-            if fallbackMark then fallbackMark:Hide() end
-            if box.SetBorderColor then
-                if cb._gsiHovered then
-                    box:SetBorderColor(T.borderHover[1], T.borderHover[2], T.borderHover[3], 0.8)
-                else
-                    box:SetBorderColor(T.borderSubtle[1], T.borderSubtle[2], T.borderSubtle[3], 0.6)
-                end
-            end
+        local targetT = checked and 1.0 or 0.0
+        if instant == true or cb._gsiToggleT == nil then
+            cb._gsiToggleT = targetT
+            ApplyToggleVisual(targetT, checked, cb._gsiHovered)
+            return
         end
+        local startT = cb._gsiToggleT or 0.0
+        if math.abs(startT - targetT) < 0.01 then
+            ApplyToggleVisual(targetT, checked, cb._gsiHovered)
+            return
+        end
+        GSI_UI:Animate(track, 0.12, function(eased)
+            local cur = startT + (targetT - startT) * eased
+            cb._gsiToggleT = cur
+            ApplyToggleVisual(cur, checked, cb._gsiHovered)
+        end, function()
+            cb._gsiToggleT = targetT
+            ApplyToggleVisual(targetT, checked, cb._gsiHovered)
+        end, "easeOutCubic")
     end
 
     if hooksecurefunc and cb.SetChecked then
-        hooksecurefunc(cb, "SetChecked", SyncVisual)
+        hooksecurefunc(cb, "SetChecked", function() SyncVisual(false) end)
     end
     if cb.HookScript then
-        cb:HookScript("PostClick", SyncVisual)
-        cb:HookScript("OnEnter", function() cb._gsiHovered = true; SyncVisual() end)
-        cb:HookScript("OnLeave", function() cb._gsiHovered = false; SyncVisual() end)
+        cb:HookScript("PostClick", function() SyncVisual(false) end)
+        cb:HookScript("OnEnter", function() cb._gsiHovered = true; ApplyToggleVisual(cb._gsiToggleT or 0, cb.GetChecked and cb:GetChecked(), true) end)
+        cb:HookScript("OnLeave", function() cb._gsiHovered = false; ApplyToggleVisual(cb._gsiToggleT or 0, cb.GetChecked and cb:GetChecked(), false) end)
     end
-    SyncVisual()
+    SyncVisual(true)
     return cb
 end
 
