@@ -496,7 +496,8 @@ function GSI_StatWeights:GetSpecKey()
     return class .. "-" .. specIndex
 end
 
--- Resolves active scoring mode for a class/spec ("Survival"|"DMG" for tanks, "ST"|"AOE" otherwise)
+-- Resolves active scoring mode for a class/spec ("Survival"|"DMG" for tanks,
+-- "ST"|"AOE" otherwise, "DPS" for Discipline played for damage)
 function GSI_StatWeights:ResolveActiveMode(class, specIndex, overrideMode)
     class = class or GetPlayerClass()
     specIndex = specIndex or self:GetActiveSpecIndex()
@@ -513,7 +514,11 @@ function GSI_StatWeights:ResolveActiveMode(class, specIndex, overrideMode)
         return mode
     end
 
-    return overrideMode or (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
+    local mode = overrideMode or (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
+    if GSI_Config and GSI_Config.NormalizeWeightMode then
+        mode = GSI_Config:NormalizeWeightMode(class, specIndex, mode)
+    end
+    return mode
 end
 
 -- Resolves a mode-scoped key "CLASS-SPEC:MODE" while preserving already-scoped keys
@@ -1069,6 +1074,12 @@ function GSI_StatWeights:GetRole(overrideSpecIndex, overrideMode)
         if specInfo.role == "hybrid" then
             local tankMode = overrideMode or (GearSetImproverDB and GearSetImproverDB.tankMode) or "Survival"
             return (tankMode == "Survival") and "tank" or "dps"
+        end
+        -- A healer spec played for damage (Discipline's DPS mode) scores as a
+        -- damage dealer: spell power counts for damage, not healing.
+        if specInfo.role == "healer" and overrideMode ~= "default"
+            and self:ResolveActiveMode(class, specIndex, overrideMode) == "DPS" then
+            return "dps"
         end
         return specInfo.role or "dps"
     end

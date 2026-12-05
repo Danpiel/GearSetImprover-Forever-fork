@@ -303,8 +303,8 @@ function GSI_UI:UpdateOverview(parent)
             local tMode = (GearSetImproverDB and GearSetImproverDB.tankMode) or "Survival"
             modeLabel = (tMode == "Survival") and L["Survival Tank"] or L["Threat / DPS"]
         else
-            local wMode = (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
-            modeLabel = (wMode == "ST") and L["Single Target"] or L["AoE / Trash"]
+            local wMode = GSI_StatWeights:ResolveActiveMode() -- ST, AOE, Discipline's DPS
+            modeLabel = (GSI_UI.GetModeLabel and GSI_UI:GetModeLabel(wMode)) or wMode
         end
         hero.specText:SetText(string.format(L["Active Profile: %s (%s)"], L[specName], modeLabel))
 

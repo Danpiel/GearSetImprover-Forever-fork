@@ -469,7 +469,7 @@ modeMenu:HookScript("OnHide", function()
 end)
 
 local modeMenuItems = {}
-for i = 1, 2 do
+for i = 1, 3 do -- the third: Discipline's DPS
     local btn = CreateFrame("Button", nil, modeMenu, BACKDROP_TEMPLATE)
     btn:SetSize(140, 25)
     btn:SetPoint("TOP", 0, -4 - ((i-1)*27))
@@ -481,6 +481,13 @@ for i = 1, 2 do
     modeMenuItems[i] = btn
 end
 
+-- The name of a weights mode (weightMode: ST, AOE, Discipline's DPS)
+local function WeightModeLabel(mode)
+    if mode == "AOE" then return L["AoE / Trash"] end
+    if mode == "DPS" then return L["Damage (DPS)"] end
+    return L["Single Target"]
+end
+
 function GSI_UI:UpdateModeUI()
     if not mainFrame or not mainFrame.modeBtn then return end
     pcall(function()
@@ -490,8 +497,7 @@ function GSI_UI:UpdateModeUI()
             local tMode = (GearSetImproverDB and GearSetImproverDB.tankMode) or "Survival"
             label = (tMode == "Survival") and L["Survival"] or L["Threat / DPS"]
         else
-            local wMode = (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
-            label = (wMode == "ST") and L["Single Target"] or L["AoE / Trash"]
+            label = WeightModeLabel(GSI_StatWeights:ResolveActiveMode())
         end
         mainFrame.modeBtn:SetText(label)
         LayoutSingleLineButtonText(mainFrame.modeBtn, mainFrame.modeBtn, "LEFT", 8, mainFrame.modeBtn.arrow, "LEFT", -3)
@@ -580,6 +586,7 @@ mainFrame.modeBtn:SetScript("OnClick", function()
         if specMenu then specMenu:Hide() end
 
         local role = GSI_StatWeights:GetRole()
+        local numItems = 2
         if role == "tank" then
             local currentTankMode = (GearSetImproverDB and GearSetImproverDB.tankMode) or "Survival"
             ConfigureModeMenuItem(modeMenuItems[1], L["Survival"], currentTankMode == "Survival", function()
@@ -589,14 +596,24 @@ mainFrame.modeBtn:SetScript("OnClick", function()
                 if GearSetImproverDB then GearSetImproverDB.tankMode = "DMG" end
             end)
         else
-            local currentWeightMode = (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
-            ConfigureModeMenuItem(modeMenuItems[1], L["Single Target"], currentWeightMode == "ST", function()
+            local currentWeightMode = GSI_StatWeights:ResolveActiveMode()
+            ConfigureModeMenuItem(modeMenuItems[1], WeightModeLabel("ST"), currentWeightMode == "ST", function()
                 if GearSetImproverDB then GearSetImproverDB.weightMode = "ST" end
             end)
-            ConfigureModeMenuItem(modeMenuItems[2], L["AoE / Trash"], currentWeightMode ~= "ST", function()
+            ConfigureModeMenuItem(modeMenuItems[2], WeightModeLabel("AOE"), currentWeightMode == "AOE", function()
                 if GearSetImproverDB then GearSetImproverDB.weightMode = "AOE" end
             end)
+            -- Discipline played for damage (Smite)
+            if GSI_Config and GSI_Config.SpecHasMode
+                and GSI_Config:SpecHasMode(GetPlayerClassKey(), GSI_StatWeights:GetActiveSpecIndex(), "DPS") then
+                ConfigureModeMenuItem(modeMenuItems[3], WeightModeLabel("DPS"), currentWeightMode == "DPS", function()
+                    if GearSetImproverDB then GearSetImproverDB.weightMode = "DPS" end
+                end)
+                numItems = 3
+            end
         end
+        for i = numItems + 1, #modeMenuItems do modeMenuItems[i]:Hide() end
+        modeMenu:SetHeight(10 + numItems * 27)
 
         modeMenu:ClearAllPoints()
         modeMenu:SetPoint("TOPRIGHT", mainFrame.modeBtn, "BOTTOMRIGHT", 0, -2)
@@ -1225,6 +1242,12 @@ function GSI_UI:HandleSlashCommand(msg)
 
     if cmd == "mode" then
         local _, targetMode = ParseSpecAndModeTokens(tokens)
+        -- "dps" while playing Discipline: its damage mode (the parser reads a
+        -- priest's "dps" alone as Shadow)
+        if tostring(tokens[1] or ""):lower() == "dps" and GSI_Config and GSI_Config.SpecHasMode
+            and GSI_Config:SpecHasMode(GetPlayerClassKey(), GSI_StatWeights:GetActiveSpecIndex(), "DPS") then
+            targetMode = { type = "dps", value = "DPS" }
+        end
         if targetMode then
             if targetMode.type == "tank" then
                 GearSetImproverDB.tankMode = targetMode.value

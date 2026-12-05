@@ -24,7 +24,7 @@ GSI_AddTranslations("deDE", {
     ["  |cff00ff00/gsi toggle|r - Dual spec: switch to the other talent group, then put on that spec's set (the 'GSI Dual Spec' macro)"] = "  |cff00ff00/gsi toggle|r - Dual Spec: zur anderen Talentgruppe wechseln und deren Set anlegen",
     ["  |cff00ff00/gsi go <spec> [mode]|r - Switch to the spec's talent group (dual spec) and put on its set, e.g. |cffffff00/gsi go bear|r"] = "  |cff00ff00/gsi go <spec> [mode]|r - Zur Talentgruppe der Spezialisierung wechseln und Set anlegen, z. B. |cffffff00/gsi go bear|r",
     ["  |cff00ff00/gsi dump|r - Save item/tooltip/spec diagnostics to SavedVariables (then /reload)"] = "  |cff00ff00/gsi dump|r - Diagnose in SavedVariables speichern (danach /reload)",
-    ["  |cff00ff00/gsi mode <survival|threat|st|aoe>|r - Switch active mode"] = "  |cff00ff00/gsi mode <survival|threat|st|aoe>|r - Aktiven Modus wechseln",
+    ["  |cff00ff00/gsi mode <survival|threat|st|aoe|dps>|r - Switch active mode"] = "  |cff00ff00/gsi mode <survival|threat|st|aoe|dps>|r - Aktiven Modus wechseln",
     ["  |cff00ff00/gsi toast|r (or |cff00ff00/gsi testtoast|r) - Test on-screen upgrade toast alert"] = "  |cff00ff00/gsi toast|r (oder |cff00ff00/gsi testtoast|r) - Upgrade-Hinweis testen",
     ["  |cff00ff00/gsi anchor|r - Toggle movable screen anchor for upgrade toasts"] = "  |cff00ff00/gsi anchor|r - Beweglichen Hinweis-Anker umschalten",
     ["  |cff00ff00/gsi help|r - Show this command list"] = "  |cff00ff00/gsi help|r - Diese Befehlsliste anzeigen",

@@ -69,6 +69,7 @@ GSI_Config.SpecModeToProfileID_v2_2 = {
     ["ROGUE:3:AOE"] = "schurke_taeuschung_aoe",
     ["PRIEST:1:ST"] = "priester_disziplin",
     ["PRIEST:1:AOE"] = "priester_disziplin_aoe",
+    ["PRIEST:1:DPS"] = "priester_disziplin_dps",
     ["PRIEST:2:ST"] = "priester_heilig",
     ["PRIEST:2:AOE"] = "priester_heilig_aoe",
     ["PRIEST:3:ST"] = "priester_schatten",
@@ -102,6 +103,21 @@ GSI_Config.SpecModeToProfileID_v2_2 = {
     ["DRUID:4:AOE"] = "druide_wiederherstellung_aoe",
 }
 GSI_Config.SpecModeToProfileID = GSI_Config.SpecModeToProfileID_v2_2
+
+-- Whether a spec has its own profile for a mode ("PRIEST", 1, "DPS").
+function GSI_Config:SpecHasMode(class, specIndex, mode)
+    local map = self.SpecModeToProfileID_v2_2
+    return (map and class and specIndex and mode
+        and map[class .. ":" .. tostring(specIndex) .. ":" .. tostring(mode)]) ~= nil
+end
+
+-- The weights mode (weightMode: ST, AOE or DPS) is shared by every spec, but
+-- only Discipline has DPS (played for damage, Smite): the other specs are
+-- scored in ST while it is on.
+function GSI_Config:NormalizeWeightMode(class, specIndex, mode)
+    if mode == "DPS" and not self:SpecHasMode(class, specIndex, "DPS") then return "ST" end
+    return mode
+end
 
 function GSI_Config:GetProfileV22(class, specIndex, mode)
     if not class then

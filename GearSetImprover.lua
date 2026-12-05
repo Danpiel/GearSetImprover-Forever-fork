@@ -25,7 +25,7 @@ local DB_DEFAULTS = {
     weightProfiles          = {},         -- Named profiles per specKey: weightProfiles[specKey][profileName] = weights
     activeProfile           = {},         -- Active profile name per specKey: activeProfile[specKey] = "ProfileName"
     debug                   = false,
-    weightMode              = "ST",       -- ST or AOE
+    weightMode              = "ST",       -- ST, AOE or DPS (Discipline; the other specs score DPS as ST)
     tankMode                = "Survival", -- Survival or DMG
     bibThreshold            = 50,         -- Best-in-Bag threshold
     ignoredItems            = {},         -- Legacy ignored items

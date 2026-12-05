@@ -63,6 +63,9 @@ local function ResolveEffectiveMode(class, specIndex, overrideMode)
                 or "ST"
         end
     end
+    if not isTankSpec and GSI_Config and GSI_Config.NormalizeWeightMode then
+        mode = GSI_Config:NormalizeWeightMode(class, specIndex, mode)
+    end
     return mode
 end
 

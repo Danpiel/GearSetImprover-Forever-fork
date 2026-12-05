@@ -32,6 +32,13 @@ end
 -- TAB: MACRO MANAGER & ACTION BAR PRESETS
 -- ---------------------------------------------------------------
 
+-- A spell's icon from the client, or fallback
+local function SpellIcon(spellID, fallback)
+    local tex = (C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(spellID))
+        or (GetSpellTexture and GetSpellTexture(spellID))
+    return tex or fallback
+end
+
 GSI_MACRO_PRESETS = {
     UNIVERSAL = {
         {
@@ -358,6 +365,15 @@ GSI_MACRO_PRESETS = {
             desc = "Discipline AoE / Prayer of Healing",
             specIndex = 1,
             mode = "AOE",
+        },
+        {
+            id = "disc_dps",
+            name = "GSI: Disc DPS",
+            icon = SpellIcon(585, 135940), -- Smite
+            command = "/gsi equip disc dps",
+            desc = "Discipline DPS / Smite",
+            specIndex = 1,
+            mode = "DPS",
         },
         {
             id = "holy",
@@ -774,8 +790,8 @@ function GSI_UI:EquipBestInBag(targetSpec, targetMode, onDone, targetPreset)
         local tMode = (GearSetImproverDB and GearSetImproverDB.tankMode) or "Survival"
         modeLabel = (tMode == "Survival") and L["Survival"] or L["Threat / DPS"]
     else
-        local wMode = (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
-        modeLabel = (wMode == "ST") and L["Single Target"] or L["AoE / Trash"]
+        local wMode = GSI_StatWeights:ResolveActiveMode() -- ST, AOE, Discipline's DPS
+        modeLabel = (self.GetModeLabel and self:GetModeLabel(wMode)) or wMode
     end
 
     print(string.format(L["|cffffcc00[GearSetImprover]|r Optimizing Best Available Gear for |cff00ff00%s (%s)|r..."], specName, modeLabel))

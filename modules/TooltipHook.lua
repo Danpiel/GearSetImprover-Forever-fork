@@ -312,7 +312,7 @@ local function AddBlankLine(tip)
     end
 end
 
-local MODE_SHORT = { ST = "ST", AOE = "AoE", SURVIVAL = "Survival", THREAT = "Threat", DMG = "Threat" }
+local MODE_SHORT = { ST = "ST", AOE = "AoE", DPS = "DPS", SURVIVAL = "Survival", THREAT = "Threat", DMG = "Threat" }
 local function ModeShort(mode)
     local m = tostring(mode or "")
     return MODE_SHORT[m:upper()] or m
