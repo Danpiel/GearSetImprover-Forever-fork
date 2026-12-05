@@ -74,6 +74,23 @@ local function CountBagCopiesByID(targetIDNum)
     return count
 end
 
+-- A bank container (the Best Available scan takes the bank's gear while it is open)
+local function IsBankBag(bag)
+    local OE = GSI_OptimizationEngine
+    return OE and OE.IsBankBag and OE:IsBankBag(bag) or false
+end
+
+-- The containers an upgrade can be in: the bags, then the bank while it is open
+local function UpgradeContainers()
+    local list = {}
+    for b = 0, NUM_BAG_SLOTS or 5 do list[#list + 1] = b end
+    local OE = GSI_OptimizationEngine
+    if OE and OE.GetOpenBankBags then
+        for _, b in ipairs(OE:GetOpenBankBags()) do list[#list + 1] = b end
+    end
+    return list
+end
+
 -- Helper: Checks if the expected item is still at (bag, slot),
 -- otherwise searches for it dynamically in bags (important when equipping 2 rings sequentially!)
 local function ResolveUpgradeBagSlot(up)
@@ -87,11 +104,11 @@ local function ResolveUpgradeBagSlot(up)
     local targetLink = up.itemLink
     local targetID = targetLink and targetLink:match("item:(%d+)")
     local targetGUID = up.itemGUID
-    local maxBags = NUM_BAG_SLOTS or 5
+    local containers = UpgradeContainers()
 
     -- 0. Check by unique ItemGUID (if available)
     if targetGUID then
-        for b = 0, maxBags do
+        for _, b in ipairs(containers) do
             local numSlots = getSlotsFn(b) or 0
             for s = 1, numSlots do
                 if GetBagSlotGUID(b, s) == targetGUID then
@@ -112,7 +129,7 @@ local function ResolveUpgradeBagSlot(up)
     end
 
     -- 2. Fallback: Search bags by exact item link
-    for b = 0, maxBags do
+    for _, b in ipairs(containers) do
         local numSlots = getSlotsFn(b) or 0
         for s = 1, numSlots do
             local link = getLinkFn(b, s)
@@ -124,7 +141,7 @@ local function ResolveUpgradeBagSlot(up)
 
     -- 3. Fallback: Search bags by ItemID
     if targetID then
-        for b = 0, maxBags do
+        for _, b in ipairs(containers) do
             local numSlots = getSlotsFn(b) or 0
             for s = 1, numSlots do
                 local link = getLinkFn(b, s)
@@ -262,10 +279,17 @@ function GSI_UI:EquipUpgradeItem(up, targetSlotID)
     local bag, slot = ResolveUpgradeBagSlot(up)
     local link = up.itemLink
     local idNum = tonumber(link:match("item:(%d+)"))
+    -- An upgrade the scan found in the open bank: equipped straight from its bank slot (the cursor
+    -- swap below; the item it replaces goes to that slot), which works only at the banker
+    local fromBank = IsBankBag(bag)
 
     -- If already equipped (e.g., via hardware macro in PreClick), report success immediately
     if targetSlotID and idNum and GetInventoryItemID and GetInventoryItemID("player", targetSlotID) == idNum then
         return true
+    end
+    if fromBank and not (GSI_OptimizationEngine and GSI_OptimizationEngine:IsBankOpen()) then
+        print(string.format(L["|cffffcc00[GearSetImprover]|r %s is in the bank: open the bank to equip it."], link))
+        return false
     end
     if IsBindConfirmPopupOpen() then
         return true
@@ -289,8 +313,9 @@ function GSI_UI:EquipUpgradeItem(up, targetSlotID)
     local bagCopies = idNum and CountBagCopiesByID(idNum) or 1
 
     -- METHOD 1: For unique single slots (Head, Neck, Shoulders, Chest, Back, etc.) without duplicate bag copies:
-    -- Use C_Item.EquipItemByName and then verify that the swap actually started!
-    if not isMultiSlot and bagCopies <= 1 and (link or idNum) then
+    -- Use C_Item.EquipItemByName and then verify that the swap actually started! (Not for a bank item: it
+    -- equips by name from the bags.)
+    if not fromBank and not isMultiSlot and bagCopies <= 1 and (link or idNum) then
         local equipFn = (C_Item and C_Item.EquipItemByName) or EquipItemByName
         if equipFn then
             GSI_UI.activeEquipTargetSlot = targetSlotID
@@ -385,6 +410,7 @@ GSI_EquipManager.ConfirmPendingBind = ConfirmPendingBind
 GSI_EquipManager.CountBagCopiesByID = CountBagCopiesByID
 GSI_EquipManager.ResolveUpgradeBagSlot = ResolveUpgradeBagSlot
 GSI_EquipManager.IsBagSlotLocked = IsBagSlotLocked
+GSI_EquipManager.IsBankBag = IsBankBag
 function GSI_EquipManager:EquipUpgradeItem(up, targetSlotID)
     return GSI_UI:EquipUpgradeItem(up, targetSlotID)
 end
