@@ -155,13 +155,104 @@ end
 -- An Equipment Manager set as a setup, so a tooltip line for another spec
 -- can compare the item with that spec's own gear instead of what is worn.
 -- Slots the set ignores keep the worn item. Each set item is looked up by its
--- item ID: worn first, then the bags, else its plain link (in the bank).
+-- item ID: worn first, then the bags, then the bank as last seen, else its
+-- plain link.
 -- Kept until the tooltip cache revision or the optimizer cache changes
 -- (gear swaps, talents, EQUIPMENT_SETS_CHANGED reset the tooltip cache).
 -- ------------------------------------------------------------
 local setSetups = {} -- [setName] = { rev = , opt = , setup = , bases = {} }
 GSI_CompareEngine._ClearSetSetups = function()
     for k in pairs(setSetups) do setSetups[k] = nil end
+end
+
+-- ------------------------------------------------------------
+-- The bank's gear as last seen. While the bank is closed a set item kept
+-- there has no link, and its plain item link (by ID) has none of the item's
+-- random stats ("... of the Bear"), bonus IDs or enchant: a set in the bank
+-- scored weaker than the same set worn, and an item compared with it looked
+-- better than it is. The links are kept per character in
+-- GearSetImproverDB.bankLinks[guid][itemID], made anew whenever the bank is
+-- open and changes.
+-- ------------------------------------------------------------
+local bankOpen = false
+
+local function BankCharKey()
+    local guid = UnitGUID and UnitGUID("player")
+    if guid and guid ~= "" then return guid end
+    return ((UnitName and UnitName("player")) or "?") .. "-" .. ((GetRealmName and GetRealmName()) or "")
+end
+
+local function BankLinks()
+    local db = GearSetImproverDB
+    local all = type(db) == "table" and db.bankLinks
+    return type(all) == "table" and all[BankCharKey()] or nil
+end
+
+local function ScanBank()
+    local CC = C_Container
+    if not (bankOpen and CC and CC.GetContainerNumSlots and CC.GetContainerItemID and CC.GetContainerItemLink) then return end
+    if type(GearSetImproverDB) ~= "table" then return end
+    local byID, count = {}, 0
+    local function ScanBag(bag)
+        local okN, n = pcall(CC.GetContainerNumSlots, bag)
+        for slot = 1, (okN and n) or 0 do
+            local id = CC.GetContainerItemID(bag, slot)
+            local link = id and not byID[id] and CC.GetContainerItemLink(bag, slot)
+            local loc = link and GetItemEquipLoc(link)
+            if loc and loc ~= "INVTYPE_NON_EQUIP" and loc ~= "INVTYPE_BAG" then
+                byID[id] = link
+                count = count + 1
+            end
+        end
+    end
+    ScanBag(_G.BANK_CONTAINER or -1)
+    local lastBag = _G.NUM_TOTAL_EQUIPPED_BAG_SLOTS or _G.NUM_BAG_SLOTS or 4
+    for bag = lastBag + 1, lastBag + (_G.NUM_BANKBAGSLOTS or 7) do
+        ScanBag(bag)
+    end
+
+    local all = GearSetImproverDB.bankLinks
+    if type(all) ~= "table" then
+        all = {}
+        GearSetImproverDB.bankLinks = all
+    end
+    local key = BankCharKey()
+    local old = all[key]
+    local same = type(old) == "table"
+    if same then
+        local oldCount = 0
+        for id, link in pairs(old) do
+            oldCount = oldCount + 1
+            if byID[id] ~= link then same = false; break end
+        end
+        same = same and oldCount == count
+    end
+    if same then return end
+    all[key] = byID
+    -- set setups and tooltip lines made with the old bank
+    GSI_CompareEngine._ClearSetSetups()
+    if GSI_TooltipHook then
+        GSI_TooltipHook._revision = (GSI_TooltipHook._revision or 1) + 1
+    end
+end
+
+if CreateFrame then
+    local bankEvents = CreateFrame("Frame")
+    for _, e in ipairs({ "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED", "BAG_UPDATE_DELAYED" }) do
+        pcall(bankEvents.RegisterEvent, bankEvents, e)
+    end
+    bankEvents:SetScript("OnEvent", function(_, event)
+        if event == "BANKFRAME_OPENED" then
+            bankOpen = true
+            ScanBank()
+            -- the bank bags' contents can come a moment after the frame
+            if C_Timer and C_Timer.After then C_Timer.After(0.5, ScanBank) end
+        elseif event == "BANKFRAME_CLOSED" then
+            bankOpen = false
+        else
+            ScanBank()
+        end
+    end)
 end
 
 local function IndexBagLinksByID()
@@ -217,6 +308,10 @@ local function BuildSetSetup(setID)
             if not link then
                 bagByID = bagByID or IndexBagLinksByID()
                 link = bagByID[id]
+            end
+            if not link then
+                local bank = BankLinks()
+                link = bank and bank[id]
             end
             link = link or select(2, GetItemInfo(id)) or ("item:" .. id)
         end
