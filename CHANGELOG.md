@@ -1,3 +1,19 @@
+# GearSetImprover Forever v1.6.5
+
+### Weights for the December Hotfixes, Two-Hander Comparisons, Sets in the Bank & Dual Spec Talents
+
+* **Stat weights simmed again (`Profiles_Sim.lua`):** with wowsims/forever `874b518`, which has items and hotfixes up to December 4 (client 1.60.1.71139). That includes the December 4 hunter hotfix: Volley has a 30 s cooldown, Arcane Shot does 30% less damage, and Hunter's Mark, Trueshot Aura and the hawk are weaker. The sims also take wowsims's other changes since December 1, such as 150–350 ms reactions for every spec and the rotation's timing of major cooldowns. The biggest moves:
+  * Hunter AoE profiles no longer run out of mana, so Intellect and MP5 drop to almost nothing and ranged weapon DPS weighs about 50% more.
+  * Protection Paladin threat Haste halves (21.2 → 10.9), and Retribution's drops 22%.
+  * Fury AoE Crit, Haste and Agility rise 45–70%, and Arms Haste rises 30%.
+
+  All 40 simmed profiles apply.
+* **Two-hander vs main hand + off-hand:** a one-hander or an off-hand that would take a two-hander's place is now compared together with the best item you have for the other hand (bags or worn), the way a two-hander is compared with both hands it frees. Before, the dagger and the off-hand that beat a two-hander together each showed as a big downgrade. This works for every class: Dual Wield classes pair a second weapon, an off-hand item or a shield and try the one-hander in either hand. Shield tanks pair a shield only. Cat and Bear Form pair nothing, since no off-hand counts there.
+* **Sets kept in the bank:** a tooltip line against a set that is not worn scored the set's bank items as plain items, without their random stats ("... of the Bear") or bonuses. An item compared with that set looked better than it is: +3 in a dungeon, −5 once the set was put on. GSI now remembers your bank's gear each time the bank is open, so a set in the bank scores as it does worn. Open the bank once after updating.
+* **Talents of the talent group not active:** with dual spec, the spec whose group was not active was scored with no talents. Restoration lost Natural Instinct while the Feral group was active, so an item's Restoration score changed with the spec switch. Talents now read the ranks bought, the same from either group.
+
+---
+
 # GearSetImprover Forever v1.6.4
 
 ### Simmed Stat Weights, Every Client Language, Combat-Safe Windows, Relics & Dual Spec Fixes
