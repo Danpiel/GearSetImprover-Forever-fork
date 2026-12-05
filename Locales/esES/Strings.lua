@@ -859,7 +859,7 @@ GSI_AddTranslations("esES", {
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Equipar: +44 de daño/sanación con hechizos y +2% de golpe con hechizos (conversión de estadística plana, leída de la descripción)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Equipar: +9 MP5 y +66 a los hechizos de sanación (conversión de estadística plana, leída de la descripción)",
     ["Equip: +81 Attack Power against Undead"] = "Equipar: +81 de poder de ataque contra no-muertos",
-    ["Equip: +48 Spell Damage/Healing against Undead"] = "Equipar: +48 de daño/sanación con hechizos contra no-muertos",
+    ["Equip: +46 Spell Damage against Undead"] = "Equipar: +46 de daño con hechizos contra no-muertos",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Equipar: permite recoger piedras del Azote de los no-muertos",
     ["Equip: Increases defense and attack power against Dragonkin"] = "Equipar: aumenta la defensa y el poder de ataque contra dragonantes",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "Efecto: ~3-4% de probabilidad al golpear de obtener 100% de crítico y evitar esquivar/parar en los siguientes 3 ataques",

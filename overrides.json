@@ -156,13 +156,14 @@
     "19812": {
       "name": "Rune of the Dawn",
       "version": "0.9.0",
-      "reason": "Equip: +48 Spell Damage/Healing against Undead",
+      "reason": "Equip: +46 Spell Damage against Undead",
+      "damageOnly": true,
       "situational": true,
       "context": "Undead",
       "profiles": {
-        "MAGE": 48.0,
-        "WARLOCK": 48.0,
-        "PRIEST": 48.0,
+        "MAGE": 46.0,
+        "WARLOCK": 46.0,
+        "PRIEST": 46.0,
         "DEFAULT": 40.0
       }
     },
