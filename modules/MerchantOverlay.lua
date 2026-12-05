@@ -108,6 +108,9 @@ function GSI_UI:CreateMerchantOverlay()
     if self.SkinFrame then
         self:SkinFrame(overlay, "dialog", true)
     end
+    if self.AddSoftShadow then
+        self:AddSoftShadow(overlay, 12)
+    end
 
     -- Header Bar
     local header = CreateFrame("Frame", nil, overlay)
@@ -129,6 +132,7 @@ function GSI_UI:CreateMerchantOverlay()
     closeBtn:SetScript("OnClick", function()
         overlay:Hide()
         overlay._userClosed = true
+        overlay._userOpened = false
         if GSI_MerchantToggleBtn then
             local isEnabled = not (GearSetImproverDB and GearSetImproverDB.merchantOverlayEnabled == false)
             GSI_MerchantToggleBtn:SetShown(isEnabled)
@@ -260,9 +264,18 @@ function GSI_UI:CreateMerchantOverlay()
         if deferred and overlay:IsShown() then self:UpdateMerchantPanel() end
     end)
 
+    overlay:HookScript("OnShow", function()
+        if _G["GSI_MerchantToggleBtn"] and _G["GSI_MerchantToggleBtn"].SyncVisual then
+            _G["GSI_MerchantToggleBtn"]:SyncVisual()
+        end
+    end)
     overlay:HookScript("OnHide", function()
-        if _G["GSI_MerchantToggleBtn"] and GearSetImproverDB and GearSetImproverDB.merchantOverlayEnabled == false then
-            _G["GSI_MerchantToggleBtn"]:Hide()
+        if _G["GSI_MerchantToggleBtn"] then
+            if GearSetImproverDB and GearSetImproverDB.merchantOverlayEnabled == false then
+                _G["GSI_MerchantToggleBtn"]:Hide()
+            elseif _G["GSI_MerchantToggleBtn"].SyncVisual then
+                _G["GSI_MerchantToggleBtn"]:SyncVisual()
+            end
         end
     end)
 
@@ -270,41 +283,115 @@ function GSI_UI:CreateMerchantOverlay()
     return overlay
 end
 
-local function CreateOrUpdateMerchantToggleBtn()
+local function CreateOrUpdateMerchantToggleBtn(itemCount)
     if not MerchantFrame then return end
     local isEnabled = not (GearSetImproverDB and GearSetImproverDB.merchantOverlayEnabled == false)
-    if not _G["GSI_MerchantToggleBtn"] then
+    local T = GSI_UI.THEME or {}
+    local btn = _G["GSI_MerchantToggleBtn"]
+
+    if not btn then
         if not isEnabled then return end
-        local btn = CreateFrame("Button", "GSI_MerchantToggleBtn", MerchantFrame, GSI_UI.BACKDROP_TEMPLATE)
-        btn:SetSize(90, 20)
-        btn:SetPoint("TOPRIGHT", MerchantFrame, "TOPRIGHT", -36, -3)
+        btn = CreateFrame("Button", "GSI_MerchantToggleBtn", MerchantFrame, GSI_UI.BACKDROP_TEMPLATE)
         btn:SetFrameLevel((MerchantFrame:GetFrameLevel() or 10) + 10)
-        btn:SetText(L["GSI Clean-up"])
-        if GSI_UI.SkinButton then
-            GSI_UI:SkinButton(btn, L["GSI Clean-up"], false)
+        btn:EnableMouse(true)
+        btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+
+        btn.bg = btn:CreateTexture(nil, "BACKGROUND")
+        btn.bg:SetAllPoints()
+        btn.bg:SetColorTexture(0.08, 0.09, 0.12, 0.94)
+
+        if GSI_UI.ApplyMicroBorder then
+            GSI_UI:ApplyMicroBorder(btn, T.borderSubtle or { 1, 1, 1, 0.12 }, T.borderSubtle or { 1, 1, 1, 0.12 })
         end
+
+        btn.activeBar = btn:CreateTexture(nil, "OVERLAY", nil, 3)
+        btn.activeBar:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", 0, 0)
+        btn.activeBar:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", 0, 0)
+        btn.activeBar:SetHeight(2)
+        btn.activeBar:SetColorTexture(unpack(T.accentBright or { 0.4, 0.7, 1.0, 1.0 }))
+        btn.activeBar:Hide()
+
+        btn.label = GSI_UI.CreateText and GSI_UI:CreateText(btn, "CARD_TITLE", "GSI(0)", "CENTER") or btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        btn.label:SetPoint("CENTER", 0, 0)
+        if btn.label.SetWordWrap then btn.label:SetWordWrap(false) end
+
+        btn._count = 0
+        function btn:SyncVisual(newCount)
+            if type(newCount) == "number" then
+                self._count = newCount
+            end
+            local count = self._count or 0
+            local isOpen = GSI_UI.merchantOverlay and GSI_UI.merchantOverlay:IsShown()
+            self.label:SetText(string.format("GSI(%d)", count))
+            local textW = math.ceil(self.label:GetStringWidth() or 40)
+            self:SetWidth(math.max(72, textW + 24))
+
+            if isOpen then
+                self.bg:SetColorTexture(0.13, 0.15, 0.20, 0.98)
+                self.activeBar:Show()
+                self.label:SetTextColor(unpack(T.textPrimary or { 0.96, 0.97, 0.99, 1 }))
+            else
+                self.bg:SetColorTexture(0.08, 0.09, 0.12, 0.94)
+                self.activeBar:Hide()
+                if count > 0 then
+                    self.label:SetTextColor(unpack(T.textPrimary or { 0.96, 0.97, 0.99, 1 }))
+                else
+                    self.label:SetTextColor(unpack(T.textSecondary or { 0.67, 0.70, 0.77, 1 }))
+                end
+            end
+        end
+
         btn:SetScript("OnClick", function()
             if GSI_UI.merchantOverlay and GSI_UI.merchantOverlay:IsShown() then
                 GSI_UI.merchantOverlay:Hide()
                 GSI_UI.merchantOverlay._userClosed = true
+                GSI_UI.merchantOverlay._userOpened = false
+                btn:SyncVisual()
             else
                 if GSI_UI.merchantOverlay then
                     GSI_UI.merchantOverlay._userClosed = false
+                    GSI_UI.merchantOverlay._userOpened = true
                 end
-                GSI_UI:UpdateMerchantPanel()
+                GSI_UI:UpdateMerchantPanel(true)
             end
         end)
         btn:SetScript("OnEnter", function(selfBtn)
+            selfBtn.bg:SetColorTexture(0.15, 0.17, 0.23, 0.98)
+            selfBtn.label:SetTextColor(unpack(T.textPrimary or { 0.96, 0.97, 0.99, 1 }))
             GameTooltip:SetOwner(selfBtn, "ANCHOR_TOP")
             GameTooltip:ClearLines()
             GameTooltip:AddLine(L["|cffffcc00GSI Clean-up|r"], 1, 1, 1)
             GameTooltip:AddLine(L["Click to toggle the Clean-up gear panel."], 0.9, 0.9, 0.9, true)
             GameTooltip:Show()
         end)
-        btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        btn:SetScript("OnLeave", function(selfBtn)
+            selfBtn:SyncVisual()
+            GameTooltip:Hide()
+        end)
     end
-    if _G["GSI_MerchantToggleBtn"] then
-        _G["GSI_MerchantToggleBtn"]:SetShown(isEnabled)
+
+    if btn then
+        -- Anchor dynamically to the rightmost visible MerchantFrameTab
+        local anchorTab = nil
+        for i = 3, 1, -1 do
+            local t = _G["MerchantFrameTab" .. i]
+            if t and t:IsShown() then
+                anchorTab = t
+                break
+            end
+        end
+        btn:ClearAllPoints()
+        if anchorTab then
+            btn:SetPoint("TOPLEFT", anchorTab, "TOPRIGHT", 2, 0)
+            local h = (anchorTab.GetHeight and anchorTab:GetHeight()) or 28
+            if h < 20 or h > 40 then h = 28 end
+            btn:SetHeight(h)
+        else
+            btn:SetPoint("TOPLEFT", MerchantFrame, "BOTTOMLEFT", 180, -1)
+            btn:SetHeight(28)
+        end
+        btn:SyncVisual(itemCount)
+        btn:SetShown(isEnabled)
     end
 end
 
@@ -334,7 +421,7 @@ function GSI_UI:SetMerchantOverlayEnabled(enabled)
     end
 end
 
-function GSI_UI:UpdateMerchantPanel()
+function GSI_UI:UpdateMerchantPanel(manualToggle)
     local isEnabled = not (GearSetImproverDB and GearSetImproverDB.merchantOverlayEnabled == false)
     SyncMerchantCheckboxes(isEnabled)
 
@@ -343,25 +430,39 @@ function GSI_UI:UpdateMerchantPanel()
         return
     end
 
-    CreateOrUpdateMerchantToggleBtn()
-
     if not isEnabled then
+        CreateOrUpdateMerchantToggleBtn(0)
         if self.merchantOverlay then self.merchantOverlay:Hide() end
         return
     end
 
+    local items = (self.ScanBagsForJunk and self:ScanBagsForJunk()) or {}
+    CreateOrUpdateMerchantToggleBtn(#items)
+
     local overlay = self:CreateMerchantOverlay()
-    if overlay._userClosed then
+    if overlay._userClosed and not manualToggle then
+        return
+    end
+
+    -- Auto-collapse when empty unless the user manually opened it
+    if #items == 0 and not manualToggle and not overlay._userOpened then
+        overlay:Hide()
+        if _G["GSI_MerchantToggleBtn"] and _G["GSI_MerchantToggleBtn"].SyncVisual then
+            _G["GSI_MerchantToggleBtn"]:SyncVisual(0)
+        end
         return
     end
 
     -- Anchor smoothly to the right side of MerchantFrame
+    local wasHidden = not overlay:IsShown()
     overlay:ClearAllPoints()
     overlay:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 4, 0)
     overlay:SetHeight(MerchantFrame:GetHeight() or 424)
     overlay:Show()
+    if wasHidden and self.PopIn then
+        self:PopIn(overlay, { duration = 0.14, startScale = 0.97 })
+    end
 
-    local items = (self.ScanBagsForJunk and self:ScanBagsForJunk()) or {}
     local rows = overlay.rows
     local scrollChild = overlay.scrollChild
     local yOff = 0
@@ -489,8 +590,9 @@ merchantWatcher:RegisterEvent("BAG_UPDATE_DELAYED")
 local function OnMerchantShow()
     if GSI_UI.merchantOverlay then
         GSI_UI.merchantOverlay._userClosed = false
+        GSI_UI.merchantOverlay._userOpened = false
     end
-    CreateOrUpdateMerchantToggleBtn()
+    CreateOrUpdateMerchantToggleBtn(0)
     GSI_UI:UpdateMerchantPanel()
 end
 
@@ -501,6 +603,7 @@ merchantWatcher:SetScript("OnEvent", function(self, event)
         if GSI_UI.merchantOverlay then
             GSI_UI.merchantOverlay:Hide()
             GSI_UI.merchantOverlay._userClosed = false
+            GSI_UI.merchantOverlay._userOpened = false
         end
     elseif event == "BAG_UPDATE_DELAYED" then
         -- one rebuild per burst: selling all changes the bags once per item sold
@@ -524,6 +627,7 @@ if MerchantFrame and MerchantFrame.HookScript then
         if GSI_UI.merchantOverlay then
             GSI_UI.merchantOverlay:Hide()
             GSI_UI.merchantOverlay._userClosed = false
+            GSI_UI.merchantOverlay._userOpened = false
         end
     end)
 end

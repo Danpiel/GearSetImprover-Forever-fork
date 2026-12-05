@@ -1933,7 +1933,7 @@ function GSI_UI:DrawJunk(parent)
     sub:SetWordWrap(false)
 
     local sellAllBtn = CreateFrame("Button", nil, parent, _BACKDROP_TEMPLATE)
-    sellAllBtn:SetSize(90, 24)
+    sellAllBtn:SetSize(98, 24)
     sellAllBtn:SetPoint("TOPRIGHT", -15, -12)
     sellAllBtn:SetText(L["Sell All"])
     _SkinButton(sellAllBtn)
@@ -1947,14 +1947,14 @@ function GSI_UI:DrawJunk(parent)
     parent._sellAllBtn = sellAllBtn
 
     local refreshBtn = CreateFrame("Button", nil, parent, _BACKDROP_TEMPLATE)
-    refreshBtn:SetSize(90, 24)
+    refreshBtn:SetSize(94, 24)
     refreshBtn:SetPoint("RIGHT", sellAllBtn, "LEFT", -6, 0)
     refreshBtn:SetText(L["Refresh"])
     _SkinButton(refreshBtn)
     refreshBtn:SetScript("OnClick", function() GSI_UI:UpdateJunkList(parent) end)
 
     local lockedBtn = CreateFrame("Button", nil, parent, _BACKDROP_TEMPLATE)
-    lockedBtn:SetSize(100, 24)
+    lockedBtn:SetSize(102, 24)
     lockedBtn:SetPoint("RIGHT", refreshBtn, "LEFT", -6, 0)
     lockedBtn:SetText(L["Locked (0)"])
     _SkinButton(lockedBtn)
@@ -1968,7 +1968,7 @@ function GSI_UI:DrawJunk(parent)
         local deBtnTemplates = "SecureActionButtonTemplate"
         if _BACKDROP_TEMPLATE then deBtnTemplates = deBtnTemplates .. ", " .. _BACKDROP_TEMPLATE end
         local deMacroBtn = CreateFrame("Button", "GSI_CleanUpDisenchantBtn", parent, deBtnTemplates)
-        deMacroBtn:SetSize(115, 24)
+        deMacroBtn:SetSize(118, 24)
         deMacroBtn:SetPoint("RIGHT", lockedBtn, "LEFT", -6, 0)
         deMacroBtn:SetText(L["Disenchant"])
         _SkinButton(deMacroBtn)
@@ -1989,14 +1989,16 @@ function GSI_UI:DrawJunk(parent)
 
     local currentThreshold = (GearSetImproverDB and GearSetImproverDB.junkThreshold) or GSI_Config.JunkThreshold or 5
     local sliderLabel = GSI_UI:CreateText(parent, "BODY", string.format(L["Filter Threshold: Worse by at least %d GSI Score"], currentThreshold))
-    sliderLabel:SetPoint("TOPLEFT", 15, -58)
+    sliderLabel:SetPoint("TOPLEFT", 15, -56)
+    sliderLabel:SetWidth(335)
+    sliderLabel:SetWordWrap(false)
     parent._junkSliderLabel = sliderLabel
 
     local sliderBg = CreateFrame("Frame", nil, parent, _BACKDROP_TEMPLATE)
-    sliderBg:SetPoint("TOPLEFT", 15, -80)
+    sliderBg:SetPoint("TOPLEFT", 15, -78)
 
     local slider = CreateFrame("Slider", "GSI_JunkSlider", parent)
-    slider:SetPoint("TOPLEFT", 15, -75)
+    slider:SetPoint("TOPLEFT", 15, -73)
     if GSI_UI and GSI_UI.SkinSlider then
         GSI_UI:SkinSlider(slider, sliderBg, 240, 6)
     else
@@ -2020,20 +2022,20 @@ function GSI_UI:DrawJunk(parent)
     parent._junkSlider = slider
 
     local minLbl = GSI_UI:CreateText(parent, "SMALL", "1")
-    minLbl:SetPoint("TOPLEFT", 15, -94)
+    minLbl:SetPoint("TOPLEFT", 15, -92)
 
     local maxLbl = GSI_UI:CreateText(parent, "SMALL", "50")
-    maxLbl:SetPoint("TOPLEFT", 235, -94)
+    maxLbl:SetPoint("TOPLEFT", 235, -92)
 
     local merchantHeader = GSI_UI:CreateText(parent, "BODY", L["Merchant Window:"])
-    merchantHeader:SetPoint("TOPLEFT", 290, -58)
+    merchantHeader:SetPoint("TOPLEFT", 370, -56)
 
     local merchantOverlayCheck = CreateFrame("CheckButton", "GSI_JunkMerchantOverlayCheck", parent, "UICheckButtonTemplate")
-    merchantOverlayCheck:SetSize(22, 22)
-    merchantOverlayCheck:SetPoint("TOPLEFT", 288, -74)
+    merchantOverlayCheck:SetSize(28, 20)
+    merchantOverlayCheck:SetPoint("TOPLEFT", 370, -73)
     if GSI_UI and GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(merchantOverlayCheck) end
     merchantOverlayCheck.text = GSI_UI:CreateText(merchantOverlayCheck, "BODY", L["Show Clean-up sell window at merchant"])
-    merchantOverlayCheck.text:SetPoint("LEFT", merchantOverlayCheck, "RIGHT", 4, 0)
+    merchantOverlayCheck.text:SetPoint("LEFT", merchantOverlayCheck, "RIGHT", 8, 0)
     merchantOverlayCheck.text:SetWordWrap(false)
     merchantOverlayCheck:SetChecked(not (GearSetImproverDB and GearSetImproverDB.merchantOverlayEnabled == false))
     merchantOverlayCheck:SetScript("OnClick", function(self)
@@ -2056,11 +2058,11 @@ function GSI_UI:DrawJunk(parent)
     parent._merchantOverlayCheck = merchantOverlayCheck
 
     local armorCheck = CreateFrame("CheckButton", "GSI_JunkArmorCheck", parent, "UICheckButtonTemplate")
-    armorCheck:SetSize(22, 22)
-    armorCheck:SetPoint("TOPLEFT", 13, -114)
+    armorCheck:SetSize(28, 20)
+    armorCheck:SetPoint("TOPLEFT", 15, -114)
     if GSI_UI and GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(armorCheck) end
     armorCheck.text = GSI_UI:CreateText(armorCheck, "BODY", L["Include other armor classes"])
-    armorCheck.text:SetPoint("LEFT", armorCheck, "RIGHT", 4, 0)
+    armorCheck.text:SetPoint("LEFT", armorCheck, "RIGHT", 8, 0)
     armorCheck:SetChecked((GearSetImproverDB and GearSetImproverDB.junkIncludeOtherArmor) or false)
     armorCheck:SetScript("OnClick", function(self)
         local isChecked = self:GetChecked()
@@ -2075,11 +2077,11 @@ function GSI_UI:DrawJunk(parent)
     parent._armorCheck = armorCheck
 
     local whiteCheck = CreateFrame("CheckButton", "GSI_JunkWhiteGearCheck", parent, "UICheckButtonTemplate")
-    whiteCheck:SetSize(22, 22)
-    whiteCheck:SetPoint("TOPLEFT", 225, -114)
+    whiteCheck:SetSize(28, 20)
+    whiteCheck:SetPoint("TOPLEFT", 370, -114)
     if GSI_UI and GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(whiteCheck) end
     whiteCheck.text = GSI_UI:CreateText(whiteCheck, "BODY", L["Include Common (White) gear"])
-    whiteCheck.text:SetPoint("LEFT", whiteCheck, "RIGHT", 4, 0)
+    whiteCheck.text:SetPoint("LEFT", whiteCheck, "RIGHT", 8, 0)
     whiteCheck:SetChecked((GearSetImproverDB and GearSetImproverDB.junkIncludeWhiteGear ~= false))
     whiteCheck:SetScript("OnClick", function(self)
         local isChecked = self:GetChecked()
@@ -2094,11 +2096,11 @@ function GSI_UI:DrawJunk(parent)
     parent._whiteCheck = whiteCheck
 
     local unusableCheck = CreateFrame("CheckButton", "GSI_JunkUnusableCheck", parent, "UICheckButtonTemplate")
-    unusableCheck:SetSize(22, 22)
-    unusableCheck:SetPoint("TOPLEFT", 440, -114)
+    unusableCheck:SetSize(28, 20)
+    unusableCheck:SetPoint("TOPLEFT", 15, -138)
     if GSI_UI and GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(unusableCheck) end
     unusableCheck.text = GSI_UI:CreateText(unusableCheck, "BODY", L["Include unusable gear"])
-    unusableCheck.text:SetPoint("LEFT", unusableCheck, "RIGHT", 4, 0)
+    unusableCheck.text:SetPoint("LEFT", unusableCheck, "RIGHT", 8, 0)
     unusableCheck:SetChecked((GearSetImproverDB and GearSetImproverDB.junkIncludeUnusableGear ~= false))
     unusableCheck:SetScript("OnClick", function(self)
         local isChecked = self:GetChecked()
@@ -2113,17 +2115,17 @@ function GSI_UI:DrawJunk(parent)
     parent._unusableCheck = unusableCheck
 
     local status = GSI_UI:CreateText(parent, "SMALL", "")
-    status:SetPoint("TOPLEFT", 15, -140)
+    status:SetPoint("TOPLEFT", 15, -164)
     parent._junkStatus = status
 
     local listDivider = parent:CreateTexture(nil, "ARTWORK")
-    listDivider:SetPoint("TOPLEFT", 15, -156)
-    listDivider:SetPoint("TOPRIGHT", -28, -156)
+    listDivider:SetPoint("TOPLEFT", 15, -180)
+    listDivider:SetPoint("TOPRIGHT", -28, -180)
     listDivider:SetHeight((GSI_UI.PP and GSI_UI:PP(1)) or 1)
     listDivider:SetColorTexture(1, 1, 1, 0.08)
 
     local scroll = CreateFrame("ScrollFrame", "GSI_JunkScroll", parent, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 10, -162)
+    scroll:SetPoint("TOPLEFT", 10, -186)
     scroll:SetPoint("BOTTOMRIGHT", -28, 10)
     if GSI_UI and GSI_UI.SkinScrollBar then
         GSI_UI:SkinScrollBar(scroll)

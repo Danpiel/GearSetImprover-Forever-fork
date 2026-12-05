@@ -81,21 +81,15 @@ function GSI_UI:DrawMacros(parent)
     title:SetJustifyH("LEFT")
     title:SetWordWrap(false)
 
-    local desc = self:CreateText(parent, "BODY", L["Click or drag any macro card directly into an Action Bar slot!"])
-    desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-    desc:SetPoint("TOPRIGHT", title, "BOTTOMRIGHT", 0, -4)
-    desc:SetJustifyH("LEFT")
-    desc:SetWordWrap(false)
-
     local slotInfo = self:CreateText(parent, "SMALL", L["Macro Capacity: Loading..."])
-    slotInfo:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -4)
-    slotInfo:SetPoint("TOPRIGHT", desc, "BOTTOMRIGHT", 0, -4)
+    slotInfo:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
+    slotInfo:SetPoint("RIGHT", parent, "RIGHT", -165, 0)
     slotInfo:SetJustifyH("LEFT")
     slotInfo:SetWordWrap(false)
     parent.slotInfoText = slotInfo
 
     local scroll = CreateFrame("ScrollFrame", "GSI_MacrosScroll", parent, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 10, -78)
+    scroll:SetPoint("TOPLEFT", 10, -82)
     scroll:SetPoint("BOTTOMRIGHT", -26, 12)
     if GSI_UI and GSI_UI.SkinScrollBar then
         GSI_UI:SkinScrollBar(scroll)
@@ -139,13 +133,38 @@ function GSI_UI:UpdateMacros(parent)
 
     for _, r in ipairs(parent.rows or {}) do r:Hide() end
 
-    local yOff = 0
-    for i, def in ipairs(presets) do
-        local row = parent.rows[i]
+    local readyList, uncreatedList = {}, {}
+    for _, def in ipairs(presets) do
+        if GSI_UI:FindMacro(def.name) then
+            readyList[#readyList + 1] = def
+        else
+            uncreatedList[#uncreatedList + 1] = def
+        end
+    end
+
+    if parent._uncreatedExpanded == nil then
+        parent._uncreatedExpanded = (#readyList == 0)
+    end
+
+    local isDE = (GetLocale and GetLocale() == "deDE")
+    local readyLabel = isDE and "Bereit" or "Ready"
+    local notCreatedLabel = isDE and "Nicht erstellt" or "Not Created"
+
+    local cardW, cardH, gapX, gapY = 338, 60, 18, 4
+    local poolIdx = 0
+
+    local function RenderMacroCard(def, col, rowIdx, baseY)
+        poolIdx = poolIdx + 1
+        local row = parent.rows[poolIdx]
         if not row then
             row = CreateFrame("Frame", nil, parent.scrollChild)
-            row:SetSize(696, 50)
+            row:SetSize(cardW, cardH)
             row:EnableMouse(true)
+
+            row.hoverBg = row:CreateTexture(nil, "BACKGROUND")
+            row.hoverBg:SetAllPoints()
+            row.hoverBg:SetColorTexture(1, 1, 1, 0)
+
             local div = row:CreateTexture(nil, "ARTWORK")
             div:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 4, 0)
             div:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 0)
@@ -153,10 +172,11 @@ function GSI_UI:UpdateMacros(parent)
             div:SetColorTexture(1, 1, 1, 0.08)
             row.divider = div
 
-            row:SetScript("OnEnter", function(self)
-                if self.divider then
-                    self.divider:SetColorTexture(1, 1, 1, 0.20)
-                end
+            if GSI_UI.AddGlassSheen then GSI_UI:AddGlassSheen(row) end
+
+            row:HookScript("OnEnter", function(self)
+                if self.hoverBg then self.hoverBg:SetColorTexture(1, 1, 1, 0.04) end
+                if self.divider then self.divider:SetColorTexture(1, 1, 1, 0.22) end
                 if self.def then
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                     GameTooltip:AddLine(GSI_UI:GetPresetTitle(self.def), 1, 0.82, 0)
@@ -164,25 +184,25 @@ function GSI_UI:UpdateMacros(parent)
                     if self.def.desc then
                         GameTooltip:AddLine(L[self.def.desc], 0.85, 0.85, 0.85, true)
                     end
+                    GameTooltip:AddLine(L["Left-Click or Drag to place on Action Bar"], 0, 1, 0)
                     GameTooltip:Show()
                 end
             end)
-            row:SetScript("OnLeave", function(self)
-                if self.divider then
-                    self.divider:SetColorTexture(1, 1, 1, 0.08)
-                end
+            row:HookScript("OnLeave", function(self)
+                if self.hoverBg then self.hoverBg:SetColorTexture(1, 1, 1, 0) end
+                if self.divider then self.divider:SetColorTexture(1, 1, 1, 0.08) end
                 GameTooltip:Hide()
             end)
 
             local btn = CreateFrame("Button", nil, row, BACKDROP_TEMPLATE)
-            btn:SetSize(36, 36)
-            btn:SetPoint("LEFT", 8, 0)
+            btn:SetSize(40, 40)
+            btn:SetPoint("LEFT", 12, 0)
             SkinFrame(btn)
             btn:SetBackdropColor(0.08, 0.08, 0.10, 1)
             btn:SetBackdropBorderColor(0.22, 0.22, 0.28, 1)
 
             local icon = btn:CreateTexture(nil, "ARTWORK")
-            icon:SetSize(32, 32)
+            icon:SetSize(36, 36)
             icon:SetPoint("CENTER")
             icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             btn.icon = icon
@@ -219,8 +239,8 @@ function GSI_UI:UpdateMacros(parent)
             row.macroBtn = btn
 
             local createBtn = CreateFrame("Button", nil, row, BACKDROP_TEMPLATE)
-            createBtn:SetSize(64, 24)
-            createBtn:SetPoint("RIGHT", -8, 0)
+            createBtn:SetSize(82, 24)
+            createBtn:SetPoint("RIGHT", -10, 0)
             createBtn:SetText(L["Create"])
             SkinButton(createBtn)
             createBtn:SetScript("OnClick", function(self)
@@ -231,36 +251,9 @@ function GSI_UI:UpdateMacros(parent)
             end)
             row.createBtn = createBtn
 
-            local dragBtn = CreateFrame("Button", nil, row, BACKDROP_TEMPLATE)
-            dragBtn:SetSize(80, 24)
-            dragBtn:SetPoint("RIGHT", createBtn, "LEFT", -6, 0)
-            dragBtn:SetText(L["Drag to Bar"])
-            SkinButton(dragBtn)
-            dragBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-            dragBtn:RegisterForDrag("LeftButton")
-
-            dragBtn:SetScript("OnDragStart", function(self)
-                if self.def then
-                    GSI_UI:PickupMacroDef(self.def)
-                end
-            end)
-            dragBtn:SetScript("OnClick", function(self)
-                if self.def then
-                    GSI_UI:PickupMacroDef(self.def)
-                end
-            end)
-            dragBtn:SetScript("OnEnter", function(self)
-                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:AddLine(L["Drag to Action Bar"], 1, 0.82, 0)
-                GameTooltip:AddLine(L["Picks up this macro onto your mouse cursor so you can drop it into any Action Bar slot."], 1, 1, 1, true)
-                GameTooltip:Show()
-            end)
-            dragBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-            row.dragBtn = dragBtn
-
             local equipBtn = CreateFrame("Button", nil, row, BACKDROP_TEMPLATE)
-            equipBtn:SetSize(64, 24)
-            equipBtn:SetPoint("RIGHT", dragBtn, "LEFT", -6, 0)
+            equipBtn:SetSize(68, 24)
+            equipBtn:SetPoint("RIGHT", createBtn, "LEFT", -6, 0)
             equipBtn:SetText(L["Equip"])
             SkinButton(equipBtn)
             equipBtn:SetScript("OnClick", function(self)
@@ -281,68 +274,136 @@ function GSI_UI:UpdateMacros(parent)
             row.nameText:SetJustifyH("LEFT")
             row.nameText:SetWordWrap(false)
 
+            row.statusDot = row:CreateTexture(nil, "ARTWORK")
+            row.statusDot:SetSize(6, 6)
+            row.statusDot:SetColorTexture(1, 1, 1, 1)
+
             row.statusBadge = GSI_UI:CreateText(row, "SMALL", "")
-            row.statusBadge:SetJustifyH("RIGHT")
+            row.statusBadge:SetJustifyH("LEFT")
             row.statusBadge:SetWordWrap(false)
 
-            row.cmdText = GSI_UI:CreateText(row, "BODY", "")
-            row.cmdText:SetJustifyH("LEFT")
-            row.cmdText:SetWordWrap(false)
-
-            parent.rows[i] = row
+            parent.rows[poolIdx] = row
         end
 
         row.def = def
         row.macroBtn.def = def
-        row.dragBtn.def = def
         row.createBtn.def = def
         row.equipBtn.def = def
 
-        row:SetSize(696, 50)
+        row:SetSize(cardW, cardH)
 
-        -- A macro without a set of its own (dual spec) has no Equip button
         local textEdge = row.equipBtn
         if def.noSet then
             row.equipBtn:Hide()
-            textEdge = row.dragBtn
+            textEdge = row.createBtn
         else
             row.equipBtn:Show()
         end
 
-        -- Position text elements cleanly without vertical distortion or button overlap
-        row.statusBadge:ClearAllPoints()
-        row.statusBadge:SetPoint("RIGHT", textEdge, "LEFT", -8, 9)
-
         row.nameText:ClearAllPoints()
-        row.nameText:SetPoint("LEFT", row.macroBtn, "RIGHT", 10, 9)
-        row.nameText:SetPoint("RIGHT", row.statusBadge, "LEFT", -8, 0)
+        row.nameText:SetPoint("TOPLEFT", row.macroBtn, "TOPRIGHT", 10, -4)
+        row.nameText:SetPoint("RIGHT", textEdge, "LEFT", -8, 0)
 
-        row.cmdText:ClearAllPoints()
-        row.cmdText:SetPoint("LEFT", row.macroBtn, "RIGHT", 10, -9)
-        row.cmdText:SetPoint("RIGHT", textEdge, "LEFT", -8, -9)
+        row.statusDot:ClearAllPoints()
+        row.statusDot:SetPoint("TOPLEFT", row.nameText, "BOTTOMLEFT", 0, -8)
+
+        row.statusBadge:ClearAllPoints()
+        row.statusBadge:SetPoint("LEFT", row.statusDot, "RIGHT", 6, 0)
+        row.statusBadge:SetPoint("RIGHT", textEdge, "LEFT", -8, 0)
 
         local macroIdx = GSI_UI:FindMacro(def.name)
         if macroIdx then
             local _, _, _, isLocal = GetMacroInfo(macroIdx)
             local locStr = isLocal and L["Char"] or L["Account"]
-            row.statusBadge:SetText(string.format(L["|cff00ff00[Ready]|r |cff888888(%s)|r"], locStr))
+            row.statusDot:SetVertexColor(unpack(T.success))
+            row.statusBadge:SetText(string.format("|cff88ff88%s|r (%s)", readyLabel, locStr))
             row.createBtn:SetText(L["Update"])
             row.macroBtn:SetBackdropBorderColor(0, 0.8, 0, 1)
         else
-            row.statusBadge:SetText(L["|cff888888[Not Created]|r"])
+            row.statusDot:SetVertexColor(unpack(T.textMuted))
+            row.statusBadge:SetText("|cff888894" .. notCreatedLabel .. "|r")
             row.createBtn:SetText(L["|cff00ff00Create|r"])
             row.macroBtn:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
         end
 
         row.macroBtn.icon:SetTexture(def.icon or 134400)
         row.nameText:SetText(GSI_UI:GetPresetTitle(def))
-        row.cmdText:SetText(string.format("|cffffcc00%s|r  |cffaaaaaa- %s|r", def.command, L[def.desc]))
+
+        local x = 4 + col * (cardW + gapX)
+        local y = baseY + rowIdx * (cardH + gapY)
 
         row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", parent.scrollChild, "TOPLEFT", 0, -yOff)
+        row:SetPoint("TOPLEFT", parent.scrollChild, "TOPLEFT", x, -y)
         row:Show()
+    end
 
-        yOff = yOff + 50
+    for i, def in ipairs(readyList) do
+        RenderMacroCard(def, (i - 1) % 2, math.floor((i - 1) / 2), 0)
+    end
+
+    local yOff = (#readyList > 0) and (math.ceil(#readyList / 2) * (cardH + gapY) + 4) or 0
+
+    if #uncreatedList > 0 then
+        if not parent.uncreatedToggle then
+            local tBtn = CreateFrame("Button", nil, parent.scrollChild)
+            tBtn:SetSize(694, 28)
+            tBtn:EnableMouse(true)
+            tBtn:RegisterForClicks("LeftButtonUp")
+
+            tBtn.bg = tBtn:CreateTexture(nil, "BACKGROUND")
+            tBtn.bg:SetAllPoints()
+            tBtn.bg:SetColorTexture(1, 1, 1, 0)
+
+            local tDiv = tBtn:CreateTexture(nil, "ARTWORK")
+            tDiv:SetPoint("BOTTOMLEFT", tBtn, "BOTTOMLEFT", 4, 0)
+            tDiv:SetPoint("BOTTOMRIGHT", tBtn, "BOTTOMRIGHT", -4, 0)
+            tDiv:SetHeight((GSI_UI.PP and GSI_UI:PP(1)) or 1)
+            tDiv:SetColorTexture(1, 1, 1, 0.10)
+
+            tBtn.arrow = GSI_UI:CreateChevron(tBtn, 14)
+            tBtn.arrow:SetPoint("LEFT", tBtn, "LEFT", 8, 0)
+
+            tBtn.label = GSI_UI:CreateText(tBtn, "CARD_TITLE", "", "LEFT")
+            tBtn.label:SetPoint("LEFT", tBtn.arrow, "RIGHT", 8, 0)
+            tBtn.label:SetTextColor(unpack(T.textSecondary))
+
+            tBtn:SetScript("OnEnter", function(self)
+                self.bg:SetColorTexture(1, 1, 1, 0.04)
+                self.label:SetTextColor(unpack(T.textPrimary))
+            end)
+            tBtn:SetScript("OnLeave", function(self)
+                self.bg:SetColorTexture(1, 1, 1, 0)
+                self.label:SetTextColor(unpack(T.textSecondary))
+            end)
+            tBtn:SetScript("OnClick", function()
+                parent._uncreatedExpanded = not parent._uncreatedExpanded
+                GSI_UI:UpdateMacros(parent)
+            end)
+            parent.uncreatedToggle = tBtn
+        end
+
+        local tBtn = parent.uncreatedToggle
+        tBtn:ClearAllPoints()
+        tBtn:SetPoint("TOPLEFT", parent.scrollChild, "TOPLEFT", 4, -yOff)
+        tBtn.label:SetText(string.format("%s (%d)", notCreatedLabel, #uncreatedList))
+        if tBtn.arrow and tBtn.arrow.SetExpanded then
+            tBtn.arrow:SetExpanded(parent._uncreatedExpanded and true or false, true)
+        end
+        tBtn:Show()
+        yOff = yOff + 36
+
+        if parent._uncreatedExpanded then
+            for i, def in ipairs(uncreatedList) do
+                RenderMacroCard(def, (i - 1) % 2, math.floor((i - 1) / 2), yOff)
+            end
+            yOff = yOff + math.ceil(#uncreatedList / 2) * (cardH + gapY)
+        end
+    elseif parent.uncreatedToggle then
+        parent.uncreatedToggle:Hide()
+    end
+
+    for j = poolIdx + 1, #(parent.rows or {}) do
+        parent.rows[j]:Hide()
     end
 
     parent.macrosHeight = yOff
