@@ -57,6 +57,10 @@
       "stats": ["StatIntellect", "StatSpirit", "StatSpellDamage", "StatShadowDamage", "StatHolyDamage", "StatSpellPiercing", "StatHitRating", "StatCritRating", "StatHasteRating", "StatMana", "StatMP5"],
       "pseudo": []
     },
+    "priest_smite": {
+      "stats": ["StatIntellect", "StatSpirit", "StatSpellDamage", "StatHolyDamage", "StatShadowDamage", "StatSpellPiercing", "StatHitRating", "StatCritRating", "StatHasteRating", "StatMana", "StatMP5"],
+      "pseudo": []
+    },
     "shaman_ele": {
       "stats": ["StatIntellect", "StatSpirit", "StatSpellDamage", "StatFireDamage", "StatNatureDamage", "StatSpellPiercing", "StatHitRating", "StatCritRating", "StatHasteRating", "StatMP5"],
       "pseudo": []
@@ -83,6 +87,7 @@
     {"id": "schurke_kampf", "name": "Combat", "template": "rogue_dps", "apl": "rogue/dps/apls/default.apl.json", "gear": "rogue/dps/gear_sets/sinister.gear.json", "talents": "00530320201-3200132202012321551", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "rogue", "caps": true},
     {"id": "schurke_taeuschung", "name": "Subtlety", "template": "rogue_dps", "apl": "rogue/dps/apls/default.apl.json", "gear": "rogue/dps/gear_sets/hemo.gear.json", "talents": "00530301-320003-005233031321001151", "race": "RaceNightElf", "metric": "dps", "reference": "StatAgility", "group": "rogue", "caps": true},
     {"id": "priester_schatten", "name": "Shadow", "template": "priest_dps", "setup": ["priest/dps/defaults.siml"], "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "priest_shadow", "caps": true},
+    {"id": "priester_disziplin_dps", "name": "Discipline DPS (Smite)", "template": "priest_smite", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "priest_smite", "caps": true},
     {"id": "schamane_elementar", "name": "Elemental", "template": "shaman_elemental", "setup": ["shaman/elemental/defaults.siml"], "race": "RaceTauren", "metric": "dps", "reference": "StatSpellDamage", "group": "shaman_ele", "caps": true},
     {"id": "schamane_verstaerker", "name": "Enhancement", "template": "shaman_enhancement", "setup": ["shaman/enhancement/builds/default.build.json"], "race": "RaceTauren", "metric": "dps", "reference": "StatStrength", "group": "shaman_enh", "caps": true},
     {"id": "magier_arkan", "name": "Arcane", "template": "mage_dps", "apl": "mage/dps/apls/arcane.apl.json", "gear": "mage/dps/gear_sets/preraid.gear.json", "talents": "050205223101311531-5500003-003", "race": "RaceUndead", "metric": "dps", "reference": "StatSpellDamage", "group": "mage", "caps": true},

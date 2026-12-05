@@ -26,6 +26,18 @@ Each entry of `config.json` is one GSI profile (`krieger_furor`,
    pre-raid gear set (`gear_sets/*`) and the talents of its preset
    (`presets.ts`). These follow wowsims: every run uses the checkout's current
    files.
+
+   **Discipline DPS** (`priester_disziplin_dps`, Discipline played for damage
+   with Smite) has no site build: wowsims removed its Smite testing build in
+   572038df4 (26 November 2026). Its template, `templates/priest_smite.json`,
+   holds the whole setup instead: the priest template's raid buffs, debuffs,
+   consumables and encounter with that build's talents
+   (`525235031030001001-30515100002-3`: 31 Discipline with Power in Light,
+   Twin Disciplines, Holy Precision and Penance, 17 Holy, 3 Shadow), its gear
+   (pre-raid, no enchants) and its rotation (Holy Fire and Shadow Word: Pain
+   kept up, Penance on cooldown, Smite, lower ranks and the wand when mana
+   runs low). It does not follow wowsims; change it there when the class
+   changes.
 3. **AoE profiles**: the rotation, talents and target count of a saved rotation
    written from Wowhead's class guide (`rotations/wowhead_*_aoe.json`, from
    simbot): 4 targets (Combat 2, Balance 5), at level 62 (`aoeLevel`): GSI's

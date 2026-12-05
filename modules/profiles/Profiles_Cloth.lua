@@ -44,6 +44,48 @@ RegisterProfiles({
             "Seele der Macht und verbesserte Schilde machen Disziplin zum führenden Progress-Heiler.",
         },
     },
+    -- Discipline played for damage (Smite build). Starting values: wowsims's "Smite" EP preset
+    -- (ui/specs/priest/dps/presets.ts) in GSI's units; tools/simweights sims the profile
+    -- (template priest_smite) and Profiles_Sim.lua replaces them.
+    ["priester_disziplin_dps"] = {
+        id = "priester_disziplin_dps",
+        name = "Disziplin DPS",
+        ref = "SPELL_DMG",
+        rolle = "Caster-DPS",
+        weights = {
+            ["SPELL_DMG"] = 1.00,
+            ["HOLY"] = 0.81,
+            ["SHADOW"] = 0.19,
+            ["HEAL"] = 0.33,
+            ["SPELL_HIT"] = 3.70,
+            ["SPELL_HASTE"] = 4.30,
+            ["SPELL_CRIT"] = 4.48,
+            ["SPELL_PEN"] = 0.00,
+            ["INT"] = 0.58,
+            ["SPI"] = 0.57,
+            ["MP5"] = 1.46,
+            ["STA"] = 0.20,
+            ["ARMOR"] = 0.01,
+        },
+        confidence = {
+            ["SPELL_DMG"] = "B",
+            ["HOLY"] = "B",
+            ["MP5"] = "B",
+        },
+        caps = {
+            ["SPELL_HIT"] = {
+                ["stat"] = "HIT",
+                ["cap_total_pct"] = 16.00,
+                ["above_w"] = 0.00,
+                tiers = {},
+                ["note"] = "16 % Zauber-Hit-Cap (Holy Precision zählt mit).",
+            },
+        },
+        notes = {
+            "Smite-Build 31/17/3: Heiliges Feuer, Schattenwort: Schmerz, Sühne und Göttliche Pein; Power in Light verstärkt Pein und Sühne.",
+            "Mana begrenzt den Build: Willenskraft, MP5 und Intelligenz zählen mehr als bei Schatten.",
+        },
+    },
     ["priester_schatten"] = {
         id = "priester_schatten",
         name = "Schatten",
