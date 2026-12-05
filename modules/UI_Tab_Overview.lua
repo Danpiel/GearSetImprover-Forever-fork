@@ -42,7 +42,7 @@ function GSI_UI:DrawOverview(parent)
     local pp1 = (GSI_UI.PP and GSI_UI:PP(1)) or 1
     local pp2 = (GSI_UI.PP and GSI_UI:PP(2)) or 2
 
-    -- 1. FRAMELESS HERO SECTION (Height: 148px, bottom hairline + class glow)
+    -- 1. FRAMELESS OPEN HERO SECTION (Height: 148px, bottom hairline + radial aura)
     local hero = CreateFrame("Frame", nil, parent)
     hero:SetPoint("TOPLEFT", 16, -14)
     hero:SetPoint("TOPRIGHT", -20, -14)
@@ -90,16 +90,19 @@ function GSI_UI:DrawOverview(parent)
     end)
     hero.model = modelWell
 
-    hero.modelGlow = hero:CreateTexture(nil, "BACKGROUND")
-    hero.modelGlow:SetSize(104, 58)
-    hero.modelGlow:SetPoint("BOTTOM", modelWell, "BOTTOM", 0, 2)
-    hero.modelGlow:SetTexture("Interface\\Buttons\\WHITE8x8")
-    GSI_UI:SetGradient(hero.modelGlow, "VERTICAL", cr, cg, cb, 0.16, cr, cg, cb, 0.0)
+    hero.modelGlow = hero:CreateTexture(nil, "BACKGROUND", nil, 2)
+    hero.modelGlow:SetSize(136, 136)
+    hero.modelGlow:SetPoint("CENTER", modelWell, "CENTER", 0, -4)
+    hero.modelGlow:SetTexture(GSI_UI.TEX.RADIAL_GLOW)
+    hero.modelGlow:SetBlendMode("ADD")
+    hero.modelGlow:SetVertexColor(cr, cg, cb, 0.22)
 
     hero.modelBase = hero:CreateTexture(nil, "ARTWORK")
-    hero.modelBase:SetSize(72, pp2)
+    hero.modelBase:SetSize(84, 14)
     hero.modelBase:SetPoint("BOTTOM", modelWell, "BOTTOM", 0, 0)
-    hero.modelBase:SetColorTexture(cr, cg, cb, 0.55)
+    hero.modelBase:SetTexture(GSI_UI.TEX.RADIAL_GLOW)
+    hero.modelBase:SetBlendMode("ADD")
+    hero.modelBase:SetVertexColor(cr, cg, cb, 0.45)
 
     -- Character Info Header (Name, Level, Race, Class)
     hero.nameText = CreateText(hero, "LARGE", "", "LEFT")
@@ -139,9 +142,14 @@ function GSI_UI:DrawOverview(parent)
             vDiv:SetColorTexture(1, 1, 1, 0.08)
         end
 
+        box.hoverBg = box:CreateTexture(nil, "BACKGROUND")
+        box.hoverBg:SetAllPoints()
+        box.hoverBg:SetColorTexture(1, 1, 1, 0)
+        if GSI_UI.AddGlassSheen then GSI_UI:AddGlassSheen(box) end
+
         box.lbl = CreateText(box, "SMALL", def.label, "LEFT")
-        box.lbl:SetPoint("TOPLEFT", 0, -2)
-        box.lbl:SetPoint("TOPRIGHT", 0, -2)
+        box.lbl:SetPoint("TOPLEFT", 4, -2)
+        box.lbl:SetPoint("TOPRIGHT", -4, -2)
         box.lbl:SetWordWrap(false)
 
         box.val = CreateText(box, "LARGE", def.defVal, "LEFT")
@@ -151,16 +159,18 @@ function GSI_UI:DrawOverview(parent)
 
         box.dot = box:CreateTexture(nil, "ARTWORK")
         box.dot:SetSize(5, 5)
+        box.dot:SetColorTexture(1, 1, 1, 1)
         box.dot:SetPoint("TOPLEFT", box.val, "BOTTOMLEFT", 0, -7)
 
         box.statusText = CreateText(box, "SMALL", def.defPill, "LEFT")
         box.statusText:SetPoint("LEFT", box.dot, "RIGHT", 6, 0)
-        box.statusText:SetPoint("RIGHT", box, "RIGHT", 0, 0)
+        box.statusText:SetPoint("RIGHT", box, "RIGHT", -4, 0)
         box.statusText:SetWordWrap(false)
 
         box.accentLine = box:CreateTexture(nil, "ARTWORK")
-        box.accentLine:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 0, 0)
+        box.accentLine:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 4, 0)
         box.accentLine:SetSize(30, pp2)
+        box.accentLine:SetColorTexture(1, 1, 1, 1)
 
         function box:SetMetricStyle(statusLabel, variant)
             local r, g, b = T.textMuted[1], T.textMuted[2], T.textMuted[3]
@@ -174,31 +184,33 @@ function GSI_UI:DrawOverview(parent)
             elseif variant == "DANGER" then
                 r, g, b = T.danger[1], T.danger[2], T.danger[3]
             end
-            self.dot:SetColorTexture(r, g, b, 1.0)
+            self.dot:SetVertexColor(r, g, b, 1.0)
             self.statusText:SetText(statusLabel or "")
             self.statusText:SetTextColor(r, g, b, 1.0)
-            self.accentLine:SetColorTexture(r, g, b, self._hovered and 1.0 or 0.55)
+            self.accentLine:SetVertexColor(r, g, b, self._hovered and 1.0 or 0.65)
             self._accentRGB = { r, g, b }
         end
 
         box:SetMetricStyle(def.defPill, def.variant)
 
-        box:SetScript("OnEnter", function(selfBox)
+        box:HookScript("OnEnter", function(selfBox)
             selfBox._hovered = true
+            if selfBox.hoverBg then selfBox.hoverBg:SetColorTexture(1, 1, 1, 0.04) end
             selfBox.accentLine:SetWidth(156)
             if selfBox._accentRGB then
-                selfBox.accentLine:SetColorTexture(selfBox._accentRGB[1], selfBox._accentRGB[2], selfBox._accentRGB[3], 1.0)
+                selfBox.accentLine:SetVertexColor(selfBox._accentRGB[1], selfBox._accentRGB[2], selfBox._accentRGB[3], 1.0)
             end
             GameTooltip:SetOwner(selfBox, "ANCHOR_TOP")
             GameTooltip:AddLine(def.label, 1, 0.82, 0)
             GameTooltip:AddLine(def.tip, 1, 1, 1, true)
             GameTooltip:Show()
         end)
-        box:SetScript("OnLeave", function(selfBox)
+        box:HookScript("OnLeave", function(selfBox)
             selfBox._hovered = false
+            if selfBox.hoverBg then selfBox.hoverBg:SetColorTexture(1, 1, 1, 0) end
             selfBox.accentLine:SetWidth(30)
             if selfBox._accentRGB then
-                selfBox.accentLine:SetColorTexture(selfBox._accentRGB[1], selfBox._accentRGB[2], selfBox._accentRGB[3], 0.55)
+                selfBox.accentLine:SetVertexColor(selfBox._accentRGB[1], selfBox._accentRGB[2], selfBox._accentRGB[3], 0.65)
             end
             GameTooltip:Hide()
         end)
@@ -273,8 +285,8 @@ function GSI_UI:UpdateOverview(parent)
         hero.nameText:SetText(string.format(L["|cff%s%s|r  |cff8a93a6Level %d %s %s|r"], classHex, pName, pLevel, pRace, pClass))
 
         GSI_UI:SetGradient(hero.bottomGlow, "HORIZONTAL", cr, cg, cb, 0.65, cr, cg, cb, 0.0)
-        GSI_UI:SetGradient(hero.modelGlow, "VERTICAL", cr, cg, cb, 0.16, cr, cg, cb, 0.0)
-        hero.modelBase:SetColorTexture(cr, cg, cb, 0.55)
+        if hero.modelGlow then hero.modelGlow:SetVertexColor(cr, cg, cb, 0.22) end
+        if hero.modelBase then hero.modelBase:SetVertexColor(cr, cg, cb, 0.45) end
 
         local specIndex = GSI_StatWeights:GetActiveSpecIndex()
         local class = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass()) or select(2, UnitClass("player")) or "WARRIOR"

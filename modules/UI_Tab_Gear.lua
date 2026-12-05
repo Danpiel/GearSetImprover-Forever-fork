@@ -76,6 +76,17 @@ function GSI_UI:DrawGear(parent)
         row.slotDef = def
         row.emptyTexture = ResolveEmptySlotTexture(def.token, def.fallbackTex)
 
+        -- Subtle sharp frosted glass hover backdrop
+        row.hoverBg = row:CreateTexture(nil, "BACKGROUND", nil, 0)
+        row.hoverBg:SetAllPoints()
+        row.hoverBg:SetColorTexture(1, 1, 1, 0)
+        row:HookScript("OnEnter", function(selfRow)
+            if selfRow.hoverBg then selfRow.hoverBg:SetColorTexture(1, 1, 1, 0.07) end
+        end)
+        row:HookScript("OnLeave", function(selfRow)
+            if selfRow.hoverBg then selfRow.hoverBg:SetColorTexture(1, 1, 1, 0) end
+        end)
+
         -- 1px subtle bottom divider (no card background or box border)
         local div = row:CreateTexture(nil, "ARTWORK")
         div:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 4, 0)
