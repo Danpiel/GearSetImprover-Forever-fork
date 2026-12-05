@@ -861,7 +861,7 @@ GSI_AddTranslations("frFR", {
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Équipé : +44 aux dégâts/soins des sorts et +2% de toucher des sorts (conversion de stat fixe - analysée depuis l'infobulle)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Équipé : +9 MP5 et +66 aux sorts de soins (conversion de stat fixe - analysée depuis l'infobulle)",
     ["Equip: +81 Attack Power against Undead"] = "Équipé : +81 de puissance d'attaque contre les morts-vivants",
-    ["Equip: +48 Spell Damage/Healing against Undead"] = "Équipé : +48 aux dégâts/soins des sorts contre les morts-vivants",
+    ["Equip: +46 Spell Damage against Undead"] = "Équipé : +46 aux dégâts des sorts contre les morts-vivants",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Équipé : permet de collecter des pierres du Fléau sur les morts-vivants",
     ["Equip: Increases defense and attack power against Dragonkin"] = "Équipé : augmente la défense et la puissance d'attaque contre les draconiens",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "Proc : ~3-4% de chances au toucher de 100% de critique et de contournement esquive/parade sur les 3 prochaines attaques",

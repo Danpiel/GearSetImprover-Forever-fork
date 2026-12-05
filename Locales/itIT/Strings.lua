@@ -861,7 +861,7 @@ GSI_AddTranslations("itIT", {
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Equipaggia: +44 Danni/Guarigione magici e +2% di colpo con incantesimi (conversione fissa della statistica - letta dal tooltip)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Equipaggia: +9 MP5 e +66 Incantesimi di guarigione (conversione fissa della statistica - letta dal tooltip)",
     ["Equip: +81 Attack Power against Undead"] = "Equipaggia: +81 Potere d'attacco contro i Non Morti",
-    ["Equip: +48 Spell Damage/Healing against Undead"] = "Equipaggia: +48 Danni/Guarigione magici contro i Non Morti",
+    ["Equip: +46 Spell Damage against Undead"] = "Equipaggia: +46 Danni magici contro i Non Morti",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Equipaggia: permette di raccogliere Pietre del Flagello dai Non Morti",
     ["Equip: Increases defense and attack power against Dragonkin"] = "Equipaggia: aumenta difesa e potere d'attacco contro i Draconidi",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "Proc: ~3-4% di probabilità al colpo per 100% di critico e ignora Schivata/Parata nei prossimi 3 attacchi",

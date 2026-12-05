@@ -861,7 +861,7 @@ GSI_AddTranslations("deDE", {
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Anlegen: +44 Zauberschaden/Heilung und +2 % Zaubertreffer (feste Stat-Umrechnung – aus dem Tooltip gelesen)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Anlegen: +9 MP5 und +66 Heilzauber (feste Stat-Umrechnung – aus dem Tooltip gelesen)",
     ["Equip: +81 Attack Power against Undead"] = "Anlegen: +81 Angriffskraft gegen Untote",
-    ["Equip: +48 Spell Damage/Healing against Undead"] = "Anlegen: +48 Zauberschaden/Heilung gegen Untote",
+    ["Equip: +46 Spell Damage against Undead"] = "Anlegen: +46 Zauberschaden gegen Untote",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Anlegen: Erlaubt das Sammeln von Geißelsteinen von Untoten",
     ["Equip: Increases defense and attack power against Dragonkin"] = "Anlegen: Erhöht Verteidigung und Angriffskraft gegen Drachkin",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "Proc: ca. 3-4 % Chance beim Treffer auf 100 % Krit & Umgehung von Ausweichen/Parieren bei den nächsten 3 Angriffen",

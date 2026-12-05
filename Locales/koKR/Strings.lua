@@ -861,7 +861,7 @@ GSI_AddTranslations("koKR", {
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "착용 효과: 주문 공격력/치유량 +44 및 주문 적중 +2% (고정 능력치 환산 - 툴팁에서 분석)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "착용 효과: MP5 +9 및 치유 주문 +66 (고정 능력치 환산 - 툴팁에서 분석)",
     ["Equip: +81 Attack Power against Undead"] = "착용 효과: 언데드 상대 전투력 +81",
-    ["Equip: +48 Spell Damage/Healing against Undead"] = "착용 효과: 언데드 상대 주문 공격력/치유량 +48",
+    ["Equip: +46 Spell Damage against Undead"] = "착용 효과: 언데드 상대 주문 공격력 +46",
     ["Equip: Allows collecting Scourgestones from Undead"] = "착용 효과: 언데드에게서 스컬지 석 수집 가능",
     ["Equip: Increases defense and attack power against Dragonkin"] = "착용 효과: 용족 상대 방어와 전투력 증가",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "효과 발동: 적중 시 약 3-4% 확률로 다음 공격 3회가 치명타 100% 및 회피/무기 막기 무시",
