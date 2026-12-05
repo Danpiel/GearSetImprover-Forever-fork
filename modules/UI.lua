@@ -1,7 +1,7 @@
 -- ============================================================================
 -- GearSetImprover (GSI) -- UI.lua (WoW Forever)
--- Premium Design System: "Obsidian Glass & Specular Precision"
--- Main Application Shell: Header, Spec/Mode Selectors, Score Pill, Sidebar & Routing
+-- Premium Design System: "iOS Liquid Glass & Bento Precision"
+-- Main Application Shell: Header, Dynamic Island, Floating Sidebar & Routing
 -- ============================================================================
 
 GSI_UI = GSI_UI or {}
@@ -57,16 +57,18 @@ mainFrame:SetFrameLevel(100)
 if mainFrame.SetToplevel then mainFrame:SetToplevel(true) end
 mainFrame:Hide()
 
--- Obsidian Glass Surface & Specular Lighting
-SkinFrame(mainFrame, T.bgCanvas, true)
+-- iOS Liquid Glass Surface & Feathered Depth Shadow
+SkinFrame(mainFrame, "dialog", true)
+if GSI_UI.AddSoftShadow then GSI_UI:AddSoftShadow(mainFrame, 16) end
 
--- Ambient Outer Depth Shadow
-mainFrame.ambientGlow = mainFrame:CreateTexture(nil, "BACKGROUND", nil, -2)
-mainFrame.ambientGlow:SetPoint("TOPLEFT", -3, 3)
-mainFrame.ambientGlow:SetPoint("BOTTOMRIGHT", 3, -3)
-mainFrame.ambientGlow:SetColorTexture(0, 0, 0, 0.55)
+-- Ambient Mesh Glow Orbs (Apple Dark Mode Depth)
+local crA, cgA, cbA = GSI_UI:GetClassColor()
+if GSI_UI.AddAmbientGlow then
+    mainFrame.meshGlowTop = GSI_UI:AddAmbientGlow(mainFrame, crA, cgA, cbA, 0.11, 360, "TOPLEFT", -40, 40, true)
+    mainFrame.meshGlowBot = GSI_UI:AddAmbientGlow(mainFrame, 0.25, 0.55, 1.0, 0.08, 340, "BOTTOMRIGHT", 40, -40, true)
+end
 
--- Dynamic Class Accent Top Laser Line (2px)
+-- Sleek 2px Class-Accent Top Highlight Bar
 local topAccent = mainFrame:CreateTexture(nil, "OVERLAY", nil, 5)
 topAccent:SetPoint("TOPLEFT", mainFrame, "TOPLEFT", 1, -1)
 topAccent:SetPoint("TOPRIGHT", mainFrame, "TOPRIGHT", -1, -1)
@@ -78,11 +80,11 @@ mainFrame.tabFrames = {}
 GSI_UI.activeTab = "OVERVIEW"
 
 -- ----------------------------------------------------------------------------
--- 2. HEADER BAR (Height: 52px)
+-- 2. HEADER BAR (Height: 52px Open Translucent Toolbar + Bottom Hairline)
 -- ----------------------------------------------------------------------------
-mainFrame.header = CreateFrame("Frame", nil, mainFrame, BACKDROP_TEMPLATE)
-mainFrame.header:SetPoint("TOPLEFT", 1, -1)
-mainFrame.header:SetPoint("TOPRIGHT", -1, -1)
+mainFrame.header = CreateFrame("Frame", nil, mainFrame)
+mainFrame.header:SetPoint("TOPLEFT", 1, -2)
+mainFrame.header:SetPoint("TOPRIGHT", -1, -2)
 mainFrame.header:SetHeight(52)
 mainFrame.header:SetFrameStrata("HIGH")
 mainFrame.header:SetFrameLevel(105)
@@ -90,25 +92,31 @@ mainFrame.header:EnableMouse(true)
 mainFrame.header:RegisterForDrag("LeftButton")
 mainFrame.header:SetScript("OnDragStart", function() mainFrame:StartMoving() end)
 mainFrame.header:SetScript("OnDragStop", function() mainFrame:StopMovingOrSizing() end)
-SkinFrame(mainFrame.header, T.bgHeader, false)
+mainFrame.header.bg = mainFrame.header:CreateTexture(nil, "BACKGROUND")
+mainFrame.header.bg:SetAllPoints()
+mainFrame.header.bg:SetColorTexture(unpack(T.bgHeader))
 
--- Bottom 1px header separator
 local hDivider = mainFrame.header:CreateTexture(nil, "OVERLAY")
 hDivider:SetPoint("BOTTOMLEFT", mainFrame.header, "BOTTOMLEFT", 0, 0)
 hDivider:SetPoint("BOTTOMRIGHT", mainFrame.header, "BOTTOMRIGHT", 0, 0)
 hDivider:SetHeight(PP(1))
-hDivider:SetColorTexture(unpack(T.borderSubtle))
+hDivider:SetColorTexture(1, 1, 1, 0.08)
 
--- Brand Logo (Zoomed / Cropped 24x24)
+-- Brand Logo (iOS App Icon Squircle 28x28)
 mainFrame.iconFrame = CreateFrame("Frame", nil, mainFrame.header)
-mainFrame.iconFrame:SetSize(26, 26)
-mainFrame.iconFrame:SetPoint("LEFT", 14, 0)
-ApplyMicroBorder(mainFrame.iconFrame, T.borderSpecular)
+mainFrame.iconFrame:SetSize(28, 28)
+mainFrame.iconFrame:SetPoint("LEFT", 12, 0)
 
 mainFrame.icon = mainFrame.iconFrame:CreateTexture(nil, "ARTWORK")
 mainFrame.icon:SetAllPoints()
 mainFrame.icon:SetTexture("Interface\\AddOns\\GearSetImprover\\Textures\\icon.png")
 mainFrame.icon:SetTexCoord(0.04, 0.96, 0.04, 0.96)
+if GSI_UI.SkinItemIcon then
+    GSI_UI:SkinItemIcon(mainFrame.icon, mainFrame.iconFrame)
+    if mainFrame.iconFrame._iconBorder and mainFrame.iconFrame._iconBorder.SetBorderColor then
+        mainFrame.iconFrame._iconBorder:SetBorderColor(unpack(T.borderSpecular))
+    end
+end
 
 -- Brand Typography
 mainFrame.title = CreateText(mainFrame.header, "TITLE", "GEARSET IMPROVER", "LEFT")
@@ -118,21 +126,33 @@ mainFrame.subtitle = CreateText(mainFrame.header, "SMALL", L["WOW FOREVER"], "LE
 mainFrame.subtitle:SetPoint("TOPLEFT", mainFrame.title, "BOTTOMLEFT", 0, -1)
 mainFrame.subtitle:SetTextColor(unpack(T.accentBright))
 
--- Schließen-Button (Clean Minimalist X)
+-- Schließen-Button (Sharp Glass + Material Close Icon)
 mainFrame.close = CreateFrame("Button", nil, mainFrame.header, BACKDROP_TEMPLATE)
-mainFrame.close:SetSize(26, 26)
-mainFrame.close:SetPoint("RIGHT", mainFrame.header, "RIGHT", -12, 0)
+mainFrame.close:SetSize(28, 28)
+mainFrame.close:SetPoint("RIGHT", mainFrame.header, "RIGHT", -10, 0)
 mainFrame.close:SetFrameStrata("HIGH")
 mainFrame.close:SetFrameLevel(120)
 mainFrame.close:EnableMouse(true)
 mainFrame.close:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-mainFrame.close:SetText("X")
-SkinButton(mainFrame.close, "X", "SECONDARY")
+SkinButton(mainFrame.close, nil, "SECONDARY")
+mainFrame.close.icon = mainFrame.close:CreateTexture(nil, "ARTWORK")
+mainFrame.close.icon:SetSize(13, 13)
+mainFrame.close.icon:SetPoint("CENTER")
+mainFrame.close.icon:SetTexture(GSI_UI.ICONS and GSI_UI.ICONS.CLOSE or "Interface\\Buttons\\UI-StopButton")
+mainFrame.close.icon:SetVertexColor(unpack(T.textSecondary))
+mainFrame.close:HookScript("OnEnter", function(b)
+    if b.bg then b.bg:SetVertexColor(T.danger[1], T.danger[2], T.danger[3], 0.35) end
+    if b.SetBorderColor then b:SetBorderColor(T.danger[1], T.danger[2], T.danger[3], 0.85) end
+    if b.icon then b.icon:SetVertexColor(1, 0.45, 0.45, 1) end
+end)
+mainFrame.close:HookScript("OnLeave", function(b)
+    if b.icon then b.icon:SetVertexColor(unpack(T.textSecondary)) end
+end)
 mainFrame.close:SetScript("OnClick", function() GSI_UI:SetWindowShown(mainFrame, false) end)
 
--- Settings-Button (Header Cog Icon)
+-- Settings-Button (Sharp Glass + Material Settings Icon)
 mainFrame.settingsBtn = CreateFrame("Button", nil, mainFrame.header, BACKDROP_TEMPLATE)
-mainFrame.settingsBtn:SetSize(26, 26)
+mainFrame.settingsBtn:SetSize(28, 28)
 mainFrame.settingsBtn:SetPoint("RIGHT", mainFrame.close, "LEFT", -6, 0)
 mainFrame.settingsBtn:SetFrameStrata("HIGH")
 mainFrame.settingsBtn:SetFrameLevel(120)
@@ -143,8 +163,8 @@ SkinButton(mainFrame.settingsBtn, nil, "SECONDARY")
 mainFrame.settingsBtn.icon = mainFrame.settingsBtn:CreateTexture(nil, "ARTWORK")
 mainFrame.settingsBtn.icon:SetSize(16, 16)
 mainFrame.settingsBtn.icon:SetPoint("CENTER")
-mainFrame.settingsBtn.icon:SetTexture("Interface\\WorldMap\\Gear_64")
-mainFrame.settingsBtn.icon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
+mainFrame.settingsBtn.icon:SetTexture(GSI_UI.ICONS and GSI_UI.ICONS.SETTINGS or "Interface\\WorldMap\\Gear_64")
+mainFrame.settingsBtn.icon:SetTexCoord(0, 1, 0, 1)
 mainFrame.settingsBtn.icon:SetVertexColor(unpack(T.textSecondary))
 
 mainFrame.settingsBtn:SetScript("OnEnter", function(selfBtn)
@@ -163,10 +183,10 @@ mainFrame.settingsBtn:SetScript("OnClick", function()
     GSI_UI:OpenSettings()
 end)
 
--- Live Score Widget (Header Right - Flat Hairline Metrics)
+-- Open Frameless Score Metric (Header Right - 1px Vertical Hairlines)
 local scoreWidget = CreateFrame("Frame", nil, mainFrame.header)
-scoreWidget:SetSize(244, 34)
-scoreWidget:SetPoint("RIGHT", mainFrame.settingsBtn, "LEFT", -12, 0)
+scoreWidget:SetSize(244, 32)
+scoreWidget:SetPoint("RIGHT", mainFrame.settingsBtn, "LEFT", -10, 0)
 mainFrame.scoreWidget = scoreWidget
 
 local swLeftDiv = scoreWidget:CreateTexture(nil, "ARTWORK")
@@ -180,7 +200,7 @@ swRightDiv:SetPoint("RIGHT", scoreWidget, "RIGHT", 0, 0)
 swRightDiv:SetColorTexture(1, 1, 1, 0.08)
 
 scoreWidget.lbl = CreateText(scoreWidget, "SMALL", L["GEAR SCORE"], "LEFT")
-scoreWidget.lbl:SetPoint("LEFT", 10, 0)
+scoreWidget.lbl:SetPoint("LEFT", 12, 0)
 if scoreWidget.lbl.SetWordWrap then scoreWidget.lbl:SetWordWrap(false) end
 
 scoreWidget.val = CreateText(scoreWidget, "MONO_NUM", "0.0", "LEFT")
@@ -301,9 +321,11 @@ specMenu:SetFrameLevel(500)
 specMenu:SetClampedToScreen(true)
 specMenu:EnableMouse(true)
 specMenu:Hide()
-SkinFrame(specMenu, T.bgCardBottom, true)
+SkinFrame(specMenu, "card", true)
+if GSI_UI.AddSoftShadow then GSI_UI:AddSoftShadow(specMenu, 12) end
 
-specMenu:HookScript("OnShow", function()
+specMenu:HookScript("OnShow", function(selfMenu)
+    if GSI_UI.PopIn then GSI_UI:PopIn(selfMenu, { duration = 0.14, startScale = 0.94 }) end
     if mainFrame.specBtn and mainFrame.specBtn.arrow then
         mainFrame.specBtn.arrow:SetExpanded(true)
     end
@@ -428,9 +450,11 @@ modeMenu:SetFrameLevel(500)
 modeMenu:SetClampedToScreen(true)
 modeMenu:EnableMouse(true)
 modeMenu:Hide()
-SkinFrame(modeMenu, T.bgCardBottom, true)
+SkinFrame(modeMenu, "card", true)
+if GSI_UI.AddSoftShadow then GSI_UI:AddSoftShadow(modeMenu, 12) end
 
-modeMenu:HookScript("OnShow", function()
+modeMenu:HookScript("OnShow", function(selfMenu)
+    if GSI_UI.PopIn then GSI_UI:PopIn(selfMenu, { duration = 0.14, startScale = 0.94 }) end
     if mainFrame.modeBtn and mainFrame.modeBtn.arrow then
         mainFrame.modeBtn.arrow:SetExpanded(true)
     end
@@ -700,85 +724,98 @@ if _G.UISpecialFrames then
 end
 
 -- ----------------------------------------------------------------------------
--- 4. SIDEBAR NAVIGATION (Width: 190px Obsidian Surface)
+-- 4. SIDEBAR NAVIGATION (Open Translucent Sidebar + Right Hairline + Gliding Highlight)
 -- ----------------------------------------------------------------------------
-mainFrame.sidebar = CreateFrame("Frame", nil, mainFrame, BACKDROP_TEMPLATE)
-mainFrame.sidebar:SetPoint("TOPLEFT", 1, -53)
+mainFrame.sidebar = CreateFrame("Frame", nil, mainFrame)
+mainFrame.sidebar:SetPoint("TOPLEFT", 1, -54)
 mainFrame.sidebar:SetPoint("BOTTOMLEFT", 1, 1)
 mainFrame.sidebar:SetWidth(190)
 mainFrame.sidebar:SetFrameStrata("HIGH")
 mainFrame.sidebar:SetFrameLevel(105)
-SkinFrame(mainFrame.sidebar, T.bgSidebar, false)
+mainFrame.sidebar.bg = mainFrame.sidebar:CreateTexture(nil, "BACKGROUND")
+mainFrame.sidebar.bg:SetAllPoints()
+mainFrame.sidebar.bg:SetColorTexture(unpack(T.bgSidebar))
 
--- Right 1px micro-border separator
 local sDivider = mainFrame.sidebar:CreateTexture(nil, "OVERLAY")
 sDivider:SetPoint("TOPRIGHT", mainFrame.sidebar, "TOPRIGHT", 0, 0)
 sDivider:SetPoint("BOTTOMRIGHT", mainFrame.sidebar, "BOTTOMRIGHT", 0, 0)
 sDivider:SetWidth(PP(1))
-sDivider:SetColorTexture(unpack(T.borderSubtle))
+sDivider:SetColorTexture(1, 1, 1, 0.08)
 
-local navHeader = CreateText(mainFrame.sidebar, "SECTION", L["WORKSPACE"], "LEFT")
-navHeader:SetPoint("TOPLEFT", 14, -14)
+-- Smoothly Gliding Borderless Active Highlight
+local activeCapsule = CreateFrame("Frame", nil, mainFrame.sidebar)
+activeCapsule:SetSize(172, 46)
+activeCapsule:SetFrameLevel(106)
+activeCapsule.bg = activeCapsule:CreateTexture(nil, "BACKGROUND", nil, 0)
+activeCapsule.bg:SetAllPoints()
+activeCapsule.bg:SetColorTexture(unpack(T.accentSurface))
+activeCapsule.pill = activeCapsule:CreateTexture(nil, "OVERLAY", nil, 4)
+activeCapsule.pill:SetSize(PP(2), 26)
+activeCapsule.pill:SetPoint("LEFT", 0, 0)
+activeCapsule.pill:SetColorTexture(unpack(T.accentBright))
+activeCapsule:Hide()
+mainFrame.sidebar.activeCapsule = activeCapsule
+mainFrame.sidebar._capsuleY = nil
 
+local ICONS = GSI_UI.ICONS or {}
 local TAB_DEFINITIONS = {
-    { id = "OVERVIEW", label = L["Overview"],     sub = L["Hero & KPI Analytics"], icon = "Interface\\Icons\\INV_Misc_Gem_01" },
-    { id = "GEAR",     label = L["Gear Slots"],   sub = L["17-Slot Delta Engine"], icon = "Interface\\Icons\\INV_Chest_Chain_03" },
-    { id = "BIB",      label = L["Best Available"], sub = L["Instant Upgrades"],    icon = "Interface\\Icons\\INV_Misc_Bag_CoreFelclothBag" },
-    { id = "RECS",     label = L["Recommendations"], sub = L["Upgrades to go for"],  icon = "Interface\\Icons\\INV_Misc_Book_11" },
-    { id = "WEIGHTS",  label = L["Stat Weights"], sub = L["Scaling & Pawn Values"], icon = "Interface\\Icons\\Spell_Holy_MindVision" },
-    { id = "MACROS",   label = L["Macros & Sets"],sub = L["1-Click Equip & Sync"],  icon = "Interface\\Icons\\Trade_Engineering" },
-    { id = "JUNK",     label = L["Clean-up"],     sub = L["Outdated & Disenchant"], icon = "Interface\\Icons\\INV_Enchant_Disenchant" },
+    { id = "OVERVIEW", label = L["Overview"],        sub = L["Hero & KPI Analytics"],  icon = ICONS.OVERVIEW or "Interface\\Icons\\INV_Misc_Gem_01" },
+    { id = "GEAR",     label = L["Gear Slots"],      sub = L["17-Slot Delta Engine"],  icon = ICONS.GEAR     or "Interface\\Icons\\INV_Chest_Chain_03" },
+    { id = "BIB",      label = L["Best Available"],  sub = L["Instant Upgrades"],      icon = ICONS.BIB      or "Interface\\Icons\\INV_Misc_Bag_CoreFelclothBag" },
+    { id = "RECS",     label = L["Recommendations"], sub = L["Upgrades to go for"],    icon = ICONS.RECS     or "Interface\\Icons\\INV_Misc_Book_11" },
+    { id = "WEIGHTS",  label = L["Stat Weights"],    sub = L["Scaling & Pawn Values"], icon = ICONS.WEIGHTS  or "Interface\\Icons\\Spell_Holy_MindVision" },
+    { id = "MACROS",   label = L["Macros & Sets"],   sub = L["1-Click Equip & Sync"],  icon = ICONS.MACROS   or "Interface\\Icons\\Trade_Engineering" },
+    { id = "JUNK",     label = L["Clean-up"],        sub = L["Outdated & Disenchant"], icon = ICONS.JUNK     or "Interface\\Icons\\INV_Enchant_Disenchant" },
 }
 
 local tabButtons = {}
 for i, tab in ipairs(TAB_DEFINITIONS) do
     local btn = CreateFrame("Button", nil, mainFrame.sidebar)
-    btn:SetSize(176, 46)
-    btn:SetPoint("TOPLEFT", 7, -36 - ((i - 1) * 52))
+    local targetY = -12 - ((i - 1) * 52)
+    btn:SetSize(172, 46)
+    btn:SetPoint("TOPLEFT", 7, targetY)
+    btn:SetFrameLevel(108)
+    btn._targetY = targetY
 
     btn.bg = btn:CreateTexture(nil, "BACKGROUND")
     btn.bg:SetAllPoints()
     btn.bg:SetColorTexture(1, 1, 1, 1)
     btn.bg:SetVertexColor(0, 0, 0, 0)
 
-    -- Left 3px Active Indicator Pill in Class Accent Color
-    btn.activePill = btn:CreateTexture(nil, "OVERLAY", nil, 4)
-    btn.activePill:SetSize(PP(3), 26)
-    btn.activePill:SetPoint("LEFT", 0, 0)
-    btn.activePill:SetColorTexture(unpack(T.accent))
-    btn.activePill:Hide()
-
-    -- Clean Cropped Icon Frame
+    -- Clean Monochrome Material-Style Icon (no box/border)
     btn.iconFrame = CreateFrame("Frame", nil, btn)
-    btn.iconFrame:SetSize(26, 26)
-    btn.iconFrame:SetPoint("LEFT", 10, 0)
-    ApplyMicroBorder(btn.iconFrame, T.borderSpecular)
+    btn.iconFrame:SetSize(34, 34)
+    btn.iconFrame:SetPoint("LEFT", 8, 0)
 
     btn.icon = btn.iconFrame:CreateTexture(nil, "ARTWORK")
-    btn.icon:SetAllPoints()
+    btn.icon:SetSize(32, 32)
+    btn.icon:SetPoint("CENTER")
     btn.icon:SetTexture(tab.icon)
-    btn.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    btn.icon:SetTexCoord(0, 1, 0, 1)
+    btn.icon:SetVertexColor(unpack(T.textSecondary))
 
     btn.title = CreateText(btn, "CARD_TITLE", tab.label, "LEFT")
-    btn.title:SetPoint("TOPLEFT", btn.iconFrame, "TOPRIGHT", 10, -1)
+    btn.title:SetPoint("TOPLEFT", btn, "TOPLEFT", 48, -9)
     btn.title:SetPoint("RIGHT", btn, "RIGHT", -8, 0)
     if btn.title.SetWordWrap then btn.title:SetWordWrap(false) end
 
     btn.sub = CreateText(btn, "SMALL", tab.sub, "LEFT")
-    btn.sub:SetPoint("BOTTOMLEFT", btn.iconFrame, "BOTTOMRIGHT", 10, 1)
+    btn.sub:SetPoint("TOPLEFT", btn.title, "BOTTOMLEFT", 0, -4)
     btn.sub:SetPoint("RIGHT", btn, "RIGHT", -8, 0)
     if btn.sub.SetWordWrap then btn.sub:SetWordWrap(false) end
 
     btn:SetScript("OnEnter", function(selfBtn)
         if GSI_UI.activeTab ~= tab.id then
-            selfBtn.bg:SetVertexColor(1, 1, 1, 0.04)
+            selfBtn.bg:SetVertexColor(1, 1, 1, 0.05)
             selfBtn.title:SetTextColor(unpack(T.textPrimary))
+            selfBtn.icon:SetVertexColor(unpack(T.textPrimary))
         end
     end)
     btn:SetScript("OnLeave", function(selfBtn)
         if GSI_UI.activeTab ~= tab.id then
             selfBtn.bg:SetVertexColor(0, 0, 0, 0)
             selfBtn.title:SetTextColor(unpack(T.textSecondary))
+            selfBtn.icon:SetVertexColor(unpack(T.textSecondary))
         end
     end)
     btn:SetScript("OnClick", function()
@@ -788,12 +825,12 @@ for i, tab in ipairs(TAB_DEFINITIONS) do
     tabButtons[tab.id] = btn
 end
 
--- Quick Action Button at bottom of sidebar (Optimize Gear)
+-- Quick Action Button at bottom of sidebar (Optimize Gear - iOS Pill CTA)
 local scanBtn = CreateFrame("Button", nil, mainFrame.sidebar, BACKDROP_TEMPLATE)
-scanBtn:SetSize(174, 32)
-scanBtn:SetPoint("BOTTOM", mainFrame.sidebar, "BOTTOM", 0, 14)
+scanBtn:SetSize(168, 34)
+scanBtn:SetPoint("BOTTOM", mainFrame.sidebar, "BOTTOM", 0, 12)
 scanBtn:SetText(L["OPTIMIZE GEAR"])
-SkinButton(scanBtn, L["OPTIMIZE GEAR"], "PRIMARY")
+SkinButton(scanBtn, L["OPTIMIZE GEAR"], "PILL")
 scanBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 scanBtn:SetScript("OnClick", function(_, mouseBtn)
     pcall(function()
@@ -828,20 +865,42 @@ scanBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 mainFrame.scanBtn = scanBtn
 
 local function UpdateTabButtonsVisual(activeId)
+    local targetY = nil
     for id, btn in pairs(tabButtons) do
         local isActive = (id == activeId)
         if isActive then
-            btn.bg:SetVertexColor(unpack(T.accentSurface))
-            btn.activePill:Show()
+            if btn.bg then btn.bg:SetVertexColor(0, 0, 0, 0) end
             btn.title:SetTextColor(unpack(T.textPrimary))
             btn.sub:SetTextColor(unpack(T.accentBright))
-            btn.icon:SetVertexColor(1, 1, 1, 1)
+            btn.icon:SetVertexColor(unpack(T.accentBright))
+            targetY = btn._targetY
         else
-            btn.bg:SetVertexColor(0, 0, 0, 0)
-            btn.activePill:Hide()
+            if btn.bg then btn.bg:SetVertexColor(0, 0, 0, 0) end
             btn.title:SetTextColor(unpack(T.textSecondary))
             btn.sub:SetTextColor(unpack(T.textMuted))
-            btn.icon:SetVertexColor(0.65, 0.65, 0.65, 1)
+            btn.icon:SetVertexColor(unpack(T.textSecondary))
+        end
+    end
+
+    local cap = mainFrame.sidebar and mainFrame.sidebar.activeCapsule
+    if cap and targetY then
+        cap:Show()
+        local startY = mainFrame.sidebar._capsuleY
+        if startY == nil then
+            mainFrame.sidebar._capsuleY = targetY
+            cap:ClearAllPoints()
+            cap:SetPoint("TOPLEFT", mainFrame.sidebar, "TOPLEFT", 7, targetY)
+        elseif math.abs(startY - targetY) > 0.5 then
+            GSI_UI:Animate(cap, 0.16, function(eased)
+                local curY = startY + (targetY - startY) * eased
+                mainFrame.sidebar._capsuleY = curY
+                cap:ClearAllPoints()
+                cap:SetPoint("TOPLEFT", mainFrame.sidebar, "TOPLEFT", 7, curY)
+            end, function()
+                mainFrame.sidebar._capsuleY = targetY
+                cap:ClearAllPoints()
+                cap:SetPoint("TOPLEFT", mainFrame.sidebar, "TOPLEFT", 7, targetY)
+            end, "easeOutCubic")
         end
     end
 end
@@ -869,6 +928,8 @@ mainFrame.content:SetFrameLevel(105)
 
 mainFrame:HookScript("OnShow", function()
     GSI_UI._triggerOverviewFill = true
+    GSI_UI._lastShownTab = GSI_UI.activeTab or "OVERVIEW"
+    if GSI_UI.PopIn then GSI_UI:PopIn(mainFrame, { duration = 0.14 }) end
     UpdateTabButtonsVisual(GSI_UI.activeTab or "OVERVIEW")
     pcall(function() GSI_UI:UpdateTitleScore() end)
     pcall(function() GSI_UI:UpdateSpecButton() end)
@@ -886,15 +947,20 @@ end)
 function GSI_UI:RefreshPanel(forceUpdate)
     if not mainFrame:IsShown() then return end
 
-    for id, frame in pairs(mainFrame.tabFrames) do
-        frame:Hide()
-    end
-
     local validTabs = { OVERVIEW = true, GEAR = true, BIB = true, RECS = true, WEIGHTS = true, MACROS = true, JUNK = true, DEBUG = true }
     if not validTabs[GSI_UI.activeTab] then
         GSI_UI.activeTab = "OVERVIEW"
     end
     local active = GSI_UI.activeTab
+
+    for id, f in pairs(mainFrame.tabFrames) do
+        if id ~= active then
+            f:Hide()
+        end
+    end
+
+    local switchedTab = (GSI_UI._lastShownTab ~= active)
+    GSI_UI._lastShownTab = active
     local frame = mainFrame.tabFrames[active]
     if not frame then
         frame = CreateFrame("Frame", nil, mainFrame.content)
@@ -919,6 +985,16 @@ function GSI_UI:RefreshPanel(forceUpdate)
     end
 
     frame:Show()
+    if switchedTab and GSI_UI.Animate then
+        frame:SetAlpha(0.35)
+        GSI_UI:Animate(frame, 0.12, function(p)
+            if frame then frame:SetAlpha(0.35 + 0.65 * p) end
+        end, function()
+            if frame then frame:SetAlpha(1.0) end
+        end, "easeOutCubic")
+    else
+        frame:SetAlpha(1.0)
+    end
 
     if active == "OVERVIEW" then pcall(function() self:UpdateOverview(frame) end)
     elseif active == "GEAR" then pcall(function() self:UpdateGear(frame) end)
