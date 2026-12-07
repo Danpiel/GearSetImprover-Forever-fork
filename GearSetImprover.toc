@@ -19,31 +19,59 @@
 ## AddonCompartmentFunc: GearSetImprover_OnAddonCompartmentClick
 ## OptionalDeps: Ace3, EllesmereUI, simple-disenchant-tooltip, Blackthornes_TS, TradeSkillMaster, Auctionizer, Auctionator
 
+# Load order is the order below. Layout and rules: docs\ARCHITECTURE.md.
+# A language's files load only on a client of that language ([AllowLoadTextLocale ...]); esMX also
+# takes the esES texts and ptPT the ptBR ones (the fallbacks of Locales\Locales.lua and of the libraries).
+
+# Libraries: item sets, item stats and the gear catalog; trinkets and their simmed values
 Libs\LibStub\LibStub.lua
 Libs\LibForeverItemData-1.0\LibForeverItemData-1.0.xml
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_deDE.lua [AllowLoadTextLocale deDE]
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_esES.lua [AllowLoadTextLocale esES, esMX]
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_esMX.lua [AllowLoadTextLocale esMX]
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_frFR.lua [AllowLoadTextLocale frFR]
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_itIT.lua [AllowLoadTextLocale itIT]
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_koKR.lua [AllowLoadTextLocale koKR]
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_ptBR.lua [AllowLoadTextLocale ptBR, ptPT]
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_ruRU.lua [AllowLoadTextLocale ruRU]
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_zhCN.lua [AllowLoadTextLocale zhCN]
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_zhTW.lua [AllowLoadTextLocale zhTW]
 Libs\LibForeverTrinketData-1.0\LibForeverTrinketData-1.0.xml
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_deDE.lua [AllowLoadTextLocale deDE]
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_esES.lua [AllowLoadTextLocale esES, esMX]
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_esMX.lua [AllowLoadTextLocale esMX]
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_frFR.lua [AllowLoadTextLocale frFR]
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_itIT.lua [AllowLoadTextLocale itIT]
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_koKR.lua [AllowLoadTextLocale koKR]
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_ptBR.lua [AllowLoadTextLocale ptBR, ptPT]
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_ruRU.lua [AllowLoadTextLocale ruRU]
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_zhCN.lua [AllowLoadTextLocale zhCN]
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_zhTW.lua [AllowLoadTextLocale zhTW]
 
+# Translations of the addon's own texts
 Locales\Locales.lua
-Locales\ruRU\Macros.lua
-Locales\ruRU\Settings.lua
-Locales\ruRU\Window.lua
-Locales\ruRU\Bags.lua
-Locales\ruRU\Scores.lua
-Locales\ruRU\Strings.lua
-Locales\deDE\Macros.lua
-Locales\deDE\Settings.lua
-Locales\deDE\Window.lua
-Locales\deDE\Bags.lua
-Locales\deDE\Scores.lua
-Locales\deDE\Strings.lua
-Locales\frFR\Strings.lua
-Locales\esES\Strings.lua
-Locales\ptBR\Strings.lua
-Locales\itIT\Strings.lua
-Locales\koKR\Strings.lua
-Locales\zhCN\Strings.lua
-Locales\zhTW\Strings.lua
+Locales\ruRU\Macros.lua [AllowLoadTextLocale ruRU]
+Locales\ruRU\Settings.lua [AllowLoadTextLocale ruRU]
+Locales\ruRU\Window.lua [AllowLoadTextLocale ruRU]
+Locales\ruRU\Bags.lua [AllowLoadTextLocale ruRU]
+Locales\ruRU\Scores.lua [AllowLoadTextLocale ruRU]
+Locales\ruRU\Strings.lua [AllowLoadTextLocale ruRU]
+Locales\deDE\Macros.lua [AllowLoadTextLocale deDE]
+Locales\deDE\Settings.lua [AllowLoadTextLocale deDE]
+Locales\deDE\Window.lua [AllowLoadTextLocale deDE]
+Locales\deDE\Bags.lua [AllowLoadTextLocale deDE]
+Locales\deDE\Scores.lua [AllowLoadTextLocale deDE]
+Locales\deDE\Strings.lua [AllowLoadTextLocale deDE]
+Locales\frFR\Strings.lua [AllowLoadTextLocale frFR]
+Locales\esES\Strings.lua [AllowLoadTextLocale esES, esMX]
+Locales\ptBR\Strings.lua [AllowLoadTextLocale ptBR, ptPT]
+Locales\itIT\Strings.lua [AllowLoadTextLocale itIT]
+Locales\koKR\Strings.lua [AllowLoadTextLocale koKR]
+Locales\zhCN\Strings.lua [AllowLoadTextLocale zhCN]
+Locales\zhTW\Strings.lua [AllowLoadTextLocale zhTW]
 
+# The addon: Core (foundation), Weights (what stats and effects are worth), Scoring (engines),
+# Features (what the player sees outside the window), UI (the window)
 Core\Logger.lua
 Core\ItemData.lua
 Core\Config.lua
