@@ -129,7 +129,6 @@ GSI_AddTranslations("ruRU", {
     ["Ignore item enchants"] = "Игнорировать чары предметов",
     ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "Оценки и сравнения не учитывают чары, поэтому предмет оценивается сам по себе.",
     ["Include situational effects"] = "Учитывать ситуативные эффекты",
-    ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "Эффекты вроде бонусов против нежити или драконов учитываются в оценке.",
     ["Save Equipment Sets when GSI equips gear"] = "Сохранять комплекты, когда GSI надевает экипировку",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip сохраняет надетое как комплект специализации («Кошка», «Исцеление АоЕ», ...).",
     ["Debug: stat weights in tooltips"] = "Отладка: веса характеристик в подсказках",

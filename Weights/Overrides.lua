@@ -6,6 +6,11 @@
 -- Items marked flatStat = true represent pure flat tooltip stats already
 -- parsed by ItemScore and are excluded by default to prevent double-counting.
 -- damageOnly = true: the effect adds damage only, so healer specs score 0.
+-- An effect against one kind of foe (context Undead, Dragonkin, ...) scores
+-- 0: it pays off only while that foe is the target, and counted it ranked
+-- such an item above ones that help in every fight. Its entry stays for the
+-- tooltip line that names the effect. The tooltip scan and the item and
+-- trinket data leave these effects out as well (TooltipScanner, Libs).
 -- ============================================================
 
 GSI_Overrides = {}
@@ -100,21 +105,18 @@ GSI_Overrides.Database = {
     [13209] = {
         name = "Seal of the Dawn",
         version = "0.9.0",
-        physicalOnly = true,
-        reason = "Equip: +81 Attack Power against Undead",
+        reason = "Equip: +78 Attack Power against Undead",
         situational = true,
         context = "Undead",
-        profiles = { WARRIOR = 65.0, ROGUE = 65.0, PALADIN = 65.0, HUNTER = 65.0, DEFAULT = 50.0 }
+        profiles = { DEFAULT = 0.0 }
     },
     [19812] = {
         name = "Rune of the Dawn",
         version = "0.9.0",
-        casterOnly = true,
-        damageOnly = true,
         reason = "Equip: +46 Spell Damage against Undead",
         situational = true,
         context = "Undead",
-        profiles = { MAGE = 46.0, WARLOCK = 46.0, PRIEST = 46.0, DEFAULT = 40.0 }
+        profiles = { DEFAULT = 0.0 }
     },
     [12846] = {
         name = "Argent Dawn Commission",
@@ -127,11 +129,10 @@ GSI_Overrides.Database = {
     [18205] = {
         name = "Dragon's Blood Necklace",
         version = "0.9.0",
-        physicalOnly = true,
         reason = "Equip: Increases defense and attack power against Dragonkin",
         situational = true,
         context = "Dragonkin",
-        profiles = { WARRIOR = 30.0, DEFAULT = 20.0 }
+        profiles = { DEFAULT = 0.0 }
     },
     [12590] = {
         name = "Felstriker",

@@ -245,3 +245,9 @@ GSI_AddTranslations("ruRU", {
     ["What the list shows (how much worse, lighter armor, white gear, gear you cannot use) is set under Filters on the Clean-up tab."] = "Что показывает список (насколько хуже, более лёгкая броня, белые вещи, вещи, которые вы не можете носить), задаётся в «Фильтрах» на вкладке «Очистка».",
     ["Window look"] = "Вид окна",
 })
+
+-- Added 2026-12-07
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Settings.lua
+    ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Эффекты, которые помогают всему рейду, например снижение брони цели или повышение урона, который она получает от заклинаний, учитываются в оценке. Бонусы против одного типа противников (нежить, демоны, драконы) не учитываются никогда.",
+})

@@ -20,7 +20,6 @@ GSI_AddTranslations("koKR", {
     ["Ignore item enchants"] = "아이템 마법부여 무시",
     ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "점수와 비교에서 마법부여를 제외하여 아이템 자체만으로 평가합니다.",
     ["Include situational effects"] = "상황별 효과 포함",
-    ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "언데드나 용족 대상 보너스 같은 효과를 점수에 반영합니다.",
     ["Ignore item level requirements"] = "아이템 요구 레벨 무시",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "레벨보다 높은 아이템도 사용 가능한 것으로 취급합니다. 가방 내 최고 장비와 장착 버튼이 해당 아이템을 제안하고, 장비 획득 알림도 레벨 차이와 관계없이 표시합니다. 장착 가능 여부는 게임이 결정하며, 거부된 아이템은 가방으로 돌아갑니다. 툴팁과 정리는 항상 이런 아이템을 비교합니다.",
     ["Offer lighter armor types"] = "더 가벼운 방어구 유형 제안",
@@ -690,7 +689,7 @@ GSI_AddTranslations("koKR", {
     ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "효과 발동: 피격 시 2% 확률로 60초 동안 모든 능력치 +25 (전투 중 지속률 약 60%)",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "착용 효과: 주문 공격력/치유량 +44 및 주문 적중 +2% (고정 능력치 환산 - 툴팁에서 분석)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "착용 효과: MP5 +9 및 치유 주문 +66 (고정 능력치 환산 - 툴팁에서 분석)",
-    ["Equip: +81 Attack Power against Undead"] = "착용 효과: 언데드 상대 전투력 +81",
+    ["Equip: +78 Attack Power against Undead"] = "착용 효과: 언데드 상대 전투력 +78",
     ["Equip: +46 Spell Damage against Undead"] = "착용 효과: 언데드 상대 주문 공격력 +46",
     ["Equip: Allows collecting Scourgestones from Undead"] = "착용 효과: 언데드에게서 스컬지 석 수집 가능",
     ["Equip: Increases defense and attack power against Dragonkin"] = "착용 효과: 용족 상대 방어와 전투력 증가",
@@ -1046,4 +1045,10 @@ GSI_AddTranslations("koKR", {
     -- UI/UI_Tab_Settings.lua
     ["What the list shows (how much worse, lighter armor, white gear, gear you cannot use) is set under Filters on the Clean-up tab."] = "목록에 표시되는 것(얼마나 나쁜지, 더 가벼운 방어구, 흰색 장비, 사용할 수 없는 장비)은 정리 탭의 필터에서 설정합니다.",
     ["Window look"] = "창 모양",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Settings.lua
+    ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "대상의 방어도를 낮추거나 주문 피해를 더 받게 하는 등 공격대 전체에 도움이 되는 효과는 점수에 포함됩니다. 한 종류의 적(언데드, 악마, 용족)을 상대로 한 보너스는 포함되지 않습니다.",
 })

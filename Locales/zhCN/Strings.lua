@@ -20,7 +20,6 @@ GSI_AddTranslations("zhCN", {
     ["Ignore item enchants"] = "忽略物品附魔",
     ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "评分和比较不计入附魔，物品只按自身属性评判。",
     ["Include situational effects"] = "计入情境效果",
-    ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "对亡灵或龙类的加成等效果会计入评分。",
     ["Ignore item level requirements"] = "忽略物品等级需求",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "高于你等级的物品视为可用：“背包最佳”及其装备按钮会提供它们，升级提示也会显示它们，无论比你的等级高多少。能否穿戴由游戏决定；被拒绝的物品会回到背包。鼠标提示和清理始终会对其进行比较。",
     ["Offer lighter armor types"] = "提供更轻的护甲类型",
@@ -690,7 +689,7 @@ GSI_AddTranslations("zhCN", {
     ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "触发：受击时有2%几率在60秒内获得全属性+25（战斗中持续时间约60%）",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "装备：+44法术伤害/治疗和+2%法术命中（固定属性换算 - 从鼠标提示解析）",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "装备：+9 MP5和+66治疗法术（固定属性换算 - 从鼠标提示解析）",
-    ["Equip: +81 Attack Power against Undead"] = "装备：对亡灵+81攻击强度",
+    ["Equip: +78 Attack Power against Undead"] = "装备：对亡灵+78攻击强度",
     ["Equip: +46 Spell Damage against Undead"] = "装备：对亡灵+46法术伤害",
     ["Equip: Allows collecting Scourgestones from Undead"] = "装备：可从亡灵身上收集天灾石",
     ["Equip: Increases defense and attack power against Dragonkin"] = "装备：提高对龙类的防御和攻击强度",
@@ -1046,4 +1045,10 @@ GSI_AddTranslations("zhCN", {
     -- UI/UI_Tab_Settings.lua
     ["What the list shows (how much worse, lighter armor, white gear, gear you cannot use) is set under Filters on the Clean-up tab."] = "列表显示的内容（差多少、更轻的护甲、白色装备、你无法使用的装备）在“清理”标签页的“筛选”中设置。",
     ["Window look"] = "窗口外观",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Tab_Settings.lua
+    ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "对整个团队有帮助的效果，例如降低目标护甲或使其受到更多法术伤害，会计入评分。只对一种敌人（亡灵、恶魔、龙类）有效的加成从不计入。",
 })

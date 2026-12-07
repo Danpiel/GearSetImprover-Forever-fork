@@ -20,7 +20,6 @@ GSI_AddTranslations("frFR", {
     ["Ignore item enchants"] = "Ignorer les enchantements des objets",
     ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "Les scores et les comparaisons laissent de côté les enchantements : un objet est jugé pour lui-même.",
     ["Include situational effects"] = "Inclure les effets situationnels",
-    ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "Les effets tels que les bonus contre les morts-vivants ou les draconiens comptent dans le score.",
     ["Ignore item level requirements"] = "Ignorer le niveau requis des objets",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Les objets au-dessus de votre niveau comptent comme utilisables : Meilleur équipement et ses boutons Équiper les proposent, et les alertes d'amélioration les montrent, quel que soit l'écart avec votre niveau. C'est le jeu qui décide si on peut les porter ; un objet refusé retourne dans le sac. Les infobulles et le Nettoyage les comparent toujours.",
     ["Offer lighter armor types"] = "Proposer des types d'armure plus légers",
@@ -690,7 +689,7 @@ GSI_AddTranslations("frFR", {
     ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "Proc : 2% de chances quand vous êtes frappé d'obtenir +25 à toutes les stats pendant 60 s (durée active ~60% en combat)",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Équipé : +44 aux dégâts/soins des sorts et +2% de toucher des sorts (conversion de stat fixe - analysée depuis l'infobulle)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Équipé : +9 MP5 et +66 aux sorts de soins (conversion de stat fixe - analysée depuis l'infobulle)",
-    ["Equip: +81 Attack Power against Undead"] = "Équipé : +81 de puissance d'attaque contre les morts-vivants",
+    ["Equip: +78 Attack Power against Undead"] = "Équipé : +78 de puissance d'attaque contre les morts-vivants",
     ["Equip: +46 Spell Damage against Undead"] = "Équipé : +46 aux dégâts des sorts contre les morts-vivants",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Équipé : permet de collecter des pierres du Fléau sur les morts-vivants",
     ["Equip: Increases defense and attack power against Dragonkin"] = "Équipé : augmente la défense et la puissance d'attaque contre les draconiens",
@@ -1046,4 +1045,10 @@ GSI_AddTranslations("frFR", {
     -- UI/UI_Tab_Settings.lua
     ["What the list shows (how much worse, lighter armor, white gear, gear you cannot use) is set under Filters on the Clean-up tab."] = "Ce que la liste affiche (de combien c'est moins bon, armure plus légère, équipement blanc, équipement que vous ne pouvez pas porter) se règle dans Filtres, dans l'onglet Nettoyage.",
     ["Window look"] = "Aspect des fenêtres",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("frFR", {
+    -- UI/UI_Tab_Settings.lua
+    ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Les effets qui aident tout le raid, comme réduire l'armure de la cible ou lui faire subir plus de dégâts des sorts, comptent dans le score. Les bonus contre un seul type d'ennemi (morts-vivants, démons, draconiens) ne comptent jamais.",
 })
