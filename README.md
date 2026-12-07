@@ -104,3 +104,13 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
    `World of Warcraft\_classic_\Interface\AddOns\`
 3. Ensure the folder name is `GearSetImprover` (containing `GearSetImprover.toc` directly inside).
 4. Launch the game and type `/gsi` in chat.
+
+---
+
+### Development
+
+* [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the layout (`Core`, `Weights`, `Scoring`, `Features`, `UI`), load order, what the addon loads and what it costs, where data comes from.
+* [`AGENTS.md`](AGENTS.md): the rules for changing the repository, for AI agents and people alike.
+* [`tools/weights/README.md`](tools/weights/README.md): the one way to update stat weights and simmed trinket and relic values.
+* `bash tools/check/all.sh` runs every check CI runs (on Windows in WSL).
+* A release is the addon and the weights committed with it: `tools/` and `docs/` are not in the ZIP.

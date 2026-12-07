@@ -26,7 +26,20 @@ in its TOC (or include the XML):
 ```
 Libs\LibStub\LibStub.lua
 Libs\LibForeverItemData-1.0\LibForeverItemData-1.0.xml
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_deDE.lua [AllowLoadTextLocale deDE]
+Libs\LibForeverItemData-1.0\Data\Locales\Sets_esES.lua [AllowLoadTextLocale esES, esMX]
+...
 ```
+
+The XML loads the library with its English texts. Each other language is one
+file in `Data\Locales`, listed in the TOC after the XML so that it loads only
+on a client of that language (`[AllowLoadTextLocale ...]`; the lines for every
+language are in GearSetImprover.toc). A language whose file is not loaded reads
+English.
+
+The gear catalog is kept as text and becomes tables the first time something
+reads `lib.Catalog` (about 5 MB then, nothing before): read it when the player
+asks for it, not at load.
 
 ```lua
 local LFID = LibStub("LibForeverItemData-1.0")
@@ -50,8 +63,9 @@ node build.js --report
 
 `fetch.js` asks Wowhead's tooltip service one request at a time and keeps a
 cache (a third argument picks locales: `node fetch.js sets set-ids.txt
-frFR,esES`); `build.js` writes `Data/Sets.lua` (and the trinket library's
-data), and `--report` lists the texts it could not read into stats.
+frFR,esES`); `build.js` writes `Data/Sets.lua` with the English texts and one
+`Data/Locales/Sets_<locale>.lua` per other language (and the same for the
+trinket library), and `--report` lists the texts it could not read into stats.
 
 `Data/Items.lua` comes from a wowsims/forever checkout (simbot-hive keeps one
 in `third_party/wowsims`):
