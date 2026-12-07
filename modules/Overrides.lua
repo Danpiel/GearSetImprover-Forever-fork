@@ -5,6 +5,7 @@
 -- Formula: Value = Effect x Uptime (proc chance, duration, cooldown).
 -- Items marked flatStat = true represent pure flat tooltip stats already
 -- parsed by ItemScore and are excluded by default to prevent double-counting.
+-- damageOnly = true: the effect adds damage only, so healer specs score 0.
 -- ============================================================
 
 GSI_Overrides = {}
@@ -109,10 +110,11 @@ GSI_Overrides.Database = {
         name = "Rune of the Dawn",
         version = "0.9.0",
         casterOnly = true,
-        reason = "Equip: +48 Spell Damage/Healing against Undead",
+        damageOnly = true,
+        reason = "Equip: +46 Spell Damage against Undead",
         situational = true,
         context = "Undead",
-        profiles = { MAGE = 48.0, WARLOCK = 48.0, PRIEST = 48.0, DEFAULT = 40.0 }
+        profiles = { MAGE = 46.0, WARLOCK = 46.0, PRIEST = 46.0, DEFAULT = 40.0 }
     },
     [12846] = {
         name = "Argent Dawn Commission",
@@ -293,6 +295,13 @@ function GSI_Overrides:GetOverride(itemIdentifier, classOrSpec, currentMode, inc
     end
     if entry.casterOnly and isPurePhysical then
         return 0, entry.reason, entry.version, isSituational, context, isFlatStat
+    end
+    if entry.damageOnly then
+        local classData = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[playerClass]
+        local spec = classData and classData.specs and classData.specs[activeSpec]
+        if spec and spec.role == "healer" then
+            return 0, entry.reason, entry.version, isSituational, context, isFlatStat
+        end
     end
 
     local isShieldTank = (playerClass == "WARRIOR" and activeSpec == 3) or (playerClass == "PALADIN" and activeSpec == 2)
