@@ -4,7 +4,7 @@
 
 -- Texts
 GSI_AddTranslations("zhCN", {
-    -- modules/EllesmereUI.lua
+    -- Features/EllesmereUI.lua
     ["General"] = "常规",
     ["Upgrade Toasts"] = "升级提示",
     ["Clean-up"] = "清理",
@@ -85,13 +85,13 @@ GSI_AddTranslations("zhCN", {
     ["Gear scores in tooltips, upgrade toasts and the Clean-up list."] = "在鼠标提示、升级提示和清理列表中显示装备评分。",
     ["Specs & Sets"] = "专精与方案",
     ["Each spec's Equipment Sets, the weights each set turns on, its tooltip lines and its talent group."] = "每个专精的装备方案、各方案启用的权重、其鼠标提示行及其天赋组。",
-    -- modules/EquipManager.lua
+    -- Features/EquipManager.lua
     ["|cffff0000[GearSetImprover]|r Items cannot be swapped in combat!"] = "|cffff0000[GearSetImprover]|r 战斗中无法更换物品！",
     ["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"] = "|cffff0000[GearSetImprover]|r 已跳过%s：你的角色不满足需求！",
     ["|cffffcc00[GearSetImprover]|r %s is in the bank: open the bank to equip it."] = "|cffffcc00[GearSetImprover]|r %s在银行中：打开银行后才能装备。",
     ["item"] = "物品",
     ["|cffffcc00[GearSetImprover]|r Equipped: %s (Slot %d)"] = "|cffffcc00[GearSetImprover]|r 已装备：%s（栏位 %d）",
-    -- modules/JunkTab.lua
+    -- Features/JunkTab.lua
     ["Are you sure you want to sell all listed obsolete gear items to the merchant?\n\n|cff88ff88Note:|r Equipment sets and locked items are safe and will not be sold."] = "确定要将列表中所有过时装备出售给商人吗？\n\n|cff88ff88注意：|r装备方案中的物品和已锁定的物品是安全的，不会被出售。",
     ["Sell Obsolete Gear"] = "出售过时装备",
     ["Cancel"] = "取消",
@@ -152,13 +152,13 @@ GSI_AddTranslations("zhCN", {
     ["Armor"] = "护甲",
     ["|cffffcc00[GSI]|r %s locked. Excluded from clean-up list."] = "|cffffcc00[GSI]|r %s已锁定，已从清理列表中排除。",
     ["No obsolete gear found."] = "没有发现过时装备。",
-    -- modules/Logger.lua
+    -- Core/Logger.lua
     ["Press Ctrl+C to copy  |  Session: %d / %d lines  |  Saved sessions: %d / %d"] = "按 Ctrl+C 复制  |  本次会话：%d / %d 行  |  已保存会话：%d / %d",
     ["GearSetImprover - Log Export (WoW Forever)"] = "GearSetImprover - 日志导出（WoW Forever）",
     ["No log entries recorded in this session yet.\nRun an optimization or gear check to populate the log."] = "本次会话尚无日志记录。\n运行一次优化或装备检查即可生成日志。",
     ["Clear Log"] = "清空日志",
     ["Select All"] = "全选",
-    -- modules/MacroPresets.lua
+    -- Features/MacroPresets.lua
     ["|cffff0000[GearSetImprover]|r Cannot create or edit macros while in combat!"] = "|cffff0000[GearSetImprover]|r 战斗中无法创建或编辑宏！",
     ["|cffff0000[GearSetImprover]|r Error updating macro: %s"] = "|cffff0000[GearSetImprover]|r 更新宏时出错：%s",
     ["|cffff0000[GearSetImprover]|r Cannot create macro: Character and Account macro slots are both full! Please delete an unused macro via /macro."] = "|cffff0000[GearSetImprover]|r 无法创建宏：角色宏和账号宏栏位均已满！请通过 /macro 删除不用的宏。",
@@ -174,13 +174,14 @@ GSI_AddTranslations("zhCN", {
     ["Threat / DPS"] = "仇恨 / DPS",
     ["Single Target"] = "单体",
     ["AoE / Trash"] = "群体 / 小怪",
+    ["Damage (DPS)"] = "伤害（DPS）",
     ["|cffffcc00[GearSetImprover]|r Optimizing Best Available Gear for |cff00ff00%s (%s)|r..."] = "|cffffcc00[GearSetImprover]|r 正在为|cff00ff00%s（%s）|r优化最佳可用装备...",
     ["|cffffcc00[GearSetImprover]|r [|cff00ff00%s (%s)|r]: All available upgrades are on locked slots. Unlock them first to equip."] = "|cffffcc00[GearSetImprover]|r [|cff00ff00%s（%s）|r]：所有可用升级都在已锁定的栏位上。请先解锁再装备。",
     ["|cffffcc00[GearSetImprover]|r [|cff00ff00%s (%s)|r]: Current gear is already optimal! (No upgrades found in bags)"] = "|cffffcc00[GearSetImprover]|r [|cff00ff00%s（%s）|r]：当前装备已是最优！（背包中没有发现升级）",
     ["|cffffcc00[GearSetImprover]|r Found |cff00ff00%d upgrade(s)|r (+%.1f GSI Score) for |cff00ff00%s (%s)|r. Equipping..."] = "|cffffcc00[GearSetImprover]|r 找到|cff00ff00%d件升级|r（+%.1f GSI评分），适用于|cff00ff00%s（%s）|r。正在装备...",
     ["|cffff0000[GearSetImprover]|r Equipping interrupted: entered combat!"] = "|cffff0000[GearSetImprover]|r 装备被打断：已进入战斗！",
     ["|cff00ff00[GearSetImprover]|r All %d upgrade(s) equipped! Total GSI Score gain: +%.1f for %s (%s)."] = "|cff00ff00[GearSetImprover]|r 已装备全部%d件升级！GSI评分总增益：+%.1f，适用于%s（%s）。",
-    -- modules/MerchantOverlay.lua
+    -- Features/MerchantOverlay.lua
     ["DE (%d)"] = "DE（%d）",
     ["DE (0)"] = "DE（0）",
     ["|cffffcc00GSI|r Clean-up"] = "|cffffcc00GSI|r 清理",
@@ -190,18 +191,18 @@ GSI_AddTranslations("zhCN", {
     ["|cffffcc00GSI Clean-up|r"] = "|cffffcc00GSI 清理|r",
     ["Click to toggle the Clean-up gear panel."] = "点击以切换清理装备面板。",
     ["Item"] = "物品",
-    -- modules/MinimapButton.lua
+    -- Features/MinimapButton.lua
     ["Profile: |cff00ff00%s|r (%s)"] = "配置：|cff00ff00%s|r（%s）",
     ["Current GSI Score: |cff00ff00%.1f|r (%s)"] = "当前GSI评分：|cff00ff00%.1f|r（%s）",
     ["|cff00ff00Left-Click:|r Open / Close Menu"] = "|cff00ff00左键点击：|r打开 / 关闭菜单",
     ["|cff00ff00Right-Click:|r Equip Best Available Gear"] = "|cff00ff00右键点击：|r装备最佳可用装备",
     ["|cff00ff00Shift + Left-Click:|r Equip Best Available Gear"] = "|cff00ff00Shift + 左键点击：|r装备最佳可用装备",
     ["|cff00ff00Drag:|r Move Minimap Icon"] = "|cff00ff00拖动：|r移动小地图图标",
-    -- modules/SideTab.lua
+    -- Features/SideTab.lua
     ["Gear optimization & Best Available Gear."] = "装备优化与最佳可用装备。",
     ["Gear Score: |cffffffff%.1f|r"] = "装备评分：|cffffffff%.1f|r",
     ["|cff00ff00Left-Click:|r Toggle Addon window"] = "|cff00ff00左键点击：|r切换插件窗口",
-    -- modules/SpecSets.lua
+    -- Features/SpecSets.lua
     ["|cffffcc00[GearSetImprover]|r Equipment Sets renamed: %s."] = "|cffffcc00[GearSetImprover]|r 装备方案已重命名：%s。",
     ["|cffffcc00[GearSetImprover]|r Weights: |cff00ff00%s|r (set '|cffffcc00%s|r')."] = "|cffffcc00[GearSetImprover]|r 权重：|cff00ff00%s|r（方案“|cffffcc00%s|r”）。",
     ["|cffff4444[GearSetImprover]|r Equipment Set '|cffffcc00%s|r' no longer exists."] = "|cffff4444[GearSetImprover]|r 装备方案“|cffffcc00%s|r”已不存在。",
@@ -227,7 +228,7 @@ GSI_AddTranslations("zhCN", {
     ["|cffffcc00[GearSetImprover]|r No talent group plays %s; only its gear is put on."] = "|cffffcc00[GearSetImprover]|r 没有天赋组使用%s；仅穿上其装备。",
     ["|cffffcc00[GearSetImprover]|r Dual specialization is not learned: only the gear for %s is put on."] = "|cffffcc00[GearSetImprover]|r 尚未学会双天赋：仅穿上%s的装备。",
     ["|cffffcc00[GearSetImprover]|r Talent group switch interrupted; press the macro again to retry."] = "|cffffcc00[GearSetImprover]|r 天赋组切换被打断；再次按下宏以重试。",
-    -- modules/TooltipHook.lua
+    -- Features/TooltipHook.lua
     [" vs OH"] = " 对比副手",
     [" vs MH"] = " 对比主手",
     [" vs Finger %s"] = " 对比手指%s",
@@ -247,7 +248,7 @@ GSI_AddTranslations("zhCN", {
     ["|cffff8800Set: %s (%d/%d Limit Reached)|r"] = "|cffff8800套装：%s（已达上限 %d/%d）|r",
     [" (+%.1f GSI)"] = " (+%.1f GSI)",
     ["|cff00ff00Set: %s|r |cffaaaaaa(%d pcs, next at %d)%s|r"] = "|cff00ff00套装：%s|r |cffaaaaaa（%d件，下一档%d件）%s|r",
-    -- modules/UI.lua
+    -- UI/UI.lua
     ["WOW FOREVER"] = "WOW FOREVER",
     ["Settings"] = "设置",
     ["Opens GearSetImprover settings and options."] = "打开GearSetImprover的设置和选项。",
@@ -290,7 +291,7 @@ GSI_AddTranslations("zhCN", {
     ["|cffffcc00[GearSetImprover]|r Specify a valid mode: |cff00ff00survival|r, |cff00ff00threat|r, |cff00ff00st|r, or |cff00ff00aoe|r."] = "|cffffcc00[GearSetImprover]|r 请指定有效的模式：|cff00ff00survival|r、|cff00ff00threat|r、|cff00ff00st|r 或 |cff00ff00aoe|r。",
     ["|cffffcc00[GearSetImprover]|r Diagnostics dump removed."] = "|cffffcc00[GearSetImprover]|r 诊断转储已移除。",
     ["|cffffcc00[GearSetImprover]|r Diagnostics saved (%d items, locale %s). Type |cffffcc00/reload|r to write them to disk."] = "|cffffcc00[GearSetImprover]|r 诊断信息已保存（%d项，语言区域%s）。输入|cffffcc00/reload|r将其写入磁盘。",
-    -- modules/UI_BlizzardOptions.lua
+    -- UI/UI_BlizzardOptions.lua
     ["Gear scoring & Best Available Gear optimizer built specifically for WoW Forever.\nConfigure addon settings below or access guides and tools."] = "专为WoW Forever打造的装备评分与最佳可用装备优化器。\n在下方配置插件设置，或查看指南和工具。",
     ["Open Main Window"] = "打开主窗口",
     ["Tutorial"] = "教程",
@@ -335,7 +336,7 @@ GSI_AddTranslations("zhCN", {
     ["|cff888888Status: Locked in place|r"] = "|cff888888状态：已固定|r",
     ["|cffff5555Lock Anchor|r"] = "|cffff5555锁定锚点|r",
     ["|cff00ff00Movable Mode Active – Drag box on screen, then click Lock.|r"] = "|cff00ff00可移动模式已启用 – 拖动屏幕上的方框，然后点击锁定。|r",
-    -- modules/UI_Modals.lua
+    -- UI/UI_Modals.lua
     ["|cffffcc00GearSetImprover Forever (GSI)|r – Credits & Acknowledgments"] = "|cffffcc00GearSetImprover Forever (GSI)|r – 鸣谢与致谢",
     ["GearSetImprover Forever for WoW Forever"] = "WoW Forever专用的 GearSetImprover Forever",
     ["|cffffcc00Community Supporters & Special Thanks|r"] = "|cffffcc00社区支持者与特别感谢|r",
@@ -447,7 +448,7 @@ GSI_AddTranslations("zhCN", {
     ["• Dark Obsidian aesthetics, class-color accents, sleek scrollbars, shield usability fix, and auto re-scan after swaps."] = "• 深色黑曜石风格、职业颜色点缀、精致滚动条、盾牌可用性修复，以及换装后自动重新扫描。",
     ["|cffffcc00Version 1.0.0 (Official Release)|r"] = "|cffffcc00版本 1.0.0（正式发布）|r",
     ["• Official release of GearSetImprover Forever for WoW Forever v2.2 mechanics, proc overrides, and set bonuses."] = "• GearSetImprover Forever正式发布，支持WoW Forever v2.2机制、触发覆盖和套装奖励。",
-    -- modules/UI_Shared.lua
+    -- UI/UI_Shared.lua
     ["Strength"] = "力量",
     ["Agility"] = "敏捷",
     ["Stamina"] = "耐力",
@@ -490,7 +491,7 @@ GSI_AddTranslations("zhCN", {
     ["Frost Resistance"] = "冰霜抗性",
     ["Shadow Resistance"] = "暗影抗性",
     ["Arcane Resistance"] = "奥术抗性",
-    -- modules/UI_Tab_BiB.lua
+    -- UI/UI_Tab_BiB.lua
     ["Optimizing..."] = "优化中...",
     ["|cffffff00Scanning bags...|r"] = "|cffffff00正在扫描背包...|r",
     ["Optimize Gear"] = "优化装备",
@@ -526,14 +527,14 @@ GSI_AddTranslations("zhCN", {
     ["Lock Slot"] = "锁定栏位",
     ["Click to LOCK this slot.\nLocked slots will not be automatically replaced, but upgrades will still be shown."] = "点击以锁定此栏位。\n已锁定的栏位不会被自动替换，但仍会显示升级。",
     ["GSI: Confirm or cancel the open bind/trade dialog first"] = "GSI：请先确认或取消已打开的绑定/交易对话框",
-    -- modules/UI_Tab_Gear.lua
+    -- UI/UI_Tab_Gear.lua
     ["EQUIPPED GEAR (17 EQUIPMENT SLOTS)"] = "已装备装备（17个装备栏位）",
     ["Character-window layout with item quality borders, EP scores & bag upgrade status:"] = "带有物品品质边框、EP评分和背包升级状态的角色窗口式布局：",
     ["EMPTY"] = "空",
     ["|cff555562Empty|r"] = "|cff555562空|r",
     ["|cff666e80(2H Equipped)|r"] = "|cff666e80（已装备双手武器）|r",
     ["2H ACTIVE"] = "双手生效",
-    -- modules/UI_Tab_Macros.lua
+    -- UI/UI_Tab_Macros.lua
     ["Create All Macros"] = "全部创建宏",
     ["Automatically creates all recommended Best Available macros for your class."] = "自动为你的职业创建所有推荐的最佳可用宏。",
     ["Refresh Status"] = "刷新状态",
@@ -576,14 +577,14 @@ GSI_AddTranslations("zhCN", {
     ["  |cff00ff00/gsi toggle|r - Dual spec: switch to the other talent group, then put on that spec's set (the 'GSI Dual Spec' macro)"] = "  |cff00ff00/gsi toggle|r - 双天赋：切换到另一个天赋组，然后穿上该专精的方案（“GSI Dual Spec”宏）",
     ["  |cff00ff00/gsi go <spec> [mode]|r - Switch to the spec's talent group (dual spec) and put on its set, e.g. |cffffff00/gsi go bear|r"] = "  |cff00ff00/gsi go <spec> [mode]|r - 切换到该专精的天赋组（双天赋）并穿上其方案，例如 |cffffff00/gsi go bear|r",
     ["  |cff00ff00/gsi dump|r - Save item/tooltip/spec diagnostics to SavedVariables (then /reload)"] = "  |cff00ff00/gsi dump|r - 将物品/鼠标提示/专精诊断信息保存到SavedVariables（然后 /reload）",
-    ["  |cff00ff00/gsi mode <survival|threat|st|aoe>|r - Switch active mode"] = "  |cff00ff00/gsi mode <survival|threat|st|aoe>|r - 切换当前模式",
+    ["  |cff00ff00/gsi mode <survival|threat|st|aoe|dps>|r - Switch active mode"] = "  |cff00ff00/gsi mode <survival|threat|st|aoe|dps>|r - 切换当前模式",
     ["  |cff00ff00/gsi toast|r (or |cff00ff00/gsi testtoast|r) - Test on-screen upgrade toast alert"] = "  |cff00ff00/gsi toast|r（或 |cff00ff00/gsi testtoast|r）- 测试屏幕升级提示",
     ["  |cff00ff00/gsi anchor|r - Toggle movable screen anchor for upgrade toasts"] = "  |cff00ff00/gsi anchor|r - 切换升级提示的可移动屏幕锚点",
     ["  |cff00ff00/gsi help|r - Show this command list"] = "  |cff00ff00/gsi help|r - 显示此命令列表",
     ["|cffff0000[GearSetImprover]|r Cannot save Equipment Set: maximum limit of %d sets reached! Please delete an unused set in your Character Profile."] = "|cffff0000[GearSetImprover]|r 无法保存装备方案：已达到%d个方案的上限！请在你的角色配置中删除不用的方案。",
     ["|cff00ff00[GearSetImprover]|r Saved Equipment Set '|cffffcc00%s|r' in Character Profile."] = "|cff00ff00[GearSetImprover]|r 已将装备方案“|cffffcc00%s|r”保存到角色配置中。",
     ["|cffff0000[GearSetImprover]|r Error saving equipment set: %s"] = "|cffff0000[GearSetImprover]|r 保存装备方案时出错：%s",
-    -- modules/UI_Tab_Overview.lua
+    -- UI/UI_Tab_Overview.lua
     ["Mana"] = "法力",
     ["Movement Speed (%)"] = "移动速度 (%)",
     ["Weapon Speed (Sec)"] = "武器速度（秒）",
@@ -613,6 +614,8 @@ GSI_AddTranslations("zhCN", {
     ["%s (Single Target / Direct)"] = "%s（单体 / 直接）",
     ["AoE / Raid"] = "群体 / 团队",
     ["%s (AoE / Raid)"] = "%s（群体 / 团队）",
+    ["DPS"] = "DPS",
+    ["%s (DPS)"] = "%s（DPS）",
     ["ST"] = "单体",
     ["%s (Single Target)"] = "%s（单体）",
     ["AoE"] = "群体",
@@ -659,6 +662,7 @@ GSI_AddTranslations("zhCN", {
     ["Weights this set turns on"] = "此方案启用的权重",
     ["When the set goes on while you play this spec (here, the \"which set?\" prompt, /gsi go, the dual spec macro or the character pane's Equipment Manager), GSI switches to these weights as the mode dropdown in the header does. Tooltip lines for this set are scored with them."] = "当你使用该专精并穿上此方案时（此处、“选择哪个方案？”提示、/gsi go、双天赋宏或角色面板的装备管理器），GSI会像标题栏的模式下拉菜单一样切换到这些权重。此方案的鼠标提示行按它们评分。",
     ["Click: %s, %s, keep (the set leaves the weights as they are)."] = "点击：%s、%s、保持（方案不改变权重）。",
+    ["Click: %s, %s, %s, keep (the set leaves the weights as they are)."] = "点击：%s、%s、%s、保持（方案不改变权重）。",
     ["No set: switching to this spec puts on the best gear in your bags (/gsi go)."] = "没有方案：切换到此专精会穿上你背包中的最佳装备（/gsi go）。",
     ["No set yet: GSI saves one when it equips gear for the spec (/gsi equip), or add one of yours."] = "还没有方案：GSI会在为该专精装备时保存一个（/gsi equip），或添加你自己的方案。",
     ["|cff888888Your own list|r"] = "|cff888888你自己的列表|r",
@@ -666,7 +670,7 @@ GSI_AddTranslations("zhCN", {
     ["|cff888888Talents: -|r"] = "|cff888888天赋：-|r",
     ["Talents: Group %d"] = "天赋：第%d组",
     ["Talents: Auto |cff888888(%s)|r"] = "天赋：自动 |cff888888(%s)|r",
-    -- modules/UI_Tab_Weights.lua
+    -- UI/UI_Tab_Weights.lua
     ["Enter profile name:"] = "输入配置名称：",
     ["New Stat Weight Profile"] = "新建属性权重配置",
     ["|cff00ff00[GearSetImprover]|r Profile |cffffcc00%s|r created!"] = "|cff00ff00[GearSetImprover]|r 已创建配置|cffffcc00%s|r！",
@@ -707,7 +711,7 @@ GSI_AddTranslations("zhCN", {
     ["Paste string here using Ctrl+V (Target Profile: |cffffcc00%s|r):\n|cffaaaaaaSupports GSI format and Pawn strings.|r"] = "使用 Ctrl+V 在此粘贴字符串（目标配置：|cffffcc00%s|r）：\n|cffaaaaaa支持GSI格式和Pawn字符串。|r",
     ["|cffff4444[GearSetImprover] Import error:|r %s"] = "|cffff4444[GearSetImprover] 导入错误：|r %s",
     ["No valid stat weights found."] = "未找到有效的属性权重。",
-    -- modules/UpgradeToast.lua
+    -- Features/UpgradeToast.lua
     ["Lock Anchor"] = "锁定锚点",
     ["|cff33ccffUpgrade Toast Anchor|r"] = "|cff33ccff升级提示锚点|r",
     ["|cff9ca3afDrag to move · Compact 348x68|r"] = "|cff9ca3af拖动以移动 · 紧凑 348x68|r",
@@ -819,6 +823,7 @@ GSI_AddTranslations("zhCN", {
     ["Subtlety AoE / Fan of Knives"] = "敏锐群体 / 刀扇",
     ["Discipline Single Target Healing"] = "戒律单体治疗",
     ["Discipline AoE / Prayer of Healing"] = "戒律群体 / 治疗祷言",
+    ["Discipline DPS / Smite"] = "戒律DPS / 惩击",
     ["Holy Single Target Healing"] = "神圣单体治疗",
     ["Holy AoE / Circle of Healing"] = "神圣群体 / 治疗之环",
     ["Shadow Single Target DPS"] = "暗影单体DPS",
@@ -944,6 +949,7 @@ GSI_AddSetNames("zhCN", {
     ["Sub AoE"] = "敏锐群体",
     ["Discipline"] = "戒律",
     ["Disc AoE"] = "戒律群体",
+    ["Disc DPS"] = "戒律DPS",
     ["Holy Heal"] = "神圣治疗",
     ["Shadow DPS"] = "暗影DPS",
     ["Shadow AoE"] = "暗影群体",
@@ -975,9 +981,9 @@ GSI_AddSetNames("zhCN", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("zhCN", {
-    -- modules/EllesmereUI.lua
+    -- Features/EllesmereUI.lua
     ["Rating display"] = "评分显示",
-    -- modules/ItemOverlay.lua
+    -- Features/ItemOverlay.lua
     ["Green"] = "绿色",
     ["Gold"] = "金色",
     ["Blue"] = "蓝色",
@@ -1043,17 +1049,17 @@ GSI_AddTranslations("zhCN", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("zhCN", {
-    -- modules/ItemOverlay.lua
+    -- Features/ItemOverlay.lua
     ["EllesmereUI Bags"] = "EllesmereUI Bags",
     ["The bags, reagent bag and bank of EllesmereUI, in grid and list view."] = "EllesmereUI 的背包、材料包和银行，网格与列表视图。",
 })
 
 -- Added 2026-11-30
 GSI_AddTranslations("zhCN", {
-    -- modules/UI.lua
+    -- UI/UI.lua
     ["Recommendations"] = "推荐",
     ["Upgrades to go for"] = "值得追求的升级",
-    -- modules/UI_Tab_Recs.lua
+    -- UI/UI_Tab_Recs.lua
     ["Drop"] = "掉落",
     ["Quest"] = "任务",
     ["Vendor"] = "商人",
@@ -1077,7 +1083,7 @@ GSI_AddTranslations("zhCN", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("zhCN", {
-    -- modules/UI_Tab_Recs.lua
+    -- UI/UI_Tab_Recs.lua
     ["Rings"] = "戒指",
     ["Trinkets"] = "饰品",
     ["Ranged"] = "远程",
@@ -1101,6 +1107,6 @@ GSI_AddTranslations("zhCN", {
 
 -- Added 2026-12-01
 GSI_AddTranslations("zhCN", {
-    -- modules/UI_Shared.lua
+    -- UI/UI_Shared.lua
     ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800战斗中：战斗结束后窗口将打开或关闭。|r",
 })

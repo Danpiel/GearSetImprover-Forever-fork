@@ -16,7 +16,16 @@ keyed by item ID, so it reads the same in every client language.
 ```
 Libs\LibStub\LibStub.lua
 Libs\LibForeverTrinketData-1.0\LibForeverTrinketData-1.0.xml
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_deDE.lua [AllowLoadTextLocale deDE]
+Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_esES.lua [AllowLoadTextLocale esES, esMX]
+...
 ```
+
+The XML loads the library with its English texts. Each other language is one
+file in `Data\Locales`, listed in the TOC after the XML so that it loads only
+on a client of that language (`[AllowLoadTextLocale ...]`; the lines for every
+language are in GearSetImprover.toc). A language whose file is not loaded reads
+English.
 
 ```lua
 local LFTD = LibStub("LibForeverTrinketData-1.0")
@@ -48,18 +57,25 @@ updates.
 
 `Data\SimValues.lua` holds, per wowsims spec, what each trinket's Use and proc
 effects add in DPS, in points of attack power, ranged attack power or spell
-power (`lib:GetSimValue`). simbot (simbot-hive) sims them in each spec's
-template gear: the trinket against only its own stats, the other trinket slot
-empty, the same fights for both; only trinkets whose effects wowsims has code
-for; tank specs count only in GSI's damage/threat mode, healer specs are not
-simmed. To refresh, in simbot-hive (runs as a Job on hive):
+power (`lib:GetSimValue`); `Data\RelicSimValues.lua` the same for the Equip
+effects of librams, idols and totems. simbot (simbot-hive) sims them in each
+spec's template gear: the item against only its own stats, the other trinket
+slot empty, the same fights for both; only items whose effects wowsims has
+code for; tank specs count only in GSI's damage/threat mode, healer specs are
+not simmed.
+
+Both files are generated from the results kept in the addon's
+`tools/weights/results`. To refresh, sim in simbot-hive (a Job on hive) and
+take the result with the addon's one weights command
+(`tools/weights/README.md`):
 
 ```
 scripts/trinkets.sh ids.txt sim-trinkets.json -iterations 5000
+node tools/weights/update.js sim-trinkets.json
 ```
 
-then here `node simvalues.js sim-trinkets.json`. `ids.txt` is every trinket
-ID with a Use or proc effect in `Data\Trinkets.lua`.
+`ids.txt` is every trinket ID with a Use or proc effect in
+`Data\Trinkets.lua`.
 
 ## Best in Slot guides
 

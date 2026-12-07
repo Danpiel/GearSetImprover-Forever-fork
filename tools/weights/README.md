@@ -1,0 +1,84 @@
+# Weights: the one way to update them
+
+Every number in the addon that says what a stat or an effect is worth comes
+from one of two places:
+
+| What | Source of truth | In the addon |
+|---|---|---|
+| Simmed stat weights (damage, AoE and tank-threat profiles) | `results/stat-weights.json` | `Weights/Profiles_Sim.lua` |
+| Simmed trinket values (Use and proc effects) | `results/trinkets.json` | `Libs/LibForeverTrinketData-1.0/Data/SimValues.lua` |
+| Simmed relic values (librams, idols, totems) | `results/relics.json` | `Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua` |
+| Hand-made base profiles (healers, tank survival, AoE without a rotation, everything a sim does not measure) | `Weights/Profiles_Core.lua`, `Weights/Profiles_<armor>.lua` | the same files |
+| Hand-made item overrides | `Weights/Overrides.lua` | the same file |
+| Racials | `Weights/RaceBonus.lua` | the same file |
+
+The three generated Lua files are written only by `update.js`, from the
+results in this folder. Nobody edits them by hand, and no workflow writes them
+any other way. The hand-made files are edited directly; they have no other
+copy.
+
+## Updating simmed numbers
+
+1. **Sim.** Never on a workstation.
+   - Stat weights: GitHub → Actions → **Sim weights** → Run workflow
+     (`.github/workflows/sim-weights.yml`, the tool in `tools/simweights`).
+     About 35 minutes for all profiles; `only` sims some of them.
+   - Trinket and relic values: simbot's `trinkets` Job on hive
+     (`scripts/trinkets.sh ids.txt sim-trinkets.json -iterations 5000`, and
+     the same with `-kind relic`). `ids.txt` is every trinket ID with a Use or
+     proc effect in `Data/Trinkets.lua`.
+2. **Take the result.** One command for any of them, any number at once:
+
+   ```
+   node tools/weights/update.js sim-weights.json sim-trinkets.json sim-relics.json
+   ```
+
+   It tells the three kinds apart by content, puts each into `results/`
+   (stat weights by profile, values by spec: a run of a few profiles or specs
+   replaces only those and keeps the rest), and writes the three Lua files
+   again from all results. `--report report.md` writes the stat-weight report;
+   `--date YYYY-MM-DD` is the day of a trinket or relic run when it was not
+   today. The Sim weights workflow runs this step itself and opens a pull
+   request from a branch `data/weights-<run>` with the report as its text.
+3. **Read the report** before taking the weights: the widest ± per profile,
+   weights read below 0 (they go in as 0), each capped stat's points (below
+   the cap they should not fall as the % rises; past it they should be near 0
+   unless the stat still works there, as dual-wield hit and tanks' expertise
+   do). A value that is an artefact of the sim goes into the profile's
+   `handMade` in `tools/simweights/config.json` with its `why`.
+4. **Check and commit.** `bash tools/check/all.sh`, then one commit with the
+   results and the generated files together, on a branch
+   `data/weights-YYYY-MM-DD`, as a pull request.
+
+`node tools/weights/update.js` without a result writes the Lua files again
+(after a change to `update.js` or to `handMade`). `--check` writes nothing and
+fails when a generated file is not what the results give; CI and the release
+run it, so a hand edit of a generated file, or results committed without
+their Lua, do not pass.
+
+To retire a profile or a spec, delete its entry from the results file and run
+`update.js`. That is the only hand edit the results take.
+
+## What goes into the addon
+
+**Stat weights** (`Weights/Profiles_Sim.lua`): every simmed stat except the
+survival ones (stamina, armor, defense, dodge, parry, block), which damage and
+threat sims do not measure; healing power as a third of spell power, GSI's
+rule for damage specs; hit and expertise as points `{ total %, weight }` that
+`GSI_Config:ApplySimWeights` (`Weights/Profiles_Core.lua`) places on the
+profile's caps. A weight the sim reads below 0 goes in as 0. Stats in a
+profile's `handMade` are left out, so the hand-made value stays. Profiles are
+written in `config.json`'s order. The file's `meta` is the run most profiles
+come from; a profile from another run carries its own `meta`.
+
+**Trinket and relic values**: per wowsims spec and item ID, the effect's DPS in
+points of the spec's reference stat, rounded to 0.1. A spec whose template sims
+to under 100 DPS is skipped (it says nothing about trinkets), and so are items
+the sweep marked skipped; a relic counts only where the sim has code for its
+effect (otherwise GSI reads its tooltip).
+
+## Releases
+
+A release packs the repository as the tag holds it: the addon and the weights
+committed with it. It runs no sim, downloads no run and commits nothing. New
+weights reach players by being merged before the tag.

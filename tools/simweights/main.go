@@ -2,7 +2,7 @@
 // one sim setup — the spec's template (buffs, debuffs, consumables, class options, the encounter), then the
 // wowsims site's own build, rotation, talents and pre-raid gear set for that spec, a race without weapon or stat
 // racials, the targets of an AoE profile — and sims its stat weights (EP), plus the value of hit below and above
-// the cap. The result (JSON) goes through apply.js into modules/profiles/Profiles_Sim.lua.
+// the cap. The result (JSON) goes through tools/weights/update.js into Weights/Profiles_Sim.lua.
 //
 //	simweights -wowsims <checkout> [-config config.json] [-out sim-weights.json] [-only id,id] [-epci 0.05] [-dry]
 //
@@ -83,7 +83,7 @@ type Profile struct {
 	Group     string   `json:"group"`
 	Caps      bool     `json:"caps"` // also sim the capped stats without the set's rating and above it
 	Hit       string   `json:"hit"`  // which hit GSI caps: melee, ranged or spell (default: spell for spell power profiles, else melee)
-	// GSI stats (keys) the addon keeps hand-made for this profile, and why: apply.js leaves them out, and their cap
+	// GSI stats (keys) the addon keeps hand-made for this profile, and why: tools/weights/update.js leaves them out, and their cap
 	// runs are skipped
 	HandMade []string `json:"handMade"`
 	Why      string   `json:"why"`
@@ -396,6 +396,9 @@ func hasItems(e *proto.EquipmentSpec) bool {
 func buildRequest(p Profile) (*proto.RaidSimRequest, SetupInfo, []string, error) {
 	info := SetupInfo{Template: p.Template}
 	var notes []string
+	if k := hitKindOf(p); k != "melee" && k != "ranged" && k != "spell" {
+		return nil, info, nil, fmt.Errorf("unknown hit %q: melee, ranged or spell", k)
+	}
 	data, err := os.ReadFile(filepath.Join(baseDir, "templates", p.Template+".json"))
 	if err != nil {
 		return nil, info, nil, err
@@ -643,12 +646,13 @@ func sheetOf(req *proto.RaidSimRequest) (*proto.UnitStats, error) {
 	return parties[0].GetPlayers()[0].GetFinalStats(), nil
 }
 
-// hitKindOf: which hit GSI caps for the profile
+// hitKindOf: which hit GSI caps for the profile: the config's own, else spell hit for a spell power profile
+// (wowsims's StatSpellDamage), else melee
 func hitKindOf(p Profile) string {
 	if p.Hit != "" {
 		return p.Hit
 	}
-	if p.Reference == "StatSpellPower" {
+	if p.Reference == "StatSpellDamage" {
 		return "spell"
 	}
 	return "melee"

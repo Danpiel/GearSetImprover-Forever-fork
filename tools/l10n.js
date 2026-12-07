@@ -43,20 +43,19 @@ function stripComments(src) {
   return out;
 }
 
-function luaFiles(dir) {
-  const out = [];
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) out.push(...luaFiles(p));
-    else if (e.name.endsWith('.lua')) out.push(p);
-  }
-  return out;
+// The addon's own code: every .lua the TOC loads outside Libs and Locales, in load order
+function codeFiles() {
+  const toc = fs.readFileSync(path.join(ROOT, 'GearSetImprover.toc'), 'utf8');
+  return toc.split(/\r?\n/)
+    .map(l => l.replace(/\s*\[[^\]]*\]\s*$/, '').trim())
+    .filter(l => /\.lua$/i.test(l) && !l.startsWith('#') && !/^(Libs|Locales)[\\/]/i.test(l))
+    .map(l => path.join(ROOT, ...l.split(/[\\/]/)));
 }
 
 // Texts used in the code: key -> first file
 function codeKeys() {
   const keys = new Map();
-  const files = [...luaFiles(path.join(ROOT, 'modules')), path.join(ROOT, 'GearSetImprover.lua')];
+  const files = codeFiles();
   const re = new RegExp('\\bL\\[\\s*' + STR + '\\s*\\]', 'g');
   for (const f of files) {
     const src = stripComments(fs.readFileSync(f, 'utf8'));
@@ -100,7 +99,7 @@ function readLocale(locale) {
 // Set names GSI saves: the presets' names without "GSI: ", and spec names
 function setNameKeys(ref) {
   const keys = new Set(ref.setNames.keys());
-  const mp = path.join(ROOT, 'modules', 'MacroPresets.lua');
+  const mp = path.join(ROOT, 'Features', 'MacroPresets.lua');
   if (fs.existsSync(mp)) {
     const src = stripComments(fs.readFileSync(mp, 'utf8'));
     for (const m of src.matchAll(/\bname\s*=\s*"GSI: ([^"]+)"/g)) keys.add(m[1]);
@@ -146,11 +145,16 @@ function specs(s) {
   };
 }
 
+// The TOC line of each file of a language. A language's files load only on its own clients and on those that fall
+// back to it (GSI_LOCALE_FALLBACK in Locales.lua: esMX reads esES), so each line ends in "[AllowLoadTextLocale ...]".
 function tocLines(locale) {
-  const toc = fs.readFileSync(path.join(ROOT, 'GearSetImprover.toc'), 'utf8');
+  const toc = fs.readFileSync(path.join(ROOT, 'GearSetImprover.toc'), 'utf8').split(/\r?\n/).map(l => l.trim());
+  const fallback = (fs.readFileSync(path.join(ROOT, 'Locales', 'Locales.lua'), 'utf8').match(/GSI_LOCALE_FALLBACK\s*=\s*\{([^}]*)\}/) || [])[1] || '';
+  const clients = [locale];
+  for (const m of fallback.matchAll(/(\w+)\s*=\s*"(\w+)"/g)) if (m[2] === locale) clients.push(m[1]);
   const dir = path.join(ROOT, 'Locales', locale);
   const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => n.endsWith('.lua')).sort() : [];
-  return files.map(f => `Locales\\${locale}\\${f}`).map(l => ({ line: l, listed: toc.includes(l) }));
+  return files.map(f => `Locales\\${locale}\\${f} [AllowLoadTextLocale ${clients.join(', ')}]`).map(l => ({ line: l, listed: toc.includes(l) }));
 }
 
 function main() {
@@ -200,7 +204,7 @@ function main() {
       if (v && [...v].length > 16) { console.log(`TOO LONG  set name ${k} = ${v} (${[...v].length} letters, at most 16)`); problems++; }
     }
     for (const k of have.dupes) { console.log(`TWICE     ${k.slice(0, 120)} (different translations)`); problems++; }
-    for (const t of tocLines(locale)) if (!t.listed) { console.log(`TOC       ${t.line} is not listed in GearSetImprover.toc`); problems++; }
+    for (const t of tocLines(locale)) if (!t.listed) { console.log(`TOC       GearSetImprover.toc has no line "${t.line}"`); problems++; }
     const names = setKeys.filter(k => !have.setNames.get(k));
     console.log(`${keys.size - untranslated.length}/${keys.size} texts translated, ${setKeys.length - names.length}/${setKeys.length} set names, ${problems} problem(s).`);
     if (untranslated.length) console.log(`Untranslated texts show in English; "node tools/l10n.js update ${locale}" adds them to Strings.lua.`);

@@ -3,10 +3,12 @@
 GSI's default weights for every damage spec, the AoE profiles that have a
 rotation, and the tanks' threat profiles come from wowsims/forever, the WoW
 Forever combat simulator. This folder holds the tool that sims them
-(`main.go`), what it sims (`config.json`, `templates/`, `rotations/`), and
-`apply.js`, which writes the result into the addon as
-`modules/profiles/Profiles_Sim.lua`. At load, `GSI_Config:ApplySimWeights`
-(`Profiles_Core.lua`) puts those weights over the hand-made profiles.
+(`main.go`) and what it sims (`config.json`, `templates/`, `rotations/`). Its
+result, `sim-weights.json`, goes into the addon through
+`tools/weights/update.js`, the one way simmed numbers get there
+(`tools/weights/README.md`): it writes `Weights/Profiles_Sim.lua`. At load,
+`GSI_Config:ApplySimWeights` (`Weights/Profiles_Core.lua`) puts those weights
+over the hand-made profiles.
 
 ## How a profile is simmed
 
@@ -26,6 +28,18 @@ Each entry of `config.json` is one GSI profile (`krieger_furor`,
    pre-raid gear set (`gear_sets/*`) and the talents of its preset
    (`presets.ts`). These follow wowsims: every run uses the checkout's current
    files.
+
+   **Discipline DPS** (`priester_disziplin_dps`, Discipline played for damage
+   with Smite) has no site build: wowsims removed its Smite testing build in
+   572038df4 (26 November 2026). Its template, `templates/priest_smite.json`,
+   holds the whole setup instead: the priest template's raid buffs, debuffs,
+   consumables and encounter with that build's talents
+   (`525235031030001001-30515100002-3`: 31 Discipline with Power in Light,
+   Twin Disciplines, Holy Precision and Penance, 17 Holy, 3 Shadow), its gear
+   (pre-raid, no enchants) and its rotation (Holy Fire and Shadow Word: Pain
+   kept up, Penance on cooldown, Smite, lower ranks and the wand when mana
+   runs low). It does not follow wowsims; change it there when the class
+   changes.
 3. **AoE profiles**: the rotation, talents and target count of a saved rotation
    written from Wowhead's class guide (`rotations/wowhead_*_aoe.json`, from
    simbot): 4 targets (Combat 2, Balance 5), at level 62 (`aoeLevel`): GSI's
@@ -69,7 +83,7 @@ tier or the cap goes to `above_w`, and the profile's weight is the first
 tier's, or without tiers the lowest point's below the cap. Where a later point
 below GSI's cap is worth next to nothing (under a tenth of the lowest point),
 the sim's cap is lower than GSI's, and the cap moves down to that point (Shadow
-AoE: 7.6 at 0%, 0.1 at 4%, GSI's cap 10% → 4%). A tier or side without a point
+AoE: 7.4 at 5%, 0.2 at 9%, GSI's cap 10% → 9%). A tier or side without a point
 keeps its hand-made value; a profile without the cap gets one at GSI's default
 (9% melee, 16% spell, 5.6% expertise). The set's rating and % are in `-dry`'s
 output, the points in the report.
@@ -81,7 +95,7 @@ three mage AoE sims (weight and spread exactly 0, also at 0% hit), though
 wowsims gives spells 6% miss against level 62 and its AoE damage path rolls for
 hit; single-target Fire on the same gear reads 18.3. Worth a look upstream.
 
-**What goes into the addon** (`apply.js`): every simmed stat except the
+**What goes into the addon** (`tools/weights/update.js`): every simmed stat except the
 survival ones (stamina, armor, defense, dodge, parry, block), which the damage
 and threat sims do not measure; healing power as a third of spell power, GSI's
 rule for damage specs. A weight the sim reads below 0 goes in as 0 (the report
@@ -109,8 +123,8 @@ each is fixed in this tool:
 | EP to ±0.07 | | ±0.05 |
 
 The first run of this tool (Sim weights run 46792709901, wowsims d7a4d67) was
-checked the same way before its weights were taken, and so was the second
-(46797266709); these errors, fixed:
+checked the same way before its weights were taken, and so were the second
+(46797266709) and later ones; these errors, fixed:
 
 | Problem | Effect | Now |
 |---|---|---|
@@ -120,6 +134,7 @@ checked the same way before its weights were taken, and so was the second
 | AoE sims on four level 63 bosses | hit and expertise valued at boss caps, while GSI's AoE profiles cap them for trash (6% hit) | targets at level 62 |
 | Weights the sim reads below 0 went in as they were | Shadow (haste -1.41 ±0.21) and Frost AoE (haste -2.04 ±0.81) would score haste items lower | floored at 0 and listed in the report |
 | Iterations capped at 40 times the probe | 8 profiles stopped at 40,000 iterations, up to ±0.10 per point | 100 times; weapon skill, weighed on one side only, still ends at up to ±0.25 per skill point after wowsims's three top-up passes (under 3% of its weight), named in the report |
+| The spell hit check looked for a `StatSpellPower` reference, a stat wowsims does not have (its spell power is `StatSpellDamage`), so every caster's hit points carried melee hit % (up to run 47450127683) | the points left out spell-only hit, Shadow Focus (5%) and the mages' Precision (6%): Shadow's cap moved to 14%, and Shadow AoE's to 4%, below the 5% Shadow Focus alone gives, so its hit scored about 0 | spell power profiles read the best school's spell hit (run 47557181249: Shadow's cap stays 16%, Shadow AoE's moves to 9%) |
 
 Still not simmed: healers (wowsims simulates no healing), tank survival
 (threat only), AoE for Assassination, Subtlety and Survival (no AoE rotation
@@ -132,26 +147,32 @@ bare level-based one).
 
 **GitHub (the normal way):** Actions → **Sim weights** → Run workflow. Inputs:
 the wowsims ref (default `master`), the EP precision, profile ids to sim only
-some, and whether to commit the new `Profiles_Sim.lua` to the branch. The run
-clones wowsims, generates its protos, builds this tool, sims every profile
-(half an hour to an hour), writes `Profiles_Sim.lua` and a report (the run's summary),
-lints, and uploads both as the artifact `sim-weights`. A profile whose setup
-fails fails the run, so no half-done weights are taken.
+some, and whether to open a pull request with the result (default: yes). The
+run clones wowsims, generates its protos, builds this tool, sims every profile
+(half an hour to an hour), takes the result with `tools/weights/update.js`
+(the run's profiles replace their earlier results, the addon's files are
+written again, the report is the run's summary), runs the repository's checks,
+uploads `sim-weights.json` and the report as the artifact `sim-weights`, and
+pushes the changed files to a branch `data/weights-<run>` with a pull request
+whose text is the report. A profile whose setup fails fails the run, so no
+half-done weights are proposed.
 
-**Releases** (`release.yml`) take the newest successful **Sim weights** run:
-if its `Profiles_Sim.lua` differs from the repository's, the release commits it
-to the default branch, so it stays the default, and packs it into the ZIP.
+**Releases** take nothing from a run: they pack the weights the repository
+holds. Merge the pull request before tagging.
 
-**Locally** (needs Go, `buf` and `protoc-gen-go`):
+**Locally**, only to build the tool and check the setups (needs Go, `buf` and
+`protoc-gen-go`). Sims do not run on a workstation: `-dry` is the local
+limit.
 
 ```
 git clone https://github.com/wowsims/forever wowsims
 (cd wowsims && buf generate proto --template '{"version":"v2","plugins":[{"local":"protoc-gen-go","out":"sim/core","opt":["Mgoogle/protobuf/descriptor.proto=google.golang.org/protobuf/types/descriptorpb"]}]}')
 go mod tidy && go build -tags with_db -o simweights .
 ./simweights -wowsims wowsims -dry            # builds and checks every setup, no sims
-./simweights -wowsims wowsims -out sim-weights.json
-node apply.js sim-weights.json --report report.md
 ```
+
+A run's `sim-weights.json` (its artifact) goes into the addon with
+`node tools/weights/update.js sim-weights.json --report report.md`.
 
 ## Keeping it current
 

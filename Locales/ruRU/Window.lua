@@ -20,6 +20,7 @@ GSI_AddTranslations("ruRU", {
     ["Threat / DPS"] = "Угроза / урон",
     ["Single Target"] = "Одна цель",
     ["AoE / Trash"] = "АоЕ / треш",
+    ["Damage (DPS)"] = "Урон (DPS)",
     ["|cffff0000[GSI ERROR]|r Spec dropdown error: "] = "|cffff0000[GSI ERROR]|r Ошибка списка специализаций: ",
     ["|cffff0000[GSI ERROR]|r Mode dropdown error: "] = "|cffff0000[GSI ERROR]|r Ошибка списка режимов: ",
     ["WORKSPACE"] = "РАБОЧАЯ ОБЛАСТЬ",

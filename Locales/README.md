@@ -23,10 +23,15 @@ read comes by item ID from LibForeverItemData.
     Equipment Sets GSI saves, at most 16 letters (the preset names without
     `GSI: `, and spec names for specs saved without a preset).
 - The files are listed in `GearSetImprover.toc` right after
-  `Locales\Locales.lua`. Every language's files load on every client; a table
-  for another language is skipped.
+  `Locales\Locales.lua`, each line ending in the clients it loads on:
+  `Locales\frFR\Strings.lua [AllowLoadTextLocale frFR]`. A language's files
+  load only on a client of that language, so the other languages cost no
+  memory and no load time. A line without the bracket loads everywhere;
+  `tools/l10n.js check` reports it.
 - `esMX` uses the `esES` texts, `ptPT` the `ptBR` ones, `enGB` English
-  (`GSI_LOCALE_FALLBACK` in `Locales.lua`); a language's own texts win.
+  (`GSI_LOCALE_FALLBACK` in `Locales.lua`); a language's own texts win. The
+  files of a language others fall back to name those clients too:
+  `[AllowLoadTextLocale esES, esMX]`.
 - Fonts and capitals follow the letters a language is written in
   (`GSI_LOCALE_SCRIPT`): Cyrillic uses GSI's Expressway (it has them), Chinese
   and Korean the client's font. With EllesmereUI, its font is used. Capitals
@@ -38,7 +43,8 @@ Needs Node.js, no packages.
 
 1. `node tools/l10n.js template deDE` writes `Locales/deDE/Strings.lua` with
    every text and set name, all values empty, grouped by the file that shows
-   them, and prints the line to add to `GearSetImprover.toc`.
+   them, and prints the line to add to `GearSetImprover.toc` (with its
+   `[AllowLoadTextLocale ...]`).
 2. Fill in the values. An empty value stays English, so a partial translation
    works. Keep exactly:
    - every `%s`, `%d`, `%.1f`, `%%` in the same order (`%2$s %1$s` positional
@@ -50,7 +56,7 @@ Needs Node.js, no packages.
 3. Add the TOC line, `/reload` (a new file needs a client restart).
 4. `node tools/l10n.js check deDE` reports what is untranslated, texts that
    no longer exist, broken format codes or colours, set names over 16 letters
-   and files missing from the TOC.
+   and files missing from the TOC or listed there without their clients.
 
 After an update of the addon, `node tools/l10n.js update deDE` adds the new
 texts (empty) to `Strings.lua`, and `check` shows what is left.
