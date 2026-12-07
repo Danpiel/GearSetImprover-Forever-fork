@@ -859,7 +859,7 @@ GSI_AddTranslations("ptBR", {
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Equipar: +44 de dano/cura de feitiço e +2% de acerto de feitiço (conversão de atributo fixo - lido da dica)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Equipar: +9 MP5 e +66 de feitiços de cura (conversão de atributo fixo - lido da dica)",
     ["Equip: +81 Attack Power against Undead"] = "Equipar: +81 de Poder de Ataque contra Mortos-vivos",
-    ["Equip: +48 Spell Damage/Healing against Undead"] = "Equipar: +48 de dano/cura de feitiço contra Mortos-vivos",
+    ["Equip: +46 Spell Damage against Undead"] = "Equipar: +46 de dano de feitiço contra Mortos-vivos",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Equipar: permite coletar Pedras do Flagelo de Mortos-vivos",
     ["Equip: Increases defense and attack power against Dragonkin"] = "Equipar: aumenta a defesa e o poder de ataque contra Dracônicos",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "Proc: ~3-4% de chance ao acertar de 100% de crítico e ignorar Esquiva/Aparar nos próximos 3 ataques",
