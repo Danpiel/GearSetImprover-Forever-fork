@@ -157,7 +157,7 @@ GSI_AddTranslations("ruRU", {
     ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "Срабатывание: 2% шанс при получении удара, +25 ко всем характеристикам на 60 сек. (время действия ~60% боя)",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Если на персонаже: +44 к урону и исцелению от заклинаний и +2% к меткости заклинаний (пересчет постоянной характеристики, считывается из подсказки)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Если на персонаже: +9 MP5 и +66 к исцелению (пересчет постоянной характеристики, считывается из подсказки)",
-    ["Equip: +81 Attack Power against Undead"] = "Если на персонаже: +81 к силе атаки против нежити",
+    ["Equip: +78 Attack Power against Undead"] = "Если на персонаже: +78 к силе атаки против нежити",
     ["Equip: +46 Spell Damage against Undead"] = "Если на персонаже: +46 к урону от заклинаний против нежити",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Если на персонаже: позволяет собирать камни Плети с нежити",
     ["Equip: Increases defense and attack power against Dragonkin"] = "Если на персонаже: повышает защиту и силу атаки против драконов",

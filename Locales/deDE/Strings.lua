@@ -20,7 +20,6 @@ GSI_AddTranslations("deDE", {
     ["Ignore item enchants"] = "Verzauberungen von Gegenständen ignorieren",
     ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "Wertungen und Vergleiche lassen Verzauberungen aus, sodass ein Gegenstand für sich allein beurteilt wird.",
     ["Include situational effects"] = "Situationsabhängige Effekte einbeziehen",
-    ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "Effekte wie Boni gegen Untote oder Drachkin fließen in die Wertung ein.",
     ["Ignore item level requirements"] = "Stufenanforderungen von Gegenständen ignorieren",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Gegenstände über deiner Stufe gelten als verwendbar: „Beste Ausrüstung“ und ihre Anlegen-Schaltflächen bieten sie an, und Upgrade-Hinweise zeigen sie, egal wie weit sie über deiner Stufe liegen. Das Spiel entscheidet, ob ein Gegenstand angelegt werden kann; wird er abgelehnt, geht er zurück in die Tasche. Tooltips und Aufräumen vergleichen sie immer.",
     ["Offer lighter armor types"] = "Leichtere Rüstungsarten anbieten",
@@ -690,7 +689,7 @@ GSI_AddTranslations("deDE", {
     ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "Proc: 2 % Chance bei Treffern, +25 auf alle Werte für 60 Sek. zu erhalten (Uptime ca. 60 % im Kampf)",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Anlegen: +44 Zauberschaden/Heilung und +2 % Zaubertreffer (feste Stat-Umrechnung – aus dem Tooltip gelesen)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Anlegen: +9 MP5 und +66 Heilzauber (feste Stat-Umrechnung – aus dem Tooltip gelesen)",
-    ["Equip: +81 Attack Power against Undead"] = "Anlegen: +81 Angriffskraft gegen Untote",
+    ["Equip: +78 Attack Power against Undead"] = "Anlegen: +78 Angriffskraft gegen Untote",
     ["Equip: +46 Spell Damage against Undead"] = "Anlegen: +46 Zauberschaden gegen Untote",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Anlegen: Erlaubt das Sammeln von Geißelsteinen von Untoten",
     ["Equip: Increases defense and attack power against Dragonkin"] = "Anlegen: Erhöht Verteidigung und Angriffskraft gegen Drachkin",
@@ -1046,4 +1045,10 @@ GSI_AddTranslations("deDE", {
     -- UI/UI_Tab_Settings.lua
     ["What the list shows (how much worse, lighter armor, white gear, gear you cannot use) is set under Filters on the Clean-up tab."] = "Was die Liste zeigt (wie viel schlechter, leichtere Rüstung, weiße Ausrüstung, Ausrüstung, die du nicht tragen kannst), wird unter „Filter“ im Tab „Aufräumen“ eingestellt.",
     ["Window look"] = "Fensteraussehen",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Tab_Settings.lua
+    ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Effekte, die dem ganzen Schlachtzug helfen, etwa die Rüstung des Ziels senken oder es mehr Zauberschaden erleiden lassen, zählen in der Wertung. Boni gegen eine Art von Gegner (Untote, Dämonen, Drachkin) zählen nie.",
 })

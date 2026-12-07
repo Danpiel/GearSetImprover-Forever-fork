@@ -115,7 +115,6 @@ GSI_AddTranslations("deDE", {
     ["Ignore item enchants"] = "Verzauberungen ignorieren",
     ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "Bewertungen und Vergleiche lassen Verzauberungen außen vor.",
     ["Include situational effects"] = "Situative Effekte einschließen",
-    ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "Effekte wie Boni gegen Untote oder Drachkin zählen in den Score.",
     ["Save Equipment Sets when GSI equips gear"] = "Ausrüstungssets speichern, wenn GSI anlegt",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip speichert das Angelegte als Set der Spezialisierung.",
     ["Debug: stat weights in tooltips"] = "Debug: Gewichtungen in Tooltips",

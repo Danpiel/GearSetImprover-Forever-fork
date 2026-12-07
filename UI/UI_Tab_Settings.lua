@@ -298,7 +298,7 @@ local function BuildGeneralPage(page)
         end)
     -- Never set, it follows the content (on in dungeons and raids): the box shows what applies now
     AddCheck(page, L["Include situational effects"],
-        L["Effects such as bonuses against Undead or Dragonkin count in the score."],
+        L["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."],
         function() return GSI_Overrides:IsSituationalActive() end,
         function(v)
             DB().includeSituational = v

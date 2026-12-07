@@ -20,7 +20,6 @@ GSI_AddTranslations("esES", {
     ["Ignore item enchants"] = "Ignorar los encantamientos de los objetos",
     ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "Las puntuaciones y comparaciones no cuentan los encantamientos, así que cada objeto se valora por sí mismo.",
     ["Include situational effects"] = "Incluir efectos situacionales",
-    ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "Efectos como las bonificaciones contra no-muertos o dragonantes cuentan en la puntuación.",
     ["Ignore item level requirements"] = "Ignorar los requisitos de nivel de los objetos",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Los objetos de nivel superior al tuyo cuentan como utilizables: Mejor en bolsas y sus botones de equipar los ofrecen, y los avisos de mejora los muestran por muy por encima de tu nivel que estén. El juego decide si se puede equipar; si lo rechaza, el objeto vuelve a la bolsa. Las descripciones emergentes y la Limpieza siempre los comparan.",
     ["Offer lighter armor types"] = "Ofrecer tipos de armadura más ligeros",
@@ -690,7 +689,7 @@ GSI_AddTranslations("esES", {
     ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "Efecto: 2% de probabilidad al ser golpeado de obtener +25 a todas las estadísticas durante 60 s (tiempo activo ~60% en combate)",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Equipar: +44 de daño/sanación con hechizos y +2% de golpe con hechizos (conversión de estadística plana, leída de la descripción)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Equipar: +9 MP5 y +66 a los hechizos de sanación (conversión de estadística plana, leída de la descripción)",
-    ["Equip: +81 Attack Power against Undead"] = "Equipar: +81 de poder de ataque contra no-muertos",
+    ["Equip: +78 Attack Power against Undead"] = "Equipar: +78 de poder de ataque contra no-muertos",
     ["Equip: +46 Spell Damage against Undead"] = "Equipar: +46 de daño con hechizos contra no-muertos",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Equipar: permite recoger piedras del Azote de los no-muertos",
     ["Equip: Increases defense and attack power against Dragonkin"] = "Equipar: aumenta la defensa y el poder de ataque contra dragonantes",
@@ -1046,4 +1045,10 @@ GSI_AddTranslations("esES", {
     -- UI/UI_Tab_Settings.lua
     ["What the list shows (how much worse, lighter armor, white gear, gear you cannot use) is set under Filters on the Clean-up tab."] = "Lo que muestra la lista (cuánto peor, armadura más ligera, equipo blanco, equipo que no puedes usar) se ajusta en Filtros, en la pestaña Limpieza.",
     ["Window look"] = "Aspecto de la ventana",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("esES", {
+    -- UI/UI_Tab_Settings.lua
+    ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Los efectos que ayudan a toda la banda, como reducir la armadura del objetivo o hacer que reciba más daño de hechizos, cuentan en la puntuación. Las bonificaciones contra un solo tipo de enemigo (no-muertos, demonios, dragonantes) nunca cuentan.",
 })
