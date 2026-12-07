@@ -1,0 +1,345 @@
+#!/usr/bin/env node
+// The one way simmed numbers get into the addon (tools/weights/README.md).
+//
+//   node tools/weights/update.js [result.json ...] [--report report.md] [--date YYYY-MM-DD]
+//   node tools/weights/update.js --check
+//
+// A result is what a sim run printed, of any of the three kinds (told apart by content):
+//   * stat weights: sim-weights.json of the GitHub workflow "Sim weights" (tools/simweights);
+//   * trinket values: the JSON of simbot's "trinkets" Job on hive;
+//   * relic values: the JSON of simbot's "trinkets -kind relic" Job.
+// Each one is merged into tools/weights/results/ (stat weights by profile, values by spec: a run of a
+// few profiles or specs replaces only those), and the addon's files are written whole from the results:
+//   Weights/Profiles_Sim.lua
+//   Libs/LibForeverTrinketData-1.0/Data/SimValues.lua
+//   Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua
+// Without a result it only writes the files again. --check writes nothing and fails when a file is not
+// what the results give (CI: nobody edited a generated file or a result by hand without the other).
+// --date: the day of a trinket or relic run, when it is not today. Node.js, no packages.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const RESULTS = path.join(__dirname, 'results');
+const FILES = {
+  stats: { results: path.join(RESULTS, 'stat-weights.json'), lua: path.join(ROOT, 'Weights', 'Profiles_Sim.lua') },
+  trinkets: { results: path.join(RESULTS, 'trinkets.json'), lua: path.join(ROOT, 'Libs', 'LibForeverTrinketData-1.0', 'Data', 'SimValues.lua') },
+  relics: { results: path.join(RESULTS, 'relics.json'), lua: path.join(ROOT, 'Libs', 'LibForeverTrinketData-1.0', 'Data', 'RelicSimValues.lua') },
+};
+const CONFIG = path.join(ROOT, 'tools', 'simweights', 'config.json');
+const rel = f => path.relative(ROOT, f).split(path.sep).join('/');
+
+// ------------------------------------------------------------ arguments
+const args = process.argv.slice(2);
+const flag = n => { const i = args.indexOf(n); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
+const reportOut = flag('--report');
+const dateArg = flag('--date');
+const check = args.includes('--check');
+const inputs = args.filter(a => !a.startsWith('--'));
+if (check && inputs.length) { console.error('--check takes no result files'); process.exit(2); }
+const today = dateArg || new Date().toISOString().slice(0, 10);
+
+const readJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+const config = readJson(CONFIG);
+const results = {
+  stats: fs.existsSync(FILES.stats.results) ? readJson(FILES.stats.results) : { profiles: {} },
+  trinkets: fs.existsSync(FILES.trinkets.results) ? readJson(FILES.trinkets.results) : { specs: {} },
+  relics: fs.existsSync(FILES.relics.results) ? readJson(FILES.relics.results) : { specs: {} },
+};
+
+// ------------------------------------------------------------ taking a run's result
+const problems = [];
+
+// sim-weights.json: { wowsims, wowsimsDate, date, run, epCi, profiles: [ { id, name, metric, value, ep, ci, caps, ... } ] }
+function takeStats(sim, file) {
+  const source = { wowsims: sim.wowsims || '', wowsimsDate: sim.wowsimsDate || '', date: sim.date || '', run: String(sim.run || ''), epCi: sim.epCi || 0 };
+  let n = 0;
+  for (const p of sim.profiles) {
+    if (p.error || !p.ep) { problems.push(`${file}: ${p.id} failed in the run (${p.error || 'no weights'}): its earlier result is kept`); continue; }
+    const kept = {};
+    for (const k of ['name', 'metric', 'reference', 'value', 'ep', 'ci', 'caps', 'hitKind', 'iterations', 'setup', 'notes']) if (p[k] !== undefined) kept[k] = p[k];
+    kept.source = source;
+    results.stats.profiles[p.id] = kept;
+    n++;
+  }
+  console.log(`${file}: stat weights of ${n} profile(s), run ${source.run || '?'}, wowsims ${source.wowsims.slice(0, 7) || '?'}`);
+}
+
+// simbot trinkets: [ { spec: { key }, kind: '' | 'relic', ref, base, iterations, sim: { ref }, items: [ { item, name, effect, skip, implemented } ] } ]
+// A template that sims to almost nothing (warrior_protection: 57 DPS) says nothing about trinkets
+const MIN_BASE_DPS = 100;
+function takeValues(sims, kind, file) {
+  const into = results[kind];
+  let specs = 0, n = 0;
+  for (const s of sims) {
+    if (s.base < MIN_BASE_DPS) { console.log(`${file}: skipped ${s.spec.key}: base ${Math.round(s.base)} DPS`); continue; }
+    // A relic the sim has no code for sims as nothing: GSI reads its tooltip instead
+    const items = s.items.filter(v => !v.skip && (kind !== 'relics' || v.implemented));
+    if (!items.length) continue;
+    const spec = { ref: s.ref, iterations: s.iterations, source: { date: today }, items: {} };
+    // a local build without -ldflags says "dev"
+    if (s.sim && s.sim.ref && s.sim.ref !== 'dev') spec.source.wowsims = s.sim.ref.slice(0, 7);
+    for (const v of items) { spec.items[v.item] = { value: Math.round(v.effect * 10) / 10, name: String(v.name).replace(/\n/g, ' ') }; n++; }
+    into.specs[s.spec.key] = spec;
+    specs++;
+  }
+  console.log(`${file}: ${kind === 'relics' ? 'relic' : 'trinket'} values of ${specs} spec(s), ${n} values`);
+}
+
+for (const file of inputs) {
+  const j = readJson(file);
+  if (j && Array.isArray(j.profiles)) takeStats(j, file);
+  else if (Array.isArray(j) && j.length && j[0].spec && Array.isArray(j[0].items)) {
+    const relic = j.filter(s => (s.kind || '') === 'relic').length;
+    if (relic && relic !== j.length) { console.error(`${file}: trinket and relic sweeps in one file`); process.exit(1); }
+    takeValues(j, relic ? 'relics' : 'trinkets', file);
+  } else { console.error(`${file}: not a sim result this tool knows (sim-weights.json, simbot trinkets JSON)`); process.exit(1); }
+}
+
+// ------------------------------------------------------------ Weights/Profiles_Sim.lua
+// Stats a profile keeps hand-made: config.json's "handMade", with its "why"
+const handMade = {};
+for (const p of config.profiles || []) {
+  if ((p.handMade || []).length) handMade[p.id] = { stats: new Set(p.handMade), why: p.why || '' };
+}
+const kept = (id, k) => !!(handMade[id] && handMade[id].stats.has(k));
+
+const SKIP = new Set(['Stamina', 'Armor', 'Defense', 'Dodge', 'Parry', 'Block', 'BlockValue', 'FlatWeaponDamage']);
+const ORDER = ['Strength', 'Agility', 'Intellect', 'Spirit', 'AttackPower', 'RangedAttackPower', 'SpellPower', 'HealingPower',
+  'ArcaneSpellPower', 'FireSpellPower', 'FrostSpellPower', 'HolySpellPower', 'NatureSpellPower', 'ShadowSpellPower', 'Hit', 'Crit',
+  'Haste', 'AvoidanceReduction', 'ArmorPenetration', 'SpellPenetration', 'MP5', 'Mana', 'WeaponDamage', 'WeaponDamageOH',
+  'RangedDPS', 'WeaponSkill'];
+const num = v => (Math.round(v * 100) / 100).toFixed(2);
+const pct = v => (Math.round(v * 10) / 10).toFixed(1);
+// rating per GSI unit (per 1%): each ± is shown per rating point, like the sim's target (epCi)
+const PER_UNIT = { Hit: 10, Crit: 14, Haste: 10, AvoidanceReduction: 10, Dodge: 12, Parry: 15, Block: 5 };
+const perPoint = (k, v) => v / (PER_UNIT[k] || 1);
+
+// A stat the sim reads below 0 (Shadow's haste: the rotation's fixed timings lose a little with it) counts 0: a
+// player adapts the rotation, and an item should not score lower for having it.
+const floor0 = v => Math.max(v, 0);
+// The weights, without the capped stats measured at points: ApplySimWeights sets those from the points.
+function weightsOf(id, p) {
+  const w = {};
+  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k) && !(p.caps && p.caps[k]) && !kept(id, k)) w[k] = floor0(v);
+  // GSI's rule for damage specs: healing counts a third of spell damage
+  if (typeof w.SpellPower === 'number') w.HealingPower = Math.round(w.SpellPower / 3 * 100) / 100;
+  return w;
+}
+function floored(id, p) {
+  const out = [];
+  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k) && v < 0 && !(p.caps && p.caps[k]) && !kept(id, k)) out.push(`${k} ${num(v)}`);
+  for (const [k, pts] of Object.entries(p.caps || {})) if (!kept(id, k)) for (const x of pts) if (x.w < 0) out.push(`${k} at ${pct(x.pct)}% ${num(x.w)}`);
+  return out;
+}
+// every ± of a profile per rating point: the EP's and the cap points'
+function intervals(p) {
+  const out = [];
+  for (const [k, v] of Object.entries(p.ci || {})) if (!SKIP.has(k)) out.push([k, perPoint(k, v)]);
+  for (const [k, pts] of Object.entries(p.caps || {})) for (const x of pts) if (x.run !== 'set') out.push([`${k} at ${pct(x.pct)}%`, perPoint(k, x.ci)]);
+  return out.sort((a, b) => b[1] - a[1]);
+}
+
+// The profiles in config.json's order (the order of a full run); one config.json no longer has comes last
+let ordered = null;
+function orderedProfiles() {
+  if (ordered) return ordered;
+  const have = results.stats.profiles;
+  const ids = (config.profiles || []).map(p => p.id).filter(id => have[id]);
+  for (const id of Object.keys(have).sort()) {
+    if (!ids.includes(id)) { ids.push(id); problems.push(`${id} is in the results but not in tools/simweights/config.json`); }
+  }
+  ordered = ids.map(id => [id, have[id]]);
+  return ordered;
+}
+const sourceKey = s => [s.run, s.wowsims, s.date].join('|');
+// The run most profiles come from (the newest of equals): the file's meta. Others carry their own.
+function mainSource(list) {
+  const count = new Map();
+  for (const [, p] of list) {
+    const k = sourceKey(p.source);
+    const e = count.get(k) || { n: 0, source: p.source };
+    e.n++;
+    count.set(k, e);
+  }
+  return [...count.values()].sort((a, b) => b.n - a.n || String(b.source.date).localeCompare(String(a.source.date)))[0];
+}
+const luaMeta = s => `{ wowsims = "${s.wowsims}", wowsimsDate = "${s.wowsimsDate}", date = "${s.date}", run = "${s.run}", epCi = ${s.epCi || 0} }`;
+
+function buildProfilesSim() {
+  const list = orderedProfiles();
+  const main = list.length ? mainSource(list).source : { wowsims: '', wowsimsDate: '', date: '', run: '', epCi: 0 };
+  let lua = `-- ============================================================
+-- GearSetImprover - Profiles_Sim.lua (WoW Forever)
+-- The stat weights wowsims/forever sims for each damage profile, each AoE profile with a
+-- rotation, and each tank's threat profile. Generated by tools/weights/update.js from
+-- tools/weights/results/stat-weights.json (tools/weights/README.md); do not edit by hand.
+-- Profiles_Core.lua's ApplySimWeights puts them over the hand-made profiles at load; hit and
+-- expertise come as points { total %, weight }, which it places on the profile's caps.
+-- meta is the sim run most profiles come from; a profile from another run carries its own.
+-- ============================================================
+
+GSI_Config = GSI_Config or {}
+GSI_Config.SimWeights = {
+    meta = ${luaMeta(main)},
+    profiles = {
+`;
+  for (const [id, p] of list) {
+    const w = weightsOf(id, p);
+    const keys = Object.keys(w).sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
+    const own = sourceKey(p.source) !== sourceKey(main);
+    lua += `        ["${id}"] = { -- ${p.name}: ${p.metric.toUpperCase()} ${num(p.value)}${own ? ` (run ${p.source.run}, wowsims ${p.source.wowsims.slice(0, 7)})` : ''}\n`;
+    if (own) lua += `            meta = ${luaMeta(p.source)},\n`;
+    lua += `            weights = { ${keys.map(k => `${k} = ${num(w[k])}`).join(', ')} },\n`;
+    const caps = Object.entries(p.caps || {}).filter(([k]) => !kept(id, k));
+    if (caps.length) {
+      lua += `            spellHit = ${p.hitKind === 'spell'},\n`;
+      lua += `            points = { ${caps.map(([k, pts]) => `${k} = { ${pts.map(x => `{ ${pct(x.pct)}, ${num(floor0(x.w))} }`).join(', ')} }`).join(', ')} },\n`;
+    }
+    lua += '        },\n';
+  }
+  lua += `    },
+}
+if GSI_Config.ApplySimWeights then GSI_Config:ApplySimWeights(GSI_Config.SimWeights) end
+`;
+  return lua;
+}
+
+// ------------------------------------------------------------ SimValues.lua, RelicSimValues.lua
+function buildValues(kind) {
+  const relics = kind === 'relics';
+  const specs = Object.keys(results[kind].specs).sort().map(k => [k, results[kind].specs[k]]);
+  // the newest run among the specs: the file's wowsims and date
+  const newest = specs.map(([, s]) => s.source || {}).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0] || {};
+  let lua = relics ? `-- LibForeverTrinketData-1.0: relic effect values simmed with wowsims
+-- Generated by tools/weights/update.js from tools/weights/results/relics.json
+-- (simbot's "trinkets -kind relic" runs; tools/weights/README.md). Do not edit by hand.
+-- specs[wowsims spec] = { ref = stat the values count in, iterations,
+--   items = { [itemID] = Equip effects' DPS in points of ref } }
+-- Each value: the spec's template gear with the relic in the ranged slot,
+-- against only the relic's own stats, the same fights for both. Librams,
+-- idols and totems: only the specs of their class, and only those whose
+-- effects the sim has code for.
+local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
+if not lib then return end
+lib.RelicSimValues = {
+` : `-- LibForeverTrinketData-1.0: trinket effect values simmed with wowsims
+-- Generated by tools/weights/update.js from tools/weights/results/trinkets.json
+-- (simbot's "trinkets" runs; tools/weights/README.md). Do not edit by hand.
+-- specs[wowsims spec] = { ref = stat the values count in, iterations,
+--   items = { [itemID] = Use/proc effects' DPS in points of ref } }
+-- Each value: the spec's template gear, the other trinket slot empty, the
+-- trinket against only its own stats, the same fights for both.
+local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
+if not lib then return end
+lib.SimValues = {
+`;
+  if (newest.wowsims) lua += `    wowsims = "${newest.wowsims}",\n`;
+  lua += `    date = "${newest.date || ''}",\n    specs = {\n`;
+  for (const [key, s] of specs) {
+    lua += `        ${key} = { ref = "${s.ref}", iterations = ${s.iterations}, items = {\n`;
+    for (const id of Object.keys(s.items).map(Number).sort((a, b) => a - b)) {
+      lua += `            [${id}] = ${s.items[id].value}, -- ${s.items[id].name}\n`;
+    }
+    lua += '        } },\n';
+  }
+  lua += '    },\n}\n';
+  return lua;
+}
+
+// ------------------------------------------------------------ report (stat weights)
+function buildReport() {
+  const list = orderedProfiles();
+  const main = list.length ? mainSource(list).source : null;
+  if (!main) return '## Sim weights\n\nNo results.\n';
+  const epCi = main.epCi;
+  let md = `## Sim weights\n\nwowsims/forever [${main.wowsims.slice(0, 7)}](https://github.com/wowsims/forever/commit/${main.wowsims}) (${main.wowsimsDate}), ${main.date}`;
+  md += `, EP to ±${epCi} per rating point at 90%. Weights in GSI units (rating stats per 1%, weapon DPS per point), against the profile's 1.00 stat.`;
+  md += ' Hit and expertise: the weight of the next points at each total % on the character sheet (without the set\'s rating, at the set, above it); the addon places these on the profile\'s caps.\n\n';
+  md += '| Profile | Metric | Hit: % → weight | Crit | Haste | Expertise: % → weight | Weapon DPS | Off hand | Ranged | Weapon skill | Largest ± per point | Iterations | Run |\n';
+  md += '|---|---|---|---|---|---|---|---|---|---|---|---|---|\n';
+  const over = [], low = [];
+  for (const [id, p] of list) {
+    const e = p.ep;
+    const f = k => (typeof e[k] === 'number' ? num(e[k]) : '');
+    const capped = k => kept(id, k) ? `hand-made${typeof e[k] === 'number' ? ` (sim ${num(e[k])})` : ''}`
+      : (p.caps && p.caps[k]) ? p.caps[k].map(x => `${pct(x.pct)}%: ${num(x.w)}`).join('<br>') : f(k);
+    const iv = intervals(p);
+    const worst = iv.length ? iv[0] : ['', 0];
+    if (worst[1] > (p.source.epCi || epCi) + 1e-9) over.push(`\`${id}\` ${worst[0]} ±${num(worst[1])}`);
+    const fl = floored(id, p);
+    if (fl.length) low.push(`\`${id}\` ${fl.join(', ')}`);
+    md += `| ${p.name} (\`${id}\`) | ${p.metric.toUpperCase()} ${num(p.value)} | ${capped('Hit')} | ${f('Crit')} | ${f('Haste')} | ${capped('AvoidanceReduction')} | ${f('WeaponDamage')} | ${f('WeaponDamageOH')} | ${f('RangedDPS')} | ${f('WeaponSkill')} | ${num(worst[1])} ${worst[0]} | ${p.iterations} | ${p.source.run} (${p.source.wowsims.slice(0, 7)}) |\n`;
+  }
+  md += `\nOver the ± target (the run reached its iteration ceiling, or wowsims's three top-up passes, first): ${over.length ? over.join('; ') : 'none'}.\n`;
+  md += `\nRead below 0 and put into the addon as 0: ${low.length ? low.join('; ') : 'none'}.\n`;
+  const keptList = Object.entries(handMade).map(([id, h]) => `\`${id}\` ${[...h.stats].join(', ')}`);
+  md += `\nKept hand-made (config.json \`handMade\`): ${keptList.length ? keptList.join('; ') : 'none'}.`;
+  const whys = [...new Set(Object.values(handMade).map(h => h.why).filter(Boolean))];
+  md += whys.length ? ` Why: ${whys.join(' / ')}.\n` : '\n';
+  const simmed = new Set(list.map(([id]) => id));
+  const missing = (config.profiles || []).map(p => p.id).filter(id => !simmed.has(id));
+  md += `\nIn config.json without a result: ${missing.length ? missing.map(id => '`' + id + '`').join(', ') : 'none'}.\n`;
+  md += '\n<details><summary>Setups</summary>\n\n| Profile | Race | Talents | Rotation | Files | Targets | Notes |\n|---|---|---|---|---|---|---|\n';
+  for (const [id, p] of list) {
+    const s = p.setup || {};
+    md += `| \`${id}\` | ${(s.race || '').replace('Race', '')} | \`${s.talents || ''}\` | ${(s.rotation || '').replace(/\|/g, '/')} | ${(s.files || []).map(x => '`' + x + '`').join('<br>')} | ${s.targets || ''} | ${(p.notes || []).join('<br>').replace(/\|/g, '/')} |\n`;
+  }
+  md += '\n</details>\n';
+  return md;
+}
+
+// ------------------------------------------------------------ writing, or checking
+// The results as JSON a diff can be read in: a profile's field, or an item's value, per line; profiles in
+// config.json's order, specs by name, items by ID
+const one = v => JSON.stringify(v);
+const block = (entries, indent) => entries.map(([k, v]) => `${indent}${one(k)}: ${v}`).join(',\n');
+function statsJson() {
+  const profiles = orderedProfiles().map(([id, p]) =>
+    [id, `{\n${block(Object.entries(p).map(([k, v]) => [k, one(v)]), '   ')}\n  }`]);
+  return `{\n "profiles": {\n${block(profiles, '  ')}\n }\n}\n`;
+}
+function valuesJson(kind) {
+  const specs = Object.keys(results[kind].specs).sort().map(key => {
+    const { items, ...head } = results[kind].specs[key];
+    const rows = Object.keys(items).map(Number).sort((a, b) => a - b).map(id => [String(id), one(items[id])]);
+    const fields = [...Object.entries(head).map(([k, v]) => [k, one(v)]), ['items', `{\n${block(rows, '    ')}\n   }`]];
+    return [key, `{\n${block(fields, '   ')}\n  }`];
+  });
+  return `{\n "specs": {\n${block(specs, '  ')}\n }\n}\n`;
+}
+const outputs = [
+  [FILES.stats.results, statsJson()],
+  [FILES.trinkets.results, valuesJson('trinkets')],
+  [FILES.relics.results, valuesJson('relics')],
+  [FILES.stats.lua, buildProfilesSim()],
+  [FILES.trinkets.lua, buildValues('trinkets')],
+  [FILES.relics.lua, buildValues('relics')],
+];
+
+if (check) {
+  let stale = 0;
+  for (const [file, text] of outputs) {
+    const have = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null;
+    if (have !== text) { console.error(`${rel(file)} is not what tools/weights/results give: run "node tools/weights/update.js" and commit its files together`); stale++; }
+  }
+  for (const p of problems) console.error(p);
+  if (stale || problems.length) process.exit(1);
+  console.log(`weights: ${Object.keys(results.stats.profiles).length} simmed profiles, ${Object.keys(results.trinkets.specs).length} specs of trinket values, ${Object.keys(results.relics.specs).length} of relic values; the addon's files match the results`);
+  process.exit(0);
+}
+
+fs.mkdirSync(RESULTS, { recursive: true });
+for (const [file, text] of outputs) {
+  const have = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  if (have === text) continue;
+  fs.writeFileSync(file, text);
+  console.log(`wrote ${rel(file)}`);
+}
+if (reportOut) {
+  fs.writeFileSync(reportOut, buildReport());
+  console.log(`wrote ${reportOut}`);
+}
+for (const p of problems) console.error(p);
+if (problems.length) process.exit(1);

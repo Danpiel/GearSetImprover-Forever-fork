@@ -1,0 +1,209 @@
+{
+ "specs": {
+  "druid_balance": {
+   "ref": "SpellPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-05","wowsims":"589cc2b"},
+   "items": {
+    "22397": {"value":0,"name":"Idol of Ferocity"},
+    "22398": {"value":0,"name":"Idol of Rejuvenation"},
+    "23197": {"value":4.5,"name":"Idol of the Moon"},
+    "23198": {"value":0,"name":"Idol of Brutality"},
+    "220606": {"value":0,"name":"Idol of the Dream"},
+    "249396": {"value":0.6,"name":"Mystic Mushroom"},
+    "249441": {"value":1.1,"name":"Talons of Wrath"},
+    "263411": {"value":0,"name":"Idol of Shifting Tides"},
+    "263435": {"value":0,"name":"Mark of Urs'endris"},
+    "272427": {"value":0,"name":"Howling Idol"},
+    "272428": {"value":0,"name":"Enraged Idol"},
+    "272429": {"value":0,"name":"Idol of Synthesis"},
+    "272430": {"value":8.1,"name":"Swarming Idol"},
+    "279250": {"value":0,"name":"Idol of Swiftness"},
+    "279251": {"value":0,"name":"Idol of the Ursine Twins"}
+   }
+  },
+  "druid_feralbear": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-05","wowsims":"589cc2b"},
+   "items": {
+    "22397": {"value":0,"name":"Idol of Ferocity"},
+    "22398": {"value":0,"name":"Idol of Rejuvenation"},
+    "23197": {"value":0,"name":"Idol of the Moon"},
+    "23198": {"value":0.4,"name":"Idol of Brutality"},
+    "220606": {"value":0,"name":"Idol of the Dream"},
+    "249396": {"value":0,"name":"Mystic Mushroom"},
+    "249441": {"value":0,"name":"Talons of Wrath"},
+    "263411": {"value":0,"name":"Idol of Shifting Tides"},
+    "263435": {"value":0,"name":"Mark of Urs'endris"},
+    "272427": {"value":0,"name":"Howling Idol"},
+    "272428": {"value":0.4,"name":"Enraged Idol"},
+    "272429": {"value":0,"name":"Idol of Synthesis"},
+    "272430": {"value":0,"name":"Swarming Idol"},
+    "279250": {"value":0,"name":"Idol of Swiftness"},
+    "279251": {"value":6.6,"name":"Idol of the Ursine Twins"}
+   }
+  },
+  "druid_feralcat": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-05","wowsims":"589cc2b"},
+   "items": {
+    "22397": {"value":15.5,"name":"Idol of Ferocity"},
+    "22398": {"value":0,"name":"Idol of Rejuvenation"},
+    "23197": {"value":0,"name":"Idol of the Moon"},
+    "23198": {"value":0,"name":"Idol of Brutality"},
+    "220606": {"value":57.5,"name":"Idol of the Dream"},
+    "249396": {"value":0.3,"name":"Mystic Mushroom"},
+    "249441": {"value":0,"name":"Talons of Wrath"},
+    "263411": {"value":5.2,"name":"Idol of Shifting Tides"},
+    "263435": {"value":0,"name":"Mark of Urs'endris"},
+    "272427": {"value":16.5,"name":"Howling Idol"},
+    "272428": {"value":0,"name":"Enraged Idol"},
+    "272429": {"value":0,"name":"Idol of Synthesis"},
+    "272430": {"value":0,"name":"Swarming Idol"},
+    "279250": {"value":0,"name":"Idol of Swiftness"},
+    "279251": {"value":0,"name":"Idol of the Ursine Twins"}
+   }
+  },
+  "druid_restoration": {
+   "ref": "HealingPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-05","wowsims":"589cc2b"},
+   "items": {
+    "22397": {"value":0,"name":"Idol of Ferocity"},
+    "22398": {"value":3.3,"name":"Idol of Rejuvenation"},
+    "23197": {"value":0,"name":"Idol of the Moon"},
+    "23198": {"value":0,"name":"Idol of Brutality"},
+    "220606": {"value":0,"name":"Idol of the Dream"},
+    "249396": {"value":42.9,"name":"Mystic Mushroom"},
+    "249441": {"value":0,"name":"Talons of Wrath"},
+    "263411": {"value":0,"name":"Idol of Shifting Tides"},
+    "263435": {"value":0,"name":"Mark of Urs'endris"},
+    "272427": {"value":0,"name":"Howling Idol"},
+    "272428": {"value":0,"name":"Enraged Idol"},
+    "272429": {"value":4.2,"name":"Idol of Synthesis"},
+    "272430": {"value":0,"name":"Swarming Idol"},
+    "279250": {"value":17.2,"name":"Idol of Swiftness"},
+    "279251": {"value":0,"name":"Idol of the Ursine Twins"}
+   }
+  },
+  "paladin_holy": {
+   "ref": "HealingPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-05","wowsims":"589cc2b"},
+   "items": {
+    "22400": {"value":0,"name":"Libram of Truth"},
+    "22401": {"value":0,"name":"Libram of Hope"},
+    "23201": {"value":0,"name":"Libram of Divinity"},
+    "23203": {"value":0,"name":"Libram of Fervor"},
+    "228175": {"value":-0.8,"name":"Libram of Holy Alacrity"},
+    "249397": {"value":0,"name":"Tenets of the Silver Hand"},
+    "249442": {"value":0,"name":"Libram of Invocation"},
+    "272434": {"value":0,"name":"Sentinel's Libram"},
+    "272435": {"value":0,"name":"Libram of Law"},
+    "272436": {"value":3.3,"name":"Libram of Economy"},
+    "279247": {"value":0,"name":"Steadfast Libram"},
+    "279248": {"value":5.9,"name":"Libram of Infusion"}
+   }
+  },
+  "paladin_protection": {
+   "ref": "SpellPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-05","wowsims":"589cc2b"},
+   "items": {
+    "22400": {"value":0,"name":"Libram of Truth"},
+    "22401": {"value":-3.9,"name":"Libram of Hope"},
+    "23201": {"value":1.2,"name":"Libram of Divinity"},
+    "23203": {"value":34.9,"name":"Libram of Fervor"},
+    "228175": {"value":0,"name":"Libram of Holy Alacrity"},
+    "249397": {"value":0,"name":"Tenets of the Silver Hand"},
+    "249442": {"value":-0.8,"name":"Libram of Invocation"},
+    "272434": {"value":0,"name":"Sentinel's Libram"},
+    "272435": {"value":6.4,"name":"Libram of Law"},
+    "272436": {"value":0,"name":"Libram of Economy"},
+    "279247": {"value":0,"name":"Steadfast Libram"},
+    "279248": {"value":0,"name":"Libram of Infusion"}
+   }
+  },
+  "paladin_retribution": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-05","wowsims":"589cc2b"},
+   "items": {
+    "22400": {"value":0,"name":"Libram of Truth"},
+    "22401": {"value":0,"name":"Libram of Hope"},
+    "23201": {"value":0,"name":"Libram of Divinity"},
+    "23203": {"value":48.3,"name":"Libram of Fervor"},
+    "228175": {"value":0,"name":"Libram of Holy Alacrity"},
+    "249397": {"value":0,"name":"Tenets of the Silver Hand"},
+    "249442": {"value":0,"name":"Libram of Invocation"},
+    "272434": {"value":0,"name":"Sentinel's Libram"},
+    "272435": {"value":20.8,"name":"Libram of Law"},
+    "272436": {"value":0,"name":"Libram of Economy"},
+    "279247": {"value":0,"name":"Steadfast Libram"},
+    "279248": {"value":0,"name":"Libram of Infusion"}
+   }
+  },
+  "shaman_elemental": {
+   "ref": "SpellPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-05","wowsims":"589cc2b"},
+   "items": {
+    "22345": {"value":0,"name":"Totem of Tides"},
+    "22395": {"value":2.8,"name":"Totem of Rage"},
+    "23199": {"value":29.2,"name":"Totem of the Storm"},
+    "23200": {"value":0,"name":"Totem of Sustaining"},
+    "228176": {"value":6.5,"name":"Totem of Thunder"},
+    "249398": {"value":0,"name":"Polished Driftwood Icon"},
+    "249443": {"value":0,"name":"Totem of Ancestral Protection"},
+    "263412": {"value":0,"name":"Totem of Charged Flames"},
+    "263436": {"value":0,"name":"Firestorm Totem"},
+    "272431": {"value":0,"name":"Tidal Totem"},
+    "272432": {"value":0,"name":"Totem of the Maelstrom"},
+    "272433": {"value":5.4,"name":"Burning Totem"},
+    "279249": {"value":0,"name":"Totem of Urgency"}
+   }
+  },
+  "shaman_enhancement": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-05","wowsims":"589cc2b"},
+   "items": {
+    "22345": {"value":0,"name":"Totem of Tides"},
+    "22395": {"value":19.6,"name":"Totem of Rage"},
+    "23199": {"value":23.7,"name":"Totem of the Storm"},
+    "23200": {"value":0,"name":"Totem of Sustaining"},
+    "228176": {"value":4.1,"name":"Totem of Thunder"},
+    "249398": {"value":19,"name":"Polished Driftwood Icon"},
+    "249443": {"value":0,"name":"Totem of Ancestral Protection"},
+    "263412": {"value":0.6,"name":"Totem of Charged Flames"},
+    "263436": {"value":5.1,"name":"Firestorm Totem"},
+    "272431": {"value":0,"name":"Tidal Totem"},
+    "272432": {"value":39.6,"name":"Totem of the Maelstrom"},
+    "272433": {"value":9.7,"name":"Burning Totem"},
+    "279249": {"value":0,"name":"Totem of Urgency"}
+   }
+  },
+  "shaman_restoration": {
+   "ref": "HealingPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-05","wowsims":"589cc2b"},
+   "items": {
+    "22345": {"value":14.9,"name":"Totem of Tides"},
+    "22395": {"value":0,"name":"Totem of Rage"},
+    "23199": {"value":0,"name":"Totem of the Storm"},
+    "23200": {"value":2.9,"name":"Totem of Sustaining"},
+    "228176": {"value":0,"name":"Totem of Thunder"},
+    "249398": {"value":51.5,"name":"Polished Driftwood Icon"},
+    "249443": {"value":0,"name":"Totem of Ancestral Protection"},
+    "263412": {"value":0,"name":"Totem of Charged Flames"},
+    "263436": {"value":0.6,"name":"Firestorm Totem"},
+    "272431": {"value":0,"name":"Tidal Totem"},
+    "272432": {"value":0,"name":"Totem of the Maelstrom"},
+    "272433": {"value":0,"name":"Burning Totem"},
+    "279249": {"value":0,"name":"Totem of Urgency"}
+   }
+  }
+ }
+}
