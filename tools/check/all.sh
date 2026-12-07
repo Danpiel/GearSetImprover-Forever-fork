@@ -18,6 +18,9 @@ luacheck . -q
 step "The addon loads: TOC, libraries, locales, weights (tools/check/load.lua)"
 lua5.1 tools/check/load.lua
 
+step "The window: every tab builds, fills and its buttons click (tools/check/ui.lua)"
+lua5.1 tools/check/ui.lua
+
 step "Layers: no new reference to a layer above (tools/check/layers.js)"
 node tools/check/layers.js
 

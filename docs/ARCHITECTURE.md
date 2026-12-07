@@ -171,13 +171,16 @@ it again.
 | `luac5.1 -p` on every Lua file | syntax the game's Lua 5.1 rejects |
 | `luacheck .` | undefined globals, typos, unknown client API |
 | `tools/check/load.lua` | the TOC for each language: missing files, libraries not filled, a language loaded on the wrong client, the catalog built at load, simmed profiles that do not apply, bad weights |
+| `tools/check/ui.lua` | a Lua error while the window opens: every tab is built, filled and its buttons clicked against a stand-in for the client, in English and Russian, and the Clean-up list once more with old gear in the bags (no merchant, at a merchant, with Disenchant). The window hides such errors in game (it runs the tabs in `pcall`) |
 | `tools/check/layers.js` | a new reference from a layer to one above it |
 | `tools/weights/update.js --check` | generated weights that differ from the sim results |
 | line endings | CR in any text file |
 | `tools/release_curseforge.py --dry-run` | what a release would hold: unlisted code, missing files, unused assets |
 
-None of them runs the game. What only the client can show (frames, events,
-taint, the TOC's own parsing) is tested in game before a release.
+None of them runs the game. The window check knows nothing about what the
+window looks like: sizes, anchors, overlaps and fonts, like everything else
+only the client can show (events, taint, the TOC's own parsing), are tested
+in game before a release.
 
 ## Release
 
