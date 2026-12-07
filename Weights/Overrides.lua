@@ -1,7 +1,7 @@
 -- ============================================================
 -- GearSetImprover - Overrides.lua (WoW Forever)
 -- Manually maintained numerical values for procs, on-use, and special effects.
--- Mirrors overrides.json at runtime for the WoW sandbox.
+-- This table is their only source: edit it here (docs/ARCHITECTURE.md, Weights).
 -- Formula: Value = Effect x Uptime (proc chance, duration, cooldown).
 -- Items marked flatStat = true represent pure flat tooltip stats already
 -- parsed by ItemScore and are excluded by default to prevent double-counting.
@@ -12,7 +12,7 @@ GSI_Overrides = {}
 
 local GetItemInfoInstantFn = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant
 
--- Table mirroring overrides.json for runtime execution inside the WoW client
+-- [itemID] = { name, reason, profiles = { CLASS = value, DEFAULT = value }, flags }
 GSI_Overrides.Database = {
     [11815] = {
         name = "Hand of Justice",

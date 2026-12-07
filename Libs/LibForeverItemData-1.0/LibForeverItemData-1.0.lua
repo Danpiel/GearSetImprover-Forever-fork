@@ -11,6 +11,13 @@
 -- Self-contained: needs only LibStub. Data files (Data\*.lua) are generated
 -- by tools\forever-data (Node.js) and fill lib.Sets and lib.Items.
 --
+-- What is loaded: Data\Sets.lua holds the English names and texts; another
+-- language's are in Data\Locales\Sets_<locale>.lua, which an addon's TOC loads
+-- only on a client of that language ("... [AllowLoadTextLocale ruRU]", see
+-- README.md), so a client keeps English and its own language in memory and
+-- not all eleven. Data\Catalog.lua holds the catalog as text, and lib.Catalog
+-- makes its tables the first time it is read.
+--
 -- Stat keys: Strength Agility Stamina Intellect Spirit Armor Defense Dodge
 -- Parry Block BlockValue AttackPower RangedAttackPower FeralAttackPower
 -- SpellPower HealingPower <School>SpellPower Hit Crit Haste MP5 HP5
@@ -30,19 +37,43 @@
 --   lib:GetText(textTable [, locale])        -> the text in the locale
 --   lib.Catalog                              -> the gear that can be had in WoW
 --                                               Forever: slot, level, stats and
---                                               sources (layout in Data\Catalog.lua)
+--                                               sources (layout in Data\Catalog.lua);
+--                                               built on first read, nil without
+--                                               Data\Catalog.lua
+--   lib:AddSetTexts(locale, rows)            -> for Data\Locales\Sets_<locale>.lua
 --   lib.DATA_DATE, lib.LOCALES
 --
--- An entry's texts are { enUS = ..., deDE = ..., ruRU = ..., frFR = ... }.
+-- An entry's texts are { enUS = ..., ruRU = ... }: English and the languages
+-- whose files were loaded.
 -- ============================================================
 
-local MAJOR, MINOR = "LibForeverItemData-1.0", 1
+local MAJOR, MINOR = "LibForeverItemData-1.0", 2
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
 lib.Sets = lib.Sets or {}
 lib.Items = lib.Items or {}
 lib.LOCALES = { "enUS", "deDE", "ruRU", "frFR", "esES", "esMX", "ptBR", "itIT", "koKR", "zhCN", "zhTW" }
+
+-- lib.Catalog: Data\Catalog.lua leaves the catalog as text in lib.CatalogSource; the first read of
+-- lib.Catalog turns it into tables and drops the text. An addon that never reads it pays for the text
+-- only (about a tenth of the tables). A build the client cuts short (its time limit for scripts in
+-- combat) keeps the text, so the next read builds it; text that is not Lua is dropped.
+setmetatable(lib, { __index = function(self, key)
+    if key ~= "Catalog" then return nil end
+    local source = rawget(self, "CatalogSource")
+    if type(source) ~= "string" or not loadstring then return nil end
+    local chunk = loadstring(source, "=LibForeverItemData-1.0 Catalog")
+    if not chunk then
+        rawset(self, "CatalogSource", nil)
+        return nil
+    end
+    local ok, catalog = pcall(chunk)
+    if not ok or type(catalog) ~= "table" then return nil end
+    rawset(self, "CatalogSource", nil)
+    rawset(self, "Catalog", catalog)
+    return catalog
+end })
 
 local function ClientLocale()
     local l = (GetLocale and GetLocale()) or "enUS"
@@ -57,6 +88,29 @@ function lib:GetText(t, locale)
     if type(t) ~= "table" then return t end
     locale = locale or ClientLocale()
     return t[locale] or (FALLBACK[locale] and t[FALLBACK[locale]]) or t.enUS
+end
+
+-- A language's names and bonus texts (Data\Locales\Sets_<locale>.lua, after Data\Sets.lua):
+-- rows[setID] = { name, the bonus texts in the order of the set's bonuses }, false where the language
+-- has no text of its own.
+function lib:AddSetTexts(locale, rows)
+    if type(locale) ~= "string" or type(rows) ~= "table" then return end
+    for setID, row in pairs(rows) do
+        local set = self.Sets[setID]
+        if set then
+            if row[1] then
+                set.name = set.name or {}
+                set.name[locale] = row[1]
+            end
+            for i = 2, #row do
+                local bonus = set.bonuses and set.bonuses[i - 1]
+                if bonus and row[i] then
+                    bonus.text = bonus.text or {}
+                    bonus.text[locale] = row[i]
+                end
+            end
+        end
+    end
 end
 
 -- ------------------------------------------------------------

@@ -4,7 +4,7 @@
 
 -- Texts
 GSI_AddTranslations("deDE", {
-    -- modules/EllesmereUI.lua
+    -- Features/EllesmereUI.lua
     ["General"] = "Allgemein",
     ["Upgrade Toasts"] = "Upgrade-Hinweise",
     ["Clean-up"] = "Aufräumen",
@@ -85,12 +85,12 @@ GSI_AddTranslations("deDE", {
     ["Gear scores in tooltips, upgrade toasts and the Clean-up list."] = "Ausrüstungswertungen in Tooltips, Upgrade-Hinweisen und der Aufräumliste.",
     ["Specs & Sets"] = "Spezialisierungen & Sets",
     ["Each spec's Equipment Sets, the weights each set turns on, its tooltip lines and its talent group."] = "Die Ausrüstungssets jeder Spezialisierung, die Gewichtungen, die jedes Set aktiviert, ihre Tooltip-Zeilen und ihre Talentgruppe.",
-    -- modules/EquipManager.lua
+    -- Features/EquipManager.lua
     ["|cffff0000[GearSetImprover]|r Items cannot be swapped in combat!"] = "|cffff0000[GearSetImprover]|r Gegenstände können im Kampf nicht getauscht werden!",
     ["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"] = "|cffff0000[GearSetImprover]|r %s übersprungen: Anforderungen für deinen Charakter nicht erfüllt!",
     ["item"] = "Gegenstand",
     ["|cffffcc00[GearSetImprover]|r Equipped: %s (Slot %d)"] = "|cffffcc00[GearSetImprover]|r Angelegt: %s (Platz %d)",
-    -- modules/JunkTab.lua
+    -- Features/JunkTab.lua
     ["Are you sure you want to sell all listed obsolete gear items to the merchant?\n\n|cff88ff88Note:|r Equipment sets and locked items are safe and will not be sold."] = "Möchtest du wirklich alle aufgelisteten veralteten Ausrüstungsgegenstände an den Händler verkaufen?\n\n|cff88ff88Hinweis:|r Ausrüstungssets und gesperrte Gegenstände sind sicher und werden nicht verkauft.",
     ["Sell Obsolete Gear"] = "Veraltete Ausrüstung verkaufen",
     ["Cancel"] = "Abbrechen",
@@ -151,13 +151,13 @@ GSI_AddTranslations("deDE", {
     ["Armor"] = "Rüstung",
     ["|cffffcc00[GSI]|r %s locked. Excluded from clean-up list."] = "|cffffcc00[GSI]|r %s gesperrt. Aus der Aufräumliste ausgeschlossen.",
     ["No obsolete gear found."] = "Keine veraltete Ausrüstung gefunden.",
-    -- modules/Logger.lua
+    -- Core/Logger.lua
     ["Press Ctrl+C to copy  |  Session: %d / %d lines  |  Saved sessions: %d / %d"] = "Strg+C zum Kopieren drücken  |  Sitzung: %d / %d Zeilen  |  Gespeicherte Sitzungen: %d / %d",
     ["GearSetImprover - Log Export (WoW Forever)"] = "GearSetImprover – Protokollexport (WoW Forever)",
     ["No log entries recorded in this session yet.\nRun an optimization or gear check to populate the log."] = "In dieser Sitzung wurden noch keine Protokolleinträge aufgezeichnet.\nFühre eine Optimierung oder Ausrüstungsprüfung aus, um das Protokoll zu füllen.",
     ["Clear Log"] = "Protokoll löschen",
     ["Select All"] = "Alles auswählen",
-    -- modules/MacroPresets.lua
+    -- Features/MacroPresets.lua
     ["|cffff0000[GearSetImprover]|r Cannot create or edit macros while in combat!"] = "|cffff0000[GearSetImprover]|r Makros können im Kampf nicht erstellt oder bearbeitet werden!",
     ["|cffff0000[GearSetImprover]|r Error updating macro: %s"] = "|cffff0000[GearSetImprover]|r Fehler beim Aktualisieren des Makros: %s",
     ["|cffff0000[GearSetImprover]|r Cannot create macro: Character and Account macro slots are both full! Please delete an unused macro via /macro."] = "|cffff0000[GearSetImprover]|r Makro kann nicht erstellt werden: Charakter- und Account-Makroplätze sind beide voll! Bitte lösche ein ungenutztes Makro über /macro.",
@@ -180,7 +180,7 @@ GSI_AddTranslations("deDE", {
     ["|cffffcc00[GearSetImprover]|r Found |cff00ff00%d upgrade(s)|r (+%.1f GSI Score) for |cff00ff00%s (%s)|r. Equipping..."] = "|cffffcc00[GearSetImprover]|r |cff00ff00%d Upgrade(s)|r (+%.1f GSI-Wertung) für |cff00ff00%s (%s)|r gefunden. Wird angelegt...",
     ["|cffff0000[GearSetImprover]|r Equipping interrupted: entered combat!"] = "|cffff0000[GearSetImprover]|r Anlegen unterbrochen: Kampf begonnen!",
     ["|cff00ff00[GearSetImprover]|r All %d upgrade(s) equipped! Total GSI Score gain: +%.1f for %s (%s)."] = "|cff00ff00[GearSetImprover]|r Alle %d Upgrade(s) angelegt! Gesamtgewinn an GSI-Wertung: +%.1f für %s (%s).",
-    -- modules/MerchantOverlay.lua
+    -- Features/MerchantOverlay.lua
     ["DE (%d)"] = "EZ (%d)",
     ["DE (0)"] = "EZ (0)",
     ["|cffffcc00GSI|r Clean-up"] = "|cffffcc00GSI|r Aufräumen",
@@ -190,18 +190,18 @@ GSI_AddTranslations("deDE", {
     ["|cffffcc00GSI Clean-up|r"] = "|cffffcc00GSI-Aufräumen|r",
     ["Click to toggle the Clean-up gear panel."] = "Klicken, um das Aufräum-Ausrüstungspanel umzuschalten.",
     ["Item"] = "Gegenstand",
-    -- modules/MinimapButton.lua
+    -- Features/MinimapButton.lua
     ["Profile: |cff00ff00%s|r (%s)"] = "Profil: |cff00ff00%s|r (%s)",
     ["Current GSI Score: |cff00ff00%.1f|r (%s)"] = "Aktuelle GSI-Wertung: |cff00ff00%.1f|r (%s)",
     ["|cff00ff00Left-Click:|r Open / Close Menu"] = "|cff00ff00Linksklick:|r Menü öffnen / schließen",
     ["|cff00ff00Right-Click:|r Equip Best Available Gear"] = "|cff00ff00Rechtsklick:|r Beste verfügbare Ausrüstung anlegen",
     ["|cff00ff00Shift + Left-Click:|r Equip Best Available Gear"] = "|cff00ff00Umschalt + Linksklick:|r Beste verfügbare Ausrüstung anlegen",
     ["|cff00ff00Drag:|r Move Minimap Icon"] = "|cff00ff00Ziehen:|r Minimap-Symbol verschieben",
-    -- modules/SideTab.lua
+    -- Features/SideTab.lua
     ["Gear optimization & Best Available Gear."] = "Ausrüstungsoptimierung & beste verfügbare Ausrüstung.",
     ["Gear Score: |cffffffff%.1f|r"] = "Ausrüstungswertung: |cffffffff%.1f|r",
     ["|cff00ff00Left-Click:|r Toggle Addon window"] = "|cff00ff00Linksklick:|r Addon-Fenster umschalten",
-    -- modules/SpecSets.lua
+    -- Features/SpecSets.lua
     ["|cffffcc00[GearSetImprover]|r Equipment Sets renamed: %s."] = "|cffffcc00[GearSetImprover]|r Ausrüstungssets umbenannt: %s.",
     ["|cffffcc00[GearSetImprover]|r Weights: |cff00ff00%s|r (set '|cffffcc00%s|r')."] = "|cffffcc00[GearSetImprover]|r Gewichtungen: |cff00ff00%s|r (Set '|cffffcc00%s|r').",
     ["|cffff4444[GearSetImprover]|r Equipment Set '|cffffcc00%s|r' no longer exists."] = "|cffff4444[GearSetImprover]|r Das Ausrüstungsset '|cffffcc00%s|r' existiert nicht mehr.",
@@ -227,7 +227,7 @@ GSI_AddTranslations("deDE", {
     ["|cffffcc00[GearSetImprover]|r No talent group plays %s; only its gear is put on."] = "|cffffcc00[GearSetImprover]|r Keine Talentgruppe spielt %s; es wird nur die Ausrüstung angelegt.",
     ["|cffffcc00[GearSetImprover]|r Dual specialization is not learned: only the gear for %s is put on."] = "|cffffcc00[GearSetImprover]|r Doppelspezialisierung ist nicht erlernt: Es wird nur die Ausrüstung für %s angelegt.",
     ["|cffffcc00[GearSetImprover]|r Talent group switch interrupted; press the macro again to retry."] = "|cffffcc00[GearSetImprover]|r Wechsel der Talentgruppe unterbrochen; drücke das Makro erneut, um es noch einmal zu versuchen.",
-    -- modules/TooltipHook.lua
+    -- Features/TooltipHook.lua
     [" vs OH"] = " vs. Nebenhand",
     [" vs MH"] = " vs. Waffenhand",
     [" vs Finger %s"] = " vs. Finger %s",
@@ -247,7 +247,7 @@ GSI_AddTranslations("deDE", {
     ["|cffff8800Set: %s (%d/%d Limit Reached)|r"] = "|cffff8800Set: %s (%d/%d Limit erreicht)|r",
     [" (+%.1f GSI)"] = " (+%.1f GSI)",
     ["|cff00ff00Set: %s|r |cffaaaaaa(%d pcs, next at %d)%s|r"] = "|cff00ff00Set: %s|r |cffaaaaaa(%d Teile, nächster Bonus bei %d)%s|r",
-    -- modules/UI.lua
+    -- UI/UI.lua
     ["WOW FOREVER"] = "WOW FOREVER",
     ["Settings"] = "Einstellungen",
     ["Opens GearSetImprover settings and options."] = "Öffnet die Einstellungen und Optionen von GearSetImprover.",
@@ -290,7 +290,7 @@ GSI_AddTranslations("deDE", {
     ["|cffffcc00[GearSetImprover]|r Specify a valid mode: |cff00ff00survival|r, |cff00ff00threat|r, |cff00ff00st|r, or |cff00ff00aoe|r."] = "|cffffcc00[GearSetImprover]|r Gib einen gültigen Modus an: |cff00ff00survival|r, |cff00ff00threat|r, |cff00ff00st|r oder |cff00ff00aoe|r.",
     ["|cffffcc00[GearSetImprover]|r Diagnostics dump removed."] = "|cffffcc00[GearSetImprover]|r Diagnose-Dump entfernt.",
     ["|cffffcc00[GearSetImprover]|r Diagnostics saved (%d items, locale %s). Type |cffffcc00/reload|r to write them to disk."] = "|cffffcc00[GearSetImprover]|r Diagnose gespeichert (%d Gegenstände, Sprache %s). Gib |cffffcc00/reload|r ein, um sie auf die Festplatte zu schreiben.",
-    -- modules/UI_BlizzardOptions.lua
+    -- UI/UI_BlizzardOptions.lua
     ["Gear scoring & Best Available Gear optimizer built specifically for WoW Forever.\nConfigure addon settings below or access guides and tools."] = "Ausrüstungswertung & Optimierer für die beste verfügbare Ausrüstung, speziell für WoW Forever entwickelt.\nKonfiguriere unten die Addon-Einstellungen oder rufe Anleitungen und Werkzeuge auf.",
     ["Open Main Window"] = "Hauptfenster öffnen",
     ["Tutorial"] = "Anleitung",
@@ -335,7 +335,7 @@ GSI_AddTranslations("deDE", {
     ["|cff888888Status: Locked in place|r"] = "|cff888888Status: Fest verankert|r",
     ["|cffff5555Lock Anchor|r"] = "|cffff5555Anker sperren|r",
     ["|cff00ff00Movable Mode Active – Drag box on screen, then click Lock.|r"] = "|cff00ff00Verschiebemodus aktiv – Rahmen auf dem Bildschirm ziehen, dann auf Sperren klicken.|r",
-    -- modules/UI_Modals.lua
+    -- UI/UI_Modals.lua
     ["|cffffcc00GearSetImprover Forever (GSI)|r – Credits & Acknowledgments"] = "|cffffcc00GearSetImprover Forever (GSI)|r – Danksagung & Anerkennung",
     ["GearSetImprover Forever for WoW Forever"] = "GearSetImprover Forever für WoW Forever",
     ["|cffffcc00Community Supporters & Special Thanks|r"] = "|cffffcc00Unterstützer aus der Community & besonderer Dank|r",
@@ -447,7 +447,7 @@ GSI_AddTranslations("deDE", {
     ["• Dark Obsidian aesthetics, class-color accents, sleek scrollbars, shield usability fix, and auto re-scan after swaps."] = "• Dunkle Obsidian-Optik, klassenfarbige Akzente, schlanke Bildlaufleisten, Korrektur der Schildverwendbarkeit und automatischer erneuter Scan nach Tauschvorgängen.",
     ["|cffffcc00Version 1.0.0 (Official Release)|r"] = "|cffffcc00Version 1.0.0 (Offizielle Version)|r",
     ["• Official release of GearSetImprover Forever for WoW Forever v2.2 mechanics, proc overrides, and set bonuses."] = "• Offizielle Veröffentlichung von GearSetImprover Forever für die Mechaniken, Proc-Überschreibungen und Set-Boni von WoW Forever v2.2.",
-    -- modules/UI_Shared.lua
+    -- UI/UI_Shared.lua
     ["Strength"] = "Stärke",
     ["Agility"] = "Beweglichkeit",
     ["Stamina"] = "Ausdauer",
@@ -490,7 +490,7 @@ GSI_AddTranslations("deDE", {
     ["Frost Resistance"] = "Frostwiderstand",
     ["Shadow Resistance"] = "Schattenwiderstand",
     ["Arcane Resistance"] = "Arkanwiderstand",
-    -- modules/UI_Tab_BiB.lua
+    -- UI/UI_Tab_BiB.lua
     ["Optimizing..."] = "Optimierung läuft...",
     ["|cffffff00Scanning bags...|r"] = "|cffffff00Taschen werden gescannt...|r",
     ["Optimize Gear"] = "Ausrüstung optimieren",
@@ -525,14 +525,14 @@ GSI_AddTranslations("deDE", {
     ["Lock Slot"] = "Platz sperren",
     ["Click to LOCK this slot.\nLocked slots will not be automatically replaced, but upgrades will still be shown."] = "Klicken, um diesen Platz zu SPERREN.\nGesperrte Plätze werden nicht automatisch ersetzt, Upgrades werden aber weiterhin angezeigt.",
     ["GSI: Confirm or cancel the open bind/trade dialog first"] = "GSI: Bestätige oder schließe zuerst den geöffneten Bindungs-/Handelsdialog",
-    -- modules/UI_Tab_Gear.lua
+    -- UI/UI_Tab_Gear.lua
     ["EQUIPPED GEAR (17 EQUIPMENT SLOTS)"] = "ANGELEGTE AUSRÜSTUNG (17 AUSRÜSTUNGSPLÄTZE)",
     ["Character-window layout with item quality borders, EP scores & bag upgrade status:"] = "Charakterfenster-Layout mit Qualitätsrahmen der Gegenstände, EP-Wertungen & Upgrade-Status der Taschen:",
     ["EMPTY"] = "LEER",
     ["|cff555562Empty|r"] = "|cff555562Leer|r",
     ["|cff666e80(2H Equipped)|r"] = "|cff666e80(Zweihand angelegt)|r",
     ["2H ACTIVE"] = "ZWEIHAND AKTIV",
-    -- modules/UI_Tab_Macros.lua
+    -- UI/UI_Tab_Macros.lua
     ["Create All Macros"] = "Alle Makros erstellen",
     ["Automatically creates all recommended Best Available macros for your class."] = "Erstellt automatisch alle empfohlenen Makros für Beste Verfügbare für deine Klasse.",
     ["Refresh Status"] = "Status aktualisieren",
@@ -582,7 +582,7 @@ GSI_AddTranslations("deDE", {
     ["|cffff0000[GearSetImprover]|r Cannot save Equipment Set: maximum limit of %d sets reached! Please delete an unused set in your Character Profile."] = "|cffff0000[GearSetImprover]|r Ausrüstungsset kann nicht gespeichert werden: Höchstgrenze von %d Sets erreicht! Bitte lösche ein ungenutztes Set in deinem Charakterprofil.",
     ["|cff00ff00[GearSetImprover]|r Saved Equipment Set '|cffffcc00%s|r' in Character Profile."] = "|cff00ff00[GearSetImprover]|r Ausrüstungsset '|cffffcc00%s|r' im Charakterprofil gespeichert.",
     ["|cffff0000[GearSetImprover]|r Error saving equipment set: %s"] = "|cffff0000[GearSetImprover]|r Fehler beim Speichern des Ausrüstungssets: %s",
-    -- modules/UI_Tab_Overview.lua
+    -- UI/UI_Tab_Overview.lua
     ["Mana"] = "Mana",
     ["Movement Speed (%)"] = "Bewegungsgeschwindigkeit (%)",
     ["Weapon Speed (Sec)"] = "Waffengeschwindigkeit (Sek.)",
@@ -668,7 +668,7 @@ GSI_AddTranslations("deDE", {
     ["|cff888888Talents: -|r"] = "|cff888888Talente: -|r",
     ["Talents: Group %d"] = "Talente: Gruppe %d",
     ["Talents: Auto |cff888888(%s)|r"] = "Talente: Auto |cff888888(%s)|r",
-    -- modules/UI_Tab_Weights.lua
+    -- UI/UI_Tab_Weights.lua
     ["Enter profile name:"] = "Profilnamen eingeben:",
     ["New Stat Weight Profile"] = "Neues Stat-Gewichtungsprofil",
     ["|cff00ff00[GearSetImprover]|r Profile |cffffcc00%s|r created!"] = "|cff00ff00[GearSetImprover]|r Profil |cffffcc00%s|r erstellt!",
@@ -709,7 +709,7 @@ GSI_AddTranslations("deDE", {
     ["Paste string here using Ctrl+V (Target Profile: |cffffcc00%s|r):\n|cffaaaaaaSupports GSI format and Pawn strings.|r"] = "Zeichenfolge hier mit Strg+V einfügen (Zielprofil: |cffffcc00%s|r):\n|cffaaaaaaUnterstützt das GSI-Format und Pawn-Strings.|r",
     ["|cffff4444[GearSetImprover] Import error:|r %s"] = "|cffff4444[GearSetImprover] Importfehler:|r %s",
     ["No valid stat weights found."] = "Keine gültigen Stat-Gewichtungen gefunden.",
-    -- modules/UpgradeToast.lua
+    -- Features/UpgradeToast.lua
     ["Lock Anchor"] = "Anker sperren",
     ["|cff33ccffUpgrade Toast Anchor|r"] = "|cff33ccffUpgrade-Hinweis-Anker|r",
     ["|cff9ca3afDrag to move · Compact 348x68|r"] = "|cff9ca3afZum Verschieben ziehen · Kompakt 348x68|r",
@@ -979,9 +979,9 @@ GSI_AddSetNames("deDE", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("deDE", {
-    -- modules/EllesmereUI.lua
+    -- Features/EllesmereUI.lua
     ["Rating display"] = "Bewertungsanzeige",
-    -- modules/ItemOverlay.lua
+    -- Features/ItemOverlay.lua
     ["Green"] = "Grün",
     ["Gold"] = "Gold",
     ["Blue"] = "Blau",
@@ -1047,17 +1047,17 @@ GSI_AddTranslations("deDE", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("deDE", {
-    -- modules/ItemOverlay.lua
+    -- Features/ItemOverlay.lua
     ["EllesmereUI Bags"] = "EllesmereUI Bags",
     ["The bags, reagent bag and bank of EllesmereUI, in grid and list view."] = "Die Taschen, die Reagenzientasche und die Bank von EllesmereUI, als Raster und als Liste.",
 })
 
 -- Added 2026-11-30
 GSI_AddTranslations("deDE", {
-    -- modules/UI.lua
+    -- UI/UI.lua
     ["Recommendations"] = "Empfehlungen",
     ["Upgrades to go for"] = "Lohnende Verbesserungen",
-    -- modules/UI_Tab_Recs.lua
+    -- UI/UI_Tab_Recs.lua
     ["Drop"] = "Beute",
     ["Quest"] = "Quest",
     ["Vendor"] = "Händler",
@@ -1081,7 +1081,7 @@ GSI_AddTranslations("deDE", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("deDE", {
-    -- modules/UI_Tab_Recs.lua
+    -- UI/UI_Tab_Recs.lua
     ["Rings"] = "Ringe",
     ["Trinkets"] = "Schmuck",
     ["Ranged"] = "Fernkampf",
@@ -1105,6 +1105,6 @@ GSI_AddTranslations("deDE", {
 
 -- Added 2026-12-01
 GSI_AddTranslations("deDE", {
-    -- modules/UI_Shared.lua
+    -- UI/UI_Shared.lua
     ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800Im Kampf: Das Fenster öffnet oder schließt sich, sobald der Kampf endet.|r",
 })

@@ -1,0 +1,225 @@
+-- Headless load check (Lua 5.1, no game): loads the addon's data files the way the client would for a
+-- language and checks what they leave behind.
+--   lua5.1 tools/check/load.lua [locale ...]        from the repository root; no locale: every language
+--
+-- It reads GearSetImprover.toc in order, follows the libraries' XML files and honours
+-- "[AllowLoadTextLocale ...]", then loads the files that are pure data: Libs, Locales and the weight
+-- profiles (Weights\Profiles_*.lua). The other modules need the game's API and are only syntax-checked
+-- (luac -p, luacheck). Checked for each language:
+--   * every file the TOC lists for it loads without an error;
+--   * the libraries are filled (sets, item stats, trinkets, simmed values) and the gear catalog is still
+--     text until something reads lib.Catalog, then becomes tables;
+--   * only English and the client's language are in memory (and its fallback: esES for esMX);
+--   * every simmed profile (Weights\Profiles_Sim.lua) is a profile the addon has and was applied to it,
+--     every spec and mode maps to a profile, and every weight is a number that is not negative.
+-- It also prints what the data keeps in memory, so a change that loads more shows up in review.
+
+local TOC = "GearSetImprover.toc"
+local ALL = { "enUS", "deDE", "ruRU", "frFR", "esES", "esMX", "ptBR", "itIT", "koKR", "zhCN", "zhTW" }
+local FALLBACK = { esMX = "esES", ptPT = "ptBR", enGB = "enUS" }
+
+-- The few globals of the client the data files use
+strmatch, strfind, strsub, format = string.match, string.find, string.sub, string.format
+
+local failures = 0
+local function fail(locale, msg)
+    failures = failures + 1
+    print(string.format("FAIL [%s] %s", locale, msg))
+end
+
+local function memory()
+    collectgarbage("collect")
+    collectgarbage("collect")
+    return collectgarbage("count")
+end
+
+-- The files the client loads for a language: { path, ... } in order
+local function tocFiles(locale)
+    local files = {}
+    for line in io.lines(TOC) do
+        line = line:gsub("\r$", ""):gsub("^%s+", ""):gsub("%s+$", "")
+        if line ~= "" and line:sub(1, 1) ~= "#" then
+            local path, cond = line:match("^(.-)%s*%[AllowLoadTextLocale%s+([^%]]+)%]$")
+            path = path or line
+            local allowed = true
+            if cond then
+                allowed = false
+                for l in cond:gmatch("%a+") do
+                    if l == locale then allowed = true end
+                end
+            end
+            if allowed then
+                path = path:gsub("\\", "/")
+                if path:match("%.xml$") then
+                    local dir = path:match("^(.*)/[^/]+$")
+                    for xmlLine in io.lines(path) do
+                        local script = xmlLine:match('<Script%s+file="([^"]+)"')
+                        if script then files[#files + 1] = dir .. "/" .. script:gsub("\\", "/") end
+                    end
+                else
+                    files[#files + 1] = path
+                end
+            end
+        end
+    end
+    return files
+end
+
+local function isData(path)
+    return path:match("^Libs/") or path:match("^Locales/") or path:match("^Weights/Profiles_[%w_]+%.lua$")
+end
+
+local function finite(v)
+    return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge
+end
+
+local function check(locale)
+    -- a fresh client
+    for _, g in ipairs({ "LibStub", "GSI_Config", "GSI_L", "GSI_LOCALE", "GSI_SET_NAMES", "GSI_AddTranslations", "GSI_AddSetNames" }) do
+        _G[g] = nil
+    end
+    GetLocale = function() return locale end
+
+    local before = memory()
+    local loaded, texts = 0, 0
+    for _, path in ipairs(tocFiles(locale)) do
+        if isData(path) then
+            local chunk, err = loadfile(path)
+            if not chunk then
+                fail(locale, err)
+            else
+                local ok, runErr = pcall(chunk)
+                if not ok then fail(locale, path .. ": " .. tostring(runErr)) end
+                loaded = loaded + 1
+            end
+        end
+    end
+    local kept = memory() - before
+
+    -- libraries
+    local items = LibStub and LibStub("LibForeverItemData-1.0", true)
+    local trinkets = LibStub and LibStub("LibForeverTrinketData-1.0", true)
+    if not (items and trinkets) then
+        fail(locale, "the libraries did not register")
+        return
+    end
+    if not next(items.Sets) then fail(locale, "LibForeverItemData: no sets") end
+    if not next(items.Items) then fail(locale, "LibForeverItemData: no item stats") end
+    if not next(trinkets.Trinkets) then fail(locale, "LibForeverTrinketData: no trinkets") end
+    for _, key in ipairs({ "SimValues", "RelicSimValues" }) do
+        local sv = trinkets[key]
+        if type(sv) ~= "table" or type(sv.specs) ~= "table" or not next(sv.specs) then
+            fail(locale, "LibForeverTrinketData: no " .. key)
+        else
+            for spec, s in pairs(sv.specs) do
+                for id, v in pairs(s.items or {}) do
+                    if not finite(v) then fail(locale, key .. " " .. spec .. " " .. tostring(id) .. " is not a number") end
+                end
+            end
+        end
+    end
+
+    -- only English and the client's language (and its fallback) in memory
+    local want = { enUS = true, [locale] = true }
+    if FALLBACK[locale] then want[FALLBACK[locale]] = true end
+    local own = 0
+    local function onlyWanted(t, what)
+        for l in pairs(t or {}) do
+            if not want[l] then fail(locale, what .. " holds a text in " .. tostring(l)) return false end
+            if l == locale then own = own + 1 end
+            texts = texts + 1
+        end
+        return true
+    end
+    for id, set in pairs(items.Sets) do
+        if not onlyWanted(set.name, "set " .. id) then break end
+        for _, b in ipairs(set.bonuses or {}) do onlyWanted(b.text, "set " .. id .. " bonus") end
+    end
+    for id, t in pairs(trinkets.Trinkets) do
+        if not onlyWanted(t.name, "trinket " .. id) then break end
+        for _, e in ipairs(t.effects or {}) do onlyWanted(e.text, "trinket " .. id .. " effect") end
+    end
+    -- (Wowhead has few Italian set names, so any text of the language counts)
+    if locale ~= "enUS" and own == 0 then fail(locale, "the libraries hold no text in the client's language") end
+
+    -- the catalog: text until read
+    if rawget(items, "Catalog") ~= nil then fail(locale, "the gear catalog was built at load") end
+    if type(rawget(items, "CatalogSource")) ~= "string" then fail(locale, "the gear catalog's text is missing") end
+    local withText = memory() - before
+    local catalog = items.Catalog
+    if type(catalog) ~= "table" or type(catalog.items) ~= "table" or not next(catalog.items) then
+        fail(locale, "lib.Catalog did not build")
+    end
+    if rawget(items, "CatalogSource") ~= nil then fail(locale, "the catalog's text was kept after the build") end
+    local withCatalog = memory() - before
+
+    -- translations of the addon's texts
+    local translated = 0
+    if type(GSI_L) == "table" then
+        for _ in pairs(GSI_L) do translated = translated + 1 end
+    else
+        fail(locale, "Locales.lua did not load")
+    end
+    if locale ~= "enUS" and translated == 0 then fail(locale, "no translations for the client's language") end
+    if locale == "enUS" and translated ~= 0 then fail(locale, "translations loaded on an English client") end
+
+    -- weights
+    local cfg = GSI_Config
+    local profiles = cfg and cfg.Profiles_v2_2
+    local simmed, total = 0, 0
+    if type(profiles) ~= "table" or not next(profiles) then
+        fail(locale, "no weight profiles")
+    else
+        for id, p in pairs(profiles) do
+            total = total + 1
+            if type(p.weights) ~= "table" then
+                fail(locale, "profile " .. id .. " has no weights")
+            else
+                for stat, v in pairs(p.weights) do
+                    if not finite(v) or v < 0 then fail(locale, "profile " .. id .. " " .. tostring(stat) .. " = " .. tostring(v)) end
+                end
+            end
+        end
+        for key, id in pairs(cfg.SpecModeToProfileID or {}) do
+            if not profiles[id] then fail(locale, key .. " maps to a profile that does not exist: " .. tostring(id)) end
+        end
+        local sim = cfg.SimWeights
+        if type(sim) ~= "table" or type(sim.profiles) ~= "table" then
+            fail(locale, "no simmed weights (Weights/Profiles_Sim.lua)")
+        else
+            for id, s in pairs(sim.profiles) do
+                local p = profiles[id]
+                if not p then
+                    fail(locale, "simmed profile " .. id .. " is not a profile of the addon")
+                elseif not p.simmed then
+                    fail(locale, "simmed profile " .. id .. " was not applied")
+                else
+                    simmed = simmed + 1
+                end
+                for stat, pts in pairs(s.points or {}) do
+                    local last = -1
+                    for _, pt in ipairs(pts) do
+                        if not (finite(pt[1]) and finite(pt[2])) or pt[1] < last or pt[2] < 0 then
+                            fail(locale, "simmed profile " .. id .. " " .. stat .. ": points must rise by % and not be negative")
+                        end
+                        last = pt[1]
+                    end
+                end
+            end
+        end
+    end
+
+    print(string.format("%s: %2d data files, %5d texts of the addon, %d/%d profiles simmed; memory %5.0f KB at load, %5.0f KB with the catalog built",
+        locale, loaded, translated, simmed, total, withText, withCatalog))
+    return kept
+end
+
+local locales = {}
+for i = 1, #arg do locales[#locales + 1] = arg[i] end
+if #locales == 0 then locales = ALL end
+for _, locale in ipairs(locales) do check(locale) end
+if failures > 0 then
+    print(failures .. " failure(s)")
+    os.exit(1)
+end
+print("load check passed")

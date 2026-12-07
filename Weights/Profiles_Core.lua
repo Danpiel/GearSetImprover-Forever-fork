@@ -2,9 +2,9 @@
 -- GearSetImprover - Profiles_v2_2.lua (WoW Forever v2.2)
 -- Source: Theorycrafting Review v2.2 (2026-11-03 / Client 1.60.1.70707 Official Launch)
 -- The profiles below and in Profiles_<armor>.lua are the hand-made base. Profiles_Sim.lua,
--- generated from wowsims/forever by tools/simweights, puts the simmed weights over them at
--- load (ApplySimWeights): every damage profile, the AoE profiles that have a rotation, and
--- the tanks' threat profiles. Healer and tank survival profiles stay hand-made.
+-- generated from the wowsims/forever sim results by tools/weights/update.js, puts the simmed
+-- weights over them at load (ApplySimWeights): every damage profile, the AoE profiles that have
+-- a rotation, and the tanks' threat profiles. Healer and tank survival profiles stay hand-made.
 -- ============================================================
 
 GSI_Config = GSI_Config or {}
@@ -341,7 +341,8 @@ function GSI_Config:ApplySimWeights(sim)
             if type(s.points) == "table" then
                 for stat, points in pairs(s.points) do ApplyCapPoints(p, stat, points, s.spellHit) end
             end
-            p.simmed = sim.meta
+            -- the sim run the weights are from: the file's, or the profile's own when it comes from another
+            p.simmed = (type(s.meta) == "table" and s.meta) or sim.meta or true
         end
     end
     if type(sim.meta) == "table" and type(sim.meta.date) == "string" and sim.meta.date ~= "" then

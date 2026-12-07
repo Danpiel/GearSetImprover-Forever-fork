@@ -1,0 +1,188 @@
+# Architecture
+
+GearSetImprover Forever scores gear for WoW Forever (client 1.60.1, Interface
+16001) and picks the best set from what a character has. This page says where
+things live, in what order they load, what may depend on what, and how data
+gets into the addon. The rules that follow from it are in `AGENTS.md`.
+
+## Layout
+
+The repository root is the addon folder: the game loads `GearSetImprover.toc`
+from it, and a release is cut from it.
+
+| Path | What it holds | In a release |
+|---|---|---|
+| `GearSetImprover.toc` | Metadata and the load order. The only list of what the client loads. | yes |
+| `GearSetImprover.lua` | Entry point: events, slash commands, starts the modules on `PLAYER_LOGIN`. | yes |
+| `Core/` | Foundation: logging, item-data availability, configuration and defaults, class and spec metadata, talents. | yes |
+| `Weights/` | What stats and effects are worth: hand-made profiles, simmed weights, racials, item overrides. Data, almost no logic. | yes |
+| `Scoring/` | The engines: active weights, tooltip parsing, caps, enchants, sockets, set bonuses, item score, set optimization, comparison. | yes |
+| `Features/` | What the player sees or triggers outside the main window: tooltip lines, bag and merchant overlays, toasts, minimap button, equipping, macros, spec sets, clean-up, the EllesmereUI section. | yes |
+| `UI/` | The main window: design system (`UI_Shared.lua`), shell, tabs, modals, the Blizzard options panel. | yes |
+| `Locales/` | Translations of the addon's own texts, one folder per language (`Locales/README.md`). | yes |
+| `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog), `LibForeverTrinketData-1.0` (trinkets, simmed values, BiS lists), `LibStub`. | yes, without READMEs |
+| `Fonts/`, `Textures/` | Assets the code names. | yes |
+| `tools/` | Development only: checks, the weights tool, the sim tool, data generators, localization, release packer. | no |
+| `docs/` | This page. | no |
+| `.github/workflows/` | CI, the sim run, the release. | no |
+
+## Layers
+
+```
+Core  <  Weights  <  Scoring  <  Features, UI        GearSetImprover.lua wires them
+```
+
+A layer uses the layers below it. Modules are global tables (`GSI_Config`,
+`GSI_ItemScore`, `GSI_UI`, ...); a table belongs to the folder of the file that
+creates it. `Features` and `UI` are one level: both build what the player
+sees, share the `GSI_UI` table, and use the widgets of `UI/UI_Shared.lua`.
+
+Two things follow:
+
+- **Load order is dependency order.** The TOC lists the files so that
+  everything a file needs when it loads is already above it. A new file goes
+  into its layer's block, after what it needs.
+- **A lower layer does not name a higher one.** Where the code already does
+  (14 places, the list is `KNOWN` in `tools/check/layers.js`), it is a
+  run-time notification ("the weights changed, refresh"), guarded so that it
+  works without the higher layer: `if GSI_UI and GSI_UI.Refresh then ... end`.
+  The check fails on a new one. The way out is to move the code up, or to let
+  the higher layer ask.
+
+What each layer holds:
+
+**Core**: `Logger` (decision log for export), `ItemData` (does the client have
+an item's data yet), `Config` (defaults, constants, shared helpers),
+`ClassicData` (classes, the 28 specs, slots), `TalentIntegration` (invested
+talents through `C_Traits` / `C_ClassTalents`).
+
+**Weights**: `Profiles_Core` (which profile a spec and mode use, profile
+lookup, `ApplySimWeights`), `Profiles_Plate` / `Mail` / `Leather` / `Cloth` (the
+hand-made profile of every spec and mode), `Profiles_Sim` (generated: simmed
+weights laid over the hand-made ones at load), `RaceBonus` (racials),
+`Overrides` (hand-made values of procs and special effects, by item ID).
+
+**Scoring**: `StatWeights` (the weights in force: profile, custom values,
+race, talents), `TooltipScanner` (stats from tooltips in any client language),
+`TooltipCache`, `CapMath` (hit and expertise caps and tiers), `EnchantBonus`,
+`SocketBonus`, `SetBonus`, `ItemScore` (one item's score),
+`OptimizationEngine` (the best set across slots), `CompareEngine` (an item
+against what is worn).
+
+**Features**: `TooltipHook`, `ItemOverlay`, `UpgradeToast`, `MinimapButton`,
+`SideTab`, `MerchantOverlay`, `JunkTab`, `EquipManager`, `MacroPresets`,
+`SpecSets`, `EllesmereUI`.
+
+**UI**: `UI_Shared` (design system), `UI` (shell and routing),
+`UI_Tab_Overview` / `Gear` / `BiB` / `Recs` / `Weights` / `Macros`,
+`UI_SpecCards`, `UI_Modals`, `UI_BlizzardOptions`.
+
+State that outlives a session is in the SavedVariables `GearSetImproverDB`
+(settings, custom weights, per-character sets) and `GearSetImproverLog`.
+
+## How a score is made
+
+```
+item link ──> TooltipScanner + client API ──> stats
+                                              │
+Weights/Profiles_* (+Sim) ─┐                  │
+custom weights, race, ─────┼─> StatWeights ───┼─> ItemScore ──> OptimizationEngine / CompareEngine
+talents                    │                  │        │
+Weights/Overrides ─────────┘                  │        └──> TooltipHook, ItemOverlay, UpgradeToast, tabs
+LibForeverItemData (stats by ID, sets) ───────┤
+LibForeverTrinketData (effects, sim values) ──┘
+```
+
+## What loads, and what it costs
+
+The client compiles and runs every file the TOC lists at login, and keeps what
+they build in memory until logout. So the load is a budget:
+
+- **A language's files load only on that language's client.** Every locale
+  line in the TOC ends in `[AllowLoadTextLocale xxXX]`: the addon's own texts
+  (`Locales/<locale>/`) and the libraries' set and trinket texts
+  (`Libs/*/Data/Locales/`). The libraries' main data files carry English only.
+- **The gear catalog is text until it is read.** `LibForeverItemData`'s catalog
+  of all obtainable gear takes about 5 MB as tables and is used by one tab
+  (Recommendations). `Data/Catalog.lua` keeps it as a string; the first read of
+  `lib.Catalog` turns it into tables.
+- **Nothing in a release is unused.** The packer takes the TOC, the files it
+  loads and the assets the code names, and fails on code no TOC line loads and
+  on an asset no code names.
+
+Data in memory after load, measured headless in Lua 5.1
+(`lua5.1 tools/check/load.lua` prints it for every language):
+
+| | at login | with the Recommendations tab opened |
+|---|---|---|
+| before this layout (every language, catalog as tables) | about 11 MB | about 11 MB |
+| now, English client | 3.1 MB | 7.8 MB |
+| now, Russian client | 3.8 MB | 8.6 MB |
+
+When adding data: generated tables go into a library's `Data/`, texts in
+another language into its `Locales/` file with the bracket, and anything large
+that only one screen needs is built when that screen opens.
+
+## Weights
+
+There is one way in for simmed numbers (`tools/weights/README.md`):
+
+```
+sim run (GitHub "Sim weights", simbot on hive)
+   └─> result JSON ─> node tools/weights/update.js <result> ─┬─> tools/weights/results/*.json   (kept, the source of truth)
+                                                             └─> Weights/Profiles_Sim.lua
+                                                                 Libs/LibForeverTrinketData-1.0/Data/SimValues.lua
+                                                                 Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua
+```
+
+Results and generated files are committed together in one pull request. CI
+runs `update.js --check`, which fails when a generated file is not what the
+results give. Hand-made numbers have one home each and no copy: profiles in
+`Weights/Profiles_<armor>.lua`, overrides in `Weights/Overrides.lua`, racials
+in `Weights/RaceBonus.lua`.
+
+At load `Profiles_Sim.lua` calls `GSI_Config:ApplySimWeights`: each simmed stat
+replaces the hand-made weight of its profile, and the points measured for hit
+and expertise are placed on the profile's caps. Healer profiles, tank survival
+profiles and AoE profiles without a rotation stay hand-made.
+
+## Other generated data
+
+| File | Made by | From |
+|---|---|---|
+| `Libs/LibForeverItemData-1.0/Data/Sets.lua`, `Data/Locales/Sets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips (cache filled by `fetch.js`) |
+| `Libs/LibForeverTrinketData-1.0/Data/Trinkets.lua`, `Data/Locales/Trinkets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips, `wowsims-trinkets.json`, `manual.js` |
+| `Libs/LibForeverItemData-1.0/Data/Items.lua` | `tools/forever-data/items.js` | wowsims/forever `db.json` |
+| `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json` |
+| `Libs/LibForeverTrinketData-1.0/Data/BiS.lua` | `tools/forever-data/bis.js` | Wowhead Best in Slot guides |
+| `Locales/<locale>/Strings.lua` (new keys) | `tools/l10n.js` | `L["..."]` in the code |
+| `tools/luacheck/wow_forever.lua` | `tools/luacheck-globals.js` | `/gsi dumpapi` in game |
+
+A generated file is changed by changing its generator or its input and running
+it again.
+
+## Checks
+
+`bash tools/check/all.sh` runs everything CI runs:
+
+| Check | What it catches |
+|---|---|
+| `luac5.1 -p` on every Lua file | syntax the game's Lua 5.1 rejects |
+| `luacheck .` | undefined globals, typos, unknown client API |
+| `tools/check/load.lua` | the TOC for each language: missing files, libraries not filled, a language loaded on the wrong client, the catalog built at load, simmed profiles that do not apply, bad weights |
+| `tools/check/layers.js` | a new reference from a layer to one above it |
+| `tools/weights/update.js --check` | generated weights that differ from the sim results |
+| line endings | CR in any text file |
+| `tools/release_curseforge.py --dry-run` | what a release would hold: unlisted code, missing files, unused assets |
+
+None of them runs the game. What only the client can show (frames, events,
+taint, the TOC's own parsing) is tested in game before a release.
+
+## Release
+
+A tag `v*` starts `.github/workflows/release.yml`: the checks above, then
+`tools/release_curseforge.py` packs `GearSetImprover/` with the TOC, every
+file it loads (and the files the libraries' XML includes) and the assets, and
+uploads the ZIP to CurseForge and to a GitHub release; the notes are the
+version's section of `CHANGELOG.md`. The release changes nothing in the
+repository and takes nothing from outside it: weights are the ones committed.
