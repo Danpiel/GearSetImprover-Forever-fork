@@ -69,7 +69,7 @@ simmed. GSI's own weights are simmed on none of these sets (below).
 
 ## GSI's stat weights, simmed
 
-First GSI's profile weights (`modules/profiles`) were held against the EP
+First GSI's profile weights (`Weights/`) were held against the EP
 presets of wowsims/forever (MIT), in GSI units and scaled on GSI's 1.00 stat.
 The clearest finding: **weapon DPS was weighted 1.6-4x higher than the sim
 says** in every melee and hunter profile, so GSI put high-DPS weapons above
@@ -79,7 +79,7 @@ The weights now come from GSI's own sims. `tools/simweights` sims every damage
 profile, the AoE profiles that have a rotation, and the tanks' threat profiles
 with wowsims/forever's stat weights, each on the wowsims site's own build,
 rotation, talents and pre-raid set for the spec (on no list's BiS set), and
-writes `modules/profiles/Profiles_Sim.lua`, which puts them over the hand-made
+writes `Weights/Profiles_Sim.lua`, which puts them over the hand-made
 profiles at load. [Its README](../simweights/README.md) has every setting and
 the errors found and fixed on the way. The GitHub workflow **Sim weights** sims
 them again, and each release takes the newest run's weights. A first try,

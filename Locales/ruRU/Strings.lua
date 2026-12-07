@@ -4,9 +4,9 @@
 
 -- Added 2026-11-30
 GSI_AddTranslations("ruRU", {
-    -- modules/EllesmereUI.lua
+    -- Features/EllesmereUI.lua
     ["Rating display"] = "Отображение рейтинга",
-    -- modules/ItemOverlay.lua
+    -- Features/ItemOverlay.lua
     ["Green"] = "Зелёный",
     ["Gold"] = "Золотой",
     ["Blue"] = "Синий",
@@ -72,17 +72,17 @@ GSI_AddTranslations("ruRU", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("ruRU", {
-    -- modules/ItemOverlay.lua
+    -- Features/ItemOverlay.lua
     ["EllesmereUI Bags"] = "EllesmereUI Bags",
     ["The bags, reagent bag and bank of EllesmereUI, in grid and list view."] = "Сумки, сумка реагентов и банк EllesmereUI, в виде сетки и списка.",
 })
 
 -- Added 2026-11-30
 GSI_AddTranslations("ruRU", {
-    -- modules/UI.lua
+    -- UI/UI.lua
     ["Recommendations"] = "Рекомендации",
     ["Upgrades to go for"] = "Что стоит добыть",
-    -- modules/UI_Tab_Recs.lua
+    -- UI/UI_Tab_Recs.lua
     ["Drop"] = "Добыча",
     ["Quest"] = "Задание",
     ["Vendor"] = "Торговец",
@@ -106,7 +106,7 @@ GSI_AddTranslations("ruRU", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("ruRU", {
-    -- modules/UI_Tab_Recs.lua
+    -- UI/UI_Tab_Recs.lua
     ["Rings"] = "Кольца",
     ["Trinkets"] = "Аксессуары",
     ["Ranged"] = "Дальний бой",
@@ -130,6 +130,6 @@ GSI_AddTranslations("ruRU", {
 
 -- Added 2026-12-01
 GSI_AddTranslations("ruRU", {
-    -- modules/UI_Shared.lua
+    -- UI/UI_Shared.lua
     ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800В бою: окно откроется или закроется, когда бой закончится.|r",
 })

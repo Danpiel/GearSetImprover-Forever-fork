@@ -43,20 +43,19 @@ function stripComments(src) {
   return out;
 }
 
-function luaFiles(dir) {
-  const out = [];
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) out.push(...luaFiles(p));
-    else if (e.name.endsWith('.lua')) out.push(p);
-  }
-  return out;
+// The addon's own code: every .lua the TOC loads outside Libs and Locales, in load order
+function codeFiles() {
+  const toc = fs.readFileSync(path.join(ROOT, 'GearSetImprover.toc'), 'utf8');
+  return toc.split(/\r?\n/)
+    .map(l => l.replace(/\s*\[[^\]]*\]\s*$/, '').trim())
+    .filter(l => /\.lua$/i.test(l) && !l.startsWith('#') && !/^(Libs|Locales)[\\/]/i.test(l))
+    .map(l => path.join(ROOT, ...l.split(/[\\/]/)));
 }
 
 // Texts used in the code: key -> first file
 function codeKeys() {
   const keys = new Map();
-  const files = [...luaFiles(path.join(ROOT, 'modules')), path.join(ROOT, 'GearSetImprover.lua')];
+  const files = codeFiles();
   const re = new RegExp('\\bL\\[\\s*' + STR + '\\s*\\]', 'g');
   for (const f of files) {
     const src = stripComments(fs.readFileSync(f, 'utf8'));
@@ -100,7 +99,7 @@ function readLocale(locale) {
 // Set names GSI saves: the presets' names without "GSI: ", and spec names
 function setNameKeys(ref) {
   const keys = new Set(ref.setNames.keys());
-  const mp = path.join(ROOT, 'modules', 'MacroPresets.lua');
+  const mp = path.join(ROOT, 'Features', 'MacroPresets.lua');
   if (fs.existsSync(mp)) {
     const src = stripComments(fs.readFileSync(mp, 'utf8'));
     for (const m of src.matchAll(/\bname\s*=\s*"GSI: ([^"]+)"/g)) keys.add(m[1]);
