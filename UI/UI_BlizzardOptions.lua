@@ -160,9 +160,9 @@ function GSI_UI:RegisterBlizzardOptions()
     end)
 
     local blizzDeMacroBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
-    blizzDeMacroBtn:SetSize(135, 24)
+    blizzDeMacroBtn:SetSize(180, 24)
     blizzDeMacroBtn:SetPoint("LEFT", lockedBtn, "RIGHT", 8, 0)
-    blizzDeMacroBtn:SetText(L["Pickup DE Macro"])
+    blizzDeMacroBtn:SetText(L["Take disenchant macro"])
     SkinBlizzBtn(blizzDeMacroBtn, false)
     blizzDeMacroBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     blizzDeMacroBtn:RegisterForDrag("LeftButton")
@@ -413,9 +413,6 @@ function GSI_UI:RegisterBlizzardOptions()
         if junkFrame then
             if junkFrame._junkSlider and math.floor(junkFrame._junkSlider:GetValue()) ~= v then
                 junkFrame._junkSlider:SetValue(v)
-            end
-            if junkFrame._junkSliderLabel then
-                junkFrame._junkSliderLabel:SetText(string.format(L["Filter Threshold: Worse by at least %d GSI Score"], v))
             end
             if GSI_UI.activeTab == "JUNK" and GSI_UI.mainFrame:IsShown() then
                 GSI_UI:UpdateJunkList(junkFrame)

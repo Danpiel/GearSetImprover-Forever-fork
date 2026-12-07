@@ -1,7 +1,7 @@
 -- ============================================================
 -- GearSetImprover -- UI_SpecCards.lua (WoW Forever)
--- The spec cards on the Macros & Sets tab: per spec, the tooltip lines
--- scored against the gear you wear, its Equipment Sets with the weights each
+-- The spec cards on the Sets page of the Macros & Sets tab: per spec, the
+-- lines item tooltips show for it, its Equipment Sets with the weights each
 -- one turns on, and its talent group. The switches about specs and sets are
 -- in the settings (Options > AddOns, the EllesmereUI panel).
 -- ============================================================
@@ -94,37 +94,22 @@ function GSI_UI:GetClassProfiles(playerClass)
     return list
 end
 
+-- The space under a card
+local CARD_GAP = 8
 
 -- ---------------------------------------------------------------
--- The cards, built into scrollChild under a header of their own.
--- host: the tab's frame (the cards refresh while it is shown).
--- onResize: called after the cards changed height.
--- Returns { top = the header (the caller places it), Refresh(), Height() }.
+-- The cards, one under the other from the top of scrollChild, which is
+-- kept as tall as they are.
+-- host: the frame the cards are on. While it is visible they follow the
+-- game's events; when it hides, the set list of "+ Add set" closes.
+-- Returns { Refresh() }.
 -- ---------------------------------------------------------------
-function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
+function GSI_UI:DrawSpecCards(scrollChild, host)
     local playerClass = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
         or select(2, UnitClass("player")) or "WARRIOR"
     local profiles = self:GetClassProfiles(playerClass)
     local profileCheckboxes = {}
-    local lastElem
     local UpdateCards
-
-    local setHeader = self:CreateText(scrollChild, "CARD_TITLE", L["Specs, Equipment Sets & Weights"])
-    setHeader:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 6, 0)
-    setHeader:SetPoint("RIGHT", scrollChild, "RIGHT", -16, 0)
-    if setHeader.SetWordWrap then setHeader:SetWordWrap(true) end
-
-    local setDiv = scrollChild:CreateTexture(nil, "ARTWORK")
-    setDiv:SetPoint("TOPLEFT", setHeader, "BOTTOMLEFT", 0, -4)
-    setDiv:SetPoint("RIGHT", scrollChild, "RIGHT", -16, 0)
-    setDiv:SetHeight((self.PP and self:PP(1)) or 1)
-    setDiv:SetColorTexture(1, 1, 1, 0.08)
-
-    local setDesc = self:CreateText(scrollChild, "BODY", L["Each card: the tooltip lines scored against the gear you wear, the spec's Equipment Sets with the weights each one turns on when it goes on, and its talent group. Sets and groups belong to this character."])
-    setDesc:SetPoint("TOPLEFT", setHeader, "BOTTOMLEFT", 0, -10)
-    setDesc:SetPoint("RIGHT", scrollChild, "RIGHT", -16, 0)
-    setDesc:SetJustifyH("LEFT")
-    if setDesc.SetWordWrap then setDesc:SetWordWrap(true) end
 
     -- Set picker popup (one shared list, re-filled on open)
     local picker = GSI_UI.specSetPicker
@@ -159,6 +144,7 @@ function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
         end)
         GSI_UI.specSetPicker = picker
     end
+    host:HookScript("OnHide", function() picker:Hide() end)
 
     local cards = {}
     local RefreshSetRows
@@ -248,15 +234,15 @@ function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
         r.remove:SetText(L["Remove"])
         SkinButton(r.remove, nil, false)
 
-        r.equip = CreateFrame("Button", nil, r, BACKDROP_TEMPLATE)
-        r.equip:SetSize(58, 20)
-        r.equip:SetPoint("RIGHT", r.remove, "LEFT", -4, 0)
-        r.equip:SetText(L["Equip"])
-        SkinButton(r.equip, nil, false)
+        r.wear = CreateFrame("Button", nil, r, BACKDROP_TEMPLATE)
+        r.wear:SetSize(100, 20)
+        r.wear:SetPoint("RIGHT", r.remove, "LEFT", -4, 0)
+        r.wear:SetText(L["Wear set"])
+        SkinButton(r.wear, nil, false)
 
         r.mode = CreateFrame("Button", nil, r, BACKDROP_TEMPLATE)
         r.mode:SetSize(170, 20)
-        r.mode:SetPoint("RIGHT", r.equip, "LEFT", -8, 0)
+        r.mode:SetPoint("RIGHT", r.wear, "LEFT", -8, 0)
         r.mode:SetText(" ")
         SkinButton(r.mode, nil, false)
         r.mode:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -271,13 +257,16 @@ function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
 
     local numSpecRows = (playerClass == "DRUID") and 4 or 3
     local classData = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[playerClass]
-    local prevElem = setDesc
     for i = 1, numSpecRows do
         local specData = classData and classData.specs and classData.specs[i]
         local specIdx = i
         local card = CreateFrame("Frame", nil, scrollChild, BACKDROP_TEMPLATE)
-        card:SetPoint("TOPLEFT", prevElem, "BOTTOMLEFT", 0, (i == 1) and -10 or -8)
-        card:SetPoint("RIGHT", scrollChild, "RIGHT", -16, 0)
+        if i == 1 then
+            card:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, 0)
+        else
+            card:SetPoint("TOPLEFT", cards[i - 1], "BOTTOMLEFT", 0, -CARD_GAP)
+        end
+        card:SetPoint("RIGHT", scrollChild, "RIGHT", 0, 0)
         card:SetHeight(120)
         SkinFrame(card, "well")
         card.specIndex = i
@@ -332,8 +321,8 @@ function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
         end)
         card.group:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-        -- Tooltip lines against the gear worn, one tick per mode
-        card.tipLabel = self:CreateText(card, "SMALL", L["Tooltip vs worn gear:"])
+        -- The lines item tooltips show for the spec (scored against the gear worn), one tick per mode
+        card.tipLabel = self:CreateText(card, "SMALL", L["Show in item tooltips:"])
         card.tipLabel:SetPoint("TOPLEFT", card, "TOPLEFT", 38, -40)
         local prevTick = card.tipLabel
         for _, pInfo in ipairs(profiles) do
@@ -411,9 +400,7 @@ function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
         card.note:SetJustifyH("LEFT")
 
         cards[i] = card
-        prevElem = card
     end
-    lastElem = prevElem
 
     local SET_ROW_TOP = -66
     local SET_ROW_STEP = 26
@@ -429,7 +416,7 @@ function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
         local cardSpecName = (classData and classData.specs and classData.specs[i] and classData.specs[i].name)
         cardSpecName = cardSpecName and L[cardSpecName] or string.format(L["Spec %d"], i)
         card.title:SetText(i == activeSpec and ("|cff40ff9e" .. cardSpecName .. "|r") or cardSpecName)
-        card.playing:SetText(i == activeSpec and ("|cff40ff9e" .. L["PLAYING"] .. "|r") or "")
+        card.playing:SetText(i == activeSpec and ("|cff40ff9e" .. L["Playing now"] .. "|r") or "")
 
         local y = SET_ROW_TOP
         for idx, n in ipairs(names) do
@@ -452,7 +439,7 @@ function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
             if not setID then
                 r.name:SetText(string.format(L["|cffff4444%s (missing)|r"], n))
             elseif okI and isEquipped then
-                r.name:SetText(n .. "  |cff40ff9e" .. L["ON"] .. "|r")
+                r.name:SetText(n .. "  |cff40ff9e" .. L["Worn now"] .. "|r")
             else
                 r.name:SetText(n)
             end
@@ -479,8 +466,8 @@ function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
                 end
                 GameTooltip:Show()
             end)
-            r.equip:SetEnabled(setID ~= nil)
-            r.equip:SetScript("OnClick", function()
+            r.wear:SetEnabled(setID ~= nil)
+            r.wear:SetScript("OnClick", function()
                 if GSI_UI.EquipNamedSet then GSI_UI:EquipNamedSet(setName, i, true) end
             end)
             r.remove:SetScript("OnClick", function()
@@ -567,22 +554,16 @@ function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
             cb:SetChecked(checked)
         end
         pcall(RefreshSetRows)
-        if onResize then pcall(onResize) end
+
+        -- Each card has the height its rows gave it: the scroll child holds them all
+        local height = 0
+        for _, card in ipairs(cards) do height = height + card:GetHeight() + CARD_GAP end
+        scrollChild:SetHeight(math.max(height, 10))
     end
 
-    local section = { top = setHeader }
+    local section = {}
     function section:Refresh()
         UpdateCards()
-        -- heights settle a frame later
-        if C_Timer and C_Timer.After then C_Timer.After(0, UpdateCards) end
-    end
-    function section:Height()
-        local topY = setHeader:GetTop()
-        local botY = lastElem and lastElem.GetBottom and lastElem:GetBottom()
-        if topY and botY and topY > botY then return math.ceil(topY - botY) end
-        local h = 60
-        for _, c in ipairs(cards) do h = h + (c:GetHeight() or 120) + 8 end
-        return h
     end
     return section
 end

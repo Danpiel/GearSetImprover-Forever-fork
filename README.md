@@ -33,11 +33,11 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
 * **Tooltip Item Scores (GSI Score):**
   Hover over any equippable item to see its calculated score for your current class and talent spec. If it's in your bags, you'll see the exact upgrade delta (e.g. `+14.2 GSI Score`) compared to what you're currently wearing.
 
-* **Best Available Gear (BiB Optimizer):**
-  Click **"Optimize Gear"** in the Best Available tab to scan your inventory. The addon calculates the highest-scoring combination across all 17 gear slots and equips upgrades sequentially outside of combat.
+* **Gear: what you wear and what is better:**
+  The **Gear** tab lists what you wear, slot by slot, with its score. When an item in your bags or bank is better, it stands in the same row with what it adds. **Equip** puts that one item on, **Equip All** everything that is better (outside of combat).
 
 * **Slot Locking:**
-  Have a specific weapon, trinket, or pair of run-speed boots you never want swapped out? Click the **[Lock]** button on that slot. The addon will still show you potential upgrades, but will never replace a locked item when you hit "Equip All".
+  Have a specific weapon, trinket, or pair of run-speed boots you never want swapped out? Tick **Lock** in that row. The addon will still show you what would be better, but will never replace a locked item.
 
 * **Proc & Special Effect Overrides:**
   Items with procs, on-use effects, or special bonuses (Hand of Justice, Ironfoe, Darkmoon Card: Maelstrom, Blackhand's Breadth, etc.) are scored using calculated uptime values (Effect x Uptime). Tooltips display `[GSI Override: +X.X]` with the explanation. Situational bonuses (like extra damage vs Undead) are clearly flagged.
@@ -61,7 +61,7 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
   Fine-tune any stat weight using smooth sliders (0.0 to 10.0, step 0.1). You can export and import custom strings, fully compatible with standard Pawn strings.
 
 * **1-Click Action Bar Macros:**
-  The Macros tab generates ready-to-use equip macros for your class (e.g. Tank Survival vs Threat, DPS Single-Target vs AoE) that you can drag straight onto your action bars.
+  The **Macros & Sets** tab makes ready-to-use equip macros for your class (e.g. Tank Survival vs Threat, DPS Single-Target vs AoE) that you can drag straight onto your action bars.
 
 * **Blizzard Options Integration:**
   Access addon settings anytime in the game menu under `Options -> AddOns -> GearSetImprover`.
@@ -73,7 +73,8 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
 * `/gsi` – Open or close the main window
 * `/gsi equip` (or `/gsibib`) – Optimize and equip best available gear
 * `/gsi options` (or `/gsi settings`) – Open settings in the Blizzard interface menu
-* `/gsi macros` – Open the Macro Manager
+* `/gsi gear` – Open the Gear tab (what you wear and what is better in your bags)
+* `/gsi macros` – Open the Macros & Sets tab
 * `/gsi help` – Display available commands in chat
 
 **Role shortcuts for macros:**

@@ -1,24 +1,16 @@
 -- ============================================================
 -- GearSetImprover -- UI_Tab_Macros.lua (WoW Forever)
--- The Macros tab, /gsi command parsing and help, and the Equipment Sets
--- GSI saves for presets (names: SpecSets.lua, GSI_SpecSets).
+-- The Macros & Sets tab, two pages under one title: "Macros" with a card for
+-- each macro of the class (MacroPresets.lua) and "Sets" with the spec cards
+-- (UI_SpecCards.lua). Also /gsi command parsing and help, and the Equipment
+-- Sets GSI saves for presets (names: SpecSets.lua, GSI_SpecSets).
 -- ============================================================
 
 GSI_UI = GSI_UI or {}
 
 local L = GSI_L
 
-local GetItemInfo = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo or function() return nil end
-local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant or function() return nil end
-local BackdropTemplateMixin = _G.BackdropTemplateMixin
-local BACKDROP_TEMPLATE = BackdropTemplateMixin and 'BackdropTemplate' or nil
-
-local function SkinFrame(f, s, t) if GSI_UI.SkinFrame then return GSI_UI:SkinFrame(f, s, t) end end
-local function SkinButton(b, r, p) if GSI_UI.SkinButton then return GSI_UI:SkinButton(b, r, p) end end
-local function SkinSlider(s, bg, w, h) if GSI_UI.SkinSlider then return GSI_UI:SkinSlider(s, bg, w, h) end end
-local function FormatWeight(v) return GSI_UI.FormatWeight and GSI_UI:FormatWeight(v) or tostring(v) end
-local function FormatStatValue(k, v) return GSI_UI.FormatStatValue and GSI_UI:FormatStatValue(k, v) or tostring(v) end
-local STAT_DISPLAY_NAMES = GSI_UI.STAT_DISPLAY_NAMES or {}
+local BACKDROP_TEMPLATE = _G.BackdropTemplateMixin and "BackdropTemplate" or nil
 local T = GSI_UI.THEME
 
 local print = function(...)
@@ -29,395 +21,404 @@ local print = function(...)
     end
 end
 
-function GSI_UI:DrawMacros(parent)
-    local createAllBtn = CreateFrame("Button", nil, parent, BACKDROP_TEMPLATE)
-    createAllBtn:SetSize(145, 24)
-    createAllBtn:SetPoint("TOPRIGHT", -25, -16)
+-- The width a page's content scrolls in: the tab (748) less its left margin and the scroll bar's side
+local PAGE_WIDTH = 704
+
+-- ---------------------------------------------------------------
+-- The Macros page: a card for each macro, two in a row
+-- ---------------------------------------------------------------
+local CARD_W, CARD_H, CARD_GAP_X, CARD_GAP_Y = 345, 60, 14, 4
+local CARD_BTN_W = 116
+-- A card's texts start after its icon and end where its buttons begin
+local CARD_TEXT_W = CARD_W - 60 - (CARD_BTN_W + 16)
+
+-- The macro's name, the command it runs and what that does; on the icon also how to take it
+local function ShowMacroTooltip(owner, def, onIcon)
+    if not def then return end
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(GSI_UI:GetPresetTitle(def), 1, 0.82, 0)
+    if onIcon then
+        GameTooltip:AddLine(L["Left-Click or Drag to place on Action Bar"], 0, 1, 0)
+    end
+    GameTooltip:AddLine(def.command, 0.4, 0.8, 1)
+    if def.desc then
+        GameTooltip:AddLine(L[def.desc], 0.85, 0.85, 0.85, true)
+    end
+    GameTooltip:Show()
+end
+
+-- A card: the macro's icon to click or drag to the action bar, its name, whether it exists, and
+-- two buttons, one that does now what the macro does and one that makes the macro
+local function CreateMacroCard(tab)
+    local card = CreateFrame("Frame", nil, tab.cardHolder)
+    card:SetSize(CARD_W, CARD_H)
+    card:EnableMouse(true)
+
+    card.hoverBg = card:CreateTexture(nil, "BACKGROUND")
+    card.hoverBg:SetAllPoints()
+    card.hoverBg:SetColorTexture(1, 1, 1, 0)
+
+    card.divider = card:CreateTexture(nil, "ARTWORK")
+    card.divider:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", 4, 0)
+    card.divider:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -4, 0)
+    card.divider:SetHeight(GSI_UI:PP(1))
+    card.divider:SetColorTexture(1, 1, 1, 0.08)
+
+    GSI_UI:AddGlassSheen(card)
+
+    card:HookScript("OnEnter", function(self)
+        self.hoverBg:SetColorTexture(1, 1, 1, 0.04)
+        self.divider:SetColorTexture(1, 1, 1, 0.22)
+        ShowMacroTooltip(self, self.def)
+    end)
+    card:HookScript("OnLeave", function(self)
+        self.hoverBg:SetColorTexture(1, 1, 1, 0)
+        self.divider:SetColorTexture(1, 1, 1, 0.08)
+        GameTooltip:Hide()
+    end)
+
+    -- The macro itself: a click or a drag puts it on the cursor (and makes it first when it is missing)
+    local macroBtn = CreateFrame("Button", nil, card, BACKDROP_TEMPLATE)
+    macroBtn:SetSize(40, 40)
+    macroBtn:SetPoint("LEFT", 10, 0)
+    GSI_UI:SkinFrame(macroBtn)
+    macroBtn:SetBackdropColor(0.08, 0.08, 0.10, 1)
+    macroBtn:SetBackdropBorderColor(0.22, 0.22, 0.28, 1)
+
+    macroBtn.icon = macroBtn:CreateTexture(nil, "ARTWORK")
+    macroBtn.icon:SetSize(36, 36)
+    macroBtn.icon:SetPoint("CENTER")
+    macroBtn.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+    local highlight = macroBtn:CreateTexture(nil, "HIGHLIGHT")
+    highlight:SetAllPoints(macroBtn.icon)
+    highlight:SetColorTexture(1, 1, 1, 0.25)
+
+    macroBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    macroBtn:RegisterForDrag("LeftButton")
+    local function Pickup()
+        if card.def then GSI_UI:PickupMacroDef(card.def) end
+    end
+    macroBtn:SetScript("OnClick", Pickup)
+    macroBtn:SetScript("OnDragStart", Pickup)
+    macroBtn:SetScript("OnEnter", function(self) ShowMacroTooltip(self, card.def, true) end)
+    macroBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    card.macroBtn = macroBtn
+
+    -- The tooltips of the two buttons are hooked after the skin, which hooks its hover look
+    local equipBtn = CreateFrame("Button", nil, card, BACKDROP_TEMPLATE)
+    equipBtn:SetSize(CARD_BTN_W, 22)
+    equipBtn:SetPoint("TOPRIGHT", -8, -7)
+    equipBtn:SetText(L["Equip best gear"])
+    GSI_UI:SkinButton(equipBtn, nil, "SECONDARY")
+    equipBtn:SetScript("OnClick", function()
+        if card.def then GSI_UI:EquipPreset(card.def) end
+    end)
+    equipBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L["Equip best gear"], 1, 0.82, 0)
+        GameTooltip:AddLine(L["Does now what the macro does: puts on the best gear you have for this spec and mode and saves it as an Equipment Set."], 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    equipBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    card.equipBtn = equipBtn
+
+    local createBtn = CreateFrame("Button", nil, card, BACKDROP_TEMPLATE)
+    createBtn:SetSize(CARD_BTN_W, 22)
+    createBtn:SetText(L["Create"])
+    GSI_UI:SkinButton(createBtn, nil, "SECONDARY")
+    createBtn:SetScript("OnClick", function()
+        if card.def then
+            GSI_UI:EnsureMacro(card.def)
+            GSI_UI:UpdateMacros(tab)
+        end
+    end)
+    createBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if card.exists then
+            GameTooltip:AddLine(L["Update"], 1, 0.82, 0)
+            GameTooltip:AddLine(L["Writes this macro again with GSI's command and icon."], 1, 1, 1, true)
+        else
+            GameTooltip:AddLine(L["Create"], 1, 0.82, 0)
+            GameTooltip:AddLine(L["Makes this macro. Then click or drag its icon to put it on your action bar."], 1, 1, 1, true)
+        end
+        GameTooltip:Show()
+    end)
+    createBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    card.createBtn = createBtn
+
+    card.nameText = GSI_UI:CreateText(card, "CARD_TITLE", "", "LEFT")
+    card.nameText:SetPoint("TOPLEFT", macroBtn, "TOPRIGHT", 10, -5)
+    card.nameText:SetWidth(CARD_TEXT_W)
+    card.nameText:SetWordWrap(false)
+
+    card.statusDot = card:CreateTexture(nil, "ARTWORK")
+    card.statusDot:SetSize(6, 6)
+    card.statusDot:SetPoint("TOPLEFT", card.nameText, "BOTTOMLEFT", 0, -9)
+    card.statusDot:SetColorTexture(1, 1, 1, 1)
+
+    card.statusText = GSI_UI:CreateText(card, "SMALL", "", "LEFT")
+    card.statusText:SetPoint("LEFT", card.statusDot, "RIGHT", 6, 0)
+    card.statusText:SetWidth(CARD_TEXT_W - 12)
+    card.statusText:SetWordWrap(false)
+
+    return card
+end
+
+-- Which macros exist is read from the client each time: after a click here, when the window or
+-- the page opens, and when macros change elsewhere
+local function UpdateMacrosPage(tab)
+    local playerClass = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass()) or select(2, UnitClass("player")) or "WARRIOR"
+    local presets = GSI_UI:GetClassMacroPresets(playerClass)
+    local maxAccount = MAX_ACCOUNT_MACROS or 120
+    local maxCharacter = MAX_CHARACTER_MACROS or 18
+
+    local created = 0
+    for i, def in ipairs(presets) do
+        local card = tab.cards[i]
+        if not card then
+            card = CreateMacroCard(tab)
+            tab.cards[i] = card
+        end
+        card.def = def
+        card.macroBtn.icon:SetTexture(def.icon or 134400)
+        card.nameText:SetText(GSI_UI:GetPresetTitle(def))
+
+        -- The client numbers the character's own macros after the account's
+        local macroIdx = GSI_UI:FindMacro(def.name)
+        card.exists = macroIdx ~= nil
+        if macroIdx then
+            created = created + 1
+            card.statusDot:SetVertexColor(unpack(T.success))
+            card.statusText:SetText(macroIdx > maxAccount and L["Created (this character)"] or L["Created (all characters)"])
+            card.statusText:SetTextColor(unpack(T.success))
+            card.createBtn:SetText(L["Update"])
+            card.macroBtn:SetBackdropBorderColor(0, 0.8, 0, 1)
+        else
+            card.statusDot:SetVertexColor(unpack(T.textMuted))
+            card.statusText:SetText(L["Not created yet"])
+            card.statusText:SetTextColor(unpack(T.textMuted))
+            card.createBtn:SetText(L["Create"])
+            card.macroBtn:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
+        end
+
+        -- A macro without a set of its own (dual spec) has nothing to equip: one button, in the middle
+        card.createBtn:ClearAllPoints()
+        if def.noSet then
+            card.equipBtn:Hide()
+            card.createBtn:SetPoint("RIGHT", card, "RIGHT", -8, 0)
+        else
+            card.equipBtn:Show()
+            card.createBtn:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -8, 7)
+        end
+
+        local col, line = (i - 1) % 2, math.floor((i - 1) / 2)
+        card:ClearAllPoints()
+        card:SetPoint("TOPLEFT", tab.cardHolder, "TOPLEFT", col * (CARD_W + CARD_GAP_X), -line * (CARD_H + CARD_GAP_Y))
+        card:Show()
+    end
+    for i = #presets + 1, #tab.cards do
+        tab.cards[i]:Hide()
+    end
+
+    -- The cards, then the line about macro slots
+    tab.cardHolder:SetHeight(math.ceil(#presets / 2) * (CARD_H + CARD_GAP_Y) + 34)
+
+    tab.statusText:SetText(string.format(L["%d of %d macros created."], created, #presets))
+    tab.statusText:SetTextColor(unpack(created == #presets and T.success or T.textPrimary))
+
+    local numAccount, numCharacter = GetNumMacros()
+    tab.slotsText:SetText(string.format(L["Macro slots in use: %d of %d for this character, %d of %d for all your characters."],
+        numCharacter or 0, maxCharacter, numAccount or 0, maxAccount))
+
+    tab.deMacroBtn:SetShown((GSI_UI.HasDisenchantSpell and GSI_UI:HasDisenchantSpell()) and true or false)
+end
+
+local function DrawMacrosPage(tab, page)
+    -- How many of the macros exist, and the buttons that are not about one card
+    local strip = CreateFrame("Frame", nil, page)
+    strip:SetPoint("TOPLEFT", 16, 0)
+    strip:SetPoint("TOPRIGHT", -16, 0)
+    strip:SetHeight(30)
+
+    local stripLine = strip:CreateTexture(nil, "ARTWORK")
+    stripLine:SetPoint("BOTTOMLEFT", strip, "BOTTOMLEFT", 0, 0)
+    stripLine:SetPoint("BOTTOMRIGHT", strip, "BOTTOMRIGHT", 0, 0)
+    stripLine:SetHeight(GSI_UI:PP(1))
+    stripLine:SetColorTexture(1, 1, 1, 0.08)
+
+    local createAllBtn = CreateFrame("Button", nil, strip, BACKDROP_TEMPLATE)
+    createAllBtn:SetSize(150, 24)
+    createAllBtn:SetPoint("RIGHT", 0, 2)
     createAllBtn:SetText(L["Create All Macros"])
-    SkinButton(createAllBtn, nil, true)
+    GSI_UI:SkinButton(createAllBtn, nil, "PRIMARY")
     createAllBtn:SetScript("OnClick", function()
         GSI_UI:CreateAllMacros()
     end)
-    createAllBtn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    createAllBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
         GameTooltip:AddLine(L["Create All Macros"], 1, 0.82, 0)
-        GameTooltip:AddLine(L["Automatically creates all recommended Best Available macros for your class."], 1, 1, 1, true)
+        GameTooltip:AddLine(L["Makes every macro of this page that is missing and updates the others."], 1, 1, 1, true)
         GameTooltip:Show()
     end)
-    createAllBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    createAllBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
 
-    local refreshBtn = CreateFrame("Button", nil, parent, BACKDROP_TEMPLATE)
-    refreshBtn:SetSize(145, 22)
-    refreshBtn:SetPoint("TOPRIGHT", -25, -44)
-    refreshBtn:SetText(L["Refresh Status"])
-    SkinButton(refreshBtn)
-    refreshBtn:SetScript("OnClick", function()
-        GSI_UI:UpdateMacros(parent)
-    end)
-
-    -- The Clean-up disenchant macro (shown to disenchanters)
-    local deMacroBtn = CreateFrame("Button", nil, parent, BACKDROP_TEMPLATE)
-    deMacroBtn:SetSize(145, 24)
-    deMacroBtn:SetPoint("RIGHT", createAllBtn, "LEFT", -6, 0)
-    deMacroBtn:SetText(L["Pickup DE Macro"])
-    SkinButton(deMacroBtn, nil, false)
+    -- The Clean-up tab's disenchant macro, shown to characters who can disenchant
+    local deMacroBtn = CreateFrame("Button", nil, strip, BACKDROP_TEMPLATE)
+    deMacroBtn:SetSize(180, 24)
+    deMacroBtn:SetPoint("RIGHT", createAllBtn, "LEFT", -8, 0)
+    deMacroBtn:SetText(L["Take disenchant macro"])
+    GSI_UI:SkinButton(deMacroBtn, nil, "SECONDARY")
     deMacroBtn:RegisterForDrag("LeftButton")
     local function PickupDE() if GSI_UI.PickupDisenchantMacro then GSI_UI:PickupDisenchantMacro() end end
     deMacroBtn:SetScript("OnDragStart", PickupDE)
     deMacroBtn:SetScript("OnClick", PickupDE)
-    deMacroBtn:SetScript("OnEnter", function(selfBtn)
-        GameTooltip:SetOwner(selfBtn, "ANCHOR_TOP")
+    deMacroBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
         GameTooltip:AddLine(L["|cffffcc00Disenchant Clean-up Macro|r"], 1, 1, 1)
         GameTooltip:AddLine(L["Click or drag to place a macro ('GSI: DE Clean') on your Action Bar that disenchants obsolete gear items from the Clean-up list one by one."], 0.9, 0.9, 0.9, true)
         GameTooltip:AddLine(L["|cff00ff00Click / Drag:|r Attach macro to cursor"], 0, 1, 0)
         GameTooltip:Show()
     end)
-    deMacroBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    parent.deMacroBtn = deMacroBtn
+    deMacroBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    tab.deMacroBtn = deMacroBtn
 
-    local title = self:CreateText(parent, "TITLE", L["Best Available - Macro Manager"])
-    title:SetPoint("TOPLEFT", 15, -15)
-    title:SetPoint("TOPRIGHT", deMacroBtn, "TOPLEFT", -12, 1)
-    title:SetJustifyH("LEFT")
-    title:SetWordWrap(false)
+    local status = GSI_UI:CreateText(strip, "CARD_TITLE", "", "LEFT")
+    status:SetPoint("LEFT", 2, 2)
+    status:SetPoint("RIGHT", deMacroBtn, "LEFT", -10, 0)
+    status:SetWordWrap(false)
+    tab.statusText = status
 
-    local slotInfo = self:CreateText(parent, "SMALL", L["Macro Capacity: Loading..."])
-    slotInfo:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-    slotInfo:SetPoint("RIGHT", parent, "RIGHT", -165, 0)
-    slotInfo:SetJustifyH("LEFT")
-    slotInfo:SetWordWrap(false)
-    parent.slotInfoText = slotInfo
+    local scroll = CreateFrame("ScrollFrame", "GSI_MacrosScroll", page, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", strip, "BOTTOMLEFT", 0, -10)
+    scroll:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", -26, 12)
+    GSI_UI:SkinScrollBar(scroll)
 
-    local scroll = CreateFrame("ScrollFrame", "GSI_MacrosScroll", parent, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 10, -82)
+    local holder = CreateFrame("Frame", nil, scroll)
+    holder:SetSize(PAGE_WIDTH, 10)
+    scroll:SetScrollChild(holder)
+    tab.cardHolder = holder
+    tab.cards = {}
+
+    local slots = GSI_UI:CreateText(holder, "SMALL", "", "LEFT")
+    slots:SetPoint("BOTTOMLEFT", holder, "BOTTOMLEFT", 2, 6)
+    slots:SetPoint("RIGHT", holder, "RIGHT", -2, 0)
+    slots:SetWordWrap(false)
+    tab.slotsText = slots
+
+    -- Macros made, renamed or deleted elsewhere (the game's macro window, another addon): the
+    -- open page follows, once for a burst of changes
+    local watcher = CreateFrame("Frame", nil, page)
+    pcall(watcher.RegisterEvent, watcher, "UPDATE_MACROS")
+    local queued = false
+    watcher:SetScript("OnEvent", function()
+        if queued or not page:IsVisible() then return end
+        queued = true
+        C_Timer.After(0.1, function()
+            queued = false
+            if page:IsVisible() then UpdateMacrosPage(tab) end
+        end)
+    end)
+end
+
+-- ---------------------------------------------------------------
+-- The Sets page: the spec cards (UI_SpecCards.lua)
+-- ---------------------------------------------------------------
+local function DrawSetsPage(tab, page)
+    local scroll = CreateFrame("ScrollFrame", "GSI_SetsScroll", page, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 16, 0)
     scroll:SetPoint("BOTTOMRIGHT", -26, 12)
-    if GSI_UI and GSI_UI.SkinScrollBar then
-        GSI_UI:SkinScrollBar(scroll)
-    end
+    GSI_UI:SkinScrollBar(scroll)
 
-    local child = CreateFrame("Frame", nil, scroll)
-    child:SetSize(696, 500)
-    scroll:SetScrollChild(child)
-    parent.scrollChild = child
-    parent.rows = {}
+    local holder = CreateFrame("Frame", nil, scroll)
+    holder:SetSize(PAGE_WIDTH, 10)
+    scroll:SetScrollChild(holder)
 
-    -- Spec cards (UI_SpecCards.lua) under the macro cards; UpdateMacros places them
-    if self.DrawSpecCards then
-        parent.specCards = self:DrawSpecCards(child, parent, function() GSI_UI:FitMacrosHeight(parent) end)
+    tab.specCards = GSI_UI:DrawSpecCards(holder, page)
+end
+
+-- ---------------------------------------------------------------
+-- The tab: the title, the switch between the pages, a line that says
+-- what the open page is for, and the page
+-- ---------------------------------------------------------------
+local PAGES = {
+    { id = "MACROS", label = L["Macros"], hint = L["A macro is a button for your action bar. One press puts on the best gear you have for its spec and mode and saves it as a set."], draw = DrawMacrosPage },
+    { id = "SETS",   label = L["Sets"],   hint = L["A spec's set is saved gear that goes on when you switch to that spec. With several sets, GSI asks which one."], draw = DrawSetsPage },
+}
+
+-- Opens a page: its segment of the switch looks chosen, its line and its frame show. The choice
+-- stays on the tab for the session.
+local function SelectPage(tab, id)
+    tab.page = id
+    for _, info in ipairs(PAGES) do
+        local chosen = (info.id == id)
+        tab.pages[info.id]:SetShown(chosen)
+        GSI_UI:SkinButton(tab.pageButtons[info.id], nil, chosen and "PRIMARY" or "SECONDARY")
+        if chosen then tab.hintText:SetText(info.hint) end
     end
 end
 
--- The scroll height: the macro cards, then the spec cards
-function GSI_UI:FitMacrosHeight(parent)
-    if not parent or not parent.scrollChild then return end
-    local h = (parent.macrosHeight or 0) + 10
-    if parent.specCards then h = h + 20 + parent.specCards:Height() + 16 end
-    parent.scrollChild:SetHeight(math.max(h, 10))
+function GSI_UI:DrawMacros(parent)
+    local title = self:CreateText(parent, "TITLE", L["Macros & Sets"], "LEFT")
+    title:SetPoint("TOPLEFT", 16, -18)
+
+    -- Under the title and the switch, as wide as the tab; the pages start under it
+    local hint = self:CreateText(parent, "SMALL", "", "LEFT")
+    hint:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -10)
+    hint:SetPoint("RIGHT", parent, "RIGHT", -16, 0)
+    hint:SetWordWrap(true)
+    parent.hintText = hint
+
+    -- The switch sits in the top right corner and is laid out from the right edge, so the pages
+    -- are made last to first: for each its segment, its frame and what is on it
+    parent.pages, parent.pageButtons = {}, {}
+    local toTheRight
+    for i = #PAGES, 1, -1 do
+        local info = PAGES[i]
+
+        local segment = CreateFrame("Button", nil, parent, BACKDROP_TEMPLATE)
+        segment:SetSize(96, 24)
+        if toTheRight then
+            segment:SetPoint("RIGHT", toTheRight, "LEFT", 0, 0)
+        else
+            segment:SetPoint("TOPRIGHT", -16, -12)
+        end
+        segment:SetText(info.label)
+        segment:SetScript("OnClick", function()
+            SelectPage(parent, info.id)
+            GSI_UI:UpdateMacros(parent)
+        end)
+        parent.pageButtons[info.id] = segment
+        toTheRight = segment
+
+        local page = CreateFrame("Frame", nil, parent)
+        page:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", -16, -10)
+        page:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
+        parent.pages[info.id] = page
+        info.draw(parent, page)
+    end
+
+    SelectPage(parent, PAGES[1].id)
 end
 
+-- Fills the open page; the other one is filled when it opens
 function GSI_UI:UpdateMacros(parent)
-    if not parent or not parent.scrollChild then return end
-
-    local numAccount, numCharacter = GetNumMacros()
-    numAccount = numAccount or 0
-    numCharacter = numCharacter or 0
-    local maxAccount = MAX_ACCOUNT_MACROS or 120
-    local maxCharacter = MAX_CHARACTER_MACROS or 18
-
-    if parent.slotInfoText then
-        parent.slotInfoText:SetText(string.format(L["Macro Capacity: |cffffffffCharacter:|r |cff00ff00%d/%d|r  |  |cffffffffAccount:|r |cff00ff00%d/%d|r"], numCharacter, maxCharacter, numAccount, maxAccount))
+    if not parent or not parent.pages then return end
+    if parent.page == "SETS" then
+        parent.specCards:Refresh()
+    else
+        UpdateMacrosPage(parent)
     end
+end
 
-    local playerClass = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass()) or select(2, UnitClass("player")) or "WARRIOR"
-    local presets = self:GetClassMacroPresets(playerClass)
-
-    for _, r in ipairs(parent.rows or {}) do r:Hide() end
-
-    local readyList, uncreatedList = {}, {}
-    for _, def in ipairs(presets) do
-        if GSI_UI:FindMacro(def.name) then
-            readyList[#readyList + 1] = def
-        else
-            uncreatedList[#uncreatedList + 1] = def
-        end
+-- Opens the window on this tab and on one of its pages ("MACROS" for /gsi macros)
+function GSI_UI:OpenMacrosPage(id)
+    self:SelectTab("MACROS")
+    local tab = self.mainFrame and self.mainFrame.tabFrames and self.mainFrame.tabFrames["MACROS"]
+    if tab and tab.pages and tab.pages[id] and tab.page ~= id then
+        SelectPage(tab, id)
+        self:UpdateMacros(tab)
     end
-
-    if parent._uncreatedExpanded == nil then
-        parent._uncreatedExpanded = (#readyList == 0)
-    end
-
-    local isDE = (GetLocale and GetLocale() == "deDE")
-    local readyLabel = isDE and "Bereit" or "Ready"
-    local notCreatedLabel = isDE and "Nicht erstellt" or "Not Created"
-
-    local cardW, cardH, gapX, gapY = 338, 60, 18, 4
-    local poolIdx = 0
-
-    local function RenderMacroCard(def, col, rowIdx, baseY)
-        poolIdx = poolIdx + 1
-        local row = parent.rows[poolIdx]
-        if not row then
-            row = CreateFrame("Frame", nil, parent.scrollChild)
-            row:SetSize(cardW, cardH)
-            row:EnableMouse(true)
-
-            row.hoverBg = row:CreateTexture(nil, "BACKGROUND")
-            row.hoverBg:SetAllPoints()
-            row.hoverBg:SetColorTexture(1, 1, 1, 0)
-
-            local div = row:CreateTexture(nil, "ARTWORK")
-            div:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 4, 0)
-            div:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 0)
-            div:SetHeight((GSI_UI.PP and GSI_UI:PP(1)) or 1)
-            div:SetColorTexture(1, 1, 1, 0.08)
-            row.divider = div
-
-            if GSI_UI.AddGlassSheen then GSI_UI:AddGlassSheen(row) end
-
-            row:HookScript("OnEnter", function(self)
-                if self.hoverBg then self.hoverBg:SetColorTexture(1, 1, 1, 0.04) end
-                if self.divider then self.divider:SetColorTexture(1, 1, 1, 0.22) end
-                if self.def then
-                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    GameTooltip:AddLine(GSI_UI:GetPresetTitle(self.def), 1, 0.82, 0)
-                    GameTooltip:AddLine(self.def.command, 0.4, 0.8, 1)
-                    if self.def.desc then
-                        GameTooltip:AddLine(L[self.def.desc], 0.85, 0.85, 0.85, true)
-                    end
-                    GameTooltip:AddLine(L["Left-Click or Drag to place on Action Bar"], 0, 1, 0)
-                    GameTooltip:Show()
-                end
-            end)
-            row:HookScript("OnLeave", function(self)
-                if self.hoverBg then self.hoverBg:SetColorTexture(1, 1, 1, 0) end
-                if self.divider then self.divider:SetColorTexture(1, 1, 1, 0.08) end
-                GameTooltip:Hide()
-            end)
-
-            local btn = CreateFrame("Button", nil, row, BACKDROP_TEMPLATE)
-            btn:SetSize(40, 40)
-            btn:SetPoint("LEFT", 12, 0)
-            SkinFrame(btn)
-            btn:SetBackdropColor(0.08, 0.08, 0.10, 1)
-            btn:SetBackdropBorderColor(0.22, 0.22, 0.28, 1)
-
-            local icon = btn:CreateTexture(nil, "ARTWORK")
-            icon:SetSize(36, 36)
-            icon:SetPoint("CENTER")
-            icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-            btn.icon = icon
-
-            btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-            btn:RegisterForDrag("LeftButton")
-
-            local hl = btn:CreateTexture(nil, "HIGHLIGHT")
-            hl:SetAllPoints(icon)
-            hl:SetColorTexture(1, 1, 1, 0.25)
-
-            btn:SetScript("OnEnter", function(self)
-                if self.def then
-                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    GameTooltip:AddLine(GSI_UI:GetPresetTitle(self.def), 1, 0.82, 0)
-                    GameTooltip:AddLine(L["Left-Click or Drag to place on Action Bar"], 0, 1, 0)
-                    GameTooltip:AddLine(self.def.command, 0.4, 0.8, 1)
-                    GameTooltip:AddLine(L[self.def.desc], 0.8, 0.8, 0.8, true)
-                    GameTooltip:Show()
-                end
-            end)
-            btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
-            btn:SetScript("OnDragStart", function(self)
-                if self.def then
-                    GSI_UI:PickupMacroDef(self.def)
-                end
-            end)
-            btn:SetScript("OnClick", function(self)
-                if self.def then
-                    GSI_UI:PickupMacroDef(self.def)
-                end
-            end)
-            row.macroBtn = btn
-
-            local createBtn = CreateFrame("Button", nil, row, BACKDROP_TEMPLATE)
-            createBtn:SetSize(82, 24)
-            createBtn:SetPoint("RIGHT", -10, 0)
-            createBtn:SetText(L["Create"])
-            SkinButton(createBtn)
-            createBtn:SetScript("OnClick", function(self)
-                if self.def then
-                    GSI_UI:EnsureMacro(self.def)
-                    GSI_UI:UpdateMacros(parent)
-                end
-            end)
-            row.createBtn = createBtn
-
-            local equipBtn = CreateFrame("Button", nil, row, BACKDROP_TEMPLATE)
-            equipBtn:SetSize(68, 24)
-            equipBtn:SetPoint("RIGHT", createBtn, "LEFT", -6, 0)
-            equipBtn:SetText(L["Equip"])
-            SkinButton(equipBtn)
-            equipBtn:SetScript("OnClick", function(self)
-                if self.def then
-                    GSI_UI:EquipPreset(self.def)
-                end
-            end)
-            equipBtn:SetScript("OnEnter", function(self)
-                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:AddLine(L["Equip Preset"], 1, 0.82, 0)
-                GameTooltip:AddLine(L["Equips Best Available for this preset and saves it as an Equipment Set in your Character Profile."], 1, 1, 1, true)
-                GameTooltip:Show()
-            end)
-            equipBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-            row.equipBtn = equipBtn
-
-            row.nameText = GSI_UI:CreateText(row, "CARD_TITLE", "")
-            row.nameText:SetJustifyH("LEFT")
-            row.nameText:SetWordWrap(false)
-
-            row.statusDot = row:CreateTexture(nil, "ARTWORK")
-            row.statusDot:SetSize(6, 6)
-            row.statusDot:SetColorTexture(1, 1, 1, 1)
-
-            row.statusBadge = GSI_UI:CreateText(row, "SMALL", "")
-            row.statusBadge:SetJustifyH("LEFT")
-            row.statusBadge:SetWordWrap(false)
-
-            parent.rows[poolIdx] = row
-        end
-
-        row.def = def
-        row.macroBtn.def = def
-        row.createBtn.def = def
-        row.equipBtn.def = def
-
-        row:SetSize(cardW, cardH)
-
-        local textEdge = row.equipBtn
-        if def.noSet then
-            row.equipBtn:Hide()
-            textEdge = row.createBtn
-        else
-            row.equipBtn:Show()
-        end
-
-        row.nameText:ClearAllPoints()
-        row.nameText:SetPoint("TOPLEFT", row.macroBtn, "TOPRIGHT", 10, -4)
-        row.nameText:SetPoint("RIGHT", textEdge, "LEFT", -8, 0)
-
-        row.statusDot:ClearAllPoints()
-        row.statusDot:SetPoint("TOPLEFT", row.nameText, "BOTTOMLEFT", 0, -8)
-
-        row.statusBadge:ClearAllPoints()
-        row.statusBadge:SetPoint("LEFT", row.statusDot, "RIGHT", 6, 0)
-        row.statusBadge:SetPoint("RIGHT", textEdge, "LEFT", -8, 0)
-
-        local macroIdx = GSI_UI:FindMacro(def.name)
-        if macroIdx then
-            local _, _, _, isLocal = GetMacroInfo(macroIdx)
-            local locStr = isLocal and L["Char"] or L["Account"]
-            row.statusDot:SetVertexColor(unpack(T.success))
-            row.statusBadge:SetText(string.format("|cff88ff88%s|r (%s)", readyLabel, locStr))
-            row.createBtn:SetText(L["Update"])
-            row.macroBtn:SetBackdropBorderColor(0, 0.8, 0, 1)
-        else
-            row.statusDot:SetVertexColor(unpack(T.textMuted))
-            row.statusBadge:SetText("|cff888894" .. notCreatedLabel .. "|r")
-            row.createBtn:SetText(L["|cff00ff00Create|r"])
-            row.macroBtn:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
-        end
-
-        row.macroBtn.icon:SetTexture(def.icon or 134400)
-        row.nameText:SetText(GSI_UI:GetPresetTitle(def))
-
-        local x = 4 + col * (cardW + gapX)
-        local y = baseY + rowIdx * (cardH + gapY)
-
-        row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", parent.scrollChild, "TOPLEFT", x, -y)
-        row:Show()
-    end
-
-    for i, def in ipairs(readyList) do
-        RenderMacroCard(def, (i - 1) % 2, math.floor((i - 1) / 2), 0)
-    end
-
-    local yOff = (#readyList > 0) and (math.ceil(#readyList / 2) * (cardH + gapY) + 4) or 0
-
-    if #uncreatedList > 0 then
-        if not parent.uncreatedToggle then
-            local tBtn = CreateFrame("Button", nil, parent.scrollChild)
-            tBtn:SetSize(694, 28)
-            tBtn:EnableMouse(true)
-            tBtn:RegisterForClicks("LeftButtonUp")
-
-            tBtn.bg = tBtn:CreateTexture(nil, "BACKGROUND")
-            tBtn.bg:SetAllPoints()
-            tBtn.bg:SetColorTexture(1, 1, 1, 0)
-
-            local tDiv = tBtn:CreateTexture(nil, "ARTWORK")
-            tDiv:SetPoint("BOTTOMLEFT", tBtn, "BOTTOMLEFT", 4, 0)
-            tDiv:SetPoint("BOTTOMRIGHT", tBtn, "BOTTOMRIGHT", -4, 0)
-            tDiv:SetHeight((GSI_UI.PP and GSI_UI:PP(1)) or 1)
-            tDiv:SetColorTexture(1, 1, 1, 0.10)
-
-            tBtn.arrow = GSI_UI:CreateChevron(tBtn, 14)
-            tBtn.arrow:SetPoint("LEFT", tBtn, "LEFT", 8, 0)
-
-            tBtn.label = GSI_UI:CreateText(tBtn, "CARD_TITLE", "", "LEFT")
-            tBtn.label:SetPoint("LEFT", tBtn.arrow, "RIGHT", 8, 0)
-            tBtn.label:SetTextColor(unpack(T.textSecondary))
-
-            tBtn:SetScript("OnEnter", function(self)
-                self.bg:SetColorTexture(1, 1, 1, 0.04)
-                self.label:SetTextColor(unpack(T.textPrimary))
-            end)
-            tBtn:SetScript("OnLeave", function(self)
-                self.bg:SetColorTexture(1, 1, 1, 0)
-                self.label:SetTextColor(unpack(T.textSecondary))
-            end)
-            tBtn:SetScript("OnClick", function()
-                parent._uncreatedExpanded = not parent._uncreatedExpanded
-                GSI_UI:UpdateMacros(parent)
-            end)
-            parent.uncreatedToggle = tBtn
-        end
-
-        local tBtn = parent.uncreatedToggle
-        tBtn:ClearAllPoints()
-        tBtn:SetPoint("TOPLEFT", parent.scrollChild, "TOPLEFT", 4, -yOff)
-        tBtn.label:SetText(string.format("%s (%d)", notCreatedLabel, #uncreatedList))
-        if tBtn.arrow and tBtn.arrow.SetExpanded then
-            tBtn.arrow:SetExpanded(parent._uncreatedExpanded and true or false, true)
-        end
-        tBtn:Show()
-        yOff = yOff + 36
-
-        if parent._uncreatedExpanded then
-            for i, def in ipairs(uncreatedList) do
-                RenderMacroCard(def, (i - 1) % 2, math.floor((i - 1) / 2), yOff)
-            end
-            yOff = yOff + math.ceil(#uncreatedList / 2) * (cardH + gapY)
-        end
-    elseif parent.uncreatedToggle then
-        parent.uncreatedToggle:Hide()
-    end
-
-    for j = poolIdx + 1, #(parent.rows or {}) do
-        parent.rows[j]:Hide()
-    end
-
-    parent.macrosHeight = yOff
-    if parent.deMacroBtn then
-        parent.deMacroBtn:SetShown((GSI_UI.HasDisenchantSpell and GSI_UI:HasDisenchantSpell()) and true or false)
-    end
-    local cards = parent.specCards
-    if cards then
-        cards.top:ClearAllPoints()
-        cards.top:SetPoint("TOPLEFT", parent.scrollChild, "TOPLEFT", 6, -(yOff + 20))
-        cards.top:SetPoint("RIGHT", parent.scrollChild, "RIGHT", -16, 0)
-        cards:Refresh() -- fits the height when done
-    end
-    self:FitMacrosHeight(parent)
 end
 
 -- ===============================================================
@@ -598,7 +599,8 @@ _G.GSI_ParseSpecAndModeTokens = ParseSpecAndModeTokens
 function GSI_UI:PrintSlashHelp()
     print(L["|cffffcc00[GearSetImprover]|r Commands & Help:"])
     print(L["  |cff00ff00/gsi|r - Open / close main window"])
-    print(L["  |cff00ff00/gsi gear|r (or |cff00ff00/gsi bib|r) - Open 'Best Available Gear'"])
+    print(L["  |cff00ff00/gsi gear|r - Open 'Gear'"])
+    print(L["  |cff00ff00/gsi get|r - Open 'Gear to get'"])
     print(L["  |cff00ff00/gsi cleanup|r (or |cff00ff00/gsi junk|r) - Open 'Clean-up'"])
     print(L["  |cff00ff00/gsi weights|r - Open 'Stat Weights'"])
     print(L["  |cff00ff00/gsi options|r (or |cff00ff00/gsi settings|r) - Open Addon Settings"])
@@ -612,7 +614,7 @@ function GSI_UI:PrintSlashHelp()
     print(L["      |cffffff00/gsi equip arms|r or |cffffff00/gsi equip fury aoe|r"])
     print(L["      |cffffff00/gsi equip prot survival|r or |cffffff00/gsi equip prot threat|r"])
     print(L["      |cffffff00/gsiequip bear survival|r or |cffffff00/gsiequip cat st|r (Druid)"])
-    print(L["  |cff00ff00/gsi macros|r - Macro Manager for 1-click Action Bar macros"])
+    print(L["  |cff00ff00/gsi macros|r - Open 'Macros & Sets'"])
     print(L["  |cff00ff00/gsi spec <1-3|name>|r - Pin a specialization (scores stop following your talents)"])
     print(L["  |cff00ff00/gsi spec auto|r - Follow your current talent specialization (default)"])
     print(L["  |cff00ff00/gsi set|r - Equip the current spec's Equipment Set (asks which one when there are several)"])

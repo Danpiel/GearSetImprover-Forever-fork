@@ -1971,9 +1971,10 @@ function GSI_OptimizationEngine:OptimizeBagGearAsync(onProgress, onComplete, ove
         optSlices[co] = nil
         if not ok then
             -- after the first slice no caller's pcall is around: report and let a new scan start
-            if GSI_UI then GSI_UI.isOptimizing = false end
-            local bib = GSI_UI and GSI_UI.bibFrame
-            if bib and bib.optBtn then bib.optBtn:Enable(); bib.optBtn:SetText(GSI_L["Optimize Gear"]) end
+            if GSI_UI then
+                GSI_UI.isOptimizing = false
+                if GSI_UI.ScanEnded then GSI_UI:ScanEnded() end
+            end
             if GSI_Logger and GSI_Logger.Log then pcall(GSI_Logger.Log, GSI_Logger, "Optimization error: " .. tostring(err)) end
             geterrorhandler()(err)
             return

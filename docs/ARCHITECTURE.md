@@ -74,7 +74,8 @@ against what is worn).
 `SpecSets`, `EllesmereUI`.
 
 **UI**: `UI_Shared` (design system), `UI` (shell and routing),
-`UI_Tab_Overview` / `Gear` / `BiB` / `Recs` / `Weights` / `Macros`,
+`UI_Tab_Gear` / `Recs` / `Weights` / `Macros` (one file per tab; Clean-up is
+`Features/JunkTab`),
 `UI_SpecCards`, `UI_Modals`, `UI_BlizzardOptions`.
 
 State that outlives a session is in the SavedVariables `GearSetImproverDB`

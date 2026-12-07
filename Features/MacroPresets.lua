@@ -816,16 +816,14 @@ function GSI_UI:EquipBestInBag(targetSpec, targetMode, onDone, targetPreset)
             end
             GSI_UI:SaveEquipmentSetForProfile(specIndex, targetMode, targetPreset)
             if onDone then onDone(true, 0) end
+            -- This scan is as good as the window's own: the Gear tab shows its result
+            GSI_UI.lastScanned = true
+            GSI_UI.lastUpgrades = upgrades
+            GSI_UI.lastTotalGain = 0
+            GSI_UI.lastScanStats = scanStats
             local mainFrame = GSI_UI.mainFrame
-        if GSI_UI.activeTab == "BIB" and mainFrame and mainFrame:IsShown() then
-                local frame = mainFrame.tabFrames and mainFrame.tabFrames["BIB"]
-                if frame then
-                    frame.scanned = true
-                    frame.upgrades = upgrades
-                    frame.totalGain = 0
-                    frame.scanStats = scanStats
-                    GSI_UI:UpdateBiBList(frame)
-                end
+            if mainFrame and mainFrame:IsShown() then
+                GSI_UI:RefreshPanel()
             end
             return
         end

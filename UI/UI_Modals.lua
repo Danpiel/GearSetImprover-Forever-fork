@@ -265,38 +265,33 @@ function GSI_UI:OpenTutorial()
 
     local f = self.tutorialFrame
     local steps = {
+        -- One page per question the window answers, in the order of its tabs
         {
-            title = L["Step 1: Specializations & Modes"],
-            text = L["Welcome to |cffffcc00GearSetImprover Forever|r!\n\n"] ..
-                   L["GSI analyzes your equipped gear and bag items using precise stat weights tuned for WoW Forever v2.\n\n"] ..
-                   L["• |cffffcc00Choose Specialization:|r Use the dropdown in the top-right header to switch talent trees (e.g. Fury, Arms, Protection) anytime.\n"] ..
-                   L["• |cffffcc00Select Mode:|r Switch between |cff00ff00Single Target (ST)|r and |cff00ff00AoE / Trash|r (or for Tanks: |cff00ff00Survival|r and |cff00ff00Threat / DPS|r).\n\n"] ..
-                   L["All gear evaluations automatically update to match your active profile!"],
+            title = L["1. Your spec and what you gear for"],
+            text = L["GearSetImprover gives every item a score for your spec, with stat weights made for WoW Forever. A higher score is better.\n\n"] ..
+                   L["At the top of the window choose your |cffffcc00spec|r and what you gear for: one target or many, and for a tank survival or threat.\n\n"] ..
+                   L["Every number in the window follows that choice."],
         },
         {
-            title = L["Step 2: Best Available Gear & Slot Locking"],
-            text = L["In the |cffffcc00'Best Available'|r tab, you'll find the optimal gear combination from your inventory:\n\n"] ..
-                   L["• |cffffcc00Optimize Gear:|r Scans your bags and lists genuine upgrades with their exact GSI Score increase.\n"] ..
-                   L["• |cffffcc00Lock Slots [Lock]:|r Want to keep a specific slot (e.g. weapon set or specific ring) and avoid replacing it?\n"] ..
-                   L["  Click the |cff888888Lock|r button on any slot row to toggle it to |cffff4444Locked|r!\n"] ..
-                   L["• |cffffcc00Equip All:|r Equips all available upgrades at once - locked slots remain completely untouched and protected!"],
+            title = L["2. Gear: what you wear and what is better"],
+            text = L["The |cffffcc00Gear|r tab lists what you wear, slot by slot. When an item in your bags or bank is better, it stands in the same row with what it adds to the score.\n\n"] ..
+                   L["• |cffffcc00Equip|r puts that one item on. |cffffcc00Equip All|r puts on everything that is better.\n"] ..
+                   L["• Tick |cffffcc00Lock|r in a row to keep what you wear there: the addon will not replace it.\n"] ..
+                   L["• |cffffcc00Save as set|r stores what you wear as the equipment set of this spec."],
         },
         {
-            title = L["Step 3: Clean-up Filter (Outdated Gear)"],
-            text = L["Formerly called 'Junk Manager' - this tool helps you identify obsolete gear sitting in your bags:\n\n"] ..
-                   L["• |cffff4444IMPORTANT:|r Gray trash items are NEVER sold! This only checks weak or outdated gear.\n"] ..
-                   L["• |cff00ff00Equipment Set Protection:|r Items saved in any Blizzard Equipment Set are NEVER marked as outdated.\n"] ..
-                   L["• |cffffcc00Lock Items:|r Click |cffff4444Lock|r next to any item in the Clean-up list to permanently exclude it.\n"] ..
-                   L["• Click |cffffcc00'Locked Items...'|r anytime to view and unlock items you previously protected."],
+            title = L["3. Gear to get, and Clean-up"],
+            text = L["|cffffcc00Gear to get|r shows, slot by slot, items better than yours and where they come from: drops, quests, vendors, crafting, reputation.\n\n"] ..
+                   L["|cffffcc00Clean-up|r lists gear in your bags that is worse than what you wear, to sell or disenchant.\n"] ..
+                   L["• Gray junk is not touched, and items of your equipment sets are never listed.\n"] ..
+                   L["• Lock an item in that list and it will not be offered again."],
         },
         {
-            title = L["Step 4: Stat Weights, Export/Import & Macros"],
-            text = L["Full control over your gear theory:\n\n"] ..
-                   L["• |cffffcc00Stat Weights:|r Customize individual stat weights or reset back to Forever v2 defaults.\n"] ..
-                   L["• |cffffcc00Export / Import:|r Share weights with friends or import Pawn strings in seconds!\n"] ..
-                   L["• |cffffcc00Macros:|r Generate 1-click gear swap macros directly onto your Action Bars.\n"] ..
-                   L["• |cffffcc00Settings:|r All addon settings can be found in the game menu under |cffffcc00Options -> AddOns -> GearSetImprover|r.\n\n"] ..
-                   L["Enjoy gearing up and maximizing your character power!"],
+            title = L["4. Stat weights, macros and settings"],
+            text = L["• |cffffcc00Stat Weights|r: what each stat is worth for your spec. Change the numbers, or import a Pawn string.\n"] ..
+                   L["• |cffffcc00Macros & Sets|r: buttons for your action bars that put a set on, and the sets of each spec.\n"] ..
+                   L["• |cffffcc00Settings|r: the gear button at the top of the window.\n\n"] ..
+                   L["The |cffffcc00Help|r button at the bottom left opens this guide again."],
         },
     }
 

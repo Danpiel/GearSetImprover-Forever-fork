@@ -79,9 +79,6 @@ GSI_AddTranslations("ruRU", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("ruRU", {
-    -- UI/UI.lua
-    ["Recommendations"] = "Рекомендации",
-    ["Upgrades to go for"] = "Что стоит добыть",
     -- UI/UI_Tab_Recs.lua
     ["Drop"] = "Добыча",
     ["Quest"] = "Задание",
@@ -89,7 +86,6 @@ GSI_AddTranslations("ruRU", {
     ["Crafted"] = "Ремесло",
     ["Reputation"] = "Репутация",
     ["PvP"] = "PvP",
-    ["RECOMMENDATIONS"] = "РЕКОМЕНДАЦИИ",
     ["Gear you can get in WoW Forever that beats what you wear, scored for your spec, and where it comes from."] = "Предметы, которые можно получить в WoW Forever и которые лучше надетого, с оценкой для вашей специализации и тем, где их взять.",
     ["Where it comes from"] = "Где взять",
     ["Required level"] = "Требуемый уровень",
@@ -132,4 +128,97 @@ GSI_AddTranslations("ruRU", {
 GSI_AddTranslations("ruRU", {
     -- UI/UI_Shared.lua
     ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800В бою: окно откроется или закроется, когда бой закончится.|r",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("ruRU", {
+    -- UI/UI.lua
+    ["Worn gear and bags"] = "Надетое и сумки",
+    ["Gear to get"] = "Что добыть",
+    ["Where to find better"] = "Где взять лучше",
+    ["What stats are worth"] = "Цена характеристик",
+    ["Sets and bar buttons"] = "Комплекты и кнопки",
+    ["Sell or disenchant"] = "Продать или распылить",
+    ["Help"] = "Справка",
+    -- UI/UI_Tab_Gear.lua
+    ["Check again"] = "Проверить заново",
+    ["Checking..."] = "Проверяю...",
+    ["Checking your bags..."] = "Проверяю сумки...",
+    ["Save as set"] = "Сохранить комплект",
+    ["Slot"] = "Ячейка",
+    ["Worn"] = "Надето",
+    ["Score"] = "Оценка",
+    ["Better in your bags"] = "Лучше в сумках",
+    ["Better gear in your bags: %d. Together: +%.1f score."] = "В сумках есть вещи лучше надетых: %d. Вместе: +%.1f к оценке.",
+    ["You wear the best gear you have."] = "На вас лучшее из того, что есть.",
+    -- UI/UI_Tab_Weights.lua
+    ["Really delete?"] = "Точно удалить?",
+    ["Show all stats"] = "Показать все характеристики",
+    ["What one point of each stat is worth to this spec. Your changes count after Save."] = "Сколько стоит единица каждой характеристики для этой специализации. Изменения действуют после «Сохранить».",
+    ["Stat weights: %s, %s"] = "Веса характеристик: %s, %s",
+    -- UI/UI_SpecCards.lua
+    ["Wear set"] = "Надеть комплект",
+    ["Show in item tooltips:"] = "Показывать в подсказках предметов:",
+    ["Playing now"] = "Играете сейчас",
+    ["Worn now"] = "Сейчас надет",
+    -- Features/SpecSets.lua
+    ["|cffffcc00[GearSetImprover]|r No Equipment Set for |cff00ff00%s|r yet: GSI saves one when it equips gear for the spec (/gsi equip), or choose sets on the Macros & Sets tab."] = "|cffffcc00[GearSetImprover]|r Для |cff00ff00%s|r пока нет комплекта экипировки: GSI сохраняет его, когда надевает экипировку для специализации (/gsi equip), или выберите комплекты на вкладке «Макросы и комплекты».",
+    -- UI/UI_Tab_Macros.lua
+    ["Equip best gear"] = "Надеть лучшее",
+    ["Does now what the macro does: puts on the best gear you have for this spec and mode and saves it as an Equipment Set."] = "Делает сейчас то же, что макрос: надевает лучшее из того, что у вас есть, для этой специализации и режима и сохраняет как комплект экипировки.",
+    ["Writes this macro again with GSI's command and icon."] = "Записывает этот макрос заново с командой и значком GSI.",
+    ["Makes this macro. Then click or drag its icon to put it on your action bar."] = "Создаёт этот макрос. Затем щёлкните по его значку или перетащите его, чтобы поставить на панель команд.",
+    ["Created (this character)"] = "Создан (этот персонаж)",
+    ["Created (all characters)"] = "Создан (все персонажи)",
+    ["Not created yet"] = "Ещё не создан",
+    ["%d of %d macros created."] = "Создано макросов: %d из %d.",
+    ["Macro slots in use: %d of %d for this character, %d of %d for all your characters."] = "Занято ячеек макросов: %d из %d у этого персонажа, %d из %d общих.",
+    ["Makes every macro of this page that is missing and updates the others."] = "Создаёт все недостающие макросы этой страницы и обновляет остальные.",
+    ["Take disenchant macro"] = "Взять макрос распыления",
+    ["Macros"] = "Макросы",
+    ["A macro is a button for your action bar. One press puts on the best gear you have for its spec and mode and saves it as a set."] = "Макрос: кнопка для панели команд. Одно нажатие надевает лучшее из того, что у вас есть, для его специализации и режима и сохраняет это как комплект.",
+    ["Sets"] = "Комплекты",
+    ["A spec's set is saved gear that goes on when you switch to that spec. With several sets, GSI asks which one."] = "Комплект специализации: сохранённая экипировка, которая надевается при переходе на эту специализацию. Если комплектов несколько, GSI спросит, какой надеть.",
+    ["  |cff00ff00/gsi gear|r - Open 'Gear'"] = "  |cff00ff00/gsi gear|r - открыть «Экипировка»",
+    ["  |cff00ff00/gsi get|r - Open 'Gear to get'"] = "  |cff00ff00/gsi get|r - открыть «Что добыть»",
+    ["  |cff00ff00/gsi macros|r - Open 'Macros & Sets'"] = "  |cff00ff00/gsi macros|r - открыть «Макросы и комплекты»",
+    -- Features/JunkTab.lua
+    ["|cff888888No vendor price|r"] = "|cff888888Нет цены у торговца|r",
+    ["Locked items"] = "Закреплённые предметы",
+    ["Filters"] = "Фильтры",
+    ["Locked items (%d)"] = "Закреплённые (%d)",
+    ["Gear in your bags that is worse than what you wear and is in no equipment set. Gray junk is not touched."] = "Экипировка в сумках, которая хуже надетой и не входит ни в один комплект. Серый хлам не трогается.",
+    ["Disenchant next (%d)"] = "Распылить следующий (%d)",
+    ["|cff888888Tip: the tab 'Macros & Sets' of the GSI window has this as a macro for your action bar.|r"] = "|cff888888Совет: на вкладке «Макросы и комплекты» окна GSI это есть в виде макроса для панели команд.|r",
+    ["List gear that is worse by at least %d score"] = "Хуже надетого минимум на %d ед. оценки",
+    ["Include armor lighter than your class's main type"] = "Включая броню легче основной для класса",
+    ["Why it is listed"] = "Почему в списке",
+    ["No old gear in your bags."] = "Старой экипировки в сумках нет.",
+    ["Old gear in your bags: %d. Sell it to the merchant."] = "Старой экипировки в сумках: %d. Продайте её торговцу.",
+    ["Old gear in your bags: %d. Disenchant it, or sell it at a merchant."] = "Старой экипировки в сумках: %d. Распылите её или продайте торговцу.",
+    ["Old gear in your bags: %d. Open a merchant to sell it."] = "Старой экипировки в сумках: %d. Чтобы продать, откройте торговца.",
+    ["You cannot use it"] = "Вам не подходит",
+    ["Lighter armor type"] = "Более лёгкая броня",
+    ["Score %.0f, worse by %.0f"] = "Оценка %.0f, хуже на %.0f",
+    ["At a merchant"] = "У торговца",
+    -- UI/UI_Modals.lua
+    ["1. Your spec and what you gear for"] = "1. Специализация и цель",
+    ["GearSetImprover gives every item a score for your spec, with stat weights made for WoW Forever. A higher score is better.\n\n"] = "GearSetImprover ставит каждой вещи оценку для вашей специализации по весам характеристик, рассчитанным для WoW Forever. Чем выше оценка, тем лучше вещь.\n\n",
+    ["At the top of the window choose your |cffffcc00spec|r and what you gear for: one target or many, and for a tank survival or threat.\n\n"] = "Вверху окна выберите |cffffcc00специализацию|r и то, под что одеваетесь: одна цель или много, а для танка выживание или угроза.\n\n",
+    ["Every number in the window follows that choice."] = "Все числа в окне считаются под этот выбор.",
+    ["2. Gear: what you wear and what is better"] = "2. Экипировка: что надето и что лучше",
+    ["The |cffffcc00Gear|r tab lists what you wear, slot by slot. When an item in your bags or bank is better, it stands in the same row with what it adds to the score.\n\n"] = "Вкладка |cffffcc00«Экипировка»|r показывает надетое по ячейкам. Если в сумках или банке есть вещь лучше, она стоит в той же строке вместе с тем, сколько добавит к оценке.\n\n",
+    ["• |cffffcc00Equip|r puts that one item on. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• |cffffcc00Надеть|r надевает эту вещь. |cffffcc00Надеть всё|r надевает всё, что лучше.\n",
+    ["• Tick |cffffcc00Lock|r in a row to keep what you wear there: the addon will not replace it.\n"] = "• Отметьте |cffffcc00Закрепить|r в строке, чтобы оставить надетую там вещь: аддон не станет её менять.\n",
+    ["• |cffffcc00Save as set|r stores what you wear as the equipment set of this spec."] = "• |cffffcc00Сохранить комплект|r запоминает надетое как комплект экипировки этой специализации.",
+    ["3. Gear to get, and Clean-up"] = "3. Что добыть и очистка",
+    ["|cffffcc00Gear to get|r shows, slot by slot, items better than yours and where they come from: drops, quests, vendors, crafting, reputation.\n\n"] = "|cffffcc00«Что добыть»|r показывает по ячейкам вещи лучше ваших и откуда они: добыча, задания, торговцы, ремёсла, репутация.\n\n",
+    ["|cffffcc00Clean-up|r lists gear in your bags that is worse than what you wear, to sell or disenchant.\n"] = "|cffffcc00«Очистка»|r показывает экипировку в сумках, которая хуже надетой: её можно продать или распылить.\n",
+    ["• Gray junk is not touched, and items of your equipment sets are never listed.\n"] = "• Серый хлам не трогается, а вещи из ваших комплектов экипировки в список не попадают.\n",
+    ["• Lock an item in that list and it will not be offered again."] = "• Закрепите вещь в этом списке, и она больше не будет предлагаться.",
+    ["4. Stat weights, macros and settings"] = "4. Веса, макросы и настройки",
+    ["• |cffffcc00Stat Weights|r: what each stat is worth for your spec. Change the numbers, or import a Pawn string.\n"] = "• |cffffcc00Веса характеристик|r: сколько стоит каждая характеристика для вашей специализации. Меняйте числа или импортируйте строку Pawn.\n",
+    ["• |cffffcc00Macros & Sets|r: buttons for your action bars that put a set on, and the sets of each spec.\n"] = "• |cffffcc00Макросы и комплекты|r: кнопки для панелей команд, которые надевают комплект, и комплекты каждой специализации.\n",
+    ["• |cffffcc00Settings|r: the gear button at the top of the window.\n\n"] = "• |cffffcc00Настройки|r: кнопка с шестерёнкой вверху окна.\n\n",
+    ["The |cffffcc00Help|r button at the bottom left opens this guide again."] = "Кнопка |cffffcc00Справка|r внизу слева открывает это руководство снова.",
 })
