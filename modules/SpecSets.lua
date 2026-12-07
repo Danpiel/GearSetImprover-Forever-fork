@@ -159,15 +159,21 @@ local function SetExists(name)
         and C_EquipmentSet.GetEquipmentSetID(name) ~= nil
 end
 
--- The mode a spec is scored in now (tank specs: tankMode, others: weightMode).
+-- The mode a spec is scored in now (tank specs: tankMode, others: weightMode;
+-- DPS is ST for a spec without it).
 local function CurrentModeFor(specIndex)
-    local cd = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[PlayerClassKey()]
+    local class = PlayerClassKey()
+    local cd = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[class]
     local sd = cd and cd.specs and cd.specs[tonumber(specIndex) or 0]
     local role = sd and sd.role
     if role == "tank" or role == "hybrid" then
         return (GearSetImproverDB and GearSetImproverDB.tankMode) or "Survival"
     end
-    return (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
+    local mode = (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
+    if GSI_Config and GSI_Config.NormalizeWeightMode then
+        mode = GSI_Config:NormalizeWeightMode(class, tonumber(specIndex), mode)
+    end
+    return mode
 end
 
 -- Sets chosen in Settings for a spec: GearSetImproverDB.specSets["Name-Realm"]
@@ -296,12 +302,12 @@ function GSI_UI:ToggleSpecSet(specIndex, setName)
     return true
 end
 
--- The weights a set turns on when it goes on (weightMode ST / AOE, tank
--- specs tankMode Survival / DMG). Chosen in Settings per spec and set:
+-- The weights a set turns on when it goes on (weightMode ST / AOE, Discipline
+-- also DPS, tank specs tankMode Survival / DMG). Chosen in Settings per spec and set:
 -- GearSetImproverDB.specSetModes["Name-Realm"][specIndex][setName] = mode,
 -- false = none (the header's mode stays). Not chosen: the mode GSI saved the
 -- set for ("GSI: Resto AoE" = AOE); your own sets have none.
-local CANON_MODE = { ST = "ST", AOE = "AOE", SURVIVAL = "Survival", DMG = "DMG" }
+local CANON_MODE = { ST = "ST", AOE = "AOE", DPS = "DPS", SURVIVAL = "Survival", DMG = "DMG" }
 local function CanonMode(m)
     return m and CANON_MODE[NormMode(m)] or nil
 end
@@ -333,7 +339,8 @@ local function PresetModeOf(specIndex, setName)
     return nil
 end
 
--- The two modes a spec is scored in: { "ST", "AOE" } or { "Survival", "DMG" }.
+-- The modes a spec is scored in: { "ST", "AOE" }, { "Survival", "DMG" }, or
+-- Discipline's { "ST", "AOE", "DPS" }.
 function GSI_UI:GetSpecModes(specIndex)
     specIndex = tonumber(specIndex)
     local out = {}
@@ -346,7 +353,7 @@ function GSI_UI:GetSpecModes(specIndex)
     return out
 end
 
-local MODE_LABELS = { ST = "Single Target", AOE = "AoE / Trash", Survival = "Survival", DMG = "Threat / DPS" }
+local MODE_LABELS = { ST = "Single Target", AOE = "AoE / Trash", DPS = "Damage (DPS)", Survival = "Survival", DMG = "Threat / DPS" }
 function GSI_UI:GetModeLabel(mode)
     return mode and L[MODE_LABELS[mode] or mode] or nil
 end
@@ -383,7 +390,7 @@ function GSI_UI:SetSetMode(specIndex, setName, mode)
     end
 end
 
--- Next mode for the set: the spec's first mode, its second, none, again.
+-- Next mode for the set: the spec's first mode, its second (and third), none, again.
 function GSI_UI:CycleSetMode(specIndex, setName)
     specIndex = tonumber(specIndex)
     if not (specIndex and setName) then return nil end
@@ -392,10 +399,10 @@ function GSI_UI:CycleSetMode(specIndex, setName)
     local nextMode
     if cur == nil then
         nextMode = modes[1]
-    elseif cur == modes[1] then
-        nextMode = modes[2]
     else
-        nextMode = nil
+        for i, m in ipairs(modes) do
+            if m == cur then nextMode = modes[i + 1]; break end
+        end
     end
     self:SetSetMode(specIndex, setName, nextMode)
     return nextMode

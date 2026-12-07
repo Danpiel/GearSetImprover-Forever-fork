@@ -341,7 +341,9 @@ local function BuildSpecPage(specIndex, parent, y)
     end
     _, h = W:SectionHeader(parent, L["TOOLTIP VS WORN GEAR"], y,
         L["Tooltip lines scored with these weights against the gear you wear. A spec you are not playing that has sets compares with its sets instead."]); y = y - h
-    if #ticks > 0 then
+    if #ticks >= 3 and W.TripleRow then -- Discipline: ST, AoE, DPS
+        _, h = W:TripleRow(parent, y, ticks[1], ticks[2], ticks[3]); y = y - h
+    elseif #ticks > 0 then
         _, h = W:DualRow(parent, y, ticks[1], ticks[2]); y = y - h
     end
 
@@ -363,12 +365,17 @@ local function BuildSpecPage(specIndex, parent, y)
             if okI and isEquipped then label = string.format(L["%s (on)"], setName) end
         end
         local values = {
-            [modes[1]] = GSI_UI:GetModeLabel(modes[1]),
-            [modes[2]] = GSI_UI:GetModeLabel(modes[2]),
             keep = L["Keep the weights"],
             remove = L["Remove from this spec"],
             _noLoc = true,
         }
+        local order = {}
+        for _, m in ipairs(modes) do
+            values[m] = GSI_UI:GetModeLabel(m)
+            order[#order + 1] = m
+        end
+        order[#order + 1] = "keep"
+        order[#order + 1] = "remove"
         _, h = W:Dropdown(parent, label, y, values,
             function() return GSI_UI:GetSetMode(specIndex, setName) or "keep" end,
             function(v)
@@ -380,7 +387,7 @@ local function BuildSpecPage(specIndex, parent, y)
                 GSI_UI:SetSetMode(specIndex, setName, (v ~= "keep") and v or nil)
                 if GSI_UI.RefreshSpecSetRows then pcall(GSI_UI.RefreshSpecSetRows) end
             end,
-            { modes[1], modes[2], "keep", "remove" },
+            order,
             L["The weights this set turns on when it goes on while you play this spec (the \"which set?\" prompt, /gsi go, the dual spec macro or the Equipment Manager). Its tooltip line is scored with them."]); y = y - h
     end
 

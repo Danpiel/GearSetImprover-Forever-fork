@@ -62,6 +62,16 @@ function GSI_UI:GetClassProfiles(playerClass)
                 modeLabel = L["AoE / Raid"],
                 label = string.format(L["%s (AoE / Raid)"], sName)
             })
+            -- Played for damage (Discipline: Smite)
+            if GSI_Config and GSI_Config.SpecHasMode and GSI_Config:SpecHasMode(playerClass, i, "DPS") then
+                table.insert(list, {
+                    key = i .. ":DPS",
+                    specIndex = i,
+                    mode = "DPS",
+                    modeLabel = L["DPS"],
+                    label = string.format(L["%s (DPS)"], sName)
+                })
+            end
         else
             -- Standard DPS specs
             table.insert(list, {
@@ -459,8 +469,14 @@ function GSI_UI:DrawSpecCards(scrollChild, host, onResize)
                 GameTooltip:SetOwner(selfBtn, "ANCHOR_RIGHT")
                 GameTooltip:AddLine(L["Weights this set turns on"], 1, 0.82, 0)
                 GameTooltip:AddLine(L["When the set goes on while you play this spec (here, the \"which set?\" prompt, /gsi go, the dual spec macro or the character pane's Equipment Manager), GSI switches to these weights as the mode dropdown in the header does. Tooltip lines for this set are scored with them."], 1, 1, 1, true)
-                GameTooltip:AddLine(string.format(L["Click: %s, %s, keep (the set leaves the weights as they are)."],
-                    GSI_UI:GetModeLabel(modes[1]) or "?", GSI_UI:GetModeLabel(modes[2]) or "?"), 0.7, 0.9, 1, true)
+                if modes[3] then -- Discipline: ST, AoE, DPS
+                    GameTooltip:AddLine(string.format(L["Click: %s, %s, %s, keep (the set leaves the weights as they are)."],
+                        GSI_UI:GetModeLabel(modes[1]) or "?", GSI_UI:GetModeLabel(modes[2]) or "?",
+                        GSI_UI:GetModeLabel(modes[3]) or "?"), 0.7, 0.9, 1, true)
+                else
+                    GameTooltip:AddLine(string.format(L["Click: %s, %s, keep (the set leaves the weights as they are)."],
+                        GSI_UI:GetModeLabel(modes[1]) or "?", GSI_UI:GetModeLabel(modes[2]) or "?"), 0.7, 0.9, 1, true)
+                end
                 GameTooltip:Show()
             end)
             r.equip:SetEnabled(setID ~= nil)

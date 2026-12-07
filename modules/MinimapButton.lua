@@ -159,9 +159,9 @@ button:SetScript("OnEnter", function(self)
         activeModeArg = tMode
         modeLabel = (tMode == "Survival") and L["Survival"] or L["Threat / DPS"]
     else
-        local wMode = (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
+        local wMode = GSI_StatWeights:ResolveActiveMode(nil, specIndex) -- ST, AOE, Discipline's DPS
         activeModeArg = wMode
-        modeLabel = (wMode == "ST") and L["Single Target"] or L["AoE / Trash"]
+        modeLabel = (GSI_UI and GSI_UI.GetModeLabel and GSI_UI:GetModeLabel(wMode)) or wMode
     end
 
     local score = nil

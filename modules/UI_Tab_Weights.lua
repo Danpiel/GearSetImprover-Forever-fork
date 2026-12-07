@@ -1077,8 +1077,9 @@ function GSI_UI:ParseAndImportWeightsString(str, targetSpecKey, targetProfileNam
         if not GearSetImproverDB.customWeights then
             GearSetImproverDB.customWeights = {}
         end
-        local modeKey = (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
-        GearSetImproverDB.customWeights[specKey .. ":" .. modeKey] = parsed
+        -- the key the weights are read by (the spec's mode now: Discipline's DPS, a tank's)
+        local scopedKey = GSI_StatWeights:ResolveScopedKey(specKey)
+        GearSetImproverDB.customWeights[scopedKey] = parsed
         GearSetImproverDB.customWeights[specKey] = parsed
     end
 

@@ -501,6 +501,7 @@ local DPS_MODE_ALIASES = {
     multitarget   = "AOE",
     cleave        = "AOE",
     swipe         = "AOE",
+    smite         = "DPS", -- Discipline played for damage
 }
 
 local function ParseSpecAndModeTokens(tokens)
@@ -528,6 +529,10 @@ local function ParseSpecAndModeTokens(tokens)
     for _, token in ipairs(normalized) do
         if token == "1" or token == "2" or token == "3" or token == "4" then
             targetSpec = tonumber(token)
+        elseif token == "dps" and targetSpec and GSI_Config and GSI_Config.SpecHasMode
+            and GSI_Config:SpecHasMode(playerClass, targetSpec, "DPS") then
+            -- "disc dps": Discipline's damage mode (a priest's "dps" alone is Shadow)
+            targetMode = { type = "dps", value = "DPS" }
         elseif token == "single target" then
             targetMode = { type = "dps", value = "ST" }
         elseif token == "multi target" then
@@ -614,7 +619,7 @@ function GSI_UI:PrintSlashHelp()
     print(L["  |cff00ff00/gsi toggle|r - Dual spec: switch to the other talent group, then put on that spec's set (the 'GSI Dual Spec' macro)"])
     print(L["  |cff00ff00/gsi go <spec> [mode]|r - Switch to the spec's talent group (dual spec) and put on its set, e.g. |cffffff00/gsi go bear|r"])
     print(L["  |cff00ff00/gsi dump|r - Save item/tooltip/spec diagnostics to SavedVariables (then /reload)"])
-    print(L["  |cff00ff00/gsi mode <survival|threat|st|aoe>|r - Switch active mode"])
+    print(L["  |cff00ff00/gsi mode <survival|threat|st|aoe|dps>|r - Switch active mode"])
     print(L["  |cff00ff00/gsi toast|r (or |cff00ff00/gsi testtoast|r) - Test on-screen upgrade toast alert"])
     print(L["  |cff00ff00/gsi anchor|r - Toggle movable screen anchor for upgrade toasts"])
     print(L["  |cff00ff00/gsi help|r - Show this command list"])
@@ -638,6 +643,9 @@ function GSI_UI:GetEquipmentSetNameAndIcon(specIndex, targetMode, explicitPreset
         else
             modeVal = (GearSetImproverDB and GearSetImproverDB.weightMode) or "ST"
         end
+    end
+    if modeVal and GSI_Config and GSI_Config.NormalizeWeightMode then
+        modeVal = GSI_Config:NormalizeWeightMode(playerClass, activeSpec, modeVal) -- DPS: Discipline only
     end
 
     local presets = GSI_MACRO_PRESETS[playerClass]

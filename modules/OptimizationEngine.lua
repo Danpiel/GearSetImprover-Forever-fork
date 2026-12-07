@@ -721,14 +721,17 @@ local function ResolveEffectiveMode(class, specIndex, overrideMode)
                 or "ST"
         end
     end
+    if not isTankSpec and GSI_Config and GSI_Config.NormalizeWeightMode then
+        mode = GSI_Config:NormalizeWeightMode(class, specIndex, mode)
+    end
     return mode
 end
 
+-- Every priest spec casts (Discipline in its DPS mode too).
 local function IsCasterSpec(role, class, specIndex)
     return (role == "caster")
         or (role == "healer")
-        or (class == "MAGE" or class == "WARLOCK")
-        or (class == "PRIEST" and specIndex == 3)
+        or (class == "MAGE" or class == "WARLOCK" or class == "PRIEST")
         or (class == "SHAMAN" and specIndex == 1)
         or (class == "DRUID" and specIndex == 1)
 end

@@ -71,6 +71,11 @@ GSI_Config.SimWeights = {
             spellHit = true,
             points = { Hit = { { 5.0, 12.05 }, { 9.0, 11.69 }, { 19.0, 0.18 } } },
         },
+        ["priester_disziplin_dps"] = { -- Discipline DPS (Smite): DPS 380.43 (run 47462244553, wowsims 0f5a06a)
+            weights = { Intellect = 0.88, Spirit = 0.57, SpellPower = 1.00, HealingPower = 0.33, HolySpellPower = 0.81, ShadowSpellPower = 0.19, Crit = 4.60, Haste = 3.16, SpellPenetration = 0.05, MP5 = 1.55, Mana = 0.01 },
+            spellHit = false,
+            points = { Hit = { { 0.0, 4.28 }, { 10.0, 2.06 } } },
+        },
         ["schamane_elementar"] = { -- Elemental: DPS 855.76
             weights = { Intellect = 0.23, Spirit = 0.00, SpellPower = 1.00, HealingPower = 0.33, FireSpellPower = 0.12, NatureSpellPower = 0.88, Crit = 10.46, Haste = 16.51, SpellPenetration = 2.25, MP5 = 0.00 },
             spellHit = true,

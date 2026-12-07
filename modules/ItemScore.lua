@@ -482,6 +482,9 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
         if modeKey == "Threat" then modeKey = "DMG" end
     else
         modeKey = modeKey or (GearSetImproverDB and GearSetImproverDB.weightMode) or (GSI_Config and GSI_Config.WeightMode) or "ST"
+        if GSI_Config and GSI_Config.NormalizeWeightMode then
+            modeKey = GSI_Config:NormalizeWeightMode(class, specIndex, modeKey)
+        end
     end
 
     local slotKey = targetSlotID or 0
@@ -584,8 +587,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
         and GSI_ClassicData.Classes[class].specs and GSI_ClassicData.Classes[class].specs[specIndex]
     local isCasterDPS = (role == "healer")
         or (specMeta and specMeta.caster == true)
-        or (class == "MAGE" or class == "WARLOCK")
-        or (class == "PRIEST" and specIndex == 3)
+        or (class == "MAGE" or class == "WARLOCK" or class == "PRIEST")
         or (class == "SHAMAN" and specIndex == 1)
         or (class == "DRUID" and specIndex == 1)
 
