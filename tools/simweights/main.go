@@ -396,6 +396,9 @@ func hasItems(e *proto.EquipmentSpec) bool {
 func buildRequest(p Profile) (*proto.RaidSimRequest, SetupInfo, []string, error) {
 	info := SetupInfo{Template: p.Template}
 	var notes []string
+	if k := hitKindOf(p); k != "melee" && k != "ranged" && k != "spell" {
+		return nil, info, nil, fmt.Errorf("unknown hit %q: melee, ranged or spell", k)
+	}
 	data, err := os.ReadFile(filepath.Join(baseDir, "templates", p.Template+".json"))
 	if err != nil {
 		return nil, info, nil, err
@@ -643,12 +646,13 @@ func sheetOf(req *proto.RaidSimRequest) (*proto.UnitStats, error) {
 	return parties[0].GetPlayers()[0].GetFinalStats(), nil
 }
 
-// hitKindOf: which hit GSI caps for the profile
+// hitKindOf: which hit GSI caps for the profile: the config's own, else spell hit for a spell power profile
+// (wowsims's StatSpellDamage), else melee
 func hitKindOf(p Profile) string {
 	if p.Hit != "" {
 		return p.Hit
 	}
-	if p.Reference == "StatSpellPower" {
+	if p.Reference == "StatSpellDamage" {
 		return "spell"
 	}
 	return "melee"

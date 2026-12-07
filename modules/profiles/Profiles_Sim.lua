@@ -9,7 +9,7 @@
 
 GSI_Config = GSI_Config or {}
 GSI_Config.SimWeights = {
-    meta = { wowsims = "874b518aeb8ba9d2bd2eef333666caee43b1bb6f", wowsimsDate = "2026-12-04", date = "2026-12-04", run = "47450127683", epCi = 0.05 },
+    meta = { wowsims = "874b518aeb8ba9d2bd2eef333666caee43b1bb6f", wowsimsDate = "2026-12-04", date = "2026-12-05", run = "47557181249", epCi = 0.05 },
     profiles = {
         ["krieger_waffen"] = { -- Arms: DPS 878.09
             weights = { Strength = 1.00, Agility = 0.85, AttackPower = 0.45, Crit = 14.97, Haste = 6.39, ArmorPenetration = 0.21, WeaponDamage = 7.71, WeaponDamageOH = 0.00, WeaponSkill = 6.20 },
@@ -68,12 +68,12 @@ GSI_Config.SimWeights = {
         },
         ["priester_schatten"] = { -- Shadow: DPS 822.91
             weights = { Intellect = 0.25, Spirit = 0.00, SpellPower = 1.00, HealingPower = 0.33, HolySpellPower = 0.00, ShadowSpellPower = 1.00, Crit = 13.30, Haste = 0.00, SpellPenetration = 2.50, MP5 = 0.01, Mana = 0.00 },
-            spellHit = false,
-            points = { Hit = { { 0.0, 12.32 }, { 4.0, 11.95 }, { 14.0, 0.20 } } },
+            spellHit = true,
+            points = { Hit = { { 5.0, 12.32 }, { 9.0, 11.95 }, { 19.0, 0.20 } } },
         },
         ["schamane_elementar"] = { -- Elemental: DPS 837.21
             weights = { Intellect = 0.25, Spirit = 0.00, SpellPower = 1.00, HealingPower = 0.33, FireSpellPower = 0.12, NatureSpellPower = 0.88, Crit = 10.58, Haste = 14.24, SpellPenetration = 2.23, MP5 = 0.06 },
-            spellHit = false,
+            spellHit = true,
             points = { Hit = { { 5.0, 17.06 }, { 12.8, 15.49 }, { 22.8, 0.00 } } },
         },
         ["schamane_verstaerker"] = { -- Enhancement: DPS 894.12
@@ -83,37 +83,37 @@ GSI_Config.SimWeights = {
         },
         ["magier_arkan"] = { -- Arcane: DPS 834.33
             weights = { Intellect = 0.92, Spirit = 0.20, SpellPower = 1.00, HealingPower = 0.33, ArcaneSpellPower = 0.89, FireSpellPower = 0.11, FrostSpellPower = 0.00, Crit = 9.49, Haste = 19.39, SpellPenetration = 2.65, MP5 = 0.25, Mana = 0.00 },
-            spellHit = false,
-            points = { Hit = { { 0.0, 18.16 }, { 6.0, 14.82 }, { 16.0, 0.00 } } },
+            spellHit = true,
+            points = { Hit = { { 6.0, 18.16 }, { 12.0, 14.82 }, { 22.0, 0.00 } } },
         },
         ["magier_feuer"] = { -- Fire: DPS 959.22
             weights = { Intellect = 0.30, Spirit = 0.00, SpellPower = 1.00, HealingPower = 0.33, ArcaneSpellPower = 0.12, FireSpellPower = 0.88, FrostSpellPower = 0.00, Crit = 11.99, Haste = 10.29, SpellPenetration = 2.27, MP5 = 0.00, Mana = 0.00 },
-            spellHit = false,
-            points = { Hit = { { 0.0, 18.34 }, { 6.0, 14.30 }, { 16.0, 0.00 } } },
+            spellHit = true,
+            points = { Hit = { { 6.0, 18.34 }, { 12.0, 14.30 }, { 22.0, 0.00 } } },
         },
         ["magier_frost"] = { -- Frost: DPS 882.00
             weights = { Intellect = 0.23, Spirit = 0.07, SpellPower = 1.00, HealingPower = 0.33, ArcaneSpellPower = 0.00, FireSpellPower = 0.00, FrostSpellPower = 1.00, Crit = 10.01, Haste = 11.10, SpellPenetration = 2.22, MP5 = 0.09, Mana = 0.00 },
-            spellHit = false,
-            points = { Hit = { { 0.0, 18.18 }, { 6.0, 14.98 }, { 16.0, 0.00 } } },
+            spellHit = true,
+            points = { Hit = { { 6.0, 18.18 }, { 12.0, 14.98 }, { 22.0, 0.00 } } },
         },
         ["hexenmeister_gebrechen"] = { -- Affliction: DPS 965.26
             weights = { Intellect = 0.40, Spirit = 0.02, SpellPower = 1.00, HealingPower = 0.33, FireSpellPower = 0.00, ShadowSpellPower = 1.00, Crit = 11.03, Haste = 5.24, SpellPenetration = 0.22, MP5 = 0.34 },
-            spellHit = false,
+            spellHit = true,
             points = { Hit = { { 5.0, 7.69 }, { 7.0, 6.81 }, { 17.0, 0.00 } } },
         },
         ["hexenmeister_daemonologie"] = { -- Demonology: DPS 953.67
             weights = { Intellect = 0.34, Spirit = 0.06, SpellPower = 1.00, HealingPower = 0.33, FireSpellPower = 0.75, ShadowSpellPower = 0.25, Crit = 8.48, Haste = 6.87, SpellPenetration = 1.34, MP5 = 0.26 },
-            spellHit = false,
+            spellHit = true,
             points = { Hit = { { 1.0, 14.21 }, { 7.0, 13.13 }, { 17.0, 0.00 } } },
         },
         ["hexenmeister_zerstoerung"] = { -- Destruction: DPS 910.06
             weights = { Intellect = 0.37, Spirit = 0.11, SpellPower = 1.00, HealingPower = 0.33, FireSpellPower = 0.65, ShadowSpellPower = 0.35, Crit = 10.02, Haste = 8.40, SpellPenetration = 1.46, MP5 = 0.35 },
-            spellHit = false,
+            spellHit = true,
             points = { Hit = { { 5.0, 13.13 }, { 10.0, 11.07 }, { 20.0, 0.00 } } },
         },
         ["druide_gleichgewicht"] = { -- Balance: DPS 883.20
             weights = { Intellect = 0.21, Spirit = 0.02, SpellPower = 1.00, HealingPower = 0.33, ArcaneSpellPower = 0.62, NatureSpellPower = 0.38, Crit = 9.68, Haste = 9.96, SpellPenetration = 1.91, MP5 = 0.03 },
-            spellHit = false,
+            spellHit = true,
             points = { Hit = { { 4.0, 11.36 }, { 8.0, 11.54 }, { 18.0, 0.00 } } },
         },
         ["druide_katze"] = { -- Feral Cat: DPS 984.79
@@ -158,12 +158,12 @@ GSI_Config.SimWeights = {
         },
         ["priester_schatten_aoe"] = { -- Shadow AoE: DPS 1156.73
             weights = { Intellect = 0.24, Spirit = 0.00, SpellPower = 1.00, HealingPower = 0.33, HolySpellPower = 0.00, ShadowSpellPower = 1.00, Crit = 12.78, Haste = 2.28, SpellPenetration = 1.44, MP5 = 0.04, Mana = 0.00 },
-            spellHit = false,
-            points = { Hit = { { 0.0, 7.42 }, { 4.0, 0.17 }, { 14.0, 0.00 } } },
+            spellHit = true,
+            points = { Hit = { { 5.0, 7.42 }, { 9.0, 0.17 }, { 19.0, 0.00 } } },
         },
         ["schamane_elementar_aoe"] = { -- Elemental AoE: DPS 1218.35
             weights = { Intellect = 2.10, Spirit = 1.21, SpellPower = 1.00, HealingPower = 0.33, FireSpellPower = 0.38, NatureSpellPower = 0.62, Crit = 15.40, Haste = 0.00, SpellPenetration = 2.58, MP5 = 2.90 },
-            spellHit = false,
+            spellHit = true,
             points = { Hit = { { 5.0, 22.39 }, { 12.8, 0.00 }, { 22.8, 0.00 } } },
         },
         ["schamane_verstaerker_aoe"] = { -- Enhancement AoE: DPS 1516.52
@@ -182,22 +182,22 @@ GSI_Config.SimWeights = {
         },
         ["hexenmeister_gebrechen_aoe"] = { -- Affliction AoE: DPS 955.57
             weights = { Intellect = 1.19, Spirit = 0.51, SpellPower = 1.00, HealingPower = 0.33, FireSpellPower = 0.37, ShadowSpellPower = 0.63, Crit = 24.41, Haste = 6.80, SpellPenetration = 8.93, MP5 = 1.32 },
-            spellHit = false,
+            spellHit = true,
             points = { Hit = { { 5.0, 37.87 }, { 7.0, 0.00 }, { 17.0, 0.00 } } },
         },
         ["hexenmeister_daemonologie_aoe"] = { -- Demonology AoE: DPS 1482.33
             weights = { Intellect = 2.37, Spirit = 0.74, SpellPower = 1.00, HealingPower = 0.33, FireSpellPower = 0.58, ShadowSpellPower = 0.42, Crit = 54.11, Haste = 8.51, SpellPenetration = 11.59, MP5 = 2.38 },
-            spellHit = false,
+            spellHit = true,
             points = { Hit = { { 1.0, 63.95 }, { 7.0, 0.00 }, { 17.0, 0.00 } } },
         },
         ["hexenmeister_zerstoerung_aoe"] = { -- Destruction AoE: DPS 1403.57
             weights = { Intellect = 1.92, Spirit = 0.50, SpellPower = 1.00, HealingPower = 0.33, FireSpellPower = 0.45, ShadowSpellPower = 0.55, Crit = 46.24, Haste = 10.95, SpellPenetration = 9.56, MP5 = 2.04 },
-            spellHit = false,
+            spellHit = true,
             points = { Hit = { { 5.0, 56.92 }, { 10.0, 1.45 }, { 20.0, 0.00 } } },
         },
         ["druide_gleichgewicht_aoe"] = { -- Balance AoE: DPS 1404.26
             weights = { Intellect = 0.41, Spirit = 0.12, SpellPower = 1.00, HealingPower = 0.33, ArcaneSpellPower = 0.26, NatureSpellPower = 0.74, Crit = 15.01, Haste = 14.48, SpellPenetration = 1.33, MP5 = 0.26 },
-            spellHit = false,
+            spellHit = true,
             points = { Hit = { { 4.0, 15.43 }, { 8.0, 0.00 }, { 18.0, 0.00 } } },
         },
         ["druide_katze_aoe"] = { -- Feral Cat AoE: DPS 1062.50
