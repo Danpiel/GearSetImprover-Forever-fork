@@ -864,7 +864,7 @@ GSI_AddTranslations("zhTW", {
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "裝備:+44 法術傷害/治療與 +2% 法術命中(固定屬性轉換 - 從滑鼠提示解析)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "裝備:+9 MP5 與 +66 治療法術(固定屬性轉換 - 從滑鼠提示解析)",
     ["Equip: +81 Attack Power against Undead"] = "裝備:對不死生物 +81 攻擊強度",
-    ["Equip: +48 Spell Damage/Healing against Undead"] = "裝備:對不死生物 +48 法術傷害/治療",
+    ["Equip: +46 Spell Damage against Undead"] = "裝備:對不死生物 +46 法術傷害",
     ["Equip: Allows collecting Scourgestones from Undead"] = "裝備:可從不死生物身上收集天譴石",
     ["Equip: Increases defense and attack power against Dragonkin"] = "裝備:提高對龍類的防禦與攻擊強度",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "觸發:命中時約有 3-4% 機率,使接下來 3 次攻擊 100% 致命一擊並無視躲避/招架",

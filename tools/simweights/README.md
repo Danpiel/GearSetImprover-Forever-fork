@@ -81,7 +81,7 @@ tier or the cap goes to `above_w`, and the profile's weight is the first
 tier's, or without tiers the lowest point's below the cap. Where a later point
 below GSI's cap is worth next to nothing (under a tenth of the lowest point),
 the sim's cap is lower than GSI's, and the cap moves down to that point (Shadow
-AoE: 7.6 at 0%, 0.1 at 4%, GSI's cap 10% → 4%). A tier or side without a point
+AoE: 7.4 at 5%, 0.2 at 9%, GSI's cap 10% → 9%). A tier or side without a point
 keeps its hand-made value; a profile without the cap gets one at GSI's default
 (9% melee, 16% spell, 5.6% expertise). The set's rating and % are in `-dry`'s
 output, the points in the report.
@@ -121,8 +121,8 @@ each is fixed in this tool:
 | EP to ±0.07 | | ±0.05 |
 
 The first run of this tool (Sim weights run 46792709901, wowsims d7a4d67) was
-checked the same way before its weights were taken, and so was the second
-(46797266709); these errors, fixed:
+checked the same way before its weights were taken, and so were the second
+(46797266709) and later ones; these errors, fixed:
 
 | Problem | Effect | Now |
 |---|---|---|
@@ -132,6 +132,7 @@ checked the same way before its weights were taken, and so was the second
 | AoE sims on four level 63 bosses | hit and expertise valued at boss caps, while GSI's AoE profiles cap them for trash (6% hit) | targets at level 62 |
 | Weights the sim reads below 0 went in as they were | Shadow (haste -1.41 ±0.21) and Frost AoE (haste -2.04 ±0.81) would score haste items lower | floored at 0 and listed in the report |
 | Iterations capped at 40 times the probe | 8 profiles stopped at 40,000 iterations, up to ±0.10 per point | 100 times; weapon skill, weighed on one side only, still ends at up to ±0.25 per skill point after wowsims's three top-up passes (under 3% of its weight), named in the report |
+| The spell hit check looked for a `StatSpellPower` reference, a stat wowsims does not have (its spell power is `StatSpellDamage`), so every caster's hit points carried melee hit % (up to run 47450127683) | the points left out spell-only hit, Shadow Focus (5%) and the mages' Precision (6%): Shadow's cap moved to 14%, and Shadow AoE's to 4%, below the 5% Shadow Focus alone gives, so its hit scored about 0 | spell power profiles read the best school's spell hit (run 47557181249: Shadow's cap stays 16%, Shadow AoE's moves to 9%) |
 
 Still not simmed: healers (wowsims simulates no healing), tank survival
 (threat only), AoE for Assassination, Subtlety and Survival (no AoE rotation
