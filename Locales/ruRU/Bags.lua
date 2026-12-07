@@ -64,7 +64,6 @@ GSI_AddTranslations("ruRU", {
     ["Click repeatedly to disenchant listed obsolete gear items one by one."] = "Нажимайте повторно, чтобы распылять устаревшую экипировку из списка по одному предмету.",
     ["Show Clean-up sell window at merchant"] = "Окно продажи у торговца",
     ["Automatically docks a Clean-up sell panel next to the Merchant window with quick 'Sell' and 'Sell All' buttons."] = "Показывает рядом с окном торговца панель очистки с кнопками «Продать» и «Продать всё».",
-    ["Include other armor classes"] = "Включая броню др. классов",
     ["Include Common (White) gear"] = "Включая обычную (белую)",
     ["Include unusable gear"] = "Включая непригодную",
     ["Lock"] = "Закрепить",

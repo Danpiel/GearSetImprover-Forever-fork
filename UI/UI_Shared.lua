@@ -279,6 +279,72 @@ GSI_UI.THEME = {
 }
 
 -- ----------------------------------------------------------------------------
+-- 3b. STYLE: Flat (the look defined in this file) or Blizzard (UI_Style.lua)
+-- The saved style is known at login only: SavedVariables load after the files
+-- have run, and the window's shell is built while they run. What is skinned
+-- before login is skinned Flat; each such call is kept, and when the saved
+-- style turns out to be another one it is made again in that style
+-- (GSI_UI:ApplyStyle). A check box cannot be skinned twice, so it waits.
+-- ----------------------------------------------------------------------------
+GSI_UI.style = "flat"
+local earlySkins, earlyDeferred = {}, {}
+
+function GSI_UI:GetStyle()
+    return self._styleOverride or self.style or "flat"
+end
+
+-- The colours of the style being drawn. The settings preview draws a style
+-- that is not in effect (GSI_UI:WithStyle); everything else gets GSI_UI.THEME.
+function GSI_UI:GetTheme()
+    local override = self._styleOverride
+    return (override and self.THEMES and self.THEMES[override]) or self.THEME
+end
+
+local function IsBlizzard()
+    return GSI_UI:GetStyle() == "blizzard"
+end
+
+-- Keeps a skin call made before login, to make it again in another style
+local function Early(fn)
+    if earlySkins and not GSI_UI._styleOverride then earlySkins[#earlySkins + 1] = fn end
+end
+
+-- Ends the time before login: skins what waited for the style and, with
+-- `again`, repeats the kept calls (the style in effect is no longer Flat)
+function GSI_UI:SettleEarlySkins(again)
+    local kept, deferred = earlySkins, earlyDeferred
+    earlySkins, earlyDeferred = nil, nil
+    for _, fn in ipairs(deferred or {}) do pcall(fn) end
+    if again then
+        for _, fn in ipairs(kept or {}) do pcall(fn) end
+    end
+end
+
+-- The colour a text style has by default in a palette
+local function TextStyleColor(T, s)
+    if s == "TITLE" or s == "LARGE" or s == "TITLE_LARGE" or s == "CARD_TITLE" then
+        return T.textTitle or T.textPrimary
+    elseif s == "HERO_SCORE" or s == "VALUE" or s == "MONO_NUM" or s == "BADGE" or s == "PILL" or type(s) == "number" then
+        return T.textPrimary
+    elseif s == "BODY" or s == "STAT_LABEL" then
+        return T.textSecondary
+    end
+    return T.textMuted
+end
+
+-- A text made before login keeps a colour its maker gave it; one that still
+-- has its style's Flat colour takes the colour of the style now in effect
+local function RestyleEarlyText(fs, s)
+    local flat = GSI_UI.THEMES and GSI_UI.THEMES.flat
+    if not (flat and fs.GetTextColor) then return end
+    local was, now = TextStyleColor(flat, s), TextStyleColor(GSI_UI.THEME, s)
+    local r, g, b = fs:GetTextColor()
+    if type(r) == "number" and math.abs(r - was[1]) < 0.01 and math.abs(g - was[2]) < 0.01 and math.abs(b - was[3]) < 0.01 then
+        fs:SetTextColor(now[1], now[2], now[3], now[4] or 1)
+    end
+end
+
+-- ----------------------------------------------------------------------------
 -- 4. TYPOGRAPHY ENGINE (Expressway Font Resolution & Multi-Tier Text Styles)
 -- ----------------------------------------------------------------------------
 local probeFont = nil
@@ -474,10 +540,11 @@ function GSI_UI:CreateText(parent, style, text, justifyH)
         self = GSI_UI
     end
     local fs = parent:CreateFontString(nil, "OVERLAY")
-    local T = self.THEME
+    local T = self:GetTheme()
     local font = self:GetFontPath()
 
     local s = type(style) == "string" and string.upper(style) or style
+    Early(function() RestyleEarlyText(fs, s) end)
 
     if s == "HERO_SCORE" then
         fs:SetFont(font, 24, self:GetOutlineFlag("OUTLINE"))
@@ -545,6 +612,8 @@ function GSI_UI:CreateText(parent, style, text, justifyH)
         fs:SetShadowColor(0, 0, 0, 0.7)
         fs:SetTextColor(unpack(T.textMuted))
     end
+    -- A style with a colour of its own for headings (Blizzard: the game's gold)
+    if T.textTitle then fs:SetTextColor(unpack(TextStyleColor(T, s))) end
 
     fs:SetJustifyH(justifyH or "LEFT")
     if text then fs:SetText(text) end
@@ -558,9 +627,13 @@ function GSI_UI:ApplyFont(fontString, styleOrSize, flags, color)
     end
     if not fontString or not fontString.SetFont then return end
     local font = self:GetFontPath()
-    local T = self.THEME
+    local T = self:GetTheme()
 
     local s = type(styleOrSize) == "string" and string.upper(styleOrSize) or styleOrSize
+    -- Headings in a style that colours them itself (Blizzard: the game's gold)
+    if not color and T.textTitle and (s == "TITLE" or s == "LARGE" or s == "TITLE_LARGE" or s == "CARD_TITLE") then
+        color = T.textTitle
+    end
 
     if type(s) == "number" then
         fontString:SetFont(font, s, flags or "")
@@ -824,7 +897,14 @@ end
 
 function GSI_UI:AddSoftShadow(frame, pad)
     if self ~= GSI_UI then frame, pad = self, frame; self = GSI_UI end
-    if not frame or frame._gsiShadow then return end
+    if not frame then return end
+    -- The game's border has its own shadow
+    if IsBlizzard() then
+        if frame._gsiShadow then frame._gsiShadow:Hide() end
+        return
+    end
+    Early(function() GSI_UI:AddSoftShadow(frame, pad) end)
+    if frame._gsiShadow then return end
     pad = pad or 14
     local shadow = self:CreateNineSlice(frame, self.TEX.SOFT_SHADOW, 24, "BACKGROUND", -4, pad)
     if shadow then
@@ -836,7 +916,7 @@ end
 
 function GSI_UI:AddGlassSheen(frame)
     if self ~= GSI_UI then frame = self; self = GSI_UI end
-    if not frame or frame._gsiSheen then return end
+    if not frame or frame._gsiSheen or IsBlizzard() then return end
     if frame.SetClipsChildren then frame:SetClipsChildren(true) end
     local sheen = frame:CreateTexture(nil, "OVERLAY", nil, 5)
     sheen:SetTexture(self.TEX.GLASS_SHEEN)
@@ -848,7 +928,7 @@ function GSI_UI:AddGlassSheen(frame)
     frame._gsiSheen = sheen
 
     frame:HookScript("OnEnter", function(f)
-        if sheen._sweeping then return end
+        if sheen._sweeping or sheen._off then return end
         sheen._sweeping = true
         local w = (f.GetWidth and f:GetWidth()) or 160
         GSI_UI:Animate(sheen, 0.36, function(p)
@@ -876,6 +956,11 @@ function GSI_UI:AddAmbientGlow(parent, r, g, b, baseAlpha, size, point, relX, re
     tex:SetSize(size or 280, size or 280)
     tex:SetPoint(point or "CENTER", parent, point or "CENTER", relX or 0, relY or 0)
     tex:SetVertexColor(r or 1, g or 1, b or 1, baseAlpha or 0.12)
+    -- Coloured light belongs to the Flat look
+    if IsBlizzard() then
+        tex:Hide()
+        return tex
+    end
     if breathe and tex.CreateAnimationGroup then
         local ag = tex:CreateAnimationGroup()
         ag:SetLooping("BOUNCE")
@@ -899,7 +984,7 @@ function GSI_UI:ApplyMicroBorder(frame, color, topSpecularColor)
     end
     if not frame or type(frame) ~= "table" or not frame.CreateTexture then return end
     local onePx = math.max(1, math.floor(self:PP(1) + 0.5))
-    local c = color or self.THEME.borderSubtle
+    local c = color or self:GetTheme().borderSubtle
     local topC = topSpecularColor or c
 
     if not frame.borders then
@@ -957,9 +1042,12 @@ function GSI_UI:SkinFrame(frame, style, hasSpecularTop)
         self = GSI_UI
     end
     if not frame or type(frame) ~= "table" or not frame.CreateTexture then return end
-    local T = self.THEME
+    local T = self:GetTheme()
     local col = T.bgCanvas
     local isTopSpecular = hasSpecularTop
+    if style ~= "card" and style ~= "row" then -- SkinCard keeps those itself
+        Early(function() GSI_UI:SkinFrame(frame, style, hasSpecularTop) end)
+    end
 
     if style == "header" then
         col = T.bgHeader
@@ -996,6 +1084,10 @@ function GSI_UI:SkinFrame(frame, style, hasSpecularTop)
         T.borderSubtle,
         isTopSpecular and T.borderSpecular or T.borderSubtle
     )
+    -- A window in the Blizzard style: the game's border in place of the thin lines
+    if style == "dialog" and IsBlizzard() and self.BlizzWindowBorder then
+        self:BlizzWindowBorder(frame)
+    end
     return frame
 end
 
@@ -1006,7 +1098,10 @@ function GSI_UI:SkinCard(frame, isInteractive)
         self = GSI_UI
     end
     if not frame or type(frame) ~= "table" or not frame.CreateTexture then return end
-    local T = self.THEME
+    local T = self:GetTheme()
+    -- Made again in another style, a card takes its colours and keeps the hover scripts it has
+    local again = frame._gsiCardHooked
+    Early(function() GSI_UI:SkinCard(frame, isInteractive) end)
 
     if not frame.bg then
         frame.bg = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -1036,8 +1131,10 @@ function GSI_UI:SkinCard(frame, isInteractive)
 
     self:ApplyMicroBorder(frame, T.borderSubtle, T.borderSpecular)
     SetNormalState()
+    if frame._gsiSheen and IsBlizzard() then frame._gsiSheen._off = true end
 
-    if isInteractive then
+    if isInteractive and not again then
+        frame._gsiCardHooked = true
         frame:EnableMouse(true)
         self:AddGlassSheen(frame)
         frame:HookScript("OnEnter", function(selfFrame)
@@ -1070,7 +1167,12 @@ function GSI_UI:SkinButton(btn, isRedOrLabel, isPrimaryOrVariant)
         self = GSI_UI
     end
     if not btn or type(btn) ~= "table" or not btn.CreateTexture then return end
-    local T = self.THEME
+    local T = self:GetTheme()
+    local blizzard = IsBlizzard() and self.BlizzButtonArt ~= nil
+    -- Made again in another style, the button keeps the text it has by then
+    Early(function()
+        GSI_UI:SkinButton(btn, (type(isRedOrLabel) == "boolean") and isRedOrLabel or nil, isPrimaryOrVariant)
+    end)
 
     local isRed = false
     local isPrimary = false
@@ -1100,9 +1202,14 @@ function GSI_UI:SkinButton(btn, isRedOrLabel, isPrimaryOrVariant)
     if btn.Left then btn.Left:Hide() end
     if btn.Middle then btn.Middle:Hide() end
     if btn.Right then btn.Right:Hide() end
-    if btn.SetNormalTexture then btn:SetNormalTexture("") end
-    if btn.SetHighlightTexture then btn:SetHighlightTexture("") end
-    if btn.SetPushedTexture then btn:SetPushedTexture("") end
+    if blizzard then
+        -- The game's panel button: red for the main action, grey for the others
+        self:BlizzButtonArt(btn, not (isPrimary or isRed))
+    else
+        if btn.SetNormalTexture then btn:SetNormalTexture("") end
+        if btn.SetHighlightTexture then btn:SetHighlightTexture("") end
+        if btn.SetPushedTexture then btn:SetPushedTexture("") end
+    end
 
     if not btn.bg then
         btn.bg = btn:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -1116,10 +1223,18 @@ function GSI_UI:SkinButton(btn, isRedOrLabel, isPrimaryOrVariant)
         end
     end
 
-    self:ApplyMicroBorder(btn, T.borderSubtle, T.borderSpecular)
-
-    if isPrimary or isPill then
-        self:AddGlassSheen(btn)
+    if blizzard then
+        -- The art has its own edge: no lines, and none from a caller that colours them on hover
+        if btn.borders then
+            for _, tex in pairs(btn.borders) do tex:SetVertexColor(0, 0, 0, 0) end
+        end
+        btn.SetBorderColor = function() end
+        if btn._gsiSheen then btn._gsiSheen._off = true end
+    else
+        self:ApplyMicroBorder(btn, T.borderSubtle, T.borderSpecular)
+        if isPrimary or isPill then
+            self:AddGlassSheen(btn)
+        end
     end
 
     if btn.EnableMouse then
@@ -1211,6 +1326,7 @@ function GSI_UI:SkinButton(btn, isRedOrLabel, isPrimaryOrVariant)
         end
     end
 
+    if blizzard then ApplyVisual = self:BlizzButtonVisual(btn, isRed) end
     btn._gsiApplyVisual = ApplyVisual
     ApplyVisual("NORMAL")
     if not btn._gsiSkinHooksInstalled then
@@ -1238,7 +1354,7 @@ function GSI_UI:CreatePill(parent, text, variant)
         parent, text, variant = self, parent, text
         self = GSI_UI
     end
-    local T = self.THEME
+    local T = self:GetTheme()
     local pill = CreateFrame("Frame", nil, parent)
     pill:SetHeight(18)
 
@@ -1253,6 +1369,7 @@ function GSI_UI:CreatePill(parent, text, variant)
 
     function pill:SetPillStyle(newText, newVariant)
         local v = newVariant or variant or "NEUTRAL"
+        variant = v
         if newText then self.label:SetText(newText) end
 
         local bgCol, textCol, rimCol
@@ -1277,6 +1394,7 @@ function GSI_UI:CreatePill(parent, text, variant)
     end
 
     pill:SetPillStyle(text, variant)
+    Early(function() pill:SetPillStyle() end)
     return pill
 end
 
@@ -1285,7 +1403,7 @@ function GSI_UI:CreateBadge(parent, text, dotColor)
         parent, text, dotColor = self, parent, text
         self = GSI_UI
     end
-    local T = self.THEME
+    local T = self:GetTheme()
     local badge = CreateFrame("Frame", nil, parent)
     badge:SetHeight(22)
     self:SkinFrame(badge, T.bgCardBottom, true)
@@ -1322,7 +1440,11 @@ function GSI_UI:SkinSlider(slider, sliderBg, width, height)
     if not slider then return end
     width = width or 380
     height = height or 6
-    local T = self.THEME
+    local T = self:GetTheme()
+    if IsBlizzard() and self.BlizzSkinSlider then
+        return self:BlizzSkinSlider(slider, sliderBg, width, height)
+    end
+    Early(function() GSI_UI:SkinSlider(slider, sliderBg, width, height) end)
 
     if sliderBg then
         sliderBg:SetSize(width, height)
@@ -1394,7 +1516,9 @@ function GSI_UI:SkinScrollBar(scrollFrame)
     local name = scrollFrame:GetName()
     local scrollBar = (name and _G[name .. "ScrollBar"]) or scrollFrame.ScrollBar or (scrollFrame.GetScrollBar and scrollFrame:GetScrollBar())
     if not scrollBar then return end
-    local T = self.THEME
+    -- The Blizzard style keeps the game's scroll bar as the template made it
+    if IsBlizzard() then return end
+    local T = self:GetTheme()
 
     local upBtn = (name and _G[name .. "ScrollBarScrollUpButton"]) or scrollBar.ScrollUpButton or scrollBar.UpButton
     local downBtn = (name and _G[name .. "ScrollBarScrollDownButton"]) or scrollBar.ScrollDownButton or scrollBar.DownButton
@@ -1462,7 +1586,7 @@ function GSI_UI:SkinEditBox(eb)
         self = GSI_UI
     end
     if not eb then return end
-    local T = self.THEME
+    local T = self:GetTheme()
     self:SkinFrame(eb, T.bgInput, false)
     if eb.SetFont then
         eb:SetFont(self:GetFontPath(), 11, "")
@@ -1591,7 +1715,7 @@ function GSI_UI:CreateChevron(parentBtn, size)
         self = GSI_UI
     end
     size = size or 14
-    local T = self.THEME
+    local T = self:GetTheme()
     local holder = CreateFrame("Frame", nil, parentBtn)
     holder:SetSize(size, size)
     holder:EnableMouse(false)
@@ -1621,10 +1745,7 @@ function GSI_UI:CreateChevron(parentBtn, size)
     local function UpdateColor()
         local r, g, b = T.textSecondary[1], T.textSecondary[2], T.textSecondary[3]
         if holder._expanded then
-            local cr, cg, cb = self:GetClassColor()
-            r = math.min(1, cr + 0.18)
-            g = math.min(1, cg + 0.18)
-            b = math.min(1, cb + 0.18)
+            r, g, b = T.accentBright[1], T.accentBright[2], T.accentBright[3]
         elseif holder._hovered then
             r, g, b = T.textPrimary[1], T.textPrimary[2], T.textPrimary[3]
         end
@@ -1700,9 +1821,17 @@ function GSI_UI:SkinCheckbox(cb)
         self = GSI_UI
     end
     if not cb or cb._gsiSkinned then return cb end
+    -- Before login the style is not known yet, and the Flat switch below cannot be undone
+    if earlyDeferred and not self._styleOverride then
+        earlyDeferred[#earlyDeferred + 1] = function() GSI_UI:SkinCheckbox(cb) end
+        return cb
+    end
+    if IsBlizzard() and self.BlizzSkinCheckbox then
+        return self:BlizzSkinCheckbox(cb)
+    end
     cb._gsiSkinned = true
 
-    local T = self.THEME
+    local T = self:GetTheme()
 
     local function StripBlizzTex(tex)
         if not tex then return end

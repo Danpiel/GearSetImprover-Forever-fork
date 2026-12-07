@@ -4,15 +4,16 @@
 
 -- Texts
 GSI_AddTranslations("zhCN", {
-    -- Features/EllesmereUI.lua
+    -- UI/UI_Tab_Settings.lua
     ["General"] = "常规",
     ["Upgrade Toasts"] = "升级提示",
+    -- UI/UI.lua
     ["Clean-up"] = "清理",
-    ["Options"] = "选项",
+    -- UI/UI_SpecCards.lua
     ["Spec %d"] = "专精 %d",
+    -- UI/UI_Tab_Settings.lua
     ["Enable GearSetImprover"] = "启用 GearSetImprover",
     ["Scores in tooltips, upgrade toasts and the GSI window."] = "在鼠标提示、升级提示和GSI窗口中显示评分。",
-    ["Open GearSetImprover"] = "打开 GearSetImprover",
     ["Show the minimap button"] = "显示小地图按钮",
     ["Silent mode (no chat output)"] = "静默模式（不输出聊天信息）",
     ["SCORING"] = "评分",
@@ -22,29 +23,22 @@ GSI_AddTranslations("zhCN", {
     ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "对亡灵或龙类的加成等效果会计入评分。",
     ["Ignore item level requirements"] = "忽略物品等级需求",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "高于你等级的物品视为可用：“背包最佳”及其装备按钮会提供它们，升级提示也会显示它们，无论比你的等级高多少。能否穿戴由游戏决定；被拒绝的物品会回到背包。鼠标提示和清理始终会对其进行比较。",
-    ["Offer armor lighter than your class's main type (e.g. cloth for druids; cloth, leather and mail for paladins)"] = "提供比职业主护甲更轻的护甲（例如德鲁伊的布甲；圣骑士的布甲、皮甲和锁甲）",
     ["Offer lighter armor types"] = "提供更轻的护甲类型",
     ["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."] = "“背包最佳”、升级提示、鼠标提示比较和推荐也会提供比职业主护甲更轻的护甲：德鲁伊和潜行者为布甲；战士和圣骑士为布甲、皮甲和锁甲。关闭时只提供主护甲类型。清理有自己的选项。",
     ["Save Equipment Sets when GSI equips gear"] = "GSI装备物品时保存装备方案",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip 会把所穿装备保存为该专精的方案（“猎豹单体”、“恢复群体”等）。",
     ["Debug: stat weights in tooltips"] = "调试：在鼠标提示中显示属性权重",
-    ["UPGRADE TOASTS"] = "升级提示",
     ["Show upgrade toasts"] = "显示升级提示",
     ["A toast when an item you pick up is an upgrade, with a button that puts it on. After a spec change toasts wait until the spec's set is on."] = "拾取的物品是升级时弹出提示，并附带穿上它的按钮。切换专精后，提示会等到该专精的装备方案穿戴完毕再出现。",
     ["Pulsing glow"] = "脉动光效",
+    -- UI/UI_Style.lua
     ["Alert sound"] = "提示音",
+    -- UI/UI_Tab_Settings.lua
     ["Display duration (seconds)"] = "显示时长（秒）",
     ["Test toast"] = "测试提示",
     ["POSITION"] = "位置",
     ["Move the toast"] = "移动提示",
     ["Reset position"] = "重置位置",
-    ["OUTDATED GEAR"] = "过时装备",
-    ["The Clean-up tab lists gear in your bags that is worse than what you wear. Gray trash is never sold; Equipment Sets are protected."] = "“清理”标签页会列出背包中比你所穿装备差的装备。灰色垃圾物品绝不会被出售；装备方案中的物品受到保护。",
-    ["Worse by at least (GSI Score)"] = "至少差（GSI评分）",
-    ["Include other armor classes"] = "包含其他护甲类型",
-    ["For example Leather or Mail on a Mage."] = "例如法师身上的皮甲或锁甲。",
-    ["Include common (white) gear"] = "包含普通（白色）装备",
-    ["Include gear you cannot use"] = "包含无法使用的装备",
     ["Sell window at the merchant"] = "商人处的出售窗口",
     ["A window docked to the merchant with the Clean-up list and 'Sell All'."] = "停靠在商人窗口旁的窗口，含清理列表和“全部出售”。",
     ["SPEC AND GEAR"] = "专精与装备",
@@ -58,33 +52,10 @@ GSI_AddTranslations("zhCN", {
     ["Picking a mode or a spec in the GSI window's header (or /gsi mode, /gsi spec) puts on that spec's set for those weights, after combat if you are fighting. A spec without a set for them: its only set, or you choose one."] = "在GSI窗口标题栏选择模式或专精（或使用 /gsi mode、/gsi spec）会穿上该专精对应这些权重的方案（若在战斗中则战斗结束后）。没有对应方案的专精：使用其唯一的方案，或由你选择。",
     ["Tooltips: a line for every set of every spec"] = "鼠标提示：每个专精的每个方案各一行",
     ["Every spec gets a tooltip line per set on its page, scored with the set's weights. Off: only the ticked lines, against the gear you wear."] = "每个专精会为其页面上的每个方案显示一行鼠标提示，按该方案的权重评分。关闭后：只显示勾选的行，并与你所穿装备比较。",
-    ["Line: %s"] = "行：%s",
-    ["TOOLTIP VS WORN GEAR"] = "鼠标提示与所穿装备比较",
-    ["Tooltip lines scored with these weights against the gear you wear. A spec you are not playing that has sets compares with its sets instead."] = "按这些权重评分、与你所穿装备比较的鼠标提示行。你未使用且拥有方案的专精，则改为与其方案比较。",
-    ["EQUIPMENT SETS"] = "装备方案",
-    ["EQUIPMENT SETS (AUTO)"] = "装备方案（自动）",
-    ["Your own list of sets for this spec."] = "你为该专精自定的方案列表。",
-    ["Auto: the sets GSI saved for the spec (\"Cat ST\", \"Resto AoE\", ...), also those it saves later. Adding or removing one makes the list your own."] = "自动：GSI为该专精保存的方案（“猎豹单体”、“恢复群体”等），以后保存的也会包含在内。添加或移除其中一个会使列表变为自定义。",
-    ["%s (missing)"] = "%s（缺失）",
-    ["%s (on)"] = "%s（已穿戴）",
-    ["Keep the weights"] = "保持权重",
-    ["Remove from this spec"] = "从该专精移除",
-    ["The weights this set turns on when it goes on while you play this spec (the \"which set?\" prompt, /gsi go, the dual spec macro or the Equipment Manager). Its tooltip line is scored with them."] = "当你使用该专精并穿上此方案时（“选择哪个方案？”提示、/gsi go、双天赋宏或装备管理器），此方案启用的权重。其鼠标提示行也按这些权重评分。",
-    ["Choose a set"] = "选择方案",
-    ["Add a set"] = "添加方案",
-    ["With several sets, switching to the spec asks which one to put on."] = "有多个方案时，切换到该专精会询问穿哪一个。",
+    -- UI/UI_SpecCards.lua
     ["Back to Auto"] = "恢复自动",
-    ["Equip a set of this spec"] = "穿戴该专精的方案",
-    ["DUAL SPEC"] = "双天赋",
-    ["The talent group /gsi go switches to for this spec. Auto takes the only group whose most-used tree is the spec's; choose one when both groups use the same tree (a Cat and a Bear build)."] = "/gsi go 为该专精切换到的天赋组。“自动”会选择主要天赋树为该专精的唯一天赋组；当两个天赋组使用同一天赋树时（例如猎豹和熊的配置）请手动选择。",
-    ["Auto (group %s)"] = "自动（第%s组）",
+    -- UI/UI.lua
     ["Auto"] = "自动",
-    ["Group 1"] = "第1组",
-    ["Group 2"] = "第2组",
-    ["Talent group"] = "天赋组",
-    ["Gear scores in tooltips, upgrade toasts and the Clean-up list."] = "在鼠标提示、升级提示和清理列表中显示装备评分。",
-    ["Specs & Sets"] = "专精与方案",
-    ["Each spec's Equipment Sets, the weights each set turns on, its tooltip lines and its talent group."] = "每个专精的装备方案、各方案启用的权重、其鼠标提示行及其天赋组。",
     -- Features/EquipManager.lua
     ["|cffff0000[GearSetImprover]|r Items cannot be swapped in combat!"] = "|cffff0000[GearSetImprover]|r 战斗中无法更换物品！",
     ["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"] = "|cffff0000[GearSetImprover]|r 已跳过%s：你的角色不满足需求！",
@@ -207,7 +178,6 @@ GSI_AddTranslations("zhCN", {
     ["|cffffcc00[GearSetImprover]|r Switching to talent group %d (|cff00ff00%s|r); the gear goes on when the switch is done."] = "|cffffcc00[GearSetImprover]|r 正在切换到第%d天赋组（|cff00ff00%s|r）；切换完成后会穿上装备。",
     ["|cffffcc00[GearSetImprover]|r Switching to talent group %d for |cff00ff00%s|r; the gear goes on when the switch is done."] = "|cffffcc00[GearSetImprover]|r 正在为|cff00ff00%2$s|r切换到第%1$d天赋组；切换完成后会穿上装备。",
     ["|cffff4444[GearSetImprover]|r Could not switch to talent group %d; equipping the gear for %s only."] = "|cffff4444[GearSetImprover]|r 无法切换到第%d天赋组；仅为%s装备。",
-    ["|cffffcc00[GearSetImprover]|r Both talent groups use the tree of %s: choose its group in Settings (Specialization & Equipment Set). Staying in group %d."] = "|cffffcc00[GearSetImprover]|r 两个天赋组都使用%s的天赋树：请在设置（专精与装备方案）中选择其天赋组。保持在第%d组。",
     ["|cffffcc00[GearSetImprover]|r No talent group plays %s; only its gear is put on."] = "|cffffcc00[GearSetImprover]|r 没有天赋组使用%s；仅穿上其装备。",
     ["|cffffcc00[GearSetImprover]|r Dual specialization is not learned: only the gear for %s is put on."] = "|cffffcc00[GearSetImprover]|r 尚未学会双天赋：仅穿上%s的装备。",
     ["|cffffcc00[GearSetImprover]|r Talent group switch interrupted; press the macro again to retry."] = "|cffffcc00[GearSetImprover]|r 天赋组切换被打断；再次按下宏以重试。",
@@ -234,8 +204,6 @@ GSI_AddTranslations("zhCN", {
     -- UI/UI.lua
     ["WOW FOREVER"] = "WOW FOREVER",
     ["Settings"] = "设置",
-    ["Opens GearSetImprover settings and options."] = "打开GearSetImprover的设置和选项。",
-    ["|cff00ff00Left-Click:|r Open addon options"] = "|cff00ff00左键点击：|r打开插件选项",
     ["GEAR SCORE"] = "装备评分",
     ["OPTIMAL"] = "最优",
     ["Specialization"] = "专精",
@@ -252,7 +220,6 @@ GSI_AddTranslations("zhCN", {
     ["Addon Configuration"] = "插件配置",
     ["Debug & Optimization Log"] = "调试与优化日志",
     ["Export / Copy Log"] = "导出 / 复制日志",
-    ["|cff00ff00[GearSetImprover]|r |cffff8800Interface settings cannot be opened during combat.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800战斗中无法打开界面设置。|r",
     ["|cffffcc00[GearSetImprover]|r Specialization: |cff00ff00Auto|r (now |cff00ff00%s|r, follows your talents)."] = "|cffffcc00[GearSetImprover]|r 专精：|cff00ff00自动|r（当前为|cff00ff00%s|r，跟随你的天赋）。",
     ["|cffffcc00[GearSetImprover]|r Usage: |cffffcc00/gsi go <spec> [mode]|r, e.g. |cffffcc00/gsi go bear|r or |cffffcc00/gsi go cat aoe|r."] = "|cffffcc00[GearSetImprover]|r 用法：|cffffcc00/gsi go <专精> [模式]|r，例如 |cffffcc00/gsi go bear|r 或 |cffffcc00/gsi go cat aoe|r。",
     ["|cffffcc00[GearSetImprover]|r Specialization set to |cff00ff00%s|r. Type |cffffcc00/gsi equip|r to equip Best Available Gear."] = "|cffffcc00[GearSetImprover]|r 专精已设为|cff00ff00%s|r。输入|cffffcc00/gsi equip|r以装备最佳可用装备。",
@@ -261,49 +228,16 @@ GSI_AddTranslations("zhCN", {
     ["|cffffcc00[GearSetImprover]|r Specify a valid mode: |cff00ff00survival|r, |cff00ff00threat|r, |cff00ff00st|r, or |cff00ff00aoe|r."] = "|cffffcc00[GearSetImprover]|r 请指定有效的模式：|cff00ff00survival|r、|cff00ff00threat|r、|cff00ff00st|r 或 |cff00ff00aoe|r。",
     ["|cffffcc00[GearSetImprover]|r Diagnostics dump removed."] = "|cffffcc00[GearSetImprover]|r 诊断转储已移除。",
     ["|cffffcc00[GearSetImprover]|r Diagnostics saved (%d items, locale %s). Type |cffffcc00/reload|r to write them to disk."] = "|cffffcc00[GearSetImprover]|r 诊断信息已保存（%d项，语言区域%s）。输入|cffffcc00/reload|r将其写入磁盘。",
-    -- UI/UI_BlizzardOptions.lua
-    ["Gear scoring & Best Available Gear optimizer built specifically for WoW Forever.\nConfigure addon settings below or access guides and tools."] = "专为WoW Forever打造的装备评分与最佳可用装备优化器。\n在下方配置插件设置，或查看指南和工具。",
-    ["Open Main Window"] = "打开主窗口",
-    ["Tutorial"] = "教程",
+    -- UI/UI_Tab_Settings.lua
     ["Changelog"] = "更新日志",
     ["Log Export"] = "日志导出",
     ["Credits"] = "鸣谢",
-    ["Manage Locked Items..."] = "管理已锁定物品...",
+    -- UI/UI_Tab_Macros.lua
     ["|cffffcc00Disenchant Clean-up Macro|r"] = "|cffffcc00分解清理宏|r",
     ["Click or drag to place a macro ('GSI: DE Clean') on your Action Bar that disenchants obsolete gear items from the Clean-up list one by one."] = "点击或拖动，把宏（“GSI: DE Clean”）放到你的动作条上，它会逐个分解清理列表中的过时装备。",
     ["|cff00ff00Click / Drag:|r Attach macro to cursor"] = "|cff00ff00点击 / 拖动：|r把宏附在光标上",
-    ["Enable Addon"] = "启用插件",
-    ["Show Minimap Button"] = "显示小地图按钮",
-    ["Disable Chat Output (Silent Mode)"] = "关闭聊天输出（静默模式）",
-    ["Show Debug Stat Weights in Tooltips"] = "在鼠标提示中显示调试用属性权重",
-    ["Auto-save Equipment Sets to Character Profile"] = "自动将装备方案保存到角色配置",
-    ["Include situational effects in GSI Score (e.g. vs Undead / Dragons)"] = "在GSI评分中计入情境效果（例如对亡灵 / 龙类）",
-    ["Ignore item enchants in score and comparisons (Default: Enabled)"] = "在评分和比较中忽略物品附魔（默认：启用）",
-    ["Ignore item level requirements (items above your level count as usable)"] = "忽略物品等级需求（高于你等级的物品视为可用）",
-    ["Tooltip Orientations & Specs (ST, AoE, Tank):"] = "鼠标提示的方向与专精（单体、群体、坦克）：",
-    ["Choose which orientations and specs display a GSI Score in item tooltips:"] = "选择哪些方向和专精会在物品鼠标提示中显示GSI评分：",
-    ["Clean-up (Outdated Gear) Settings:"] = "清理（过时装备）设置：",
-    ["Identifies obsolete gear in bags. Gray trash items are never sold; Equipment Sets are protected."] = "识别背包中的过时装备。灰色垃圾物品绝不会被出售；装备方案中的物品受到保护。",
-    ["Threshold: |cffffffff%d GSI Score|r (Default: 5)"] = "阈值：|cffffffff%d GSI评分|r（默认：5）",
-    ["Reset (5)"] = "重置（5）",
-    ["Include other armor classes (e.g. Leather/Mail on Mage)"] = "包含其他护甲类型（例如法师身上的皮甲 / 锁甲）",
-    ["Include Common (White) obsolete gear"] = "包含普通（白色）过时装备",
-    ["Include unusable gear (weapons/armor class cannot equip)"] = "包含无法使用的装备（职业无法装备的武器 / 护甲）",
-    ["Show Clean-up sell window at merchant (docked window with 'Sell All')"] = "在商人处显示清理出售窗口（带有“全部出售”的停靠窗口）",
-    ["Upgrade Toast Notifications:"] = "升级提示通知：",
-    ["Enable on-screen Upgrade Toast alerts"] = "启用屏幕上的升级提示",
-    ["Pulsing / Blinking glow animation"] = "脉动 / 闪烁光效动画",
-    ["Play alert sound when an upgrade is found"] = "发现升级时播放提示音",
-    ["Display Duration: |cffffffff%d seconds|r (Default: 60s)"] = "显示时长：|cffffffff%d秒|r（默认：60秒）",
-    ["10s"] = "10秒",
-    ["120s"] = "120秒",
-    ["Test Toast Alert"] = "测试提示",
-    ["Toast Notification Position & Anchor:"] = "提示通知的位置与锚点：",
-    ["Show movable Anchor on screen (Unlock to reposition)"] = "在屏幕上显示可移动的锚点（解锁后可重新定位）",
-    ["Unlock Anchor"] = "解锁锚点",
-    ["Reset Position"] = "重置位置",
+    -- UI/UI_Tab_Settings.lua
     ["|cff888888Status: Locked in place|r"] = "|cff888888状态：已固定|r",
-    ["|cffff5555Lock Anchor|r"] = "|cffff5555锁定锚点|r",
     ["|cff00ff00Movable Mode Active – Drag box on screen, then click Lock.|r"] = "|cff00ff00可移动模式已启用 – 拖动屏幕上的方框，然后点击锁定。|r",
     -- UI/UI_Modals.lua
     ["|cffffcc00GearSetImprover Forever (GSI)|r – Credits & Acknowledgments"] = "|cffffcc00GearSetImprover Forever (GSI)|r – 鸣谢与致谢",
@@ -435,12 +369,14 @@ GSI_AddTranslations("zhCN", {
     ["Frost Resistance"] = "冰霜抗性",
     ["Shadow Resistance"] = "暗影抗性",
     ["Arcane Resistance"] = "奥术抗性",
-    -- UI/UI_Tab_BiB.lua
+    -- UI/UI_Tab_Gear.lua
     ["|cffff4444Optimization error:|r "] = "|cffff4444优化错误：|r ",
     ["|cffff4444[GearSetImprover] Optimization error:|r "] = "|cffff4444[GearSetImprover] 优化错误：|r ",
     ["Save Equipment Set to Character Profile"] = "将装备方案保存到角色配置",
     ["Saves current equipped gear as an Equipment Set in Blizzard Equipment Manager."] = "把当前所穿装备保存为暴雪装备管理器中的一个装备方案。",
+    -- UI/UI_Style.lua
     ["Equip All"] = "全部装备",
+    -- UI/UI_Tab_Gear.lua
     ["|cffffcc00[GearSetImprover]|r All available upgrades are on locked slots. Unlock them first to equip."] = "|cffffcc00[GearSetImprover]|r 所有可用升级都在已锁定的栏位上。请先解锁再装备。",
     ["Equipping..."] = "装备中...",
     ["|cffffff00Spec / talents changed: rescanning bags with the new weights...|r"] = "|cffffff00专精 / 天赋已改变：正在用新权重重新扫描背包...|r",
@@ -497,10 +433,11 @@ GSI_AddTranslations("zhCN", {
     ["|cffff0000[GearSetImprover]|r Cannot save Equipment Set: maximum limit of %d sets reached! Please delete an unused set in your Character Profile."] = "|cffff0000[GearSetImprover]|r 无法保存装备方案：已达到%d个方案的上限！请在你的角色配置中删除不用的方案。",
     ["|cff00ff00[GearSetImprover]|r Saved Equipment Set '|cffffcc00%s|r' in Character Profile."] = "|cff00ff00[GearSetImprover]|r 已将装备方案“|cffffcc00%s|r”保存到角色配置中。",
     ["|cffff0000[GearSetImprover]|r Error saving equipment set: %s"] = "|cffff0000[GearSetImprover]|r 保存装备方案时出错：%s",
-    -- UI/UI_Tab_Overview.lua
     ["Mana"] = "法力",
+    -- UI/UI_Tab_Weights.lua
     ["Movement Speed (%)"] = "移动速度 (%)",
     -- modules/UI_Tab_Settings.lua
+    -- UI/UI_SpecCards.lua
     ["%s (Survival)"] = "%s（生存）",
     ["Threat"] = "仇恨",
     ["%s (Threat / DMG)"] = "%s（仇恨 / 伤害）",
@@ -869,7 +806,7 @@ GSI_AddSetNames("zhCN", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("zhCN", {
-    -- Features/EllesmereUI.lua
+    -- UI/UI_Tab_Settings.lua
     ["Rating display"] = "评分显示",
     -- Features/ItemOverlay.lua
     ["Green"] = "绿色",
@@ -1084,6 +1021,29 @@ GSI_AddTranslations("zhCN", {
     ["4. Stat weights, macros and settings"] = "4. 属性权重、宏与设置",
     ["• |cffffcc00Stat Weights|r: what each stat is worth for your spec. Change the numbers, or import a Pawn string.\n"] = "• |cffffcc00属性权重|r：每种属性对你的专精的价值。可以修改数字，或导入 Pawn 字符串。\n",
     ["• |cffffcc00Macros & Sets|r: buttons for your action bars that put a set on, and the sets of each spec.\n"] = "• |cffffcc00宏与方案|r：放在动作条上用来穿上方案的按钮，以及各专精的方案。\n",
-    ["• |cffffcc00Settings|r: the gear button at the top of the window.\n\n"] = "• |cffffcc00设置|r：窗口顶部的齿轮按钮。\n\n",
     ["The |cffffcc00Help|r button at the bottom left opens this guide again."] = "左下角的|cffffcc00帮助|r按钮可以再次打开本指南。",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Style.lua
+    ["Flat"] = "扁平",
+    ["GSI's own look: flat panels, switches, your class colour."] = "GSI 自己的外观：扁平面板、开关、你的职业颜色。",
+    ["Blizzard"] = "暴雪",
+    ["The game's look: its buttons, check boxes and borders."] = "游戏的外观：游戏的按钮、复选框和边框。",
+    ["How GSI's windows look. A change shows after the interface reloads."] = "GSI 窗口的外观。更改在重新加载界面后生效。",
+    ["In use"] = "使用中",
+    ["Use this look"] = "使用此外观",
+    ["Reload the interface to see the chosen look."] = "重新加载界面即可看到所选外观。",
+    ["Reload UI"] = "重新加载界面",
+    ["After reload"] = "重载后生效",
+    -- UI/UI.lua
+    ["Options and look"] = "选项与外观",
+    -- Features/SpecSets.lua
+    ["|cffffcc00[GearSetImprover]|r Both talent groups use the tree of %s: choose its group on the spec's card (Macros & Sets). Staying in group %d."] = "|cffffcc00[GearSetImprover]|r 两个天赋组都使用%s的天赋树：请在专精卡片（宏与方案）上选择其天赋组。保持在第%d组。",
+    -- UI/UI_Modals.lua
+    ["• |cffffcc00Settings|r: every switch of the addon, and the look of its windows.\n\n"] = "• |cffffcc00设置|r：插件的所有开关，以及窗口的外观。\n\n",
+    -- UI/UI_Tab_Settings.lua
+    ["What the list shows (how much worse, lighter armor, white gear, gear you cannot use) is set under Filters on the Clean-up tab."] = "列表显示的内容（差多少、更轻的护甲、白色装备、你无法使用的装备）在“清理”标签页的“筛选”中设置。",
+    ["Window look"] = "窗口外观",
 })

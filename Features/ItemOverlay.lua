@@ -5,9 +5,9 @@
 -- at a merchant, in the loot window and in Baganator.
 --
 -- Every element has its settings (GearSetImproverDB.overlay, OPTIONS
--- below), shown on their own page of the game's Options > AddOns >
--- GearSetImprover and of the EllesmereUI panel (EllesmereUI.lua); the
--- tooltip lines have an on/off switch there too (tooltipScores).
+-- below), shown on the Rating display page of the window's Settings tab
+-- (UI_Tab_Settings.lua); the tooltip lines have an on/off switch there too
+-- (tooltipScores).
 -- ============================================================
 
 local L = GSI_L
@@ -48,8 +48,8 @@ local ANCHOR_LABELS = {
     BOTTOMLEFT = L["Bottom left"], BOTTOM = L["Bottom"], BOTTOMRIGHT = L["Bottom right"],
 }
 
--- Each setting once, for both settings pages. type: toggle / select / slider.
--- Labels are English keys of L[]; select values are { value, label }.
+-- Each setting once; the Settings tab builds its Rating display page from this list, in this order.
+-- type: toggle / select / slider. Labels are English keys of L[]; select values are { value, label }.
 M.OPTIONS = {
     { header = L["RATING IN TOOLTIPS"] },
     { key = "tooltipScores", root = true, type = "toggle", default = true,
@@ -79,7 +79,7 @@ M.OPTIONS = {
     { key = "tier3", type = "slider", default = 15, min = 1, max = 100, step = 1,
       label = L["Three arrows from (%)"] },
 
-    { header = L["LOOK"], preview = true }, -- the EllesmereUI page shows the sample icons here
+    { header = L["LOOK"] },
     { key = "arrowStyle", type = "select", default = "classic", label = L["Arrow"],
       values = { { "classic", L["Green and red"] }, { "tinted", L["In the colours below"] } } },
     { key = "upColor", type = "select", default = "green", label = L["Colour of better gear"], colors = true },
@@ -785,22 +785,11 @@ function M:Initialize()
         end
         M:Refresh()
     end)
-    self:RegisterOptionsPanel()
 end
 
 -- ------------------------------------------------------------
--- Settings page in the game's Options > AddOns > GearSetImprover
+-- Sample icons for the settings page
 -- ------------------------------------------------------------
-
-local function Skin(fn, ...) if GSI_UI and GSI_UI[fn] then pcall(GSI_UI[fn], GSI_UI, ...) end end
-local function Font(fs, style) if GSI_UI and GSI_UI.ApplyFont then GSI_UI:ApplyFont(fs, style) else fs:SetFontObject(GameFontHighlight) end end
-
-local function LabelFor(opt, value)
-    for _, v in ipairs(OptionValues(opt) or {}) do
-        if v[1] == value then return v[2] end
-    end
-    return tostring(value)
-end
 
 -- Sample icons with the current look: upgrades worth one, two and three arrows, and a downgrade
 local function BuildPreview(parent)
@@ -844,7 +833,8 @@ local function BuildPreview(parent)
     return p
 end
 
--- Sample icons live on the game's settings page and on the EllesmereUI page (rebuilt each time it opens)
+-- The previews made so far: Set and Reset repaint them, so a change of look shows at once without an upgrade
+-- in the bags. Weak keys: a preview nothing else holds drops out.
 local previews = setmetatable({}, { __mode = "k" })
 function M:AddPreview(p) previews[p] = true end
 function M:UpdatePreviews()
@@ -853,233 +843,10 @@ function M:UpdatePreviews()
     end
 end
 
-function M:RegisterOptionsPanel()
-    if self.optionsPanel then return end
-    local panel = CreateFrame("Frame", "GSI_RatingOptionsPanel", UIParent)
-    panel.name = L["Rating display"]
-    panel.parent = "GearSetImprover"
-    self.optionsPanel = panel
-
-    local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 10, -10)
-    scroll:SetPoint("BOTTOMRIGHT", -26, 10)
-    local content = CreateFrame("Frame", nil, scroll)
-    content:SetSize(560, 900)
-    scroll:SetScrollChild(content)
-
-    local title = content:CreateFontString(nil, "ARTWORK")
-    title:SetPoint("TOPLEFT", 16, -16)
-    Font(title, "TITLE")
-    title:SetText(L["Rating display"])
-
-    local sub = content:CreateFontString(nil, "ARTWORK")
-    sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
-    sub:SetPoint("RIGHT", content, "RIGHT", -16, 0)
-    sub:SetJustifyH("LEFT")
-    Font(sub, "SMALL")
-    sub:SetText(L["How GSI shows whether an item is better than what you wear: numbers in tooltips, arrows or numbers on item icons. The sample icons show the current look."])
-
-    local preview = BuildPreview(content)
-    preview:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -8)
-    self:AddPreview(preview)
-
-    local refreshers = {}
-    local last = preview
-    local function Place(f, gap)
-        f:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, gap or -6)
-        last = f
-    end
-
-    for _, opt in ipairs(self.OPTIONS) do
-        if opt.header then
-            local h = content:CreateFontString(nil, "OVERLAY")
-            Font(h, "CARD_TITLE")
-            h:SetText(opt.header)
-            Place(h, -16)
-        elseif opt.type == "toggle" then
-            local cb = CreateFrame("CheckButton", nil, content, "UICheckButtonTemplate")
-            Skin("SkinCheckbox", cb)
-            cb.label = cb:CreateFontString(nil, "OVERLAY")
-            Font(cb.label, "BODY")
-            cb.label:SetPoint("LEFT", cb, "RIGHT", 4, 0)
-            cb.label:SetText(opt.label)
-            cb:SetScript("OnClick", function(s) M:Set(opt.key, s:GetChecked() and true or false) end)
-            if opt.tip then
-                cb:SetScript("OnEnter", function(s)
-                    GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
-                    GameTooltip:AddLine(opt.label, 1, 1, 1)
-                    GameTooltip:AddLine(opt.tip, 0.9, 0.9, 0.9, true)
-                    GameTooltip:Show()
-                end)
-                cb:SetScript("OnLeave", function() GameTooltip:Hide() end)
-            end
-            refreshers[#refreshers + 1] = function() cb:SetChecked(M:Get(opt.key) and true or false) end
-            Place(cb, -2)
-        elseif opt.type == "select" then
-            -- A button that steps through the choices: left click forward, right click back
-            local row = CreateFrame("Frame", nil, content)
-            row:SetSize(520, 26)
-            local lbl = row:CreateFontString(nil, "OVERLAY")
-            Font(lbl, "BODY")
-            lbl:SetPoint("LEFT", 4, 0)
-            lbl:SetText(opt.label)
-            local btn = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-            btn:SetSize(220, 22)
-            btn:SetPoint("LEFT", row, "LEFT", 250, 0)
-            btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-            local swatch = btn:CreateTexture(nil, "OVERLAY")
-            swatch:SetSize(12, 12)
-            swatch:SetPoint("LEFT", 8, 0)
-            swatch:SetColorTexture(1, 1, 1)
-            local function Show()
-                local v = M:Get(opt.key)
-                btn:SetText(LabelFor(opt, v))
-                Skin("SkinButton", btn, btn:GetText(), "SECONDARY")
-                local c = opt.colors and M.COLORS[v]
-                if c then swatch:SetColorTexture(c[1], c[2], c[3]); swatch:Show() else swatch:Hide() end
-            end
-            btn:SetScript("OnClick", function(_, mouse)
-                local values = OptionValues(opt)
-                local cur = M:Get(opt.key)
-                local i = 1
-                for n, v in ipairs(values) do if v[1] == cur then i = n end end
-                i = (mouse == "RightButton") and (i - 2) % #values + 1 or i % #values + 1
-                M:Set(opt.key, values[i][1])
-                Show()
-            end)
-            btn:SetScript("OnEnter", function(s)
-                GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
-                GameTooltip:AddLine(opt.label, 1, 1, 1)
-                GameTooltip:AddLine(L["Left click: next, right click: back."], 0.9, 0.9, 0.9, true)
-                GameTooltip:Show()
-            end)
-            btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-            refreshers[#refreshers + 1] = Show
-            Place(row, -4)
-        elseif opt.type == "slider" then
-            local row = CreateFrame("Frame", nil, content)
-            row:SetSize(520, 30)
-            local lbl = row:CreateFontString(nil, "OVERLAY")
-            Font(lbl, "BODY")
-            lbl:SetPoint("LEFT", 4, 0)
-            -- A plain slider in GSI's look, as on the main settings page
-            local bg = CreateFrame("Frame", nil, row, BackdropTemplateMixin and "BackdropTemplate" or nil)
-            bg:SetPoint("LEFT", row, "LEFT", 250, 0)
-            local s = CreateFrame("Slider", nil, row)
-            s:SetPoint("LEFT", row, "LEFT", 250, 0)
-            if GSI_UI and GSI_UI.SkinSlider then
-                GSI_UI:SkinSlider(s, bg, 220, 8)
-            else
-                s:SetSize(220, 18)
-                s:SetOrientation("HORIZONTAL")
-                s:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
-            end
-            s:EnableMouse(true)
-            s:SetMinMaxValues(opt.min, opt.max)
-            s:SetValueStep(opt.step)
-            if s.SetObeyStepOnDrag then s:SetObeyStepOnDrag(true) end
-            s:EnableMouseWheel(true)
-            s:SetScript("OnMouseWheel", function(selfS, delta)
-                selfS:SetValue(math.max(opt.min, math.min(opt.max, selfS:GetValue() + delta * opt.step)))
-            end)
-            local function Label(v)
-                lbl:SetText(string.format("%s: |cffffffff%s|r", opt.label, (opt.step < 1) and string.format("%.1f", v) or string.format("%d", v)))
-            end
-            s:SetScript("OnValueChanged", function(_, v, user)
-                v = math.floor(v / opt.step + 0.5) * opt.step
-                Label(v)
-                if user ~= false and s.ready then M:Set(opt.key, v) end
-            end)
-            refreshers[#refreshers + 1] = function()
-                s.ready = false
-                local v = tonumber(M:Get(opt.key)) or opt.default
-                s:SetValue(v)
-                Label(v)
-                s.ready = true
-            end
-            Place(row, -4)
-        end
-    end
-
-    local reset = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
-    reset:SetSize(180, 24)
-    reset:SetText(L["Reset to defaults"])
-    Skin("SkinButton", reset, reset:GetText(), "SECONDARY")
-    reset:SetScript("OnClick", function()
-        M:Reset()
-        for _, r in ipairs(refreshers) do r() end
-    end)
-    Place(reset, -16)
-
-    panel:SetScript("OnShow", function()
-        for _, r in ipairs(refreshers) do pcall(r) end
-        preview:Update()
-        C_Timer.After(0, function()
-            local top = content:GetTop()
-            local bottom = reset:GetBottom()
-            if top and bottom then content:SetHeight(top - bottom + 30) end
-        end)
-    end)
-
-    local parentCategory = GSI_UI and GSI_UI.blizzardCategory
-    if Settings and Settings.RegisterCanvasLayoutSubcategory and parentCategory then
-        local sub = Settings.RegisterCanvasLayoutSubcategory(parentCategory, panel, panel.name)
-        self.optionsCategory = sub
-    elseif InterfaceOptions_AddCategory then
-        InterfaceOptions_AddCategory(panel)
-    end
-end
-
--- Opens the settings page (/gsi rating)
-function M:OpenOptions()
-    if GSI_EllesmereUI and GSI_EllesmereUI.IsRegistered and GSI_EllesmereUI:IsRegistered() and GSI_EllesmereUI.Open then
-        if GSI_EllesmereUI:Open("General", L["Rating display"]) then return end
-    end
-    if Settings and Settings.OpenToCategory and self.optionsCategory then
-        Settings.OpenToCategory(self.optionsCategory.GetID and self.optionsCategory:GetID() or self.optionsCategory)
-    elseif InterfaceOptionsFrame_OpenToCategory and self.optionsPanel then
-        InterfaceOptionsFrame_OpenToCategory(self.optionsPanel)
-    end
-end
-
--- ------------------------------------------------------------
--- The same settings on an EllesmereUI page (EllesmereUI.lua calls this)
--- ------------------------------------------------------------
-
-function M:BuildEllesmerePage(W, parent, y)
-    local _, h
-    for _, opt in ipairs(self.OPTIONS) do
-        if opt.header then
-            _, h = W:SectionHeader(parent, opt.header, y); y = y - h
-            if opt.preview then
-                -- The sample icons, so a change of look shows at once without an upgrade in the bags
-                local p = BuildPreview(parent)
-                p:SetPoint("TOPLEFT", parent, "TOPLEFT", (EllesmereUI and EllesmereUI.CONTENT_PAD) or 40, y - 4)
-                self:AddPreview(p)
-                p:Update()
-                y = y - p:GetHeight() - 8
-            end
-        elseif opt.type == "toggle" then
-            _, h = W:Toggle(parent, opt.label, y,
-                function() return M:Get(opt.key) and true or false end,
-                function(v) M:Set(opt.key, v and true or false) end,
-                opt.tip and opt.tip or nil); y = y - h
-        elseif opt.type == "select" then
-            local values, order = { _noLoc = true }, {}
-            for _, v in ipairs(OptionValues(opt)) do
-                values[v[1]] = v[2]
-                order[#order + 1] = v[1]
-            end
-            _, h = W:Dropdown(parent, opt.label, y, values,
-                function() return M:Get(opt.key) end,
-                function(v) M:Set(opt.key, v) end, order); y = y - h
-        elseif opt.type == "slider" then
-            _, h = W:Slider(parent, opt.label, y, opt.min, opt.max, opt.step,
-                function() return tonumber(M:Get(opt.key)) or opt.default end,
-                function(v) M:Set(opt.key, math.floor(v / opt.step + 0.5) * opt.step) end,
-                opt.tip and opt.tip or nil); y = y - h
-        end
-    end
-    _, h = W:Button(parent, L["Reset to defaults"], y, function() M:Reset() end); y = y - h
-    return y
+-- The sample icons for a settings page (the Settings tab's Rating display): a frame of 190 x 46 with
+-- :Update(), which paints the current look; it is repainted on every change of a setting.
+function M:CreatePreview(parent)
+    local p = BuildPreview(parent)
+    self:AddPreview(p)
+    return p
 end

@@ -150,43 +150,10 @@ mainFrame.close:HookScript("OnLeave", function(b)
 end)
 mainFrame.close:SetScript("OnClick", function() GSI_UI:SetWindowShown(mainFrame, false) end)
 
--- Settings-Button (Sharp Glass + Material Settings Icon)
-mainFrame.settingsBtn = CreateFrame("Button", nil, mainFrame.header, BACKDROP_TEMPLATE)
-mainFrame.settingsBtn:SetSize(28, 28)
-mainFrame.settingsBtn:SetPoint("RIGHT", mainFrame.close, "LEFT", -6, 0)
-mainFrame.settingsBtn:SetFrameStrata("HIGH")
-mainFrame.settingsBtn:SetFrameLevel(120)
-mainFrame.settingsBtn:EnableMouse(true)
-mainFrame.settingsBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-SkinButton(mainFrame.settingsBtn, nil, "SECONDARY")
-
-mainFrame.settingsBtn.icon = mainFrame.settingsBtn:CreateTexture(nil, "ARTWORK")
-mainFrame.settingsBtn.icon:SetSize(16, 16)
-mainFrame.settingsBtn.icon:SetPoint("CENTER")
-mainFrame.settingsBtn.icon:SetTexture(GSI_UI.ICONS and GSI_UI.ICONS.SETTINGS or "Interface\\WorldMap\\Gear_64")
-mainFrame.settingsBtn.icon:SetTexCoord(0, 1, 0, 1)
-mainFrame.settingsBtn.icon:SetVertexColor(unpack(T.textSecondary))
-
-mainFrame.settingsBtn:SetScript("OnEnter", function(selfBtn)
-    selfBtn.icon:SetVertexColor(unpack(T.textPrimary))
-    GameTooltip:SetOwner(selfBtn, "ANCHOR_BOTTOMRIGHT")
-    GameTooltip:AddLine(L["Settings"], 1, 0.82, 0)
-    GameTooltip:AddLine(L["Opens GearSetImprover settings and options."], 1, 1, 1, true)
-    GameTooltip:AddLine(L["|cff00ff00Left-Click:|r Open addon options"], 0.7, 0.7, 0.7)
-    GameTooltip:Show()
-end)
-mainFrame.settingsBtn:SetScript("OnLeave", function(selfBtn)
-    selfBtn.icon:SetVertexColor(unpack(T.textSecondary))
-    GameTooltip:Hide()
-end)
-mainFrame.settingsBtn:SetScript("OnClick", function()
-    GSI_UI:OpenSettings()
-end)
-
 -- Open Frameless Score Metric (Header Right - 1px Vertical Hairlines)
 local scoreWidget = CreateFrame("Frame", nil, mainFrame.header)
 scoreWidget:SetSize(244, 32)
-scoreWidget:SetPoint("RIGHT", mainFrame.settingsBtn, "LEFT", -10, 0)
+scoreWidget:SetPoint("RIGHT", mainFrame.close, "LEFT", -10, 0)
 mainFrame.scoreWidget = scoreWidget
 
 local swLeftDiv = scoreWidget:CreateTexture(nil, "ARTWORK")
@@ -783,6 +750,7 @@ local TAB_DEFINITIONS = {
     { id = "WEIGHTS",  label = L["Stat Weights"],  sub = L["What stats are worth"],         icon = ICONS.WEIGHTS or "Interface\\Icons\\Spell_Holy_MindVision" },
     { id = "MACROS",   label = L["Macros & Sets"], sub = L["Sets and bar buttons"],         icon = ICONS.MACROS  or "Interface\\Icons\\Trade_Engineering" },
     { id = "JUNK",     label = L["Clean-up"],      sub = L["Sell or disenchant"],           icon = ICONS.JUNK    or "Interface\\Icons\\INV_Enchant_Disenchant" },
+    { id = "SETTINGS", label = L["Settings"],      sub = L["Options and look"],             icon = ICONS.SETTINGS or "Interface\\Icons\\INV_Misc_Gear_01" },
 }
 
 local tabButtons = {}
@@ -895,6 +863,22 @@ local function UpdateTabButtonsVisual(activeId)
     end
 end
 
+-- The shell above is built before the saved style is known (UI_Style.lua). When that style is not Flat, the
+-- skin functions draw their part again; this does the same for what the shell coloured itself, and takes away
+-- the Flat look's glow and accent line.
+function GSI_UI:RestyleShell()
+    if mainFrame.topAccent then mainFrame.topAccent:Hide() end
+    if mainFrame.meshGlowTop then mainFrame.meshGlowTop:Hide() end
+    if mainFrame.meshGlowBot then mainFrame.meshGlowBot:Hide() end
+    mainFrame.header.bg:SetColorTexture(unpack(T.bgHeader))
+    mainFrame.sidebar.bg:SetColorTexture(unpack(T.bgSidebar))
+    activeCapsule.bg:SetColorTexture(unpack(T.accentSurface))
+    activeCapsule.pill:SetColorTexture(unpack(T.accentBright))
+    mainFrame.subtitle:SetTextColor(unpack(T.accentBright))
+    mainFrame.close.icon:SetVertexColor(unpack(T.textSecondary))
+    UpdateTabButtonsVisual(GSI_UI.activeTab)
+end
+
 function GSI_UI:SelectTab(tabId)
     if not mainFrame:IsShown() then
         GSI_UI:SetWindowShown(mainFrame, true)
@@ -933,7 +917,7 @@ end)
 function GSI_UI:RefreshPanel(forceUpdate)
     if not mainFrame:IsShown() then return end
 
-    local validTabs = { GEAR = true, RECS = true, WEIGHTS = true, MACROS = true, JUNK = true, DEBUG = true }
+    local validTabs = { GEAR = true, RECS = true, WEIGHTS = true, MACROS = true, JUNK = true, SETTINGS = true, DEBUG = true }
     if not validTabs[GSI_UI.activeTab] then
         GSI_UI.activeTab = "GEAR"
     end
@@ -961,6 +945,7 @@ function GSI_UI:RefreshPanel(forceUpdate)
             if self.DrawJunk then
                 self:DrawJunk(frame)
             end
+        elseif active == "SETTINGS" then self:DrawSettings(frame)
         elseif active == "CREDITS" then
             if self.DrawCredits then
                 self:DrawCredits(frame)
@@ -988,6 +973,7 @@ function GSI_UI:RefreshPanel(forceUpdate)
         if self.UpdateJunkList then
             pcall(function() self:UpdateJunkList(frame) end)
         end
+    elseif active == "SETTINGS" then pcall(function() self:UpdateSettings(frame) end)
     elseif active == "CREDITS" then
         if self.UpdateCredits then
             pcall(function() self:UpdateCredits(frame) end)
@@ -1018,32 +1004,12 @@ function GSI_UI:DrawDebug(parent)
     end)
 end
 
-function GSI_UI:OpenSettings()
-    if InCombatLockdown and InCombatLockdown() then
-        if not (GearSetImproverDB and GearSetImproverDB.disableChatOutput) then
-            print(L["|cff00ff00[GearSetImprover]|r |cffff8800Interface settings cannot be opened during combat.|r"])
-        end
-        return
-    end
-
-    -- With EllesmereUI the settings are GearSetImprover's section of its panel
-    -- (Options > AddOns still has them too)
-    if GSI_EllesmereUI and GSI_EllesmereUI.Open and GSI_EllesmereUI:Open() then return end
-
-    local ok = false
-    if Settings and Settings.OpenToCategory then
-        local catID = self.blizzardCategory and self.blizzardCategory.GetID and self.blizzardCategory:GetID()
-        if catID then
-            ok = pcall(Settings.OpenToCategory, catID)
-        end
-        if not ok then
-            ok = pcall(Settings.OpenToCategory, "GearSetImprover")
-        end
-    end
-
-    if not ok and InterfaceOptionsFrame_OpenToCategory and self.blizzOptionsPanel then
-        pcall(InterfaceOptionsFrame_OpenToCategory, self.blizzOptionsPanel)
-        pcall(InterfaceOptionsFrame_OpenToCategory, self.blizzOptionsPanel)
+-- The settings are a tab of the window (UI_Tab_Settings.lua); pageId opens one of its pages
+function GSI_UI:OpenSettings(pageId)
+    if pageId and self.OpenSettingsPage then
+        self:OpenSettingsPage(pageId)
+    else
+        self:SelectTab("SETTINGS")
     end
 end
 
@@ -1112,7 +1078,7 @@ function GSI_UI:HandleSlashCommand(msg)
     end
 
     if cmd == "rating" or cmd == "overlay" or cmd == "arrows" then
-        if GSI_ItemOverlay and GSI_ItemOverlay.OpenOptions then GSI_ItemOverlay:OpenOptions() end
+        self:OpenSettings("RATING")
         return
     end
 
@@ -1496,7 +1462,8 @@ function GSI_UI:DebugDump(arg)
 end
 
 function GSI_UI:Initialize()
-    pcall(function() self:RegisterBlizzardOptions() end)
+    -- The saved window style, before anything is shown (UI_Style.lua)
+    if self.ApplyStyle then pcall(self.ApplyStyle, self) end
 
     SLASH_GEARSETIMPROVER1 = "/gsi"
     SLASH_GEARSETIMPROVER2 = "/gearsetimprover"

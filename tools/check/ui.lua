@@ -1,12 +1,13 @@
 -- Headless window check (Lua 5.1, no game): loads every file of the TOC against a stand-in for the
--- client, logs in, opens the main window and walks through its tabs, then puts old gear into the bags
--- and fills the Clean-up list with it.
+-- client, logs in, opens the main window and walks through its tabs and the pages of the Settings
+-- tab, then puts old gear into the bags and fills the Clean-up list with it. The first locale runs
+-- once more with the Blizzard window style saved, so both branches of the skin functions are run.
 --   lua5.1 tools/check/ui.lua [locale ...]        from the repository root; no locale: enUS and ruRU
 --
--- What it catches: a Lua error at load, at login, or while a tab is built, filled or clicked (a nil
--- call, a missing helper, a text formatted with the wrong arguments). The window swallows most errors
--- in game (RefreshPanel runs the tabs in pcall), so here every pcall that fails with a Lua runtime
--- error is reported too.
+-- What it catches: a Lua error at load, at login, or while a tab is built, filled, clicked or its
+-- sliders are moved (a nil call, a missing helper, a text formatted with the wrong arguments). The
+-- window swallows most errors in game (RefreshPanel runs the tabs in pcall), so here every pcall
+-- that fails with a Lua runtime error is reported too.
 -- What it cannot catch: anything visual (sizes, anchors, overlaps, fonts, textures) and anything that
 -- depends on what the real client returns. The client here is a stand-in: frames accept every method,
 -- the API list comes from tools/luacheck/wow_forever.lua, and only the calls the addon needs an answer
@@ -97,7 +98,12 @@ local METHODS = {
     GetText = function(w) return rawget(w, "__text") end,
     SetChecked = function(w, checked) rawset(w, "__checked", checked and true or false) end,
     GetChecked = function(w) return rawget(w, "__checked") or false end,
-    SetValue = function(w, value) rawset(w, "__value", value) end,
+    -- a slider tells its script when its value changes, as the client does
+    SetValue = function(w, value)
+        local changed = rawget(w, "__value") ~= value
+        rawset(w, "__value", value)
+        if changed and rawget(w, "__kind") == "Slider" then fire(w, "OnValueChanged", value, false) end
+    end,
     GetValue = function(w) return rawget(w, "__value") or 0 end,
     SetMinMaxValues = function(w, lo, hi) rawset(w, "__min", lo); rawset(w, "__max", hi) end,
     GetMinMaxValues = function(w) return rawget(w, "__min") or 0, rawget(w, "__max") or 100 end,
@@ -176,7 +182,8 @@ end
 
 Widget.__call = function() end
 Widget.__index = function(_, key)
-    if type(key) == "string" and key:find("^%u") then
+    -- a GSI... field is the addon's own mark on a frame (button.GSIRatingOverlay): nil until it is set
+    if type(key) == "string" and key:find("^%u") and not key:find("^GSI") then
         return member(key)
     end
     return nil
@@ -324,6 +331,7 @@ local STUBS = {
     INVSLOT_TABARD = 19, INVSLOT_FIRST_EQUIPPED = 1, INVSLOT_LAST_EQUIPPED = 19,
     NUM_BAG_SLOTS = 4, NUM_TOTAL_EQUIPPED_BAG_SLOTS = 5, NUM_BANKBAGSLOTS = 7, BANK_CONTAINER = -1, BACKPACK_CONTAINER = 0,
     MAX_PLAYER_LEVEL = 60, MAX_ACCOUNT_MACROS = 120, MAX_CHARACTER_MACROS = 18,
+    MERCHANT_ITEMS_PER_PAGE = 10, LOOTFRAME_NUMBUTTONS = 4,
     LE_ITEM_QUALITY_COMMON = 1, WOW_PROJECT_ID = 2, WOW_PROJECT_CLASSIC = 2, WOW_PROJECT_MAINLINE = 1,
     RAID_CLASS_COLORS = setmetatable({}, { __index = function() return { r = 0.78, g = 0.61, b = 0.43, colorStr = "ffc79c6e" } end }),
     ITEM_QUALITY_COLORS = setmetatable({}, { __index = function() return { r = 0, g = 0.44, b = 0.87, hex = "|cff0070dd" } end }),
@@ -522,13 +530,31 @@ local function try(what, fn, ...)
     return ok
 end
 
--- Clicks every button made since widget number `from` that is on screen
-local function clickNew(from, what)
+local function isInside(w, frame)
+    while w do
+        if w == frame then return true end
+        w = rawget(w, "__parent")
+    end
+    return false
+end
+
+-- Clicks every button made since widget number `from` that is on screen, and moves every slider
+-- to both ends and back. With `inside`, only what is on that frame.
+local function clickNew(from, what, inside)
     local clicked = 0
     for i = from + 1, #created do
         local w = created[i]
         local scripts = rawget(w, "__scripts")
-        if (scripts.OnClick or scripts.PostClick) and isVisible(w) and not rawget(w, "__disabled") then
+        local onScreen = isVisible(w) and not rawget(w, "__disabled") and (not inside or isInside(w, inside))
+        if onScreen and rawget(w, "__kind") == "Slider" and scripts.OnValueChanged then
+            local lo, hi = w:GetMinMaxValues()
+            local was = w:GetValue()
+            for _, value in ipairs({ lo, hi, was }) do
+                try(what .. ": slider at " .. tostring(value), function() w:SetValue(value) end)
+            end
+            runTimers()
+        end
+        if (scripts.OnClick or scripts.PostClick) and onScreen then
             clicked = clicked + 1
             -- a checkbox is ticked and unticked again: both branches of its handler run, its state stays
             local times = rawget(w, "__kind") == "CheckButton" and 2 or 1
@@ -556,9 +582,14 @@ local TABS = {
     { id = "WEIGHTS", draw = "DrawWeights",         update = "UpdateWeights" },
     { id = "MACROS",  draw = "DrawMacros",          update = "UpdateMacros" },
     { id = "JUNK",    draw = "DrawJunk",            update = "UpdateJunkList" },
+    -- its pages are built when they are first opened: each is opened and clicked on its own
+    { id = "SETTINGS", draw = "DrawSettings",       update = "UpdateSettings",
+      open = "OpenSettingsPage", pages = { "GENERAL", "LOOK", "RATING", "TOASTS", "CLEANUP" } },
 }
 
-local function run(locale)
+-- style: the window style saved before login ("blizzard"); without it the addon starts in its own, Flat
+local function run(locale, style)
+    local label = style and (locale .. " " .. style) or locale
     created, named, memberCache, timers = {}, {}, {}, {}
     bagItems, knownSpells = {}, {}
     installGlobals()
@@ -575,7 +606,7 @@ local function run(locale)
     newWidget("Frame", "QuestInfoRewardsFrame").RewardButtons = {}
     newWidget("Frame", "MapQuestInfoRewardsFrame").RewardButtons = {}
 
-    stage = locale .. " load"
+    stage = label .. " load"
     for _, path in ipairs(tocFiles(locale)) do
         local chunk, err = loadfile(path)
         if not chunk then
@@ -589,13 +620,17 @@ local function run(locale)
         return
     end
 
-    stage = locale .. " login"
+    stage = label .. " login"
+    -- The client has read the SavedVariables by now: the shell of the window, built Flat while the
+    -- files ran, is drawn again in the saved style, and everything built later is made in it
+    if style then rawset(_G, "GearSetImproverDB", { windowStyle = style }) end
     fireEvent("ADDON_LOADED", "GearSetImprover")
     fireEvent("PLAYER_LOGIN")
     fireEvent("PLAYER_ENTERING_WORLD", true, false)
     runTimers()
+    if style and GSI_UI.style ~= style then problem("the saved window style is not in effect") end
 
-    stage = locale .. " window"
+    stage = label .. " window"
     try("open the window", function() GSI_UI:Toggle() end)
     runTimers()
     if not (GSI_UI.mainFrame and GSI_UI.mainFrame:IsShown()) then problem("the window did not open") end
@@ -612,7 +647,7 @@ local function run(locale)
     end
 
     for _, tab in ipairs(TABS) do
-        stage = locale .. " tab " .. tab.id
+        stage = label .. " tab " .. tab.id
         local before = #created
         -- the way the window does it
         try("SelectTab", function() GSI_UI:SelectTab(tab.id) end)
@@ -640,6 +675,25 @@ local function run(locale)
             if clicked == 0 then problem("no button of the tab could be clicked") end
         end
         runTimers()
+
+        -- The pages of the window's own tab, opened the way a slash command opens them. A click
+        -- on the tab's page switch leaves one page on screen, so each page is clicked by itself.
+        local tabFrame = GSI_UI.mainFrame.tabFrames and GSI_UI.mainFrame.tabFrames[tab.id]
+        for _, pageId in ipairs(tab.pages or {}) do
+            stage = label .. " tab " .. tab.id .. " page " .. pageId
+            try(tab.open, function() GSI_UI[tab.open](GSI_UI, pageId) end)
+            runTimers()
+            local page = tabFrame and tabFrame.pages and tabFrame.pages[pageId]
+            if not (page and tabFrame.page == pageId and page:IsVisible()) then
+                problem("the page did not open")
+            else
+                local clicked = clickNew(before, "page " .. pageId, page)
+                -- "Window look" is filled by UI_Style.lua and is empty without its BuildStylePage
+                local mayBeEmpty = (pageId == "LOOK" and type(GSI_UI.BuildStylePage) ~= "function")
+                if clicked == 0 and not mayBeEmpty then problem("no button of the page could be clicked") end
+            end
+            runTimers()
+        end
     end
 
     -- Old gear in the bags. The tabs above saw empty ones, so the rows of the Clean-up list were never
@@ -647,7 +701,7 @@ local function run(locale)
     -- armor, unusable), and the list is filled and clicked in each state its rows have: nothing to do
     -- with the gear here, a merchant to sell it to, Disenchant known. Selling and disenchanting reach
     -- the client as calls that do nothing here, so the gear stays in the bags.
-    stage = locale .. " clean-up list"
+    stage = label .. " clean-up list"
     try("the list", function()
         bagItems = { 20001, 20007, 30005, 40018 }
         local lighterArmor = GearSetImproverDB.junkIncludeOtherArmor
@@ -681,16 +735,16 @@ local function run(locale)
     end)
     bagItems, knownSpells = {}, {}
 
-    stage = locale .. " commands"
-    for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "changelog", "credits", "settings" }) do
+    stage = label .. " commands"
+    for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "changelog", "credits", "settings", "rating" }) do
         try("/gsi " .. cmd, function() GSI_UI:HandleSlashCommand(cmd) end)
         runTimers()
     end
 
-    stage = locale .. " events"
+    stage = label .. " events"
     for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_TALENT_UPDATE", "BANKFRAME_OPENED",
         "BANKFRAME_CLOSED", "EQUIPMENT_SETS_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "MERCHANT_SHOW", "MERCHANT_CLOSED" }) do
-        stage = locale .. " event " .. event
+        stage = label .. " event " .. event
         fireEvent(event, 1)
         runTimers()
     end
@@ -700,11 +754,15 @@ end
 local realPrint = print
 local locales = { ... }
 if #locales == 0 then locales = DEFAULT_LOCALES end
-for _, locale in ipairs(locales) do
+local function report(locale, style)
     local before = #problems
-    run(locale)
-    realPrint(string.format("%s: %d widgets, %s", locale, #created, (#problems == before) and "tabs open and their buttons click" or (#problems - before) .. " problem(s)"))
+    run(locale, style)
+    realPrint(string.format("%s: %d widgets, %s", style and (locale .. ", " .. style .. " style") or locale, #created,
+        (#problems == before) and "tabs open and their buttons click" or (#problems - before) .. " problem(s)"))
 end
+for _, locale in ipairs(locales) do report(locale) end
+-- Once more in the other window style (UI_Style.lua): every skin function takes its other branch
+report(locales[1], "blizzard")
 if #problems > 0 then
     realPrint("")
     for _, p in ipairs(problems) do realPrint("FAIL " .. p) end

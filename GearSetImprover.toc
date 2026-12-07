@@ -97,6 +97,7 @@ Scoring\OptimizationEngine.lua
 Scoring\CompareEngine.lua
 Features\TooltipHook.lua
 UI\UI_Shared.lua
+UI\UI_Style.lua
 UI\UI.lua
 Features\EquipManager.lua
 UI\UI_Tab_Gear.lua
@@ -108,11 +109,10 @@ Features\SpecSets.lua
 UI\UI_Tab_Macros.lua
 Features\JunkTab.lua
 UI\UI_Modals.lua
-UI\UI_BlizzardOptions.lua
+UI\UI_Tab_Settings.lua
 Features\SideTab.lua
 Features\MerchantOverlay.lua
 Features\MinimapButton.lua
 Features\UpgradeToast.lua
 Features\ItemOverlay.lua
-Features\EllesmereUI.lua
 GearSetImprover.lua
