@@ -4,15 +4,16 @@
 
 -- Texts
 GSI_AddTranslations("koKR", {
-    -- Features/EllesmereUI.lua
+    -- UI/UI_Tab_Settings.lua
     ["General"] = "일반",
     ["Upgrade Toasts"] = "장비 획득 알림",
+    -- UI/UI.lua
     ["Clean-up"] = "정리",
-    ["Options"] = "옵션",
+    -- UI/UI_SpecCards.lua
     ["Spec %d"] = "전문화 %d",
+    -- UI/UI_Tab_Settings.lua
     ["Enable GearSetImprover"] = "GearSetImprover 사용",
     ["Scores in tooltips, upgrade toasts and the GSI window."] = "툴팁, 장비 획득 알림, GSI 창에 점수를 표시합니다.",
-    ["Open GearSetImprover"] = "GearSetImprover 열기",
     ["Show the minimap button"] = "미니맵 버튼 표시",
     ["Silent mode (no chat output)"] = "조용한 모드 (대화창 출력 없음)",
     ["SCORING"] = "점수 계산",
@@ -22,29 +23,22 @@ GSI_AddTranslations("koKR", {
     ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "언데드나 용족 대상 보너스 같은 효과를 점수에 반영합니다.",
     ["Ignore item level requirements"] = "아이템 요구 레벨 무시",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "레벨보다 높은 아이템도 사용 가능한 것으로 취급합니다. 가방 내 최고 장비와 장착 버튼이 해당 아이템을 제안하고, 장비 획득 알림도 레벨 차이와 관계없이 표시합니다. 장착 가능 여부는 게임이 결정하며, 거부된 아이템은 가방으로 돌아갑니다. 툴팁과 정리는 항상 이런 아이템을 비교합니다.",
-    ["Offer armor lighter than your class's main type (e.g. cloth for druids; cloth, leather and mail for paladins)"] = "직업의 주 방어구보다 가벼운 방어구 제안 (예: 드루이드는 천, 성기사는 천·가죽·사슬)",
     ["Offer lighter armor types"] = "더 가벼운 방어구 유형 제안",
     ["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."] = "가방 내 최고 장비, 장비 획득 알림, 툴팁 비교와 추천이 직업의 주 방어구보다 가벼운 방어구도 제안합니다: 드루이드와 도적은 천, 전사와 성기사는 천·가죽·사슬. 끄면 주 방어구 유형만 제안합니다. 정리에는 별도 옵션이 있습니다.",
     ["Save Equipment Sets when GSI equips gear"] = "GSI가 장비를 장착할 때 장비 세트 저장",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip은 장착한 장비를 전문화의 세트(\"Cat ST\", \"Resto AoE\" 등)로 저장합니다.",
     ["Debug: stat weights in tooltips"] = "디버그: 툴팁에 능력치 가중치 표시",
-    ["UPGRADE TOASTS"] = "장비 획득 알림",
     ["Show upgrade toasts"] = "장비 획득 알림 표시",
     ["A toast when an item you pick up is an upgrade, with a button that puts it on. After a spec change toasts wait until the spec's set is on."] = "획득한 아이템이 더 좋은 장비일 때 알림과 함께 바로 착용하는 버튼을 표시합니다. 전문화를 변경하면 해당 전문화의 세트가 장착될 때까지 알림이 대기합니다.",
     ["Pulsing glow"] = "맥동하는 빛",
+    -- UI/UI_Style.lua
     ["Alert sound"] = "알림 소리",
+    -- UI/UI_Tab_Settings.lua
     ["Display duration (seconds)"] = "표시 시간 (초)",
     ["Test toast"] = "알림 테스트",
     ["POSITION"] = "위치",
     ["Move the toast"] = "알림 이동",
     ["Reset position"] = "위치 초기화",
-    ["OUTDATED GEAR"] = "오래된 장비",
-    ["The Clean-up tab lists gear in your bags that is worse than what you wear. Gray trash is never sold; Equipment Sets are protected."] = "정리 탭은 착용 중인 장비보다 못한 가방 속 장비를 보여줍니다. 회색 아이템은 절대 판매되지 않으며 장비 세트는 보호됩니다.",
-    ["Worse by at least (GSI Score)"] = "최소 점수 차이 (GSI 점수)",
-    ["Include other armor classes"] = "다른 방어구 유형 포함",
-    ["For example Leather or Mail on a Mage."] = "예: 마법사의 가죽 또는 사슬 방어구.",
-    ["Include common (white) gear"] = "일반(흰색) 장비 포함",
-    ["Include gear you cannot use"] = "사용할 수 없는 장비 포함",
     ["Sell window at the merchant"] = "상인 판매 창",
     ["A window docked to the merchant with the Clean-up list and 'Sell All'."] = "상인 창에 정리 목록과 '모두 판매' 버튼이 있는 창을 붙입니다.",
     ["SPEC AND GEAR"] = "전문화와 장비",
@@ -58,33 +52,10 @@ GSI_AddTranslations("koKR", {
     ["Picking a mode or a spec in the GSI window's header (or /gsi mode, /gsi spec) puts on that spec's set for those weights, after combat if you are fighting. A spec without a set for them: its only set, or you choose one."] = "GSI 창 머리말에서 모드나 전문화를 선택하면(또는 /gsi mode, /gsi spec) 해당 가중치에 맞는 전문화 세트를 장착합니다(전투 중이면 전투 후). 해당 가중치용 세트가 없으면 유일한 세트를 쓰거나 직접 선택합니다.",
     ["Tooltips: a line for every set of every spec"] = "툴팁: 모든 전문화의 모든 세트별 줄",
     ["Every spec gets a tooltip line per set on its page, scored with the set's weights. Off: only the ticked lines, against the gear you wear."] = "각 전문화는 페이지의 세트마다 툴팁 줄을 표시하며, 세트의 가중치로 점수를 계산합니다. 끄면 선택한 줄만 착용 중인 장비와 비교합니다.",
-    ["Line: %s"] = "줄: %s",
-    ["TOOLTIP VS WORN GEAR"] = "툴팁: 착용 장비와 비교",
-    ["Tooltip lines scored with these weights against the gear you wear. A spec you are not playing that has sets compares with its sets instead."] = "이 가중치로 계산한 점수를 착용 중인 장비와 비교하는 툴팁 줄입니다. 세트가 있는 비활성 전문화는 대신 해당 세트와 비교합니다.",
-    ["EQUIPMENT SETS"] = "장비 세트",
-    ["EQUIPMENT SETS (AUTO)"] = "장비 세트 (자동)",
-    ["Your own list of sets for this spec."] = "이 전문화를 위한 직접 만든 세트 목록입니다.",
-    ["Auto: the sets GSI saved for the spec (\"Cat ST\", \"Resto AoE\", ...), also those it saves later. Adding or removing one makes the list your own."] = "자동: GSI가 전문화용으로 저장한 세트(\"Cat ST\", \"Resto AoE\" 등)이며, 나중에 저장하는 세트도 포함됩니다. 하나를 추가하거나 제거하면 직접 만든 목록이 됩니다.",
-    ["%s (missing)"] = "%s (없음)",
-    ["%s (on)"] = "%s (장착 중)",
-    ["Keep the weights"] = "가중치 유지",
-    ["Remove from this spec"] = "이 전문화에서 제거",
-    ["The weights this set turns on when it goes on while you play this spec (the \"which set?\" prompt, /gsi go, the dual spec macro or the Equipment Manager). Its tooltip line is scored with them."] = "이 전문화를 하는 동안 이 세트를 장착할 때 적용되는 가중치입니다(\"어떤 세트?\" 질문, /gsi go, 이중 전문화 매크로, 장비 관리자). 세트의 툴팁 줄도 이 가중치로 점수를 계산합니다.",
-    ["Choose a set"] = "세트 선택",
-    ["Add a set"] = "세트 추가",
-    ["With several sets, switching to the spec asks which one to put on."] = "세트가 여러 개면 전문화를 전환할 때 어느 것을 장착할지 묻습니다.",
+    -- UI/UI_SpecCards.lua
     ["Back to Auto"] = "자동으로 되돌리기",
-    ["Equip a set of this spec"] = "이 전문화의 세트 장착",
-    ["DUAL SPEC"] = "이중 전문화",
-    ["The talent group /gsi go switches to for this spec. Auto takes the only group whose most-used tree is the spec's; choose one when both groups use the same tree (a Cat and a Bear build)."] = "이 전문화를 위해 /gsi go가 전환할 특성 그룹입니다. 자동은 가장 많이 쓴 특성 계열이 이 전문화인 유일한 그룹을 선택합니다. 두 그룹이 같은 계열을 쓰면(표범 빌드와 곰 빌드) 직접 선택하세요.",
-    ["Auto (group %s)"] = "자동 (그룹 %s)",
+    -- UI/UI.lua
     ["Auto"] = "자동",
-    ["Group 1"] = "그룹 1",
-    ["Group 2"] = "그룹 2",
-    ["Talent group"] = "특성 그룹",
-    ["Gear scores in tooltips, upgrade toasts and the Clean-up list."] = "툴팁, 장비 획득 알림, 정리 목록에 장비 점수를 표시합니다.",
-    ["Specs & Sets"] = "전문화와 세트",
-    ["Each spec's Equipment Sets, the weights each set turns on, its tooltip lines and its talent group."] = "각 전문화의 장비 세트, 세트별 적용 가중치, 툴팁 줄, 특성 그룹.",
     -- Features/EquipManager.lua
     ["|cffff0000[GearSetImprover]|r Items cannot be swapped in combat!"] = "|cffff0000[GearSetImprover]|r 전투 중에는 장비를 교체할 수 없습니다!",
     ["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"] = "|cffff0000[GearSetImprover]|r %s 건너뜀: 캐릭터가 요구 조건을 충족하지 못합니다!",
@@ -207,7 +178,6 @@ GSI_AddTranslations("koKR", {
     ["|cffffcc00[GearSetImprover]|r Switching to talent group %d (|cff00ff00%s|r); the gear goes on when the switch is done."] = "|cffffcc00[GearSetImprover]|r 특성 그룹 %d(|cff00ff00%s|r)(으)로 전환 중입니다. 전환이 끝나면 장비가 장착됩니다.",
     ["|cffffcc00[GearSetImprover]|r Switching to talent group %d for |cff00ff00%s|r; the gear goes on when the switch is done."] = "|cffffcc00[GearSetImprover]|r |cff00ff00%2$s|r을(를) 위해 특성 그룹 %1$d(으)로 전환 중입니다. 전환이 끝나면 장비가 장착됩니다.",
     ["|cffff4444[GearSetImprover]|r Could not switch to talent group %d; equipping the gear for %s only."] = "|cffff4444[GearSetImprover]|r 특성 그룹 %d(으)로 전환할 수 없습니다. %s의 장비만 장착합니다.",
-    ["|cffffcc00[GearSetImprover]|r Both talent groups use the tree of %s: choose its group in Settings (Specialization & Equipment Set). Staying in group %d."] = "|cffffcc00[GearSetImprover]|r 두 특성 그룹 모두 %s 계열을 사용합니다. 설정(전문화 및 장비 세트)에서 그룹을 선택하세요. 그룹 %d에 머뭅니다.",
     ["|cffffcc00[GearSetImprover]|r No talent group plays %s; only its gear is put on."] = "|cffffcc00[GearSetImprover]|r %s을(를) 하는 특성 그룹이 없습니다. 장비만 장착합니다.",
     ["|cffffcc00[GearSetImprover]|r Dual specialization is not learned: only the gear for %s is put on."] = "|cffffcc00[GearSetImprover]|r 이중 전문화를 배우지 않았습니다. %s의 장비만 장착합니다.",
     ["|cffffcc00[GearSetImprover]|r Talent group switch interrupted; press the macro again to retry."] = "|cffffcc00[GearSetImprover]|r 특성 그룹 전환이 중단되었습니다. 다시 시도하려면 매크로를 한 번 더 누르세요.",
@@ -234,8 +204,6 @@ GSI_AddTranslations("koKR", {
     -- UI/UI.lua
     ["WOW FOREVER"] = "WOW FOREVER",
     ["Settings"] = "설정",
-    ["Opens GearSetImprover settings and options."] = "GearSetImprover 설정과 옵션을 엽니다.",
-    ["|cff00ff00Left-Click:|r Open addon options"] = "|cff00ff00왼쪽 클릭:|r 애드온 옵션 열기",
     ["GEAR SCORE"] = "장비 점수",
     ["OPTIMAL"] = "최적",
     ["Specialization"] = "전문화",
@@ -252,7 +220,6 @@ GSI_AddTranslations("koKR", {
     ["Addon Configuration"] = "애드온 설정",
     ["Debug & Optimization Log"] = "디버그 및 최적화 로그",
     ["Export / Copy Log"] = "로그 내보내기 / 복사",
-    ["|cff00ff00[GearSetImprover]|r |cffff8800Interface settings cannot be opened during combat.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800전투 중에는 인터페이스 설정을 열 수 없습니다.|r",
     ["|cffffcc00[GearSetImprover]|r Specialization: |cff00ff00Auto|r (now |cff00ff00%s|r, follows your talents)."] = "|cffffcc00[GearSetImprover]|r 전문화: |cff00ff00자동|r (현재 |cff00ff00%s|r, 특성을 따름).",
     ["|cffffcc00[GearSetImprover]|r Usage: |cffffcc00/gsi go <spec> [mode]|r, e.g. |cffffcc00/gsi go bear|r or |cffffcc00/gsi go cat aoe|r."] = "|cffffcc00[GearSetImprover]|r 사용법: |cffffcc00/gsi go <spec> [mode]|r, 예: |cffffcc00/gsi go bear|r 또는 |cffffcc00/gsi go cat aoe|r.",
     ["|cffffcc00[GearSetImprover]|r Specialization set to |cff00ff00%s|r. Type |cffffcc00/gsi equip|r to equip Best Available Gear."] = "|cffffcc00[GearSetImprover]|r 전문화가 |cff00ff00%s|r(으)로 설정되었습니다. 최고 장비를 장착하려면 |cffffcc00/gsi equip|r을 입력하세요.",
@@ -261,49 +228,16 @@ GSI_AddTranslations("koKR", {
     ["|cffffcc00[GearSetImprover]|r Specify a valid mode: |cff00ff00survival|r, |cff00ff00threat|r, |cff00ff00st|r, or |cff00ff00aoe|r."] = "|cffffcc00[GearSetImprover]|r 올바른 모드를 지정하세요: |cff00ff00survival|r, |cff00ff00threat|r, |cff00ff00st|r, |cff00ff00aoe|r.",
     ["|cffffcc00[GearSetImprover]|r Diagnostics dump removed."] = "|cffffcc00[GearSetImprover]|r 진단 덤프를 삭제했습니다.",
     ["|cffffcc00[GearSetImprover]|r Diagnostics saved (%d items, locale %s). Type |cffffcc00/reload|r to write them to disk."] = "|cffffcc00[GearSetImprover]|r 진단 정보를 저장했습니다 (아이템 %d개, 언어 %s). 디스크에 기록하려면 |cffffcc00/reload|r를 입력하세요.",
-    -- UI/UI_BlizzardOptions.lua
-    ["Gear scoring & Best Available Gear optimizer built specifically for WoW Forever.\nConfigure addon settings below or access guides and tools."] = "WoW Forever 전용으로 만든 장비 점수 계산 및 최고 장비 최적화 도구입니다.\n아래에서 애드온 설정을 조정하거나 가이드와 도구를 이용하세요.",
-    ["Open Main Window"] = "메인 창 열기",
-    ["Tutorial"] = "튜토리얼",
+    -- UI/UI_Tab_Settings.lua
     ["Changelog"] = "변경 내역",
     ["Log Export"] = "로그 내보내기",
     ["Credits"] = "제작진",
-    ["Manage Locked Items..."] = "잠긴 아이템 관리...",
+    -- UI/UI_Tab_Macros.lua
     ["|cffffcc00Disenchant Clean-up Macro|r"] = "|cffffcc00마력 해제 정리 매크로|r",
     ["Click or drag to place a macro ('GSI: DE Clean') on your Action Bar that disenchants obsolete gear items from the Clean-up list one by one."] = "클릭하거나 끌어서 행동 단축바에 매크로('GSI: DE Clean')를 놓으면 정리 목록의 오래된 장비를 하나씩 마력 해제합니다.",
     ["|cff00ff00Click / Drag:|r Attach macro to cursor"] = "|cff00ff00클릭 / 드래그:|r 매크로를 커서에 붙이기",
-    ["Enable Addon"] = "애드온 사용",
-    ["Show Minimap Button"] = "미니맵 버튼 표시",
-    ["Disable Chat Output (Silent Mode)"] = "대화창 출력 끄기 (조용한 모드)",
-    ["Show Debug Stat Weights in Tooltips"] = "툴팁에 디버그용 능력치 가중치 표시",
-    ["Auto-save Equipment Sets to Character Profile"] = "장비 세트를 캐릭터 프로필에 자동 저장",
-    ["Include situational effects in GSI Score (e.g. vs Undead / Dragons)"] = "GSI 점수에 상황별 효과 포함 (예: 언데드 / 용족 대상)",
-    ["Ignore item enchants in score and comparisons (Default: Enabled)"] = "점수와 비교에서 아이템 마법부여 무시 (기본값: 켜짐)",
-    ["Ignore item level requirements (items above your level count as usable)"] = "아이템 요구 레벨 무시 (레벨보다 높은 아이템도 사용 가능으로 취급)",
-    ["Tooltip Orientations & Specs (ST, AoE, Tank):"] = "툴팁 성향 및 전문화 (단일, 광역, 탱커):",
-    ["Choose which orientations and specs display a GSI Score in item tooltips:"] = "아이템 툴팁에 GSI 점수를 표시할 성향과 전문화를 선택하세요:",
-    ["Clean-up (Outdated Gear) Settings:"] = "정리 (오래된 장비) 설정:",
-    ["Identifies obsolete gear in bags. Gray trash items are never sold; Equipment Sets are protected."] = "가방에서 오래된 장비를 찾습니다. 회색 아이템은 절대 판매되지 않으며 장비 세트는 보호됩니다.",
-    ["Threshold: |cffffffff%d GSI Score|r (Default: 5)"] = "기준: |cffffffffGSI 점수 %d|r (기본값: 5)",
-    ["Reset (5)"] = "초기화 (5)",
-    ["Include other armor classes (e.g. Leather/Mail on Mage)"] = "다른 방어구 유형 포함 (예: 마법사의 가죽/사슬 방어구)",
-    ["Include Common (White) obsolete gear"] = "일반(흰색) 오래된 장비 포함",
-    ["Include unusable gear (weapons/armor class cannot equip)"] = "사용할 수 없는 장비 포함 (무기/방어구 유형상 착용 불가)",
-    ["Show Clean-up sell window at merchant (docked window with 'Sell All')"] = "상인에게서 정리 판매 창 표시 ('모두 판매'가 있는 붙는 창)",
-    ["Upgrade Toast Notifications:"] = "장비 획득 알림:",
-    ["Enable on-screen Upgrade Toast alerts"] = "화면에 장비 획득 알림 표시",
-    ["Pulsing / Blinking glow animation"] = "맥동 / 깜박이는 빛 효과",
-    ["Play alert sound when an upgrade is found"] = "개선이 발견되면 알림 소리 재생",
-    ["Display Duration: |cffffffff%d seconds|r (Default: 60s)"] = "표시 시간: |cffffffff%d초|r (기본값: 60초)",
-    ["10s"] = "10초",
-    ["120s"] = "120초",
-    ["Test Toast Alert"] = "알림 테스트",
-    ["Toast Notification Position & Anchor:"] = "알림 위치 및 기준점:",
-    ["Show movable Anchor on screen (Unlock to reposition)"] = "이동 가능한 기준점을 화면에 표시 (잠금 해제하여 위치 변경)",
-    ["Unlock Anchor"] = "기준점 잠금 해제",
-    ["Reset Position"] = "위치 초기화",
+    -- UI/UI_Tab_Settings.lua
     ["|cff888888Status: Locked in place|r"] = "|cff888888상태: 위치 고정됨|r",
-    ["|cffff5555Lock Anchor|r"] = "|cffff5555기준점 잠금|r",
     ["|cff00ff00Movable Mode Active – Drag box on screen, then click Lock.|r"] = "|cff00ff00이동 모드 활성 – 화면의 상자를 끌어 옮긴 뒤 잠금을 누르세요.|r",
     -- UI/UI_Modals.lua
     ["|cffffcc00GearSetImprover Forever (GSI)|r – Credits & Acknowledgments"] = "|cffffcc00GearSetImprover Forever (GSI)|r – 제작진 및 감사의 말",
@@ -435,12 +369,14 @@ GSI_AddTranslations("koKR", {
     ["Frost Resistance"] = "냉기 저항력",
     ["Shadow Resistance"] = "암흑 저항력",
     ["Arcane Resistance"] = "비전 저항력",
-    -- UI/UI_Tab_BiB.lua
+    -- UI/UI_Tab_Gear.lua
     ["|cffff4444Optimization error:|r "] = "|cffff4444최적화 오류:|r ",
     ["|cffff4444[GearSetImprover] Optimization error:|r "] = "|cffff4444[GearSetImprover] 최적화 오류:|r ",
     ["Save Equipment Set to Character Profile"] = "장비 세트를 캐릭터 프로필에 저장",
     ["Saves current equipped gear as an Equipment Set in Blizzard Equipment Manager."] = "현재 착용 중인 장비를 블리자드 장비 관리자의 장비 세트로 저장합니다.",
+    -- UI/UI_Style.lua
     ["Equip All"] = "모두 장착",
+    -- UI/UI_Tab_Gear.lua
     ["|cffffcc00[GearSetImprover]|r All available upgrades are on locked slots. Unlock them first to equip."] = "|cffffcc00[GearSetImprover]|r 사용 가능한 모든 개선이 잠긴 칸에 있습니다. 장착하려면 먼저 잠금을 해제하세요.",
     ["Equipping..."] = "장착 중...",
     ["|cffffff00Spec / talents changed: rescanning bags with the new weights...|r"] = "|cffffff00전문화 / 특성이 변경되었습니다: 새 가중치로 가방을 다시 검색합니다...|r",
@@ -497,10 +433,11 @@ GSI_AddTranslations("koKR", {
     ["|cffff0000[GearSetImprover]|r Cannot save Equipment Set: maximum limit of %d sets reached! Please delete an unused set in your Character Profile."] = "|cffff0000[GearSetImprover]|r 장비 세트를 저장할 수 없습니다: 최대 %d개 한도에 도달했습니다! 캐릭터 프로필에서 사용하지 않는 세트를 삭제하세요.",
     ["|cff00ff00[GearSetImprover]|r Saved Equipment Set '|cffffcc00%s|r' in Character Profile."] = "|cff00ff00[GearSetImprover]|r 장비 세트 '|cffffcc00%s|r'을(를) 캐릭터 프로필에 저장했습니다.",
     ["|cffff0000[GearSetImprover]|r Error saving equipment set: %s"] = "|cffff0000[GearSetImprover]|r 장비 세트 저장 오류: %s",
-    -- UI/UI_Tab_Overview.lua
     ["Mana"] = "마나",
+    -- UI/UI_Tab_Weights.lua
     ["Movement Speed (%)"] = "이동 속도 (%)",
     -- modules/UI_Tab_Settings.lua
+    -- UI/UI_SpecCards.lua
     ["%s (Survival)"] = "%s (생존)",
     ["Threat"] = "위협",
     ["%s (Threat / DMG)"] = "%s (위협 / 피해)",
@@ -869,7 +806,7 @@ GSI_AddSetNames("koKR", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("koKR", {
-    -- Features/EllesmereUI.lua
+    -- UI/UI_Tab_Settings.lua
     ["Rating display"] = "평가 표시",
     -- Features/ItemOverlay.lua
     ["Green"] = "녹색",
@@ -1084,6 +1021,29 @@ GSI_AddTranslations("koKR", {
     ["4. Stat weights, macros and settings"] = "4. 능력치 가중치, 매크로, 설정",
     ["• |cffffcc00Stat Weights|r: what each stat is worth for your spec. Change the numbers, or import a Pawn string.\n"] = "• |cffffcc00능력치 가중치|r: 전문화에서 각 능력치의 가치입니다. 숫자를 바꾸거나 Pawn 문자열을 가져오세요.\n",
     ["• |cffffcc00Macros & Sets|r: buttons for your action bars that put a set on, and the sets of each spec.\n"] = "• |cffffcc00매크로와 세트|r: 세트를 착용하는 단축바용 버튼과 각 전문화의 세트입니다.\n",
-    ["• |cffffcc00Settings|r: the gear button at the top of the window.\n\n"] = "• |cffffcc00설정|r: 창 위쪽의 톱니바퀴 버튼입니다.\n\n",
     ["The |cffffcc00Help|r button at the bottom left opens this guide again."] = "왼쪽 아래의 |cffffcc00도움말|r 버튼을 누르면 이 안내를 다시 볼 수 있습니다.",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Style.lua
+    ["Flat"] = "플랫",
+    ["GSI's own look: flat panels, switches, your class colour."] = "GSI 고유의 모양: 평평한 패널, 스위치, 직업 색상.",
+    ["Blizzard"] = "블리자드",
+    ["The game's look: its buttons, check boxes and borders."] = "게임의 모양: 게임의 버튼, 체크박스, 테두리.",
+    ["How GSI's windows look. A change shows after the interface reloads."] = "GSI 창의 모양입니다. 변경 사항은 인터페이스를 다시 불러온 뒤에 보입니다.",
+    ["In use"] = "사용 중",
+    ["Use this look"] = "이 모양 사용",
+    ["Reload the interface to see the chosen look."] = "선택한 모양을 보려면 인터페이스를 다시 불러오세요.",
+    ["Reload UI"] = "인터페이스 다시 불러오기",
+    ["After reload"] = "다시 불러온 뒤",
+    -- UI/UI.lua
+    ["Options and look"] = "옵션과 모양",
+    -- Features/SpecSets.lua
+    ["|cffffcc00[GearSetImprover]|r Both talent groups use the tree of %s: choose its group on the spec's card (Macros & Sets). Staying in group %d."] = "|cffffcc00[GearSetImprover]|r 두 특성 그룹 모두 %s 계열을 사용합니다. 전문화 카드(매크로와 세트)에서 그룹을 선택하세요. 그룹 %d에 머뭅니다.",
+    -- UI/UI_Modals.lua
+    ["• |cffffcc00Settings|r: every switch of the addon, and the look of its windows.\n\n"] = "• |cffffcc00설정|r: 애드온의 모든 스위치와 창의 모양입니다.\n\n",
+    -- UI/UI_Tab_Settings.lua
+    ["What the list shows (how much worse, lighter armor, white gear, gear you cannot use) is set under Filters on the Clean-up tab."] = "목록에 표시되는 것(얼마나 나쁜지, 더 가벼운 방어구, 흰색 장비, 사용할 수 없는 장비)은 정리 탭의 필터에서 설정합니다.",
+    ["Window look"] = "창 모양",
 })

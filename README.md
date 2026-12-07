@@ -63,8 +63,8 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
 * **1-Click Action Bar Macros:**
   The **Macros & Sets** tab makes ready-to-use equip macros for your class (e.g. Tank Survival vs Threat, DPS Single-Target vs AoE) that you can drag straight onto your action bars.
 
-* **Blizzard Options Integration:**
-  Access addon settings anytime in the game menu under `Options -> AddOns -> GearSetImprover`.
+* **Settings in the window:**
+  The addon's settings are the **Settings** tab of the GSI window, on five pages: General, Window look, Rating display, Upgrade Toasts and Clean-up.
 
 ---
 
@@ -72,7 +72,7 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
 
 * `/gsi` – Open or close the main window
 * `/gsi equip` (or `/gsibib`) – Optimize and equip best available gear
-* `/gsi options` (or `/gsi settings`) – Open settings in the Blizzard interface menu
+* `/gsi options` (or `/gsi settings`) – Open the Settings tab of the window
 * `/gsi gear` – Open the Gear tab (what you wear and what is better in your bags)
 * `/gsi macros` – Open the Macros & Sets tab
 * `/gsi help` – Display available commands in chat

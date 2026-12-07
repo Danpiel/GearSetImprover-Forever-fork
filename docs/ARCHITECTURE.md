@@ -17,8 +17,8 @@ from it, and a release is cut from it.
 | `Core/` | Foundation: logging, item-data availability, configuration and defaults, class and spec metadata, talents. | yes |
 | `Weights/` | What stats and effects are worth: hand-made profiles, simmed weights, racials, item overrides. Data, almost no logic. | yes |
 | `Scoring/` | The engines: active weights, tooltip parsing, caps, enchants, sockets, set bonuses, item score, set optimization, comparison. | yes |
-| `Features/` | What the player sees or triggers outside the main window: tooltip lines, bag and merchant overlays, toasts, minimap button, equipping, macros, spec sets, clean-up, the EllesmereUI section. | yes |
-| `UI/` | The main window: design system (`UI_Shared.lua`), shell, tabs, modals, the Blizzard options panel. | yes |
+| `Features/` | What the player sees or triggers outside the main window: tooltip lines, bag and merchant overlays, toasts, minimap button, equipping, macros, spec sets, clean-up. | yes |
+| `UI/` | The main window: design system (`UI_Shared.lua`), shell, tabs (the settings are one of them), modals. | yes |
 | `Locales/` | Translations of the addon's own texts, one folder per language (`Locales/README.md`). | yes |
 | `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog), `LibForeverTrinketData-1.0` (trinkets, simmed values, BiS lists), `LibStub`. | yes, without READMEs |
 | `Fonts/`, `Textures/` | Assets the code names. | yes |
@@ -71,12 +71,24 @@ against what is worn).
 
 **Features**: `TooltipHook`, `ItemOverlay`, `UpgradeToast`, `MinimapButton`,
 `SideTab`, `MerchantOverlay`, `JunkTab`, `EquipManager`, `MacroPresets`,
-`SpecSets`, `EllesmereUI`.
+`SpecSets`.
 
-**UI**: `UI_Shared` (design system), `UI` (shell and routing),
-`UI_Tab_Gear` / `Recs` / `Weights` / `Macros` (one file per tab; Clean-up is
-`Features/JunkTab`),
-`UI_SpecCards`, `UI_Modals`, `UI_BlizzardOptions`.
+**UI**: `UI_Shared` (design system), `UI_Style` (the two window styles),
+`UI` (shell and routing),
+`UI_Tab_Gear` / `Recs` / `Weights` / `Macros` / `Settings` (one file per tab;
+Clean-up is `Features/JunkTab`), `UI_SpecCards`, `UI_Modals`. The addon's
+settings are the Settings tab of the window; the game's Options window and
+other addons' panels show none of them.
+
+The window has two styles, Flat (GSI's own) and Blizzard (the game's buttons,
+check boxes, slider and window border), chosen on the Settings tab and saved
+in `GearSetImproverDB.windowStyle`. Frames are skinned when they are built, so
+a change takes effect at the next login or reload. Code that draws a frame
+calls the skin functions of `UI_Shared` (`SkinFrame`, `SkinButton`,
+`SkinCheckbox`, `SkinSlider`, `CreateText`, `CreatePill`) and takes colours
+from `GSI_UI.THEME`; it does not test the style itself. A frame built at file
+scope is built before the saved style is known: the skin functions keep such
+calls and make them again at login when the style is not Flat.
 
 State that outlives a session is in the SavedVariables `GearSetImproverDB`
 (settings, custom weights, per-character sets) and `GearSetImproverLog`.
@@ -171,7 +183,7 @@ it again.
 | `luac5.1 -p` on every Lua file | syntax the game's Lua 5.1 rejects |
 | `luacheck .` | undefined globals, typos, unknown client API |
 | `tools/check/load.lua` | the TOC for each language: missing files, libraries not filled, a language loaded on the wrong client, the catalog built at load, simmed profiles that do not apply, bad weights |
-| `tools/check/ui.lua` | a Lua error while the window opens: every tab is built, filled and its buttons clicked against a stand-in for the client, in English and Russian, and the Clean-up list once more with old gear in the bags (no merchant, at a merchant, with Disenchant). The window hides such errors in game (it runs the tabs in `pcall`) |
+| `tools/check/ui.lua` | a Lua error while the window opens: every tab and every page of the Settings tab is built, filled, its buttons clicked and its sliders moved against a stand-in for the client, in English and Russian, and the Clean-up list once more with old gear in the bags (no merchant, at a merchant, with Disenchant). The window hides such errors in game (it runs the tabs in `pcall`) |
 | `tools/check/layers.js` | a new reference from a layer to one above it |
 | `tools/weights/update.js --check` | generated weights that differ from the sim results |
 | line endings | CR in any text file |

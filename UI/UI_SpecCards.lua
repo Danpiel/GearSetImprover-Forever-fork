@@ -3,7 +3,7 @@
 -- The spec cards on the Sets page of the Macros & Sets tab: per spec, the
 -- lines item tooltips show for it, its Equipment Sets with the weights each
 -- one turns on, and its talent group. The switches about specs and sets are
--- in the settings (Options > AddOns, the EllesmereUI panel).
+-- on the Settings tab (UI_Tab_Settings.lua).
 -- ============================================================
 
 GSI_UI = GSI_UI or {}
@@ -341,9 +341,6 @@ function GSI_UI:DrawSpecCards(scrollChild, host)
                     GearSetImproverDB.tooltipProfiles[playerClass][selfBtn.profileKey] = selfBtn:GetChecked() and true or false
                     if GSI_TooltipCache and GSI_TooltipCache.Invalidate then
                         GSI_TooltipCache:Invalidate()
-                    end
-                    if GSI_UI.blizzOptionsPanel and GSI_UI.blizzOptionsPanel.refresh then
-                        GSI_UI.blizzOptionsPanel.refresh()
                     end
                 end)
                 cb:SetScript("OnEnter", function(selfBtn)

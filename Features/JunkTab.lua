@@ -1513,17 +1513,19 @@ local function RefreshCleanUpViews()
     end
 end
 
+-- The Settings tab shows the two disenchant switches below: when it is the tab on screen, it reads them again
+local function RefreshSettingsTab()
+    if GSI_UI.activeTab == "SETTINGS" and GSI_UI.mainFrame and GSI_UI.mainFrame:IsShown() then
+        GSI_UI:RefreshPanel()
+    end
+end
+
 function GSI_UI:SetDEValueWarning(enabled)
     local val = (enabled == true or enabled == 1)
     if not GearSetImproverDB then GearSetImproverDB = {} end
     GearSetImproverDB.deValueWarning = val
     if GSI_Config then GSI_Config.DEValueWarning = val end
-    if self.cbDEValueWarning and self.cbDEValueWarning.SetChecked then
-        self.cbDEValueWarning:SetChecked(val)
-    end
-    if self.blizzOptionsPanel and self.blizzOptionsPanel.cbDEValueWarning and self.blizzOptionsPanel.cbDEValueWarning.SetChecked then
-        self.blizzOptionsPanel.cbDEValueWarning:SetChecked(val)
-    end
+    RefreshSettingsTab()
     RefreshCleanUpViews()
 end
 
@@ -1532,9 +1534,7 @@ function GSI_UI:SetDEWarnSoulboundAH(enabled)
     if not GearSetImproverDB then GearSetImproverDB = {} end
     GearSetImproverDB.deWarnSoulboundAH = val
     if GSI_Config then GSI_Config.DEWarnSoulboundAH = val end
-    if self.blizzOptionsPanel and self.blizzOptionsPanel.cbDEWarnSoulboundAH and self.blizzOptionsPanel.cbDEWarnSoulboundAH.SetChecked then
-        self.blizzOptionsPanel.cbDEWarnSoulboundAH:SetChecked(val)
-    end
+    RefreshSettingsTab()
     RefreshCleanUpViews()
 end
 
@@ -2064,8 +2064,8 @@ function GSI_UI:DrawJunk(parent)
     end)
 
     -- The filters: how much worse gear must be to be listed, what else the
-    -- list takes in, and the sell window at the merchant. The settings panel
-    -- has the same settings (UI_BlizzardOptions.lua).
+    -- list takes in, and the sell window at the merchant (that switch is on
+    -- the Settings tab as well, UI_Tab_Settings.lua).
     local filters = CreateFrame("Frame", nil, parent)
     filters:SetPoint("TOPLEFT", TAB_PAD, -FILTERS_TOP)
     filters:SetPoint("TOPRIGHT", -TAB_PAD, -FILTERS_TOP)
@@ -2095,7 +2095,7 @@ function GSI_UI:DrawJunk(parent)
     slider:SetValue(currentThreshold)
     slider:SetValueStep(1)
 
-    -- The settings panel and EllesmereUI's page move this slider when theirs change: the text follows here
+    -- The slider saves the threshold, its text follows and the list is made again
     slider:SetScript("OnValueChanged", function(self, val)
         local v = math.floor(val)
         GSI_Config.JunkThreshold = v
@@ -2138,9 +2138,8 @@ function GSI_UI:DrawJunk(parent)
     GSI_UI.junkMerchantOverlayCheck = merchantOverlayCheck
     parent._merchantOverlayCheck = merchantOverlayCheck
 
-    -- A switch for what else the list takes in. It saves the choice, moves the
-    -- settings panel's own switch when that panel is built, and lists again.
-    local function AddIncludeSwitch(name, y, label, checked, dbKey, configKey, settingsName)
+    -- A switch for what else the list takes in. It saves the choice and lists again.
+    local function AddIncludeSwitch(name, y, label, checked, dbKey, configKey)
         local cb = CreateFrame("CheckButton", name, filters, "UICheckButtonTemplate")
         cb:SetSize(28, 20)
         cb:SetPoint("TOPLEFT", 356, y)
@@ -2153,10 +2152,6 @@ function GSI_UI:DrawJunk(parent)
             local isChecked = self:GetChecked()
             if GearSetImproverDB then GearSetImproverDB[dbKey] = isChecked end
             if GSI_Config then GSI_Config[configKey] = isChecked end
-            local settingsCb = _G[settingsName]
-            if settingsCb and settingsCb.SetChecked then
-                settingsCb:SetChecked(isChecked)
-            end
             GSI_UI:UpdateJunkList(parent)
         end)
         return cb
@@ -2164,13 +2159,13 @@ function GSI_UI:DrawJunk(parent)
 
     parent._armorCheck = AddIncludeSwitch("GSI_JunkArmorCheck", 0, L["Include armor lighter than your class's main type"],
         (GearSetImproverDB and GearSetImproverDB.junkIncludeOtherArmor) or false,
-        "junkIncludeOtherArmor", "JunkIncludeOtherArmor", "GSI_BlizzArmorCheck")
+        "junkIncludeOtherArmor", "JunkIncludeOtherArmor")
     parent._whiteCheck = AddIncludeSwitch("GSI_JunkWhiteGearCheck", -24, L["Include Common (White) gear"],
         (GearSetImproverDB and GearSetImproverDB.junkIncludeWhiteGear ~= false),
-        "junkIncludeWhiteGear", "JunkIncludeWhiteGear", "GSI_BlizzWhiteGearCheck")
+        "junkIncludeWhiteGear", "JunkIncludeWhiteGear")
     parent._unusableCheck = AddIncludeSwitch("GSI_JunkUnusableCheck", -48, L["Include unusable gear"],
         (GearSetImproverDB and GearSetImproverDB.junkIncludeUnusableGear ~= false),
-        "junkIncludeUnusableGear", "JunkIncludeUnusableGear", "GSI_BlizzUnusableGearCheck")
+        "junkIncludeUnusableGear", "JunkIncludeUnusableGear")
 
     -- Column headings and the list under them; LayoutJunkFilters places both
     local listHead = CreateFrame("Frame", nil, parent)

@@ -39,16 +39,8 @@ local function FormatMoneyString(copper)
     end
 end
 
+-- The switch among the Clean-up tab's filters follows the saved value
 local function SyncMerchantCheckboxes(isEnabled)
-    if GSI_UI.cbMerchantOverlay and GSI_UI.cbMerchantOverlay.SetChecked then
-        GSI_UI.cbMerchantOverlay:SetChecked(isEnabled)
-    end
-    if GSI_UI.blizzOptionsPanel and GSI_UI.blizzOptionsPanel.cbMerchantOverlay and GSI_UI.blizzOptionsPanel.cbMerchantOverlay.SetChecked then
-        GSI_UI.blizzOptionsPanel.cbMerchantOverlay:SetChecked(isEnabled)
-    end
-    if _G["GSI_BlizzMerchantOverlayCheck"] and _G["GSI_BlizzMerchantOverlayCheck"].SetChecked then
-        _G["GSI_BlizzMerchantOverlayCheck"]:SetChecked(isEnabled)
-    end
     if GSI_UI.junkMerchantOverlayCheck and GSI_UI.junkMerchantOverlayCheck.SetChecked then
         GSI_UI.junkMerchantOverlayCheck:SetChecked(isEnabled)
     end
@@ -401,6 +393,10 @@ function GSI_UI:SetMerchantOverlayEnabled(enabled)
     GearSetImproverDB.merchantOverlayEnabled = isEnabled
 
     SyncMerchantCheckboxes(isEnabled)
+    -- The Settings tab has the switch as well: when it is the tab on screen, it reads the value again
+    if self.activeTab == "SETTINGS" and self.mainFrame and self.mainFrame:IsShown() then
+        self:RefreshPanel()
+    end
     CreateOrUpdateMerchantToggleBtn()
 
     if not isEnabled then

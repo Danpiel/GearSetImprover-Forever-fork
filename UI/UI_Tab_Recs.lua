@@ -313,7 +313,12 @@ local function LayoutDropdownLabel(btn)
     local fs = btn.GetFontString and btn:GetFontString()
     if not fs then return end
     fs:ClearAllPoints()
-    fs:SetPoint("LEFT", btn, "LEFT", btn._labelLeft or 8, 0)
+    if btn.check then
+        -- beside the box, whatever width the window's style gives it
+        fs:SetPoint("LEFT", btn.check, "RIGHT", 6, 0)
+    else
+        fs:SetPoint("LEFT", btn, "LEFT", 8, 0)
+    end
     if btn.arrow then
         fs:SetPoint("RIGHT", btn.arrow, "LEFT", -3, 0)
     else
@@ -328,7 +333,7 @@ local function LabelFits(btn)
     local fs = btn.GetFontString and btn:GetFontString()
     if not fs then return true end
     local w = (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth()) or fs:GetStringWidth()
-    return w <= btn:GetWidth() - (btn._labelLeft or 8) - (btn.arrow and 23 or 6)
+    return w <= btn:GetWidth() - 8 - (btn.arrow and 23 or 6)
 end
 
 -- A dropdown of values ({ value, text }): model.isOn(value) and model.pick(value); model.label() gives the
@@ -375,7 +380,6 @@ local function DropdownButton(parent, width, values, model, tip)
             cb:EnableMouse(false)
             if GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(cb) end
             item.check = cb
-            item._labelLeft = 28
         end
         LayoutDropdownLabel(item)
         item._val = v[1]

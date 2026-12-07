@@ -1312,7 +1312,7 @@ function GSI_UI:GoToSpec(specIndex, targetMode)
         end
         print(string.format(L["|cffff4444[GearSetImprover]|r Could not switch to talent group %d; equipping the gear for %s only."], group, specName))
     elseif why == "ambiguous" then
-        print(string.format(L["|cffffcc00[GearSetImprover]|r Both talent groups use the tree of %s: choose its group in Settings (Specialization & Equipment Set). Staying in group %d."], specName, active))
+        print(string.format(L["|cffffcc00[GearSetImprover]|r Both talent groups use the tree of %s: choose its group on the spec's card (Macros & Sets). Staying in group %d."], specName, active))
     elseif why == "none" then
         print(string.format(L["|cffffcc00[GearSetImprover]|r No talent group plays %s; only its gear is put on."], specName))
     elseif why == "single" then

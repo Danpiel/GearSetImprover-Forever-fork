@@ -64,7 +64,6 @@ GSI_AddTranslations("deDE", {
     ["Click repeatedly to disenchant listed obsolete gear items one by one."] = "Wiederholt klicken, um aufgelistete veraltete Ausrüstung nacheinander zu entzaubern.",
     ["Show Clean-up sell window at merchant"] = "Aufräum-Verkaufsfenster beim Händler anzeigen",
     ["Automatically docks a Clean-up sell panel next to the Merchant window with quick 'Sell' and 'Sell All' buttons."] = "Dockt automatisch ein Aufräum-Verkaufsfenster mit 'Verkaufen' und 'Alle verkaufen' neben dem Händlerfenster an.",
-    ["Include other armor classes"] = "Andere Rüstungsklassen einschließen",
     ["Include Common (White) gear"] = "Gewöhnliche (weiße) Ausrüstung einschließen",
     ["Include unusable gear"] = "Unbrauchbare Ausrüstung einschließen",
     ["Lock"] = "Sperren",

@@ -290,7 +290,7 @@ function GSI_UI:OpenTutorial()
             title = L["4. Stat weights, macros and settings"],
             text = L["• |cffffcc00Stat Weights|r: what each stat is worth for your spec. Change the numbers, or import a Pawn string.\n"] ..
                    L["• |cffffcc00Macros & Sets|r: buttons for your action bars that put a set on, and the sets of each spec.\n"] ..
-                   L["• |cffffcc00Settings|r: the gear button at the top of the window.\n\n"] ..
+                   L["• |cffffcc00Settings|r: every switch of the addon, and the look of its windows.\n\n"] ..
                    L["The |cffffcc00Help|r button at the bottom left opens this guide again."],
         },
     }

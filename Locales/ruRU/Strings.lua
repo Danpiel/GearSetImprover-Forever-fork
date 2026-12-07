@@ -4,7 +4,7 @@
 
 -- Added 2026-11-30
 GSI_AddTranslations("ruRU", {
-    -- Features/EllesmereUI.lua
+    -- UI/UI_Tab_Settings.lua
     ["Rating display"] = "Отображение рейтинга",
     -- Features/ItemOverlay.lua
     ["Green"] = "Зелёный",
@@ -219,6 +219,29 @@ GSI_AddTranslations("ruRU", {
     ["4. Stat weights, macros and settings"] = "4. Веса, макросы и настройки",
     ["• |cffffcc00Stat Weights|r: what each stat is worth for your spec. Change the numbers, or import a Pawn string.\n"] = "• |cffffcc00Веса характеристик|r: сколько стоит каждая характеристика для вашей специализации. Меняйте числа или импортируйте строку Pawn.\n",
     ["• |cffffcc00Macros & Sets|r: buttons for your action bars that put a set on, and the sets of each spec.\n"] = "• |cffffcc00Макросы и комплекты|r: кнопки для панелей команд, которые надевают комплект, и комплекты каждой специализации.\n",
-    ["• |cffffcc00Settings|r: the gear button at the top of the window.\n\n"] = "• |cffffcc00Настройки|r: кнопка с шестерёнкой вверху окна.\n\n",
     ["The |cffffcc00Help|r button at the bottom left opens this guide again."] = "Кнопка |cffffcc00Справка|r внизу слева открывает это руководство снова.",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Style.lua
+    ["Flat"] = "Плоский",
+    ["GSI's own look: flat panels, switches, your class colour."] = "Собственный вид GSI: плоские панели, переключатели, цвет вашего класса.",
+    ["Blizzard"] = "Blizzard",
+    ["The game's look: its buttons, check boxes and borders."] = "Вид игры: её кнопки, флажки и рамки.",
+    ["How GSI's windows look. A change shows after the interface reloads."] = "Как выглядят окна GSI. Изменение видно после перезагрузки интерфейса.",
+    ["In use"] = "Используется",
+    ["Use this look"] = "Выбрать этот вид",
+    ["Reload the interface to see the chosen look."] = "Перезагрузите интерфейс, чтобы увидеть выбранный вид.",
+    ["Reload UI"] = "Перезагрузить интерфейс",
+    ["After reload"] = "После перезагрузки",
+    -- UI/UI.lua
+    ["Options and look"] = "Параметры и вид",
+    -- Features/SpecSets.lua
+    ["|cffffcc00[GearSetImprover]|r Both talent groups use the tree of %s: choose its group on the spec's card (Macros & Sets). Staying in group %d."] = "|cffffcc00[GearSetImprover]|r Обе группы талантов используют ветку %s: выберите её группу на карточке специализации (Макросы и комплекты). Остаёмся в группе %d.",
+    -- UI/UI_Modals.lua
+    ["• |cffffcc00Settings|r: every switch of the addon, and the look of its windows.\n\n"] = "• |cffffcc00Настройки|r: все переключатели аддона и вид его окон.\n\n",
+    -- UI/UI_Tab_Settings.lua
+    ["What the list shows (how much worse, lighter armor, white gear, gear you cannot use) is set under Filters on the Clean-up tab."] = "Что показывает список (насколько хуже, более лёгкая броня, белые вещи, вещи, которые вы не можете носить), задаётся в «Фильтрах» на вкладке «Очистка».",
+    ["Window look"] = "Вид окна",
 })
