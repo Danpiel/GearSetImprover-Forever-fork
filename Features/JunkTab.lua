@@ -64,12 +64,18 @@ local function SafeUseBagItem(bag, slot)
     end
 end
 
--- Automatic refresh on bag updates or merchant interactions
+-- The tab has no refresh button: while it is on screen the list follows what
+-- it is made from. The bags, the worn gear it is measured against, the
+-- Equipment Sets that protect their items, a merchant opening or closing, the
+-- end of combat (nothing is listed during it) and learning Disenchant. The
+-- window also fills the tab when it opens and after each of its bag scans.
 local _junkEventFrame = CreateFrame("Frame")
 local function SafeRegister(evt)
     pcall(function() _junkEventFrame:RegisterEvent(evt) end)
 end
 SafeRegister("BAG_UPDATE_DELAYED")
+SafeRegister("PLAYER_EQUIPMENT_CHANGED")
+SafeRegister("EQUIPMENT_SETS_CHANGED")
 SafeRegister("MERCHANT_SHOW")
 SafeRegister("MERCHANT_CLOSED")
 SafeRegister("MERCHANT_UPDATE")
@@ -1735,7 +1741,7 @@ function GSI_UI:ShowDisenchantWarningModal(item, eval)
             f._vendorValText:SetText("|cffaaaaaa" .. vStr .. "|r")
         end
     else
-        f._vendorValText:SetText("|cff666666---|r")
+        f._vendorValText:SetText(L["|cff888888No vendor price|r"])
     end
 
     if eval.effectiveAhPrice and eval.effectiveAhPrice > 0 then
@@ -1776,7 +1782,7 @@ function GSI_UI:OpenLockedCleanUpDialog(parent)
         f:SetBackdropColor(0.08, 0.08, 0.08, 0.98)
         f:SetBackdropBorderColor(1, 0.82, 0, 1)
 
-        local title = GSI_UI:CreateText(f, "CARD_TITLE", L["Locked Items (Clean-up Protection)"])
+        local title = GSI_UI:CreateText(f, "CARD_TITLE", L["Locked items"])
         title:SetPoint("TOPLEFT", 15, -15)
 
         local desc = GSI_UI:CreateText(f, "SMALL", L["These items are excluded from clean-up and will never be automatically sold."])
@@ -1922,21 +1928,98 @@ function GSI_UI:RefreshLockedCleanUpList(f)
     child:SetHeight(math.max(yOff, 1))
 end
 
+-- ----------------------------------------------------------------------------
+-- The Clean-up tab
+-- From the top: the title with its two buttons, a line saying what the list
+-- is, a strip with the status and the buttons that act on the whole list, the
+-- filters (folded away until the player asks for them) and the list.
+-- ----------------------------------------------------------------------------
+local TAB_PAD = 16                 -- left and right margin
+local FILTERS_TOP = 104            -- where the filters start; the list starts here while they are folded away
+local FILTERS_HEIGHT = 88
+local LIST_LEFT = 10               -- the scroll frame's left edge
+local ROW_WIDTH = 700
+local ROW_LOCK_WIDTH = 64          -- a row's Lock button
+local ROW_ACTION_WIDTH = 110       -- a row's Sell or Disenchant button
+local ROW_WHY_WIDTH = 150          -- why the item is listed
+-- From a row's right edge to the right edge of its "why" text
+local ROW_WHY_RIGHT = 6 + ROW_LOCK_WIDTH + 6 + ROW_ACTION_WIDTH + 10
+local SELL_ALL_WIDTH = 110
+local DISENCHANT_NEXT_WIDTH = 180
+
+-- Shows the filters or folds them away (GearSetImproverDB.junkFiltersShown),
+-- and gives the list the room that is left. Does nothing while the tab
+-- already looks the way the saved choice says.
+local function LayoutJunkFilters(parent, instant)
+    local shown = (GearSetImproverDB and GearSetImproverDB.junkFiltersShown) == true
+    if parent._filtersLaidOut == shown then return end
+    parent._filtersLaidOut = shown
+    parent._filters:SetShown(shown)
+    parent._filtersBtn.arrow:SetExpanded(shown, instant)
+    local top = shown and (FILTERS_TOP + FILTERS_HEIGHT + 8) or FILTERS_TOP
+    local head = parent._listHead
+    head:ClearAllPoints()
+    head:SetPoint("TOPLEFT", parent, "TOPLEFT", TAB_PAD, -top)
+    head:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -TAB_PAD, -top)
+end
+
 function GSI_UI:DrawJunk(parent)
-    local title = GSI_UI:CreateText(parent, "TITLE", L["Obsolete Gear Clean-up"])
-    title:SetPoint("TOPLEFT", 15, -15)
+    local title = GSI_UI:CreateText(parent, "TITLE", L["Clean-up"])
+    title:SetPoint("TOPLEFT", TAB_PAD, -18)
 
-    local sub = GSI_UI:CreateText(parent, "SMALL", L["Scans bags for obsolete gear. Gray trash is never sold; equipment sets and locked items are safe."])
-    sub:SetPoint("TOPLEFT", 15, -38)
-    sub:SetPoint("RIGHT", -15, 0)
-    sub:SetJustifyH("LEFT")
-    sub:SetWordWrap(false)
+    local filtersBtn = CreateFrame("Button", nil, parent, _BACKDROP_TEMPLATE)
+    filtersBtn:SetSize(110, 24)
+    filtersBtn:SetPoint("TOPRIGHT", -TAB_PAD, -12)
+    filtersBtn:SetText(L["Filters"])
+    _SkinButton(filtersBtn, nil, "SECONDARY")
+    filtersBtn.arrow = GSI_UI:CreateChevron(filtersBtn, 14)
+    filtersBtn.arrow:SetPoint("RIGHT", filtersBtn, "RIGHT", -8, 0)
+    filtersBtn:SetScript("OnClick", function()
+        if not GearSetImproverDB then GearSetImproverDB = {} end
+        GearSetImproverDB.junkFiltersShown = (GearSetImproverDB.junkFiltersShown ~= true)
+        LayoutJunkFilters(parent)
+    end)
+    parent._filtersBtn = filtersBtn
 
-    local sellAllBtn = CreateFrame("Button", nil, parent, _BACKDROP_TEMPLATE)
-    sellAllBtn:SetSize(98, 24)
-    sellAllBtn:SetPoint("TOPRIGHT", -15, -12)
+    local lockedBtn = CreateFrame("Button", nil, parent, _BACKDROP_TEMPLATE)
+    lockedBtn:SetSize(180, 24)
+    lockedBtn:SetPoint("RIGHT", filtersBtn, "LEFT", -8, 0)
+    lockedBtn:SetText(string.format(L["Locked items (%d)"], 0))
+    _SkinButton(lockedBtn, nil, "SECONDARY")
+    lockedBtn:SetScript("OnClick", function() GSI_UI:OpenLockedCleanUpDialog(parent) end)
+    parent._lockedBtn = lockedBtn
+
+    -- What the list is; up to two lines in languages that need more room
+    local about = GSI_UI:CreateText(parent, "SMALL", L["Gear in your bags that is worse than what you wear and is in no equipment set. Gray junk is not touched."])
+    about:SetPoint("TOPLEFT", TAB_PAD, -40)
+    about:SetPoint("TOPRIGHT", -TAB_PAD, -40)
+    if about.SetMaxLines then about:SetMaxLines(2) end
+
+    -- What the bags hold, in one line, and the buttons that act on the whole list
+    local strip = CreateFrame("Frame", nil, parent)
+    strip:SetPoint("TOPLEFT", TAB_PAD, -66)
+    strip:SetPoint("TOPRIGHT", -TAB_PAD, -66)
+    strip:SetHeight(30)
+
+    local stripLine = strip:CreateTexture(nil, "ARTWORK")
+    stripLine:SetPoint("BOTTOMLEFT", strip, "BOTTOMLEFT", 0, 0)
+    stripLine:SetPoint("BOTTOMRIGHT", strip, "BOTTOMRIGHT", 0, 0)
+    stripLine:SetHeight(GSI_UI:PP(1))
+    stripLine:SetColorTexture(1, 1, 1, 0.08)
+
+    local stripGlow = strip:CreateTexture(nil, "OVERLAY")
+    stripGlow:SetPoint("BOTTOMLEFT", strip, "BOTTOMLEFT", 0, 0)
+    stripGlow:SetSize(180, GSI_UI:PP(1))
+    stripGlow:SetTexture("Interface\\Buttons\\WHITE8x8")
+    local cr, cg, cb = GSI_UI:GetClassColor()
+    GSI_UI:SetGradient(stripGlow, "HORIZONTAL", cr, cg, cb, 0.55, cr, cg, cb, 0.0)
+
+    -- Works at a merchant only: UpdateJunkList switches it off elsewhere
+    local sellAllBtn = CreateFrame("Button", nil, strip, _BACKDROP_TEMPLATE)
+    sellAllBtn:SetSize(SELL_ALL_WIDTH, 24)
+    sellAllBtn:SetPoint("RIGHT", 0, 2)
     sellAllBtn:SetText(L["Sell All"])
-    _SkinButton(sellAllBtn)
+    _SkinButton(sellAllBtn, nil, "PRIMARY")
     sellAllBtn:SetScript("OnClick", function()
         if not (MerchantFrame and MerchantFrame:IsShown()) then
             print(L["|cffff4444[GSI]|r Please visit a merchant first!"])
@@ -1946,20 +2029,13 @@ function GSI_UI:DrawJunk(parent)
     end)
     parent._sellAllBtn = sellAllBtn
 
-    local refreshBtn = CreateFrame("Button", nil, parent, _BACKDROP_TEMPLATE)
-    refreshBtn:SetSize(94, 24)
-    refreshBtn:SetPoint("RIGHT", sellAllBtn, "LEFT", -6, 0)
-    refreshBtn:SetText(L["Refresh"])
-    _SkinButton(refreshBtn)
-    refreshBtn:SetScript("OnClick", function() GSI_UI:UpdateJunkList(parent) end)
-
-    local lockedBtn = CreateFrame("Button", nil, parent, _BACKDROP_TEMPLATE)
-    lockedBtn:SetSize(102, 24)
-    lockedBtn:SetPoint("RIGHT", refreshBtn, "LEFT", -6, 0)
-    lockedBtn:SetText(L["Locked (0)"])
-    _SkinButton(lockedBtn)
-    lockedBtn:SetScript("OnClick", function() GSI_UI:OpenLockedCleanUpDialog(parent) end)
-    parent._lockedBtn = lockedBtn
+    -- Its right edge is set by UpdateJunkList: up to the buttons that are there
+    local status = GSI_UI:CreateText(strip, "CARD_TITLE", "")
+    status:SetPoint("LEFT", 2, 2)
+    status:SetPoint("RIGHT", strip, "RIGHT", -(SELL_ALL_WIDTH + 10), 2)
+    if status.SetMaxLines then status:SetMaxLines(2) end
+    parent._junkStatus = status
+    parent._junkStrip = strip
 
     -- Secure (it casts Disenchant): made and placed out of combat only, and out
     -- of the window during combat (GSI_UI:RegisterCombatSecureButton)
@@ -1968,9 +2044,9 @@ function GSI_UI:DrawJunk(parent)
         local deBtnTemplates = "SecureActionButtonTemplate"
         if _BACKDROP_TEMPLATE then deBtnTemplates = deBtnTemplates .. ", " .. _BACKDROP_TEMPLATE end
         local deMacroBtn = CreateFrame("Button", "GSI_CleanUpDisenchantBtn", parent, deBtnTemplates)
-        deMacroBtn:SetSize(118, 24)
-        deMacroBtn:SetPoint("RIGHT", lockedBtn, "LEFT", -6, 0)
-        deMacroBtn:SetText(L["Disenchant"])
+        deMacroBtn:SetSize(DISENCHANT_NEXT_WIDTH, 24)
+        deMacroBtn:SetPoint("RIGHT", sellAllBtn, "LEFT", -8, 0)
+        deMacroBtn:SetText(string.format(L["Disenchant next (%d)"], 0))
         _SkinButton(deMacroBtn)
         GSI_UI:BindDisenchantActionButton(deMacroBtn)
         deMacroBtn:HookScript("OnEnter", function(selfBtn)
@@ -1978,7 +2054,7 @@ function GSI_UI:DrawJunk(parent)
             GameTooltip:ClearLines()
             GameTooltip:AddLine(L["|cffffcc00Disenchant Next Item|r"], 1, 1, 1)
             GameTooltip:AddLine(L["Click repeatedly to disenchant listed obsolete gear items one by one."], 0.9, 0.9, 0.9, true)
-            GameTooltip:AddLine(L["|cff888888Tip: You can also drag out an Action Bar macro in the Settings tab.|r"], 0.7, 0.7, 0.7, true)
+            GameTooltip:AddLine(L["|cff888888Tip: the tab 'Macros & Sets' of the GSI window has this as a macro for your action bar.|r"], 0.7, 0.7, 0.7, true)
             GameTooltip:Show()
         end)
         deMacroBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1987,53 +2063,58 @@ function GSI_UI:DrawJunk(parent)
         if deferred and parent:IsVisible() then GSI_UI:UpdateJunkList(parent) end
     end)
 
+    -- The filters: how much worse gear must be to be listed, what else the
+    -- list takes in, and the sell window at the merchant. The settings panel
+    -- has the same settings (UI_BlizzardOptions.lua).
+    local filters = CreateFrame("Frame", nil, parent)
+    filters:SetPoint("TOPLEFT", TAB_PAD, -FILTERS_TOP)
+    filters:SetPoint("TOPRIGHT", -TAB_PAD, -FILTERS_TOP)
+    filters:SetHeight(FILTERS_HEIGHT)
+    filters:Hide()
+    parent._filters = filters
+
+    local filtersLine = filters:CreateTexture(nil, "ARTWORK")
+    filtersLine:SetPoint("BOTTOMLEFT", filters, "BOTTOMLEFT", 0, 0)
+    filtersLine:SetPoint("BOTTOMRIGHT", filters, "BOTTOMRIGHT", 0, 0)
+    filtersLine:SetHeight(GSI_UI:PP(1))
+    filtersLine:SetColorTexture(1, 1, 1, 0.08)
+
     local currentThreshold = (GearSetImproverDB and GearSetImproverDB.junkThreshold) or GSI_Config.JunkThreshold or 5
-    local sliderLabel = GSI_UI:CreateText(parent, "BODY", string.format(L["Filter Threshold: Worse by at least %d GSI Score"], currentThreshold))
-    sliderLabel:SetPoint("TOPLEFT", 15, -56)
+    local sliderLabel = GSI_UI:CreateText(filters, "BODY", string.format(L["List gear that is worse by at least %d score"], currentThreshold))
+    sliderLabel:SetPoint("TOPLEFT", 0, 0)
     sliderLabel:SetWidth(335)
     sliderLabel:SetWordWrap(false)
-    parent._junkSliderLabel = sliderLabel
 
-    local sliderBg = CreateFrame("Frame", nil, parent, _BACKDROP_TEMPLATE)
-    sliderBg:SetPoint("TOPLEFT", 15, -78)
+    local sliderBg = CreateFrame("Frame", nil, filters, _BACKDROP_TEMPLATE)
+    sliderBg:SetPoint("TOPLEFT", 0, -22)
 
-    local slider = CreateFrame("Slider", "GSI_JunkSlider", parent)
-    slider:SetPoint("TOPLEFT", 15, -73)
-    if GSI_UI and GSI_UI.SkinSlider then
-        GSI_UI:SkinSlider(slider, sliderBg, 240, 6)
-    else
-        slider:SetSize(240, 16)
-        slider:SetOrientation("HORIZONTAL")
-    end
+    local slider = CreateFrame("Slider", "GSI_JunkSlider", filters)
+    slider:SetPoint("TOPLEFT", 0, -17)
+    GSI_UI:SkinSlider(slider, sliderBg, 240, 6)
     slider:SetMinMaxValues(1, 50)
     slider:SetValue(currentThreshold)
     slider:SetValueStep(1)
 
+    -- The settings panel and EllesmereUI's page move this slider when theirs change: the text follows here
     slider:SetScript("OnValueChanged", function(self, val)
         local v = math.floor(val)
         GSI_Config.JunkThreshold = v
         if GearSetImproverDB then GearSetImproverDB.junkThreshold = v end
-        sliderLabel:SetText(string.format(L["Filter Threshold: Worse by at least %d GSI Score"], v))
-        if _G["GSI_SettingsJunkSlider"] and _G["GSI_SettingsJunkSlider"].GetValue and math.floor(_G["GSI_SettingsJunkSlider"]:GetValue()) ~= v then
-            _G["GSI_SettingsJunkSlider"]:SetValue(v)
-        end
+        sliderLabel:SetText(string.format(L["List gear that is worse by at least %d score"], v))
         GSI_UI:UpdateJunkList(parent)
     end)
     parent._junkSlider = slider
 
-    local minLbl = GSI_UI:CreateText(parent, "SMALL", "1")
-    minLbl:SetPoint("TOPLEFT", 15, -92)
+    local minLbl = GSI_UI:CreateText(filters, "SMALL", "1")
+    minLbl:SetPoint("TOPLEFT", 0, -36)
 
-    local maxLbl = GSI_UI:CreateText(parent, "SMALL", "50")
-    maxLbl:SetPoint("TOPLEFT", 235, -92)
+    local maxLbl = GSI_UI:CreateText(filters, "SMALL", "50")
+    maxLbl:SetPoint("TOPLEFT", 220, -36)
 
-    local merchantHeader = GSI_UI:CreateText(parent, "BODY", L["Merchant Window:"])
-    merchantHeader:SetPoint("TOPLEFT", 370, -56)
-
-    local merchantOverlayCheck = CreateFrame("CheckButton", "GSI_JunkMerchantOverlayCheck", parent, "UICheckButtonTemplate")
+    local merchantOverlayCheck = CreateFrame("CheckButton", "GSI_JunkMerchantOverlayCheck", filters, "UICheckButtonTemplate")
     merchantOverlayCheck:SetSize(28, 20)
-    merchantOverlayCheck:SetPoint("TOPLEFT", 370, -73)
-    if GSI_UI and GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(merchantOverlayCheck) end
+    merchantOverlayCheck:SetPoint("TOPLEFT", 0, -58)
+    GSI_UI:SkinCheckbox(merchantOverlayCheck)
     merchantOverlayCheck.text = GSI_UI:CreateText(merchantOverlayCheck, "BODY", L["Show Clean-up sell window at merchant"])
     merchantOverlayCheck.text:SetPoint("LEFT", merchantOverlayCheck, "RIGHT", 8, 0)
     merchantOverlayCheck.text:SetWordWrap(false)
@@ -2057,92 +2138,83 @@ function GSI_UI:DrawJunk(parent)
     GSI_UI.junkMerchantOverlayCheck = merchantOverlayCheck
     parent._merchantOverlayCheck = merchantOverlayCheck
 
-    local armorCheck = CreateFrame("CheckButton", "GSI_JunkArmorCheck", parent, "UICheckButtonTemplate")
-    armorCheck:SetSize(28, 20)
-    armorCheck:SetPoint("TOPLEFT", 15, -114)
-    if GSI_UI and GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(armorCheck) end
-    armorCheck.text = GSI_UI:CreateText(armorCheck, "BODY", L["Include other armor classes"])
-    armorCheck.text:SetPoint("LEFT", armorCheck, "RIGHT", 8, 0)
-    armorCheck:SetChecked((GearSetImproverDB and GearSetImproverDB.junkIncludeOtherArmor) or false)
-    armorCheck:SetScript("OnClick", function(self)
-        local isChecked = self:GetChecked()
-        if GearSetImproverDB then GearSetImproverDB.junkIncludeOtherArmor = isChecked end
-        if GSI_Config then GSI_Config.JunkIncludeOtherArmor = isChecked end
-        local settingsCb = _G["GSI_SettingsArmorCheck"]
-        if settingsCb and settingsCb.SetChecked then
-            settingsCb:SetChecked(isChecked)
-        end
-        GSI_UI:UpdateJunkList(parent)
-    end)
-    parent._armorCheck = armorCheck
+    -- A switch for what else the list takes in. It saves the choice, moves the
+    -- settings panel's own switch when that panel is built, and lists again.
+    local function AddIncludeSwitch(name, y, label, checked, dbKey, configKey, settingsName)
+        local cb = CreateFrame("CheckButton", name, filters, "UICheckButtonTemplate")
+        cb:SetSize(28, 20)
+        cb:SetPoint("TOPLEFT", 356, y)
+        GSI_UI:SkinCheckbox(cb)
+        cb.text = GSI_UI:CreateText(cb, "BODY", label)
+        cb.text:SetPoint("LEFT", cb, "RIGHT", 8, 0)
+        cb.text:SetWordWrap(false)
+        cb:SetChecked(checked)
+        cb:SetScript("OnClick", function(self)
+            local isChecked = self:GetChecked()
+            if GearSetImproverDB then GearSetImproverDB[dbKey] = isChecked end
+            if GSI_Config then GSI_Config[configKey] = isChecked end
+            local settingsCb = _G[settingsName]
+            if settingsCb and settingsCb.SetChecked then
+                settingsCb:SetChecked(isChecked)
+            end
+            GSI_UI:UpdateJunkList(parent)
+        end)
+        return cb
+    end
 
-    local whiteCheck = CreateFrame("CheckButton", "GSI_JunkWhiteGearCheck", parent, "UICheckButtonTemplate")
-    whiteCheck:SetSize(28, 20)
-    whiteCheck:SetPoint("TOPLEFT", 370, -114)
-    if GSI_UI and GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(whiteCheck) end
-    whiteCheck.text = GSI_UI:CreateText(whiteCheck, "BODY", L["Include Common (White) gear"])
-    whiteCheck.text:SetPoint("LEFT", whiteCheck, "RIGHT", 8, 0)
-    whiteCheck:SetChecked((GearSetImproverDB and GearSetImproverDB.junkIncludeWhiteGear ~= false))
-    whiteCheck:SetScript("OnClick", function(self)
-        local isChecked = self:GetChecked()
-        if GearSetImproverDB then GearSetImproverDB.junkIncludeWhiteGear = isChecked end
-        if GSI_Config then GSI_Config.JunkIncludeWhiteGear = isChecked end
-        local settingsCb = _G["GSI_BlizzWhiteGearCheck"]
-        if settingsCb and settingsCb.SetChecked then
-            settingsCb:SetChecked(isChecked)
-        end
-        GSI_UI:UpdateJunkList(parent)
-    end)
-    parent._whiteCheck = whiteCheck
+    parent._armorCheck = AddIncludeSwitch("GSI_JunkArmorCheck", 0, L["Include armor lighter than your class's main type"],
+        (GearSetImproverDB and GearSetImproverDB.junkIncludeOtherArmor) or false,
+        "junkIncludeOtherArmor", "JunkIncludeOtherArmor", "GSI_BlizzArmorCheck")
+    parent._whiteCheck = AddIncludeSwitch("GSI_JunkWhiteGearCheck", -24, L["Include Common (White) gear"],
+        (GearSetImproverDB and GearSetImproverDB.junkIncludeWhiteGear ~= false),
+        "junkIncludeWhiteGear", "JunkIncludeWhiteGear", "GSI_BlizzWhiteGearCheck")
+    parent._unusableCheck = AddIncludeSwitch("GSI_JunkUnusableCheck", -48, L["Include unusable gear"],
+        (GearSetImproverDB and GearSetImproverDB.junkIncludeUnusableGear ~= false),
+        "junkIncludeUnusableGear", "JunkIncludeUnusableGear", "GSI_BlizzUnusableGearCheck")
 
-    local unusableCheck = CreateFrame("CheckButton", "GSI_JunkUnusableCheck", parent, "UICheckButtonTemplate")
-    unusableCheck:SetSize(28, 20)
-    unusableCheck:SetPoint("TOPLEFT", 15, -138)
-    if GSI_UI and GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(unusableCheck) end
-    unusableCheck.text = GSI_UI:CreateText(unusableCheck, "BODY", L["Include unusable gear"])
-    unusableCheck.text:SetPoint("LEFT", unusableCheck, "RIGHT", 8, 0)
-    unusableCheck:SetChecked((GearSetImproverDB and GearSetImproverDB.junkIncludeUnusableGear ~= false))
-    unusableCheck:SetScript("OnClick", function(self)
-        local isChecked = self:GetChecked()
-        if GearSetImproverDB then GearSetImproverDB.junkIncludeUnusableGear = isChecked end
-        if GSI_Config then GSI_Config.JunkIncludeUnusableGear = isChecked end
-        local settingsCb = _G["GSI_BlizzUnusableGearCheck"]
-        if settingsCb and settingsCb.SetChecked then
-            settingsCb:SetChecked(isChecked)
-        end
-        GSI_UI:UpdateJunkList(parent)
-    end)
-    parent._unusableCheck = unusableCheck
+    -- Column headings and the list under them; LayoutJunkFilters places both
+    local listHead = CreateFrame("Frame", nil, parent)
+    listHead:SetHeight(16)
+    parent._listHead = listHead
 
-    local status = GSI_UI:CreateText(parent, "SMALL", "")
-    status:SetPoint("TOPLEFT", 15, -164)
-    parent._junkStatus = status
+    local function Heading(text, x)
+        local fs = GSI_UI:CreateText(listHead, "SMALL", text)
+        fs:SetPoint("LEFT", x, 1)
+        fs:SetWordWrap(false)
+    end
+    -- over a row's icon, and over its "why" text
+    Heading(L["Item"], LIST_LEFT + 8 - TAB_PAD)
+    Heading(L["Why it is listed"], LIST_LEFT + ROW_WIDTH - ROW_WHY_RIGHT - ROW_WHY_WIDTH - TAB_PAD)
 
-    local listDivider = parent:CreateTexture(nil, "ARTWORK")
-    listDivider:SetPoint("TOPLEFT", 15, -180)
-    listDivider:SetPoint("TOPRIGHT", -28, -180)
-    listDivider:SetHeight((GSI_UI.PP and GSI_UI:PP(1)) or 1)
+    local listDivider = listHead:CreateTexture(nil, "ARTWORK")
+    listDivider:SetPoint("BOTTOMLEFT", listHead, "BOTTOMLEFT", 0, 0)
+    listDivider:SetPoint("BOTTOMRIGHT", listHead, "BOTTOMRIGHT", -12, 0)
+    listDivider:SetHeight(GSI_UI:PP(1))
     listDivider:SetColorTexture(1, 1, 1, 0.08)
 
     local scroll = CreateFrame("ScrollFrame", "GSI_JunkScroll", parent, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 10, -186)
-    scroll:SetPoint("BOTTOMRIGHT", -28, 10)
-    if GSI_UI and GSI_UI.SkinScrollBar then
-        GSI_UI:SkinScrollBar(scroll)
-    end
+    scroll:SetPoint("TOPLEFT", listHead, "BOTTOMLEFT", LIST_LEFT - TAB_PAD, -4)
+    scroll:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -28, 10)
+    GSI_UI:SkinScrollBar(scroll)
 
     local scrollChild = CreateFrame("Frame", nil, scroll)
-    scrollChild:SetSize(704, 1)
+    scrollChild:SetSize(ROW_WIDTH + 4, 1)
     scroll:SetScrollChild(scrollChild)
-    parent._junkScroll = scroll
-    parent._junkScrollChild = scrollChild
+
+    LayoutJunkFilters(parent, true)
+
+    -- Set last: UpdateJunkList fills the tab only when all of it was built
     parent._junkRows = {}
+    parent._junkScrollChild = scrollChild
 end
 
 function GSI_UI:UpdateJunkList(parent)
     if not parent or not parent._junkScrollChild then return end
     if InCombatLockdown and InCombatLockdown() then return end
+    local T = GSI_UI.THEME
 
+    -- The filters show what is saved, whoever changed it
+    LayoutJunkFilters(parent, true)
     if parent._armorCheck then
         local isChecked = (GearSetImproverDB and GearSetImproverDB.junkIncludeOtherArmor) or false
         if parent._armorCheck:GetChecked() ~= isChecked then
@@ -2173,7 +2245,7 @@ function GSI_UI:UpdateJunkList(parent)
         for _ in pairs(GearSetImproverDB.lockedCleanUpItems) do countLocked = countLocked + 1 end
     end
     if parent._lockedBtn then
-        parent._lockedBtn:SetText(string.format(L["Locked (%d)"], countLocked))
+        parent._lockedBtn:SetText(string.format(L["Locked items (%d)"], countLocked))
     end
 
     local scrollChild = parent._junkScrollChild
@@ -2183,19 +2255,24 @@ function GSI_UI:UpdateJunkList(parent)
     local merchantOpen = MerchantFrame and MerchantFrame:IsShown()
     local hasSpell = HasDisenchantSpell()
 
+    -- How many, and what can be done with them here and now
+    local status = parent._junkStatus
     if #items == 0 then
-        parent._junkStatus:SetText(L["No obsolete gear found in your bags."])
+        status:SetText(L["No old gear in your bags."])
+        status:SetTextColor(unpack(T.textSecondary))
+    elseif merchantOpen then
+        status:SetText(string.format(L["Old gear in your bags: %d. Sell it to the merchant."], #items))
+        status:SetTextColor(unpack(T.success))
+    elseif hasSpell then
+        status:SetText(string.format(L["Old gear in your bags: %d. Disenchant it, or sell it at a merchant."], #items))
+        status:SetTextColor(unpack(T.textPrimary))
     else
-        local modeText = ""
-        if merchantOpen then
-            modeText = L[" |cff00ff00(Merchant open - click item to sell)|r"]
-        elseif hasSpell then
-            modeText = L[" |cff00ffff(Disenchant ready - click item to disenchant)|r"]
-        else
-            modeText = L[" |cffff8800(No merchant open)|r"]
-        end
-        parent._junkStatus:SetText(string.format(L["%d obsolete item(s) found%s"], #items, modeText))
+        status:SetText(string.format(L["Old gear in your bags: %d. Open a merchant to sell it."], #items))
+        status:SetTextColor(unpack(T.textPrimary))
     end
+
+    -- Headings over nothing say nothing
+    parent._listHead:SetShown(#items > 0)
 
     if parent._sellAllBtn then
         if merchantOpen and #items > 0 then
@@ -2214,12 +2291,11 @@ function GSI_UI:UpdateJunkList(parent)
             if #deItems > 0 then
                 parent._deMacroBtn:Enable()
                 parent._deMacroBtn:SetAlpha(1.0)
-                parent._deMacroBtn:SetText(string.format(L["Disenchant (%d)"], #deItems))
             else
                 parent._deMacroBtn:Disable()
                 parent._deMacroBtn:SetAlpha(0.5)
-                parent._deMacroBtn:SetText(L["Disenchant (0)"])
             end
+            parent._deMacroBtn:SetText(string.format(L["Disenchant next (%d)"], #deItems))
             if GSI_UI.SyncExistingDisenchantMacro then
                 GSI_UI:SyncExistingDisenchantMacro()
             end
@@ -2227,6 +2303,11 @@ function GSI_UI:UpdateJunkList(parent)
             parent._deMacroBtn:Hide()
         end
     end
+
+    -- The status text ends where the buttons begin; it has the room of the Disenchant button while that is hidden
+    local buttonsWidth = SELL_ALL_WIDTH
+    if hasSpell and parent._deMacroBtn then buttonsWidth = buttonsWidth + 8 + DISENCHANT_NEXT_WIDTH end
+    status:SetPoint("RIGHT", parent._junkStrip, "RIGHT", -(buttonsWidth + 10), 2)
 
     local rows = parent._junkRows
     for _, row in ipairs(rows) do row:Hide() end
@@ -2236,33 +2317,27 @@ function GSI_UI:UpdateJunkList(parent)
         local row = rows[i]
         if not row then
             row = CreateFrame("Frame", nil, scrollChild)
-            row:SetSize(700, 30)
+            row:SetSize(ROW_WIDTH, 30)
             row:EnableMouse(true)
 
             local div = row:CreateTexture(nil, "ARTWORK")
             div:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 4, 0)
             div:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 0)
-            div:SetHeight((GSI_UI.PP and GSI_UI:PP(1)) or 1)
+            div:SetHeight(GSI_UI:PP(1))
             div:SetColorTexture(1, 1, 1, 0.08)
             row.divider = div
 
-            row._ilvlText = GSI_UI:CreateText(row, "SMALL", "")
-            row._ilvlText:SetPoint("LEFT", 8, 0)
-            row._ilvlText:SetWidth(104)
-            row._ilvlText:SetJustifyH("LEFT")
-            row._ilvlText:SetWordWrap(false)
-
             row._icon = row:CreateTexture(nil, "OVERLAY")
             row._icon:SetSize(22, 22)
-            row._icon:SetPoint("LEFT", row._ilvlText, "RIGHT", 6, 0)
+            row._icon:SetPoint("LEFT", 8, 0)
             row._icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
             local lockBtn = CreateFrame("Button", nil, row, _BACKDROP_TEMPLATE)
-            lockBtn:SetSize(64, 20)
+            lockBtn:SetSize(ROW_LOCK_WIDTH, 20)
             lockBtn:SetPoint("RIGHT", -6, 0)
             lockBtn:SetFrameLevel(row:GetFrameLevel() + 5)
-            _SkinButton(lockBtn)
             lockBtn:SetText(L["Lock"])
+            _SkinButton(lockBtn)
             lockBtn:HookScript("OnEnter", function(self)
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                 GameTooltip:AddLine(L["Lock Item"], 1, 0.82, 0)
@@ -2273,7 +2348,7 @@ function GSI_UI:UpdateJunkList(parent)
             row._lockBtn = lockBtn
 
             local sellBtn = CreateFrame("Button", nil, row, _BACKDROP_TEMPLATE)
-            sellBtn:SetSize(72, 20)
+            sellBtn:SetSize(ROW_ACTION_WIDTH, 20)
             sellBtn:SetPoint("RIGHT", lockBtn, "LEFT", -6, 0)
             sellBtn:SetFrameLevel(row:GetFrameLevel() + 5)
             sellBtn:SetText(L["Sell"])
@@ -2291,7 +2366,7 @@ function GSI_UI:UpdateJunkList(parent)
             local deTemplates = "SecureActionButtonTemplate"
             if _BACKDROP_TEMPLATE then deTemplates = deTemplates .. ", " .. _BACKDROP_TEMPLATE end
             local deBtn = CreateFrame("Button", nil, row, deTemplates)
-            deBtn:SetSize(92, 20)
+            deBtn:SetSize(ROW_ACTION_WIDTH, 20)
             deBtn:SetPoint("RIGHT", lockBtn, "LEFT", -6, 0)
             deBtn:SetFrameLevel(row:GetFrameLevel() + 5)
             deBtn:SetText(L["Disenchant"])
@@ -2350,10 +2425,14 @@ function GSI_UI:UpdateJunkList(parent)
             GSI_UI:RegisterCombatSecureButton(deBtn)
             row._deBtn = deBtn
 
+            row._whyText = GSI_UI:CreateText(row, "SMALL", "")
+            row._whyText:SetPoint("RIGHT", row, "RIGHT", -ROW_WHY_RIGHT, 0)
+            row._whyText:SetWidth(ROW_WHY_WIDTH)
+            row._whyText:SetWordWrap(false)
+
             row._link = GSI_UI:CreateText(row, "CARD_TITLE", "")
             row._link:SetPoint("LEFT", row._icon, "RIGHT", 8, 0)
-            row._link:SetPoint("RIGHT", row, "RIGHT", -164, 0)
-            row._link:SetJustifyH("LEFT")
+            row._link:SetPoint("RIGHT", row._whyText, "LEFT", -8, 0)
             row._link:SetWordWrap(false)
 
             rows[i] = row
@@ -2361,16 +2440,16 @@ function GSI_UI:UpdateJunkList(parent)
 
         row._currentItemLink = item.link
 
-        local qualColor = (ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[item.quality])
-                       or (C_Item and C_Item.GetItemQualityColor and C_Item.GetItemQualityColor(item.quality))
-        local hex = qualColor and string.format("|cff%02x%02x%02x", qualColor.r*255, qualColor.g*255, qualColor.b*255) or "|cffffffff"
-
+        -- Why the item is here, in the words of the filter that let it in
         if item.isUnusable then
-            row._ilvlText:SetText(string.format("|cffff4444[%s]|r |cffff4444(-%.0f)|r", L[item.unusableType or "Unusable"], item.delta))
+            row._whyText:SetText(L["You cannot use it"])
+            row._whyText:SetTextColor(unpack(T.danger))
         elseif item.isOtherArmor then
-            row._ilvlText:SetText(string.format("|cffffaa00[%s]|r |cffff4444(-%.0f)|r", L["Armor"], item.delta))
+            row._whyText:SetText(L["Lighter armor type"])
+            row._whyText:SetTextColor(unpack(T.warning))
         else
-            row._ilvlText:SetText(string.format("%s%.0f|r |cffff4444(-%.0f)|r", hex, item.score, item.delta))
+            row._whyText:SetText(string.format(L["Score %.0f, worse by %.0f"], item.score, item.delta))
+            row._whyText:SetTextColor(unpack(T.textSecondary))
         end
         row._link:SetText((GSI_UI and GSI_UI.ResolveItemDisplayText and GSI_UI:ResolveItemDisplayText(item.link, nil, item.bagID, item.slotID)) or item.link)
         row._icon:SetTexture(GetItemIcon(item.link))
@@ -2438,29 +2517,19 @@ function GSI_UI:UpdateJunkList(parent)
                 SetDEProxyTarget(row._deBtn, bagID, slotID)
             end
         else
+            -- No merchant is open and the item cannot be disenchanted here:
+            -- the button says where it can be sold
             row._deWarn = false
             row._deEval = nil
             row._deBtn._targetItem = nil
             row._deBtn:Hide()
             row._sellBtn:Show()
-            row._sellBtn:SetText("---")
+            row._sellBtn:SetText(L["At a merchant"])
             row._sellBtn:Disable()
             row._sellBtn:SetScript("OnClick", nil)
         end
 
         yOff = yOff + 32
-    end
-
-    if #items == 0 then
-        if not parent._junkEmptyText then
-            parent._junkEmptyText = GSI_UI:CreateText(scrollChild, "BODY", "")
-            parent._junkEmptyText:SetPoint("CENTER", parent._junkScroll or scrollChild, "CENTER", 0, 0)
-            parent._junkEmptyText:SetTextColor(0.5, 0.5, 0.5)
-        end
-        parent._junkEmptyText:SetText(L["No obsolete gear found."])
-        parent._junkEmptyText:Show()
-    else
-        if parent._junkEmptyText then parent._junkEmptyText:Hide() end
     end
 
     scrollChild:SetHeight(math.max(yOff, 1))

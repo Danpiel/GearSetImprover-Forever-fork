@@ -99,9 +99,7 @@ Features\TooltipHook.lua
 UI\UI_Shared.lua
 UI\UI.lua
 Features\EquipManager.lua
-UI\UI_Tab_Overview.lua
 UI\UI_Tab_Gear.lua
-UI\UI_Tab_BiB.lua
 UI\UI_Tab_Recs.lua
 UI\UI_Tab_Weights.lua
 UI\UI_SpecCards.lua

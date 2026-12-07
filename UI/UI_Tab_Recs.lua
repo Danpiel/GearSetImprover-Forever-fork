@@ -457,7 +457,7 @@ function GSI_UI:DrawRecommendations(parent)
     local T = self.THEME
     local st = State()
 
-    local title = self:CreateText(parent, "TITLE", L["RECOMMENDATIONS"], "LEFT")
+    local title = self:CreateText(parent, "TITLE", L["Gear to get"], "LEFT")
     title:SetPoint("TOPLEFT", 16, -16)
     local sub = self:CreateText(parent, "SMALL", L["Gear you can get in WoW Forever that beats what you wear, scored for your spec, and where it comes from."], "LEFT")
     sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)

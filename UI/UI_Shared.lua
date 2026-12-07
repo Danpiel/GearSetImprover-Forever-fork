@@ -204,9 +204,7 @@ end
 local cr, cg, cb = GSI_UI:GetClassColor()
 
 GSI_UI.ICONS = {
-    OVERVIEW = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_overview.tga",
     GEAR     = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_gear.tga",
-    BIB      = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_bib.tga",
     RECS     = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_recs.tga",
     WEIGHTS  = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_weights.tga",
     MACROS   = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_macros.tga",

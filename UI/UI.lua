@@ -77,7 +77,7 @@ topAccent:SetColorTexture(unpack(T.accent))
 mainFrame.topAccent = topAccent
 
 mainFrame.tabFrames = {}
-GSI_UI.activeTab = "OVERVIEW"
+GSI_UI.activeTab = "GEAR"
 
 -- ----------------------------------------------------------------------------
 -- 2. HEADER BAR (Height: 52px Open Translucent Toolbar + Bottom Hairline)
@@ -488,18 +488,19 @@ local function WeightModeLabel(mode)
     return L["Single Target"]
 end
 
+-- What the player gears for right now, as the header's dropdown names it
+function GSI_UI:GetActiveModeLabel()
+    if GSI_StatWeights:GetRole() == "tank" then
+        local tMode = (GearSetImproverDB and GearSetImproverDB.tankMode) or "Survival"
+        return (tMode == "Survival") and L["Survival"] or L["Threat / DPS"]
+    end
+    return WeightModeLabel(GSI_StatWeights:ResolveActiveMode())
+end
+
 function GSI_UI:UpdateModeUI()
     if not mainFrame or not mainFrame.modeBtn then return end
     pcall(function()
-        local role = GSI_StatWeights:GetRole()
-        local label = ""
-        if role == "tank" then
-            local tMode = (GearSetImproverDB and GearSetImproverDB.tankMode) or "Survival"
-            label = (tMode == "Survival") and L["Survival"] or L["Threat / DPS"]
-        else
-            label = WeightModeLabel(GSI_StatWeights:ResolveActiveMode())
-        end
-        mainFrame.modeBtn:SetText(label)
+        mainFrame.modeBtn:SetText(GSI_UI:GetActiveModeLabel())
         LayoutSingleLineButtonText(mainFrame.modeBtn, mainFrame.modeBtn, "LEFT", 8, mainFrame.modeBtn.arrow, "LEFT", -3)
     end)
 end
@@ -776,13 +777,12 @@ mainFrame.sidebar._capsuleY = nil
 
 local ICONS = GSI_UI.ICONS or {}
 local TAB_DEFINITIONS = {
-    { id = "OVERVIEW", label = L["Overview"],        sub = L["Hero & KPI Analytics"],  icon = ICONS.OVERVIEW or "Interface\\Icons\\INV_Misc_Gem_01" },
-    { id = "GEAR",     label = L["Gear Slots"],      sub = L["17-Slot Delta Engine"],  icon = ICONS.GEAR     or "Interface\\Icons\\INV_Chest_Chain_03" },
-    { id = "BIB",      label = L["Best Available"],  sub = L["Instant Upgrades"],      icon = ICONS.BIB      or "Interface\\Icons\\INV_Misc_Bag_CoreFelclothBag" },
-    { id = "RECS",     label = L["Recommendations"], sub = L["Upgrades to go for"],    icon = ICONS.RECS     or "Interface\\Icons\\INV_Misc_Book_11" },
-    { id = "WEIGHTS",  label = L["Stat Weights"],    sub = L["Scaling & Pawn Values"], icon = ICONS.WEIGHTS  or "Interface\\Icons\\Spell_Holy_MindVision" },
-    { id = "MACROS",   label = L["Macros & Sets"],   sub = L["1-Click Equip & Sync"],  icon = ICONS.MACROS   or "Interface\\Icons\\Trade_Engineering" },
-    { id = "JUNK",     label = L["Clean-up"],        sub = L["Outdated & Disenchant"], icon = ICONS.JUNK     or "Interface\\Icons\\INV_Enchant_Disenchant" },
+    -- One tab per question a player has; the line under a name says what the tab answers
+    { id = "GEAR",     label = L["Gear"],          sub = L["Worn gear and bags"],           icon = ICONS.GEAR    or "Interface\\Icons\\INV_Chest_Chain_03" },
+    { id = "RECS",     label = L["Gear to get"],   sub = L["Where to find better"],         icon = ICONS.RECS    or "Interface\\Icons\\INV_Misc_Book_11" },
+    { id = "WEIGHTS",  label = L["Stat Weights"],  sub = L["What stats are worth"],         icon = ICONS.WEIGHTS or "Interface\\Icons\\Spell_Holy_MindVision" },
+    { id = "MACROS",   label = L["Macros & Sets"], sub = L["Sets and bar buttons"],         icon = ICONS.MACROS  or "Interface\\Icons\\Trade_Engineering" },
+    { id = "JUNK",     label = L["Clean-up"],      sub = L["Sell or disenchant"],           icon = ICONS.JUNK    or "Interface\\Icons\\INV_Enchant_Disenchant" },
 }
 
 local tabButtons = {}
@@ -842,44 +842,17 @@ for i, tab in ipairs(TAB_DEFINITIONS) do
     tabButtons[tab.id] = btn
 end
 
--- Quick Action Button at bottom of sidebar (Optimize Gear - iOS Pill CTA)
-local scanBtn = CreateFrame("Button", nil, mainFrame.sidebar, BACKDROP_TEMPLATE)
-scanBtn:SetSize(168, 34)
-scanBtn:SetPoint("BOTTOM", mainFrame.sidebar, "BOTTOM", 0, 12)
-scanBtn:SetText(L["OPTIMIZE GEAR"])
-SkinButton(scanBtn, L["OPTIMIZE GEAR"], "PILL")
-scanBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-scanBtn:SetScript("OnClick", function(_, mouseBtn)
-    pcall(function()
-        if PlaySound then
-            PlaySound(SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or 856)
-        end
-    end)
-    if mouseBtn == "RightButton" then
-        if GSI_UI.EquipBestInBag then
-            GSI_UI:EquipBestInBag()
-        end
-        return
-    end
-    GSI_UI.lastScanned = false
-    if mainFrame.tabFrames and mainFrame.tabFrames["BIB"] then
-        mainFrame.tabFrames["BIB"].scanned = false
-    end
-    GSI_UI:SelectTab("BIB")
-    GSI_UI._scanRequestedByUser = true
-    if GSI_UI.RunOptimization then
-        GSI_UI:RunOptimization()
-    end
+-- Help at the bottom of the sidebar: the short guide to the tabs
+local helpBtn = CreateFrame("Button", nil, mainFrame.sidebar, BACKDROP_TEMPLATE)
+helpBtn:SetSize(168, 28)
+helpBtn:SetPoint("BOTTOM", mainFrame.sidebar, "BOTTOM", 0, 12)
+helpBtn:SetFrameLevel(108)
+helpBtn:SetText(L["Help"])
+SkinButton(helpBtn, L["Help"], "SECONDARY")
+helpBtn:SetScript("OnClick", function()
+    if GSI_UI.OpenTutorial then GSI_UI:OpenTutorial() end
 end)
-scanBtn:SetScript("OnEnter", function(selfBtn)
-    GameTooltip:SetOwner(selfBtn, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(L["Optimize Gear (Scan Bags)"], 1, 0.82, 0)
-    GameTooltip:AddLine(L["|cff00ff00Left-Click:|r Scan bags & open Best Available"], 1, 1, 1)
-    GameTooltip:AddLine(L["|cff00ff00Right-Click:|r Immediately equip all upgrades"], 1, 1, 1)
-    GameTooltip:Show()
-end)
-scanBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-mainFrame.scanBtn = scanBtn
+mainFrame.helpBtn = helpBtn
 
 local function UpdateTabButtonsVisual(activeId)
     local targetY = nil
@@ -923,9 +896,6 @@ local function UpdateTabButtonsVisual(activeId)
 end
 
 function GSI_UI:SelectTab(tabId)
-    if tabId == "OVERVIEW" and (not mainFrame:IsShown() or GSI_UI.activeTab ~= "OVERVIEW") then
-        GSI_UI._triggerOverviewFill = true
-    end
     if not mainFrame:IsShown() then
         GSI_UI:SetWindowShown(mainFrame, true)
     end
@@ -944,10 +914,9 @@ mainFrame.content:SetFrameStrata("HIGH")
 mainFrame.content:SetFrameLevel(105)
 
 mainFrame:HookScript("OnShow", function()
-    GSI_UI._triggerOverviewFill = true
-    GSI_UI._lastShownTab = GSI_UI.activeTab or "OVERVIEW"
+    GSI_UI._lastShownTab = GSI_UI.activeTab or "GEAR"
     if GSI_UI.PopIn then GSI_UI:PopIn(mainFrame, { duration = 0.14 }) end
-    UpdateTabButtonsVisual(GSI_UI.activeTab or "OVERVIEW")
+    UpdateTabButtonsVisual(GSI_UI.activeTab or "GEAR")
     pcall(function() GSI_UI:UpdateTitleScore() end)
     pcall(function() GSI_UI:UpdateSpecButton() end)
     pcall(function() GSI_UI:UpdateModeUI() end)
@@ -964,9 +933,9 @@ end)
 function GSI_UI:RefreshPanel(forceUpdate)
     if not mainFrame:IsShown() then return end
 
-    local validTabs = { OVERVIEW = true, GEAR = true, BIB = true, RECS = true, WEIGHTS = true, MACROS = true, JUNK = true, DEBUG = true }
+    local validTabs = { GEAR = true, RECS = true, WEIGHTS = true, MACROS = true, JUNK = true, DEBUG = true }
     if not validTabs[GSI_UI.activeTab] then
-        GSI_UI.activeTab = "OVERVIEW"
+        GSI_UI.activeTab = "GEAR"
     end
     local active = GSI_UI.activeTab
 
@@ -984,9 +953,7 @@ function GSI_UI:RefreshPanel(forceUpdate)
         frame:SetAllPoints()
         mainFrame.tabFrames[active] = frame
 
-        if active == "OVERVIEW" then self:DrawOverview(frame)
-        elseif active == "GEAR" then self:DrawGear(frame)
-        elseif active == "BIB" then self:DrawBiB(frame)
+        if active == "GEAR" then self:DrawGear(frame)
         elseif active == "RECS" then self:DrawRecommendations(frame)
         elseif active == "WEIGHTS" then self:DrawWeights(frame)
         elseif active == "MACROS" then self:DrawMacros(frame)
@@ -1013,9 +980,7 @@ function GSI_UI:RefreshPanel(forceUpdate)
         frame:SetAlpha(1.0)
     end
 
-    if active == "OVERVIEW" then pcall(function() self:UpdateOverview(frame) end)
-    elseif active == "GEAR" then pcall(function() self:UpdateGear(frame) end)
-    elseif active == "BIB" then pcall(function() self:UpdateBiBList(frame) end)
+    if active == "GEAR" then pcall(function() self:UpdateGear(frame) end)
     elseif active == "RECS" then pcall(function() self:UpdateRecommendations(frame, true) end)
     elseif active == "WEIGHTS" then pcall(function() self:UpdateWeights(frame) end)
     elseif active == "MACROS" then pcall(function() self:UpdateMacros(frame) end)
@@ -1102,12 +1067,17 @@ function GSI_UI:HandleSlashCommand(msg)
     end
 
     if cmd == "macro" or cmd == "macros" then
-        self:SelectTab("MACROS")
+        self:OpenMacrosPage("MACROS")
         return
     end
 
-    if cmd == "gear" or cmd == "best" then
-        self:SelectTab("BIB")
+    if cmd == "gear" or cmd == "best" or cmd == "bib" then
+        self:SelectTab("GEAR")
+        return
+    end
+
+    if cmd == "get" or cmd == "recs" or cmd == "upgrades" then
+        self:SelectTab("RECS")
         return
     end
 
@@ -1548,6 +1518,6 @@ function GSI_UI:Initialize()
     SLASH_GSI_MACROS1 = "/gsimacro"
     SLASH_GSI_MACROS2 = "/gsimacros"
     SlashCmdList["GSI_MACROS"] = function()
-        GSI_UI:SelectTab("MACROS")
+        GSI_UI:OpenMacrosPage("MACROS")
     end
 end

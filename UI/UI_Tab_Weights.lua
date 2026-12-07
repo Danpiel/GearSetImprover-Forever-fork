@@ -38,8 +38,49 @@ local print = function(...)
     end
 end
 
--- TAB 3: STAT WEIGHTS
+-- TAB: STAT WEIGHTS
 -- ---------------------------------------------------------------
+local ROW_STEP = 28
+
+-- Places the rows top to bottom. Unless "Show all stats" is ticked, a stat worth nothing to the spec is
+-- left out, and so are the magic schools of a spec that gains nothing from spell power: 43 rows become
+-- the dozen the player can do something with. A hidden row keeps its value (0), so Save still writes it.
+local function LayoutRows(parent)
+    local child = parent.scrollChild
+    if not (child and parent.statRows) then return end
+    local weights = parent.lastWeights or {}
+    local all = parent.showAllStats and true or false
+    local y = 0
+    local function Place(frame, shown, gap)
+        frame:SetShown(shown)
+        if not shown then return end
+        y = y + (gap or 0)
+        frame:ClearAllPoints()
+        frame:SetPoint("TOPLEFT", child, "TOPLEFT", 6, -y)
+        y = y + ROW_STEP
+    end
+
+    for _, entry in ipairs(parent.statRows) do
+        Place(entry.row, all or (weights[entry.key] or 0) ~= 0)
+    end
+
+    local schools = all or (weights.SpellPower or 0) ~= 0
+    if not schools then
+        local specKey = GSI_StatWeights:GetSpecKey()
+        for _, entry in ipairs(parent.schoolRowList) do
+            if GSI_StatWeights:IsSchoolEnabled(specKey, entry.key) then schools = true; break end
+        end
+    end
+    Place(parent.schoolHeader, schools, 8)
+    for _, entry in ipairs(parent.schoolRowList) do Place(entry.row, schools) end
+
+    -- Resistances are for one fight, whatever the spec: always there
+    Place(parent.resistHeader, true, 8)
+    for _, entry in ipairs(parent.resistRowList) do Place(entry.row, true) end
+
+    child:SetHeight(y + 30)
+end
+
 local function FormatProfileBtnText(btn, arrow)
     local fs = btn and btn:GetFontString()
     if not fs then return end
@@ -184,10 +225,12 @@ end
 -- TAB 3: STAT WEIGHTS
 -- ---------------------------------------------------------------
 function GSI_UI:DrawWeights(parent)
-    local title = GSI_UI:CreateText(parent, "TITLE", L["Customize Stat Weights"])
+    -- The title names the spec and what it gears for: the numbers below are theirs alone
+    local title = GSI_UI:CreateText(parent, "TITLE", L["Stat Weights"])
     title:SetPoint("TOPLEFT", 15, -12)
     title:SetPoint("TOPRIGHT", -20, -12)
     title:SetWordWrap(false)
+    parent.titleText = title
 
     -- Profile Selector Bar
     local profLabel = GSI_UI:CreateText(parent, "CARD_TITLE", L["Profile:"])
@@ -324,15 +367,29 @@ function GSI_UI:DrawWeights(parent)
     parent.renameProfBtn = renameProfBtn
 
     local deleteProfBtn = CreateFrame("Button", nil, parent, BACKDROP_TEMPLATE)
-    deleteProfBtn:SetSize(65, 24)
+    deleteProfBtn:SetSize(120, 24)
     deleteProfBtn:SetPoint("LEFT", renameProfBtn, "RIGHT", 6, 0)
     deleteProfBtn:SetText(L["Delete"])
     SkinButton(deleteProfBtn, true)
-    deleteProfBtn:SetScript("OnClick", function()
+    deleteProfBtn:SetScript("OnClick", function(self)
         CloseProfileMenu()
         local specKey = GSI_StatWeights:GetSpecKey()
         local act = GSI_StatWeights:GetActiveProfileName(specKey)
         if act then
+            -- A deleted profile cannot be brought back: the first click asks, the second within 4 s deletes
+            if not self.armed then
+                self.armed = true
+                self:SetText(L["Really delete?"])
+                C_Timer.After(4, function()
+                    if self.armed then
+                        self.armed = false
+                        self:SetText(L["Delete"])
+                    end
+                end)
+                return
+            end
+            self.armed = false
+            self:SetText(L["Delete"])
             GSI_StatWeights:DeleteProfile(specKey, act)
             print(string.format(L["|cffff4444[GearSetImprover]|r Profile |cffffcc00%s|r deleted."], act))
             GSI_UI:UpdateWeights(parent)
@@ -341,9 +398,23 @@ function GSI_UI:DrawWeights(parent)
     end)
     parent.deleteProfBtn = deleteProfBtn
 
-    local desc = GSI_UI:CreateText(parent, "BODY", L["Adjust stat weights for the active profile (negative numbers allowed for weapon speed):"])
+    local showAllLabel = GSI_UI:CreateText(parent, "BODY", L["Show all stats"], "RIGHT")
+    showAllLabel:SetPoint("TOPRIGHT", -24, -68)
+
+    local showAll = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+    showAll:SetSize(20, 20)
+    showAll:SetPoint("RIGHT", showAllLabel, "LEFT", -4, 0)
+    if GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(showAll) end
+    showAll:SetChecked(parent.showAllStats and true or false)
+    showAll:SetScript("OnClick", function(self)
+        parent.showAllStats = self:GetChecked() and true or false
+        LayoutRows(parent)
+    end)
+
+    local desc = GSI_UI:CreateText(parent, "BODY", L["What one point of each stat is worth to this spec. Your changes count after Save."])
     desc:SetPoint("TOPLEFT", 15, -68)
-    desc:SetPoint("TOPRIGHT", -20, -68)
+    desc:SetPoint("RIGHT", showAll, "LEFT", -12, 0)
+    desc:SetJustifyH("LEFT")
     desc:SetWordWrap(false)
 
     local scroll = CreateFrame("ScrollFrame", "GSI_WeightsScroll", parent, "UIPanelScrollFrameTemplate")
@@ -361,6 +432,10 @@ function GSI_UI:DrawWeights(parent)
     parent.sliders = {}
     parent.schoolRows = {}
     parent.resistRows = {}
+    -- the same rows in the order they are shown, for LayoutRows
+    parent.statRows = {}
+    parent.schoolRowList = {}
+    parent.resistRowList = {}
 
     local STAT_LIST = {
         { key = "Stamina",            name = L["Stamina"] },
@@ -445,10 +520,9 @@ function GSI_UI:DrawWeights(parent)
     parent.SetSchoolRowVisuals = SetToggleRowVisuals
     parent.SetResistRowVisuals = SetToggleRowVisuals
 
-    local function CreateCategoryHeader(yOffset, headerTitle)
+    local function CreateCategoryHeader(headerTitle)
         local hdr = CreateFrame("Frame", nil, child)
         hdr:SetSize(696, 24)
-        hdr:SetPoint("TOPLEFT", child, "TOPLEFT", 6, -yOffset)
 
         local titleFs = GSI_UI:CreateText(hdr, "CARD_TITLE", headerTitle)
         titleFs:SetPoint("LEFT", 0, 0)
@@ -461,11 +535,9 @@ function GSI_UI:DrawWeights(parent)
         return hdr
     end
 
-    local function CreateWeightRow(yOffset, item, checkPrefix, defaultVal, minVal)
+    local function CreateWeightRow(item, checkPrefix, defaultVal, minVal)
         local row = CreateFrame("Frame", nil, child)
         row:SetSize(696, 26)
-        row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", child, "TOPLEFT", 6, -yOffset)
 
         local rDiv = row:CreateTexture(nil, "ARTWORK")
         rDiv:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
@@ -555,21 +627,17 @@ function GSI_UI:DrawWeights(parent)
         return row
     end
 
-    local yOff = 0
-
     -- Standard Stats Rows
     for _, item in ipairs(STAT_LIST) do
-        CreateWeightRow(yOff, item, nil, 0, item.isSpeed and -50 or 0)
-        yOff = yOff + 28
+        local row = CreateWeightRow(item, nil, 0, item.isSpeed and -50 or 0)
+        parent.statRows[#parent.statRows + 1] = { row = row, key = item.key }
     end
 
     -- Category: Magic Schools (School Spell Power)
-    yOff = yOff + 8
-    CreateCategoryHeader(yOff, L["|cffffcc00Magic Schools (Spell Power)|r"])
-    yOff = yOff + 28
+    parent.schoolHeader = CreateCategoryHeader(L["|cffffcc00Magic Schools (Spell Power)|r"])
 
     for _, item in ipairs(SCHOOL_LIST) do
-        local row = CreateWeightRow(yOff, item, "GSI_WeightSchoolCheck_", 1.0, 0)
+        local row = CreateWeightRow(item, "GSI_WeightSchoolCheck_", 1.0, 0)
         row.cb:SetScript("OnClick", function(self)
             local isChecked = self:GetChecked()
             local specKey = GSI_StatWeights:GetSpecKey()
@@ -582,17 +650,14 @@ function GSI_UI:DrawWeights(parent)
         row.itemColor = item.color
         row.itemName = item.name
         parent.schoolRows[item.key] = row
-
-        yOff = yOff + 28
+        parent.schoolRowList[#parent.schoolRowList + 1] = { row = row, key = item.key }
     end
 
     -- Category: Resistances
-    yOff = yOff + 8
-    CreateCategoryHeader(yOff, L["|cffffcc00Resistances|r"])
-    yOff = yOff + 28
+    parent.resistHeader = CreateCategoryHeader(L["|cffffcc00Resistances|r"])
 
     for _, item in ipairs(RESIST_LIST) do
-        local row = CreateWeightRow(yOff, item, "GSI_WeightResistCheck_", 5.0, 0)
+        local row = CreateWeightRow(item, "GSI_WeightResistCheck_", 5.0, 0)
         row.cb:SetScript("OnClick", function(self)
             local isChecked = self:GetChecked()
             if not GearSetImproverDB.requiredResists then
@@ -607,11 +672,10 @@ function GSI_UI:DrawWeights(parent)
         row.itemColor = item.color
         row.itemName = item.name
         parent.resistRows[item.elem] = row
-
-        yOff = yOff + 28
+        parent.resistRowList[#parent.resistRowList + 1] = { row = row, key = item.key }
     end
 
-    child:SetHeight(yOff + 30)
+    LayoutRows(parent)
 
     -- Save, Reset Defaults, Export & Import Buttons
     local saveBtn = CreateFrame("Button", nil, parent, BACKDROP_TEMPLATE)
@@ -680,6 +744,10 @@ function GSI_UI:UpdateWeights(parent)
 
     local specKey = GSI_StatWeights:GetSpecKey()
     local activeProf = GSI_StatWeights:GetActiveProfileName(specKey)
+
+    if parent.titleText then
+        parent.titleText:SetText(string.format(L["Stat weights: %s, %s"], SpecKeyLabel(specKey), GSI_UI:GetActiveModeLabel()))
+    end
 
     -- Update profile dropdown button text and controls
     if parent.profileBtn then
@@ -774,6 +842,9 @@ function GSI_UI:UpdateWeights(parent)
             parent.SetResistRowVisuals(row, isChecked)
         end
     end
+
+    parent.lastWeights = weights
+    LayoutRows(parent)
 
     parent.isUpdatingUI = false
 end

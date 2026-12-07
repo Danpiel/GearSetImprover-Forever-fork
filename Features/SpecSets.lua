@@ -1085,7 +1085,7 @@ function GSI_UI:EquipSpecSet(specIndex, quiet, verbose, withTreeMates)
     local choices = SpecSetChoices(specIndex, withTreeMates)
     if #choices == 0 then
         if not quiet then
-            print(string.format(L["|cffffcc00[GearSetImprover]|r No Equipment Set for |cff00ff00%s|r yet: GSI saves one when it equips gear for the spec (/gsi equip), or choose sets in the Settings tab."], L[SpecDisplayName(specIndex)]))
+            print(string.format(L["|cffffcc00[GearSetImprover]|r No Equipment Set for |cff00ff00%s|r yet: GSI saves one when it equips gear for the spec (/gsi equip), or choose sets on the Macros & Sets tab."], L[SpecDisplayName(specIndex)]))
         end
         return false, "none"
     end

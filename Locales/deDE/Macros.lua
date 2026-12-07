@@ -3,7 +3,6 @@ GSI_AddTranslations("deDE", {
     -- Slash command help
     ["|cffffcc00[GearSetImprover]|r Commands & Help:"] = "|cffffcc00[GearSetImprover]|r Befehle & Hilfe:",
     ["  |cff00ff00/gsi|r - Open / close main window"] = "  |cff00ff00/gsi|r - Hauptfenster öffnen / schließen",
-    ["  |cff00ff00/gsi gear|r (or |cff00ff00/gsi bib|r) - Open 'Best Available Gear'"] = "  |cff00ff00/gsi gear|r (oder |cff00ff00/gsi bib|r) - 'Beste verfügbare Ausrüstung' öffnen",
     ["  |cff00ff00/gsi cleanup|r (or |cff00ff00/gsi junk|r) - Open 'Clean-up'"] = "  |cff00ff00/gsi cleanup|r (oder |cff00ff00/gsi junk|r) - 'Aufräumen' öffnen",
     ["  |cff00ff00/gsi weights|r - Open 'Stat Weights'"] = "  |cff00ff00/gsi weights|r - 'Gewichtungen' öffnen",
     ["  |cff00ff00/gsi options|r (or |cff00ff00/gsi settings|r) - Open Addon Settings"] = "  |cff00ff00/gsi options|r (oder |cff00ff00/gsi settings|r) - Einstellungen öffnen",
@@ -17,7 +16,6 @@ GSI_AddTranslations("deDE", {
     ["      |cffffff00/gsi equip arms|r or |cffffff00/gsi equip fury aoe|r"] = "      |cffffff00/gsi equip arms|r oder |cffffff00/gsi equip fury aoe|r",
     ["      |cffffff00/gsi equip prot survival|r or |cffffff00/gsi equip prot threat|r"] = "      |cffffff00/gsi equip prot survival|r oder |cffffff00/gsi equip prot threat|r",
     ["      |cffffff00/gsiequip bear survival|r or |cffffff00/gsiequip cat st|r (Druid)"] = "      |cffffff00/gsiequip bear survival|r oder |cffffff00/gsiequip cat st|r (Druide)",
-    ["  |cff00ff00/gsi macros|r - Macro Manager for 1-click Action Bar macros"] = "  |cff00ff00/gsi macros|r - Makro-Manager für 1-Klick-Aktionsleistenmakros",
     ["  |cff00ff00/gsi spec <1-3|name>|r - Pin a specialization (scores stop following your talents)"] = "  |cff00ff00/gsi spec <1-3|name>|r - Spezialisierung fixieren",
     ["  |cff00ff00/gsi spec auto|r - Follow your current talent specialization (default)"] = "  |cff00ff00/gsi spec auto|r - Aktueller Talentspezialisierung folgen (Standard)",
     ["  |cff00ff00/gsi set|r - Equip the current spec's Equipment Set (asks which one when there are several)"] = "  |cff00ff00/gsi set|r - Set der aktuellen Spezialisierung anlegen",
@@ -31,23 +29,14 @@ GSI_AddTranslations("deDE", {
 
     -- Macros tab
     ["Create All Macros"] = "Alle Makros erstellen",
-    ["Automatically creates all recommended Best Available macros for your class."] = "Erstellt automatisch alle empfohlenen 'Beste verfügbare'-Makros für deine Klasse.",
-    ["Refresh Status"] = "Status aktualisieren",
-    ["Best Available - Macro Manager"] = "Beste verfügbare - Makro-Manager",
     ["Click or drag any macro card directly into an Action Bar slot!"] = "Klicke auf eine Makrokarte oder ziehe sie direkt auf die Aktionsleiste!",
-    ["Macro Capacity: Loading..."] = "Makro-Kapazität: Lade...",
-    ["Macro Capacity: |cffffffffCharacter:|r |cff00ff00%d/%d|r  |  |cffffffffAccount:|r |cff00ff00%d/%d|r"] = "Makro-Kapazität: |cffffffffCharakter:|r |cff00ff00%d/%d|r  |  |cffffffffAccount:|r |cff00ff00%d/%d|r",
     ["Left-Click or Drag to place on Action Bar"] = "Linksklick oder Ziehen: Auf Aktionsleiste legen",
     ["Create"] = "Erstellen",
-    ["|cff00ff00Create|r"] = "|cff00ff00Erstellen|r",
     ["Update"] = "Aktualisieren",
     ["Drag to Bar"] = "Auf Leiste",
     ["Drag to Action Bar"] = "Auf Aktionsleiste ziehen",
     ["Picks up this macro onto your mouse cursor so you can drop it into any Action Bar slot."] = "Heftet dieses Makro an den Mauszeiger, um es auf der Aktionsleiste abzulegen.",
     ["Equip"] = "Anlegen",
-    ["Equip Preset"] = "Vorlage anlegen",
-    ["Equips Best Available for this preset and saves it as an Equipment Set in your Character Profile."] = "Legt die beste verfügbare Ausrüstung für diese Vorlage an und speichert sie als Set.",
-    ["Char"] = "Char",
     ["Account"] = "Account",
     ["Character"] = "Charakter",
     ["|cff00ff00[Ready]|r |cff888888(%s)|r"] = "|cff00ff00[Bereit]|r |cff888888(%s)|r",
@@ -83,7 +72,6 @@ GSI_AddTranslations("deDE", {
     ["|cffffcc00[GearSetImprover]|r Equipment Set '|cffffcc00%s|r' is already on."] = "|cffffcc00[GearSetImprover]|r Ausrüstungsset '|cffffcc00%s|r' ist bereits angelegt.",
     ["|cffffcc00[GearSetImprover]|r Equipment Set '|cffffcc00%s|r' will be equipped when combat ends."] = "|cffffcc00[GearSetImprover]|r Ausrüstungsset '|cffffcc00%s|r' wird nach Kampfende angelegt.",
     ["|cff00ff00[GearSetImprover]|r Equipped set '|cffffcc00%s|r' for |cff00ff00%s|r."] = "|cff00ff00[GearSetImprover]|r Set '|cffffcc00%s|r' für |cff00ff00%s|r angelegt.",
-    ["|cffffcc00[GearSetImprover]|r No Equipment Set for |cff00ff00%s|r yet: GSI saves one when it equips gear for the spec (/gsi equip), or choose sets in the Settings tab."] = "|cffffcc00[GearSetImprover]|r Noch kein Set für |cff00ff00%s|r: GSI speichert eines bei /gsi equip, oder wähle Sets in den Einstellungen.",
 
     -- Chat: dual spec
     ["|cffff0000[GearSetImprover]|r Cannot change specialization or gear while in combat!"] = "|cffff0000[GearSetImprover]|r Spezialisierung oder Ausrüstung kann im Kampf nicht gewechselt werden!",

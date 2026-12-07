@@ -3,7 +3,6 @@ GSI_AddTranslations("ruRU", {
     -- Slash command help
     ["|cffffcc00[GearSetImprover]|r Commands & Help:"] = "|cffffcc00[GearSetImprover]|r Команды и справка:",
     ["  |cff00ff00/gsi|r - Open / close main window"] = "  |cff00ff00/gsi|r - открыть / закрыть главное окно",
-    ["  |cff00ff00/gsi gear|r (or |cff00ff00/gsi bib|r) - Open 'Best Available Gear'"] = "  |cff00ff00/gsi gear|r (или |cff00ff00/gsi bib|r) - открыть «Лучшая доступная экипировка»",
     ["  |cff00ff00/gsi cleanup|r (or |cff00ff00/gsi junk|r) - Open 'Clean-up'"] = "  |cff00ff00/gsi cleanup|r (или |cff00ff00/gsi junk|r) - открыть «Очистка»",
     ["  |cff00ff00/gsi weights|r - Open 'Stat Weights'"] = "  |cff00ff00/gsi weights|r - открыть «Веса характеристик»",
     ["  |cff00ff00/gsi options|r (or |cff00ff00/gsi settings|r) - Open Addon Settings"] = "  |cff00ff00/gsi options|r (или |cff00ff00/gsi settings|r) - открыть настройки аддона",
@@ -17,7 +16,6 @@ GSI_AddTranslations("ruRU", {
     ["      |cffffff00/gsi equip arms|r or |cffffff00/gsi equip fury aoe|r"] = "      |cffffff00/gsi equip arms|r или |cffffff00/gsi equip fury aoe|r",
     ["      |cffffff00/gsi equip prot survival|r or |cffffff00/gsi equip prot threat|r"] = "      |cffffff00/gsi equip prot survival|r или |cffffff00/gsi equip prot threat|r",
     ["      |cffffff00/gsiequip bear survival|r or |cffffff00/gsiequip cat st|r (Druid)"] = "      |cffffff00/gsiequip bear survival|r или |cffffff00/gsiequip cat st|r (друид)",
-    ["  |cff00ff00/gsi macros|r - Macro Manager for 1-click Action Bar macros"] = "  |cff00ff00/gsi macros|r - менеджер макросов для панелей команд (в один клик)",
     ["  |cff00ff00/gsi spec <1-3|name>|r - Pin a specialization (scores stop following your talents)"] = "  |cff00ff00/gsi spec <1-3|name>|r - закрепить специализацию (оценки перестают следовать за талантами)",
     ["  |cff00ff00/gsi spec auto|r - Follow your current talent specialization (default)"] = "  |cff00ff00/gsi spec auto|r - следовать текущей специализации по талантам (по умолчанию)",
     ["  |cff00ff00/gsi set|r - Equip the current spec's Equipment Set (asks which one when there are several)"] = "  |cff00ff00/gsi set|r - надеть комплект экипировки текущей специализации (если их несколько, спросит какой)",
@@ -31,23 +29,14 @@ GSI_AddTranslations("ruRU", {
 
     -- Macros tab
     ["Create All Macros"] = "Создать все макросы",
-    ["Automatically creates all recommended Best Available macros for your class."] = "Автоматически создаёт все рекомендуемые макросы «Лучшее доступное» для вашего класса.",
-    ["Refresh Status"] = "Обновить статус",
-    ["Best Available - Macro Manager"] = "Лучшее доступное - менеджер макросов",
     ["Click or drag any macro card directly into an Action Bar slot!"] = "Нажмите на карточку макроса или перетащите её прямо в ячейку панели команд!",
-    ["Macro Capacity: Loading..."] = "Макросы: загрузка...",
-    ["Macro Capacity: |cffffffffCharacter:|r |cff00ff00%d/%d|r  |  |cffffffffAccount:|r |cff00ff00%d/%d|r"] = "Макросы: |cffffffffПерсонаж:|r |cff00ff00%d/%d|r  |  |cffffffffАккаунт:|r |cff00ff00%d/%d|r",
     ["Left-Click or Drag to place on Action Bar"] = "Щелчок или перетаскивание: поместить на панель команд",
     ["Create"] = "Создать",
-    ["|cff00ff00Create|r"] = "|cff00ff00Создать|r",
     ["Update"] = "Обновить",
     ["Drag to Bar"] = "На панель",
     ["Drag to Action Bar"] = "Перетащить на панель команд",
     ["Picks up this macro onto your mouse cursor so you can drop it into any Action Bar slot."] = "Берёт этот макрос на курсор, чтобы вы могли поместить его в любую ячейку панели команд.",
     ["Equip"] = "Надеть",
-    ["Equip Preset"] = "Надеть пресет",
-    ["Equips Best Available for this preset and saves it as an Equipment Set in your Character Profile."] = "Надевает лучшее доступное для этого пресета и сохраняет его как комплект экипировки в профиле персонажа.",
-    ["Char"] = "Перс.",
     ["Account"] = "Аккаунт",
     ["Character"] = "Персонаж",
     ["|cff00ff00[Ready]|r |cff888888(%s)|r"] = "|cff00ff00[Готов]|r |cff888888(%s)|r",
@@ -83,7 +72,6 @@ GSI_AddTranslations("ruRU", {
     ["|cffffcc00[GearSetImprover]|r Equipment Set '|cffffcc00%s|r' is already on."] = "|cffffcc00[GearSetImprover]|r Комплект экипировки '|cffffcc00%s|r' уже надет.",
     ["|cffffcc00[GearSetImprover]|r Equipment Set '|cffffcc00%s|r' will be equipped when combat ends."] = "|cffffcc00[GearSetImprover]|r Комплект экипировки '|cffffcc00%s|r' будет надет после боя.",
     ["|cff00ff00[GearSetImprover]|r Equipped set '|cffffcc00%s|r' for |cff00ff00%s|r."] = "|cff00ff00[GearSetImprover]|r Надет комплект '|cffffcc00%s|r' для |cff00ff00%s|r.",
-    ["|cffffcc00[GearSetImprover]|r No Equipment Set for |cff00ff00%s|r yet: GSI saves one when it equips gear for the spec (/gsi equip), or choose sets in the Settings tab."] = "|cffffcc00[GearSetImprover]|r Для |cff00ff00%s|r пока нет комплекта экипировки: GSI сохраняет его, когда надевает экипировку для специализации (/gsi equip), или выберите комплекты на вкладке «Настройки».",
 
     -- Chat: dual spec
     ["|cffff0000[GearSetImprover]|r Cannot change specialization or gear while in combat!"] = "|cffff0000[GearSetImprover]|r Нельзя менять специализацию или экипировку в бою!",
