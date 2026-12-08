@@ -180,7 +180,7 @@ local function BuildCacheKey(isShoppingTip, itemLink, playerClass, activeSpecInd
     local setSig = (GSI_UI and GSI_UI.GetSpecSetSignature and GSI_UI:GetSpecSetSignature()) or ""
 
     return string.format(
-        "%d|%s|%s|%s|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s|%s",
+        "%d|%s|%s|%s|%s|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s",
         flags,
         setSig,
         tostring(specKey),
