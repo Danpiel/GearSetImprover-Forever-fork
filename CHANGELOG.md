@@ -16,7 +16,7 @@
 * **Less memory:** at login the addon's data took about 11 MB on every client. Now it is 3.1 MB on an English client and 3.3 to 3.9 MB on the others (Russian 3.7 MB): texts of other languages are no longer loaded, and the catalog of obtainable gear is built when Gear to get first needs it (7.8 to 8.6 MB from then on).
 * **Effects against one kind of foe no longer count:** Seal of the Dawn, Rune of the Dawn and Dragon's Blood Necklace scored 40 to 65 for bonuses that work only against Undead or Dragonkin, which ranked them above trinkets that help in every fight. They score 0 now and keep the Situational badge in the tooltip, like every other trinket with such a bonus. Seal of the Dawn's text says +78, its value on WoW Forever. Include situational effects now covers only the raid effects (Annihilator, Nightfall).
 * **Tooltips on the first hover:** when an item of the gear a line compares with (worn, or a set kept in your bags or bank) had no data in the client yet, its slot counted as empty, and the item you hovered showed a gain of its whole score; the second hover showed the real loss. The line now shows a grey `(...)` until the data arrives, then the real difference.
-* **Texts** of the new window are in all nine languages: Russian translated by hand, the others by machine.
+* **Texts** of the new window are in all nine languages: Russian translated by hand, the others by machine. The disenchant warning (its window, tooltip lines and settings), which showed in English on French, Spanish, Portuguese, Italian, Korean and Chinese clients, is translated too.
 * **The download holds only the addon:** no READMEs, changelog, tools or sim data.
 
 **After updating, restart the game:** the addon's file list changed, so `/reload` is not enough.

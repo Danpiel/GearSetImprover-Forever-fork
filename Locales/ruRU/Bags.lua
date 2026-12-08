@@ -18,10 +18,7 @@ GSI_AddTranslations("ruRU", {
     ["|cffff4444[GSI]|r Error updating Disenchant macro: %s"] = "|cffff4444[GSI]|r Ошибка обновления макроса распыления: %s",
     ["|cffff4444[GSI]|r Cannot create macro: Character and Account macro slots are full!"] = "|cffff4444[GSI]|r Не удалось создать макрос: нет свободных мест для макросов персонажа и общих макросов!",
     ["|cffff4444[GSI]|r Failed to create Disenchant macro: %s"] = "|cffff4444[GSI]|r Не удалось создать макрос распыления: %s",
-    ["unknown error"] = "неизвестная ошибка",
     ["|cff00ff00[GSI]|r Created macro '|cffffcc00%s|r' (%s)!"] = "|cff00ff00[GSI]|r Создан макрос '|cffffcc00%s|r' (%s)!",
-    ["Character"] = "Персонаж",
-    ["Account"] = "Аккаунт",
     ["|cffff4444[GSI]|r Cannot pick up macros while in combat!"] = "|cffff4444[GSI]|r Нельзя брать макросы в бою!",
     ["|cff00ff00[GSI]|r Disenchant macro attached to cursor! Place it on your Action Bar and press it repeatedly to disenchant items one by one."] = "|cff00ff00[GSI]|r Макрос распыления на курсоре! Поместите его на панель команд и нажимайте повторно, чтобы распылять предметы по одному.",
     ["|cffff4444[GSI]|r PickupMacro error: %s"] = "|cffff4444[GSI]|r Ошибка PickupMacro: %s",
@@ -30,7 +27,6 @@ GSI_AddTranslations("ruRU", {
 
     -- JunkTab: locked items dialog
     ["These items are excluded from clean-up and will never be automatically sold."] = "Эти предметы исключены из очистки и никогда не будут проданы автоматически.",
-    ["Close"] = "Закрыть",
     ["Unlock All"] = "Разблок. все",
     ["No locked items."] = "Нет заблокированных предметов.",
     ["Unlock"] = "Разблок.",
@@ -38,7 +34,6 @@ GSI_AddTranslations("ruRU", {
 
     -- JunkTab: tab
     ["Sell All"] = "Продать всё",
-    ["Refresh"] = "Обновить",
     ["Disenchant"] = "Распылить",
     ["! Disenchant"] = "! Распылить",
     ["|cffff6644Disenchant Value Warning|r"] = "|cffff6644Предупреждение о цене распыления|r",
@@ -62,11 +57,9 @@ GSI_AddTranslations("ruRU", {
     ["AH %s > DE %s"] = "Аукцион %s > Распыл. %s",
     ["|cffffcc00Disenchant Next Item|r"] = "|cffffcc00Распылить следующий предмет|r",
     ["Click repeatedly to disenchant listed obsolete gear items one by one."] = "Нажимайте повторно, чтобы распылять устаревшую экипировку из списка по одному предмету.",
-    ["Show Clean-up sell window at merchant"] = "Окно продажи у торговца",
     ["Automatically docks a Clean-up sell panel next to the Merchant window with quick 'Sell' and 'Sell All' buttons."] = "Показывает рядом с окном торговца панель очистки с кнопками «Продать» и «Продать всё».",
     ["Include Common (White) gear"] = "Включая обычную (белую)",
     ["Include unusable gear"] = "Включая непригодную",
-    ["Lock"] = "Закрепить",
     ["Lock Item"] = "Заблокировать предмет",
     ["Permanently excludes this item from the clean-up list so it will never be sold."] = "Навсегда исключает предмет из списка очистки: он никогда не будет продан.",
     ["Sell"] = "Продать",
@@ -114,9 +107,7 @@ GSI_AddTranslations("ruRU", {
     ["GSI: Requires level %d to equip"] = "GSI: нужен уровень %d, чтобы надеть",
     ["GSI: Item temporarily locked - please confirm any prompt or right-click again"] = "GSI: предмет временно заблокирован. Подтвердите запрос или нажмите правой кнопкой еще раз",
     ["GSI: Could not equip item"] = "GSI: не удалось надеть предмет",
-    ["GSI: Confirm or cancel the open bind/trade dialog first"] = "GSI: сначала подтвердите или отмените открытый запрос привязки/обмена",
     ["GEAR UPGRADE"] = "УЛУЧШЕНИЕ ЭКИПИРОВКИ",
-    ["Equip"] = "Надеть",
     ["Skip"] = "Пропуск",
     ["Upgraded Gear"] = "Улучшенная экипировка",
     ["Upgraded Item"] = "Улучшенный предмет",
@@ -130,23 +121,6 @@ GSI_AddTranslations("ruRU", {
 
     -- UpgradeToast: slot names (data, shown through L[slotName])
     ["Gear"] = "Экипировка",
-    ["Head"] = "Голова",
-    ["Neck"] = "Шея",
-    ["Shoulders"] = "Плечи",
-    ["Back"] = "Спина",
-    ["Chest"] = "Грудь",
-    ["Wrists"] = "Запястья",
-    ["Hands"] = "Кисти рук",
-    ["Waist"] = "Пояс",
-    ["Legs"] = "Ноги",
-    ["Feet"] = "Ступни",
-    ["Finger 1"] = "Палец 1",
-    ["Finger 2"] = "Палец 2",
-    ["Trinket 1"] = "Аксессуар 1",
-    ["Trinket 2"] = "Аксессуар 2",
-    ["Main Hand"] = "Правая рука",
-    ["Off Hand"] = "Левая рука",
-    ["Ranged / Relic"] = "Дальний бой",
     ["One-Hand"] = "Одноручное",
 })
 

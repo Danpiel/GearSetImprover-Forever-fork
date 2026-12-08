@@ -1073,3 +1073,53 @@ GSI_AddTranslations("frFR", {
     ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• Cliquez sur un emplacement : le panneau de droite montre ce que vous y portez et ce qui est mieux, avec |cffffcc00Équiper|r. |cffffcc00Tout équiper|r met tout ce qui est mieux.\n",
     ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• Cochez |cffffcc00Verrouiller|r pour un emplacement afin de garder ce que vous y portez : l'addon ne le remplacera pas.\n",
 })
+
+-- The disenchant warning and the changelog of 1.5.3 to 1.6.1
+GSI_AddTranslations("frFR", {
+    -- Features/TooltipHook.lua
+    ["AH %s > DE %s"] = "HV %s > Dés. %s",
+    ["Vendor %s > DE %s"] = "Marchand %s > Dés. %s",
+    ["|cffff5544! Do not disenchant|r"] = "|cffff5544! Ne pas désenchanter|r",
+    -- Features/JunkTab.lua
+    ["|cffff6644[GSI]|r Warning: %s has lower disenchant value than Vendor/AH price!"] = "|cffff6644[GSI]|r Attention : %s vaut moins désenchanté qu'au prix du marchand ou de l'HV !",
+    ["|cffff6644Disenchant Value Warning|r"] = "|cffff6644Alerte de valeur de désenchantement|r",
+    ["Disenchanting this item yields less value than selling it:"] = "Désenchanter cet objet rapporte moins que le vendre :",
+    ["Expected Disenchant Value:"] = "Valeur de désenchantement attendue :",
+    ["Vendor Sell Price:"] = "Prix de vente au marchand :",
+    ["Auction House Price:"] = "Prix à l'hôtel des ventes :",
+    ["Disenchant Anyway"] = "Désenchanter quand même",
+    ["Skip Item"] = "Ignorer l'objet",
+    ["|cffffcc00[GSI]|r Skipped %s for disenchanting this session."] = "|cffffcc00[GSI]|r %s ne sera plus proposé au désenchantement pendant cette session.",
+    ["%s |cff888888(Soulbound)|r"] = "%s |cff888888(Lié)|r",
+    ["|cff888888No AH data|r"] = "|cff888888Pas de données HV|r",
+    ["|cffff6644[GSI]|r Disenchanting %s (%s) yields less than selling (%s). Confirm in the popup."] = "|cffff6644[GSI]|r Désenchanter %s (%s) rapporte moins que le vendre (%s). Confirmez dans la fenêtre.",
+    ["|cffff6644Warning: Disenchanting loses value!|r"] = "|cffff6644Attention : désenchanter fait perdre de la valeur !|r",
+    ["Expected DE:"] = "Dés. attendu :",
+    ["Vendor Price:"] = "Prix marchand :",
+    ["AH Price:"] = "Prix HV :",
+    ["! Disenchant"] = "! Désenchanter",
+    -- UI/UI_Modals.lua
+    ["|cffffcc00Version 1.6.1 (Disenchant Guard on WoW Forever, Dropdown and Taint Fixes)|r"] = "|cffffcc00Version 1.6.1 (protection du désenchantement sur WoW Forever, corrections des menus déroulants et du taint)|r",
+    ["|cff00ff00Fix:|r The Disenchant Value Warning now catches a Disenchant click on a bag item on WoW Forever."] = "|cff00ff00Correctif :|r l'alerte de valeur de désenchantement intercepte désormais un clic Désenchanter sur un objet des sacs sur WoW Forever.",
+    ["|cff00ff00Fix:|r The spec and mode dropdowns close when you click beside them; the disenchant warning window no longer taints Blizzard code."] = "|cff00ff00Correctif :|r les menus de spécialisation et de mode se ferment quand vous cliquez à côté ; la fenêtre d'alerte de désenchantement ne provoque plus de taint dans le code de Blizzard.",
+    ["|cffffcc00Version 1.6.0 (Recommendations, Ratings on Item Icons, Every Language, Trinkets Scored)|r"] = "|cffffcc00Version 1.6.0 (recommandations, cote sur les icônes d'objets, toutes les langues, bijoux évalués)|r",
+    ["|cff00ff00New:|r Recommendations tab: per slot, the WoW Forever gear that beats yours, with its source (boss, quest, vendor, crafting, reputation, PvP); trinkets ranked by Wowhead's BiS guide of your spec."] = "|cff00ff00Nouveau :|r onglet Recommandations : par emplacement, l'équipement de WoW Forever qui surpasse le vôtre, avec sa source (boss, quête, marchand, artisanat, réputation, JcJ) ; bijoux classés selon le guide BiS de Wowhead pour votre spécialisation.",
+    ["|cff00ff00New:|r Upgrade arrows and numbers on item icons in bags, bank, merchants, loot, quest rewards, EllesmereUI Bags and Baganator; every element set on the new Rating display page (|cffffffff/gsi rating|r)."] = "|cff00ff00Nouveau :|r flèches et nombres d'amélioration sur les icônes d'objets dans les sacs, la banque, chez les marchands, le butin, les récompenses de quête, EllesmereUI Bags et Baganator ; chaque élément se règle sur la nouvelle page Affichage de la cote (|cffffffff/gsi rating|r).",
+    ["|cff00ff00New:|r Every language of the WoW Forever client; item stats no longer depend on the client language."] = "|cff00ff00Nouveau :|r toutes les langues du client WoW Forever ; les caractéristiques des objets ne dépendent plus de la langue du client.",
+    ["|cff00ff00New:|r Trinkets are scored with their Use and proc effects (wowsims sims where they exist); Feral Combat skill counts for Cat and Bear."] = "|cff00ff00Nouveau :|r les bijoux sont évalués avec leurs effets Utiliser et leurs déclenchements (simulations wowsims quand elles existent) ; la compétence Combat farouche compte pour le félin et l'ours.",
+    ["|cff00ff00Changed:|r The Settings tab is gone: spec cards are on Macros & Sets, switches in the settings (gear in the header)."] = "|cff00ff00Modifié :|r l'onglet Paramètres disparaît : les cartes de spécialisation sont dans Macros et ensembles, les interrupteurs dans les paramètres (engrenage dans l'en-tête).",
+    ["|cffffcc00Version 1.5.4 (German deDE Language Pack)|r"] = "|cffffcc00Version 1.5.4 (pack de langue allemand deDE)|r",
+    ["|cff00ff00New:|r Added full German (|cffffffffdeDE|r) language pack (|cffffffffLocales/deDE/|r) covering all windows, tabs, tooltips, settings, macros, upgrade toasts, and Disenchant Value Warnings."] = "|cff00ff00Nouveau :|r pack de langue allemand complet (|cffffffffdeDE|r, |cffffffffLocales/deDE/|r) couvrant toutes les fenêtres, onglets, infobulles, paramètres, macros, notifications d'amélioration et alertes de valeur de désenchantement.",
+    ["|cffffcc00Version 1.5.3 (Disenchant Value Warning & English Consistency)|r"] = "|cffffcc00Version 1.5.3 (alerte de valeur de désenchantement et cohérence des textes anglais)|r",
+    ["|cff00ff00New:|r Disenchant Value Warning prevents disenchanting items worth less than their Vendor sell price or Auction House price, with a 1-click confirmation modal (Disenchant Anyway / Skip / Lock)."] = "|cff00ff00Nouveau :|r l'alerte de valeur de désenchantement empêche de désenchanter des objets qui valent moins que leur prix de vente au marchand ou à l'hôtel des ventes, avec une fenêtre de confirmation en 1 clic (Désenchanter quand même / Ignorer / Verrouiller).",
+    ["|cff00ff00New:|r Integrates with |cffffffffSimple Disenchant Tooltip|r and automatically queries |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r, and |cffffffffBlackthornes_TS|r (including suffix links and Forever tooltip sell prices)."] = "|cff00ff00Nouveau :|r s'intègre à |cffffffffSimple Disenchant Tooltip|r et interroge automatiquement |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r et |cffffffffBlackthornes_TS|r (y compris les liens à suffixe et les prix de vente des infobulles de Forever).",
+    ["|cff00ff00New:|r Protects Clean-up buttons, the |cffffffffGSI: DE Clean|r macro, direct Spellbook/Actionbar Disenchant clicks in bags, and adds a |cffff5544! Do not disenchant|r line to item tooltips."] = "|cff00ff00Nouveau :|r protège les boutons du Nettoyage, la macro |cffffffffGSI: DE Clean|r et les clics Désenchanter directs depuis le grimoire ou la barre d'action sur les sacs, et ajoute une ligne |cffff5544! Ne pas désenchanter|r aux infobulles des objets.",
+    -- UI/UI_Tab_Settings.lua
+    ["Warn when disenchant value is lower"] = "Avertir si le désenchantement rapporte moins",
+    ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer) to warn before disenchanting if expected value is below Vendor or AH price."] = "Utilise Simple Disenchant Tooltip (et TSM/Auctionizer) pour avertir avant un désenchantement si la valeur attendue est inférieure au prix du marchand ou de l'HV.",
+    ["Compare AH price on Soulbound items too"] = "Comparer aussi le prix HV des objets liés",
+    ["Unbound (BoE) items always compare against AH prices. Enable this to also compare AH prices on Soulbound items."] = "Les objets non liés (LQE) sont toujours comparés au prix de l'HV. Activez ceci pour comparer aussi les objets liés.",
+    -- (shown from data)
+    ["Disenchant Value Warning"] = "Alerte de valeur de désenchantement",
+    ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer/Auctionator) to warn before disenchanting if the expected material value is lower than Vendor or Auction House price."] = "Utilise Simple Disenchant Tooltip (et TSM/Auctionizer/Auctionator) pour avertir avant un désenchantement si la valeur attendue des composants est inférieure au prix du marchand ou de l'hôtel des ventes.",
+})

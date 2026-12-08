@@ -1073,3 +1073,53 @@ GSI_AddTranslations("zhTW", {
     ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• 點擊一個欄位：右側面板顯示該處穿的物品和更好的物品，並有|cffffcc00裝備|r按鈕。|cffffcc00全部裝備|r會穿上所有更好的物品。\n",
     ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• 為欄位勾選|cffffcc00鎖定|r可保留該處的裝備：插件不會替換它。\n",
 })
+
+-- The disenchant warning and the changelog of 1.5.3 to 1.6.1
+GSI_AddTranslations("zhTW", {
+    -- Features/TooltipHook.lua
+    ["AH %s > DE %s"] = "拍賣場 %s > 分解 %s",
+    ["Vendor %s > DE %s"] = "商人 %s > 分解 %s",
+    ["|cffff5544! Do not disenchant|r"] = "|cffff5544! 請勿分解|r",
+    -- Features/JunkTab.lua
+    ["|cffff6644[GSI]|r Warning: %s has lower disenchant value than Vendor/AH price!"] = "|cffff6644[GSI]|r 警告：%s 的分解價值低於商人/拍賣場價格！",
+    ["|cffff6644Disenchant Value Warning|r"] = "|cffff6644分解價值警告|r",
+    ["Disenchanting this item yields less value than selling it:"] = "分解此物品的價值低於出售它：",
+    ["Expected Disenchant Value:"] = "預期分解價值：",
+    ["Vendor Sell Price:"] = "商人出售價格：",
+    ["Auction House Price:"] = "拍賣場價格：",
+    ["Disenchant Anyway"] = "仍然分解",
+    ["Skip Item"] = "跳過物品",
+    ["|cffffcc00[GSI]|r Skipped %s for disenchanting this session."] = "|cffffcc00[GSI]|r 本次登入期間分解時將跳過 %s。",
+    ["%s |cff888888(Soulbound)|r"] = "%s |cff888888(已綁定)|r",
+    ["|cff888888No AH data|r"] = "|cff888888無拍賣場資料|r",
+    ["|cffff6644[GSI]|r Disenchanting %s (%s) yields less than selling (%s). Confirm in the popup."] = "|cffff6644[GSI]|r 分解 %s（%s）不如出售（%s）划算。請在彈出視窗中確認。",
+    ["|cffff6644Warning: Disenchanting loses value!|r"] = "|cffff6644警告：分解會造成損失！|r",
+    ["Expected DE:"] = "預期分解：",
+    ["Vendor Price:"] = "商人價格：",
+    ["AH Price:"] = "拍賣場價格：",
+    ["! Disenchant"] = "! 分解",
+    -- UI/UI_Modals.lua
+    ["|cffffcc00Version 1.6.1 (Disenchant Guard on WoW Forever, Dropdown and Taint Fixes)|r"] = "|cffffcc00版本 1.6.1（WoW Forever 上的分解保護、下拉選單與 taint 修正）|r",
+    ["|cff00ff00Fix:|r The Disenchant Value Warning now catches a Disenchant click on a bag item on WoW Forever."] = "|cff00ff00修正：|r 分解價值警告現在能在 WoW Forever 上攔截對背包物品的分解點擊。",
+    ["|cff00ff00Fix:|r The spec and mode dropdowns close when you click beside them; the disenchant warning window no longer taints Blizzard code."] = "|cff00ff00修正：|r 專精和模式下拉選單在點擊其外部時會關閉；分解警告視窗不再汙染（taint）暴雪程式碼。",
+    ["|cffffcc00Version 1.6.0 (Recommendations, Ratings on Item Icons, Every Language, Trinkets Scored)|r"] = "|cffffcc00版本 1.6.0（推薦、物品圖示上的評分、所有語言、飾品評分）|r",
+    ["|cff00ff00New:|r Recommendations tab: per slot, the WoW Forever gear that beats yours, with its source (boss, quest, vendor, crafting, reputation, PvP); trinkets ranked by Wowhead's BiS guide of your spec."] = "|cff00ff00新增：|r 推薦分頁：依欄位列出比你身上更好的 WoW Forever 裝備及其來源（首領、任務、商人、製作、聲望、PvP）；飾品依 Wowhead 上你專精的 BiS 指南排序。",
+    ["|cff00ff00New:|r Upgrade arrows and numbers on item icons in bags, bank, merchants, loot, quest rewards, EllesmereUI Bags and Baganator; every element set on the new Rating display page (|cffffffff/gsi rating|r)."] = "|cff00ff00新增：|r 背包、銀行、商人、拾取、任務獎勵、EllesmereUI Bags 和 Baganator 中的物品圖示上顯示提升箭頭和數字；每個元素都可在新的評分顯示頁面（|cffffffff/gsi rating|r）中設定。",
+    ["|cff00ff00New:|r Every language of the WoW Forever client; item stats no longer depend on the client language."] = "|cff00ff00新增：|r 支援 WoW Forever 用戶端的所有語言；物品屬性不再取決於用戶端語言。",
+    ["|cff00ff00New:|r Trinkets are scored with their Use and proc effects (wowsims sims where they exist); Feral Combat skill counts for Cat and Bear."] = "|cff00ff00新增：|r 飾品評分計入其使用效果和觸發效果（有 wowsims 模擬時使用模擬結果）；野性戰鬥技能對獵豹和熊形態都計分。",
+    ["|cff00ff00Changed:|r The Settings tab is gone: spec cards are on Macros & Sets, switches in the settings (gear in the header)."] = "|cff00ff00變更：|r 設定分頁已移除：專精卡片在巨集與方案頁，開關在設定中（標題列的齒輪）。",
+    ["|cffffcc00Version 1.5.4 (German deDE Language Pack)|r"] = "|cffffcc00版本 1.5.4（德語 deDE 語言包）|r",
+    ["|cff00ff00New:|r Added full German (|cffffffffdeDE|r) language pack (|cffffffffLocales/deDE/|r) covering all windows, tabs, tooltips, settings, macros, upgrade toasts, and Disenchant Value Warnings."] = "|cff00ff00新增：|r 加入完整的德語語言包（|cffffffffdeDE|r，|cffffffffLocales/deDE/|r），涵蓋所有視窗、分頁、滑鼠提示、設定、巨集、提升提示和分解價值警告。",
+    ["|cffffcc00Version 1.5.3 (Disenchant Value Warning & English Consistency)|r"] = "|cffffcc00版本 1.5.3（分解價值警告與英文文字統一）|r",
+    ["|cff00ff00New:|r Disenchant Value Warning prevents disenchanting items worth less than their Vendor sell price or Auction House price, with a 1-click confirmation modal (Disenchant Anyway / Skip / Lock)."] = "|cff00ff00新增：|r 分解價值警告會阻止分解價值低於商人售價或拍賣場價格的物品，並提供一鍵確認視窗（仍然分解 / 跳過 / 鎖定）。",
+    ["|cff00ff00New:|r Integrates with |cffffffffSimple Disenchant Tooltip|r and automatically queries |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r, and |cffffffffBlackthornes_TS|r (including suffix links and Forever tooltip sell prices)."] = "|cff00ff00新增：|r 與 |cffffffffSimple Disenchant Tooltip|r 整合，並自動查詢 |cffffffffTSM|r、|cffffffffAuctionizer|r、|cffffffffAuctionator|r 和 |cffffffffBlackthornes_TS|r（包括帶後綴的連結和 Forever 滑鼠提示中的售價）。",
+    ["|cff00ff00New:|r Protects Clean-up buttons, the |cffffffffGSI: DE Clean|r macro, direct Spellbook/Actionbar Disenchant clicks in bags, and adds a |cffff5544! Do not disenchant|r line to item tooltips."] = "|cff00ff00新增：|r 保護清理按鈕、|cffffffffGSI: DE Clean|r 巨集以及從法術書或快捷列直接對背包物品的分解點擊，並在物品滑鼠提示中加入 |cffff5544! 請勿分解|r 一行。",
+    -- UI/UI_Tab_Settings.lua
+    ["Warn when disenchant value is lower"] = "分解價值較低時警告",
+    ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer) to warn before disenchanting if expected value is below Vendor or AH price."] = "使用 Simple Disenchant Tooltip（以及 TSM/Auctionizer），在預期價值低於商人或拍賣場價格時於分解前發出警告。",
+    ["Compare AH price on Soulbound items too"] = "已綁定物品也比較拍賣場價格",
+    ["Unbound (BoE) items always compare against AH prices. Enable this to also compare AH prices on Soulbound items."] = "未綁定（裝備後綁定）的物品一律與拍賣場價格比較。啟用此項後，已綁定物品也會比較拍賣場價格。",
+    -- (shown from data)
+    ["Disenchant Value Warning"] = "分解價值警告",
+    ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer/Auctionator) to warn before disenchanting if the expected material value is lower than Vendor or Auction House price."] = "使用 Simple Disenchant Tooltip（以及 TSM/Auctionizer/Auctionator），在預期材料價值低於商人或拍賣場價格時於分解前發出警告。",
+})

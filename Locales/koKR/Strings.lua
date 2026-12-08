@@ -1073,3 +1073,53 @@ GSI_AddTranslations("koKR", {
     ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• 칸을 클릭하면 오른쪽 패널에 그 칸에 착용한 장비와 더 좋은 아이템이 |cffffcc00장착|r 버튼과 함께 나옵니다. |cffffcc00모두 장착|r은 더 좋은 아이템을 모두 착용합니다.\n",
     ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• 칸의 |cffffcc00잠금|r을 체크하면 그 칸의 장비를 유지합니다. 애드온이 교체하지 않습니다.\n",
 })
+
+-- The disenchant warning and the changelog of 1.5.3 to 1.6.1
+GSI_AddTranslations("koKR", {
+    -- Features/TooltipHook.lua
+    ["AH %s > DE %s"] = "경매장 %s > 해제 %s",
+    ["Vendor %s > DE %s"] = "상인 %s > 해제 %s",
+    ["|cffff5544! Do not disenchant|r"] = "|cffff5544! 마력 부여 해제 금지|r",
+    -- Features/JunkTab.lua
+    ["|cffff6644[GSI]|r Warning: %s has lower disenchant value than Vendor/AH price!"] = "|cffff6644[GSI]|r 경고: %s의 마력 부여 해제 가치가 상인/경매장 가격보다 낮습니다!",
+    ["|cffff6644Disenchant Value Warning|r"] = "|cffff6644마력 부여 해제 가치 경고|r",
+    ["Disenchanting this item yields less value than selling it:"] = "이 아이템은 마력 부여를 해제하면 판매하는 것보다 가치가 낮습니다:",
+    ["Expected Disenchant Value:"] = "예상 마력 부여 해제 가치:",
+    ["Vendor Sell Price:"] = "상인 판매 가격:",
+    ["Auction House Price:"] = "경매장 가격:",
+    ["Disenchant Anyway"] = "그래도 해제",
+    ["Skip Item"] = "건너뛰기",
+    ["|cffffcc00[GSI]|r Skipped %s for disenchanting this session."] = "|cffffcc00[GSI]|r 이번 접속 동안 마력 부여 해제에서 %s 아이템을 건너뜁니다.",
+    ["%s |cff888888(Soulbound)|r"] = "%s |cff888888(귀속)|r",
+    ["|cff888888No AH data|r"] = "|cff888888경매장 정보 없음|r",
+    ["|cffff6644[GSI]|r Disenchanting %s (%s) yields less than selling (%s). Confirm in the popup."] = "|cffff6644[GSI]|r %s 아이템의 마력 부여 해제(%s)는 판매(%s)보다 가치가 낮습니다. 창에서 확인하세요.",
+    ["|cffff6644Warning: Disenchanting loses value!|r"] = "|cffff6644경고: 마력 부여 해제 시 손해입니다!|r",
+    ["Expected DE:"] = "예상 해제:",
+    ["Vendor Price:"] = "상인 가격:",
+    ["AH Price:"] = "경매장 가격:",
+    ["! Disenchant"] = "! 마력 부여 해제",
+    -- UI/UI_Modals.lua
+    ["|cffffcc00Version 1.6.1 (Disenchant Guard on WoW Forever, Dropdown and Taint Fixes)|r"] = "|cffffcc00버전 1.6.1 (WoW Forever의 마력 부여 해제 보호, 드롭다운 및 taint 수정)|r",
+    ["|cff00ff00Fix:|r The Disenchant Value Warning now catches a Disenchant click on a bag item on WoW Forever."] = "|cff00ff00수정:|r 마력 부여 해제 가치 경고가 이제 WoW Forever에서 가방 아이템에 대한 마력 부여 해제 클릭도 잡아냅니다.",
+    ["|cff00ff00Fix:|r The spec and mode dropdowns close when you click beside them; the disenchant warning window no longer taints Blizzard code."] = "|cff00ff00수정:|r 전문화와 모드 드롭다운이 바깥을 클릭하면 닫힙니다. 마력 부여 해제 경고 창이 더 이상 블리자드 코드에 taint를 일으키지 않습니다.",
+    ["|cffffcc00Version 1.6.0 (Recommendations, Ratings on Item Icons, Every Language, Trinkets Scored)|r"] = "|cffffcc00버전 1.6.0 (추천, 아이템 아이콘의 평가, 모든 언어, 장신구 점수)|r",
+    ["|cff00ff00New:|r Recommendations tab: per slot, the WoW Forever gear that beats yours, with its source (boss, quest, vendor, crafting, reputation, PvP); trinkets ranked by Wowhead's BiS guide of your spec."] = "|cff00ff00새 기능:|r 추천 탭: 칸마다 내 장비보다 좋은 WoW Forever 장비와 그 획득처(우두머리, 퀘스트, 상인, 제작, 평판, PvP)를 보여 줍니다. 장신구는 내 전문화의 Wowhead BiS 가이드 순서로 정렬됩니다.",
+    ["|cff00ff00New:|r Upgrade arrows and numbers on item icons in bags, bank, merchants, loot, quest rewards, EllesmereUI Bags and Baganator; every element set on the new Rating display page (|cffffffff/gsi rating|r)."] = "|cff00ff00새 기능:|r 가방, 은행, 상인, 전리품, 퀘스트 보상, EllesmereUI Bags, Baganator의 아이템 아이콘에 업그레이드 화살표와 숫자가 표시됩니다. 모든 요소는 새 평가 표시 페이지(|cffffffff/gsi rating|r)에서 설정합니다.",
+    ["|cff00ff00New:|r Every language of the WoW Forever client; item stats no longer depend on the client language."] = "|cff00ff00새 기능:|r WoW Forever 클라이언트의 모든 언어를 지원합니다. 아이템 능력치가 더 이상 클라이언트 언어에 좌우되지 않습니다.",
+    ["|cff00ff00New:|r Trinkets are scored with their Use and proc effects (wowsims sims where they exist); Feral Combat skill counts for Cat and Bear."] = "|cff00ff00새 기능:|r 장신구 점수에 사용 효과와 발동 효과가 반영됩니다(wowsims 시뮬레이션이 있는 경우). 야성 전투 숙련은 표범과 곰 모두에 적용됩니다.",
+    ["|cff00ff00Changed:|r The Settings tab is gone: spec cards are on Macros & Sets, switches in the settings (gear in the header)."] = "|cff00ff00변경:|r 설정 탭이 없어졌습니다. 전문화 카드는 매크로와 세트 탭에, 스위치는 설정(머리글의 톱니바퀴)에 있습니다.",
+    ["|cffffcc00Version 1.5.4 (German deDE Language Pack)|r"] = "|cffffcc00버전 1.5.4 (독일어 deDE 언어 팩)|r",
+    ["|cff00ff00New:|r Added full German (|cffffffffdeDE|r) language pack (|cffffffffLocales/deDE/|r) covering all windows, tabs, tooltips, settings, macros, upgrade toasts, and Disenchant Value Warnings."] = "|cff00ff00새 기능:|r 모든 창, 탭, 툴팁, 설정, 매크로, 업그레이드 알림, 마력 부여 해제 가치 경고를 다루는 독일어 언어 팩(|cffffffffdeDE|r, |cffffffffLocales/deDE/|r)을 추가했습니다.",
+    ["|cffffcc00Version 1.5.3 (Disenchant Value Warning & English Consistency)|r"] = "|cffffcc00버전 1.5.3 (마력 부여 해제 가치 경고 및 영어 문구 통일)|r",
+    ["|cff00ff00New:|r Disenchant Value Warning prevents disenchanting items worth less than their Vendor sell price or Auction House price, with a 1-click confirmation modal (Disenchant Anyway / Skip / Lock)."] = "|cff00ff00새 기능:|r 마력 부여 해제 가치 경고가 상인 판매가나 경매장 가격보다 가치가 낮은 아이템의 마력 부여 해제를 막고, 한 번의 클릭으로 확인하는 창(그래도 해제 / 건너뛰기 / 잠금)을 띄웁니다.",
+    ["|cff00ff00New:|r Integrates with |cffffffffSimple Disenchant Tooltip|r and automatically queries |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r, and |cffffffffBlackthornes_TS|r (including suffix links and Forever tooltip sell prices)."] = "|cff00ff00새 기능:|r |cffffffffSimple Disenchant Tooltip|r과 연동되며 |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r, |cffffffffBlackthornes_TS|r를 자동으로 조회합니다(접미사 링크와 Forever 툴팁의 판매 가격 포함).",
+    ["|cff00ff00New:|r Protects Clean-up buttons, the |cffffffffGSI: DE Clean|r macro, direct Spellbook/Actionbar Disenchant clicks in bags, and adds a |cffff5544! Do not disenchant|r line to item tooltips."] = "|cff00ff00새 기능:|r 정리 버튼, |cffffffffGSI: DE Clean|r 매크로, 주문책이나 행동 단축바에서 가방 아이템에 바로 하는 마력 부여 해제 클릭을 보호하고, 아이템 툴팁에 |cffff5544! 마력 부여 해제 금지|r 줄을 추가합니다.",
+    -- UI/UI_Tab_Settings.lua
+    ["Warn when disenchant value is lower"] = "마력 부여 해제 가치가 낮으면 경고",
+    ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer) to warn before disenchanting if expected value is below Vendor or AH price."] = "Simple Disenchant Tooltip(및 TSM/Auctionizer)을 사용해, 예상 가치가 상인 또는 경매장 가격보다 낮으면 마력 부여 해제 전에 경고합니다.",
+    ["Compare AH price on Soulbound items too"] = "귀속 아이템도 경매장 가격과 비교",
+    ["Unbound (BoE) items always compare against AH prices. Enable this to also compare AH prices on Soulbound items."] = "귀속되지 않은(착용 시 귀속) 아이템은 항상 경매장 가격과 비교합니다. 켜면 귀속 아이템도 경매장 가격과 비교합니다.",
+    -- (shown from data)
+    ["Disenchant Value Warning"] = "마력 부여 해제 가치 경고",
+    ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer/Auctionator) to warn before disenchanting if the expected material value is lower than Vendor or Auction House price."] = "Simple Disenchant Tooltip(및 TSM/Auctionizer/Auctionator)을 사용해, 예상 재료 가치가 상인 또는 경매장 가격보다 낮으면 마력 부여 해제 전에 경고합니다.",
+})

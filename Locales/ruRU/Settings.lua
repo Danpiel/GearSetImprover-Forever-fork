@@ -4,31 +4,6 @@ GSI_AddTranslations("ruRU", {
     -- ---------------------------------------------------------------
     -- Spec names (data stays English, translated where displayed)
     -- ---------------------------------------------------------------
-    ["Arms"] = "Оружие",
-    ["Fury"] = "Неистовство",
-    ["Protection"] = "Защита",
-    ["Holy"] = "Свет",
-    ["Retribution"] = "Воздаяние",
-    ["Beast Mastery"] = "Повелитель зверей",
-    ["Marksmanship"] = "Стрельба",
-    ["Survival"] = "Выживание",
-    ["Assassination"] = "Ликвидация",
-    ["Combat"] = "Бой",
-    ["Subtlety"] = "Скрытность",
-    ["Discipline"] = "Послушание",
-    ["Shadow"] = "Тьма",
-    ["Elemental"] = "Стихии",
-    ["Enhancement"] = "Совершенствование",
-    ["Restoration"] = "Исцеление",
-    ["Arcane"] = "Тайная магия",
-    ["Fire"] = "Огонь",
-    ["Frost"] = "Лед",
-    ["Affliction"] = "Колдовство",
-    ["Demonology"] = "Демонология",
-    ["Destruction"] = "Разрушение",
-    ["Balance"] = "Баланс",
-    ["Feral Bear"] = "Медведь",
-    ["Feral Cat"] = "Кошка",
     ["Spec %d"] = "Спек %d",
 
     -- ---------------------------------------------------------------
@@ -47,9 +22,6 @@ GSI_AddTranslations("ruRU", {
     ["%s (DPS)"] = "%s (урон)",
     ["%s (Single Target)"] = "%s (Одна цель)",
     ["%s (AoE / Trash)"] = "%s (АоЕ / треш)",
-    ["Threat / DPS"] = "Угроза / урон",
-    ["Single Target"] = "Одна цель",
-    ["AoE / Trash"] = "АоЕ / треш",
 
     -- ---------------------------------------------------------------
     -- Settings tab
@@ -79,7 +51,6 @@ GSI_AddTranslations("ruRU", {
     ["|cff888888Weights: keep|r"] = "|cff888888Веса: оставить|r",
     ["Weights: %s"] = "Веса: %s",
     ["Remove"] = "Убрать",
-    ["Equip"] = "Надеть",
     ["Talent group for this spec"] = "Группа талантов для этой специализации",
     ["Dual specialization is not learned: /gsi go only puts on the gear."] = "Двойная специализация не изучена: /gsi go только надевает экипировку.",
     ["Group %d"] = "Группа %d",
@@ -93,7 +64,6 @@ GSI_AddTranslations("ruRU", {
     ["Back to Auto"] = "Вернуть авто",
     ["The card lists the sets GSI saves for the spec again (\"Cat ST\", \"Resto AoE\", ...), also those it saves later."] = "В карточке снова перечисляются комплекты, которые GSI сохраняет для специализации («Кошка», «Исцеление АоЕ», ...), в том числе сохраненные позже.",
     ["|cffff4444%s (missing)|r"] = "|cffff4444%s (отсутствует)|r",
-    ["ON"] = "НАДЕТ",
     ["Weights this set turns on"] = "Веса, которые включает комплект",
     ["When the set goes on while you play this spec (here, the \"which set?\" prompt, /gsi go, the dual spec macro or the character pane's Equipment Manager), GSI switches to these weights as the mode dropdown in the header does. Tooltip lines for this set are scored with them."] = "Когда комплект надевается, пока вы играете за эту специализацию (здесь, в запросе \"какой комплект?\", командой /gsi go, макросом двойной специализации или менеджером экипировки на панели персонажа), GSI переключается на эти веса, как выпадающий список режима в заголовке. По ним же оцениваются строки подсказки для этого комплекта.",
     ["Click: %s, %s, keep (the set leaves the weights as they are)."] = "Клик: %s, %s, оставить (комплект не меняет веса).",
