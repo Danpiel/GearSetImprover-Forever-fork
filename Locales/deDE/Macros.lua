@@ -124,3 +124,8 @@ GSI_AddTranslations("deDE", {
     ["Feral Bear"] = "Wildheit (Bär)",
     ["Feral Cat"] = "Wildheit (Katze)",
 })
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("deDE", {
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - Was in dieser Version neu ist, kurz",
+})

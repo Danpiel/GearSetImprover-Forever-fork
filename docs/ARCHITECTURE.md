@@ -95,6 +95,13 @@ with a row per slot, chosen on the Settings tab and saved in
 `GearSetImproverDB.gearLayout`. Each is a frame over the tab, built when it is
 first shown; a change shows at once, without a reload.
 
+`UI_Modals` also has What's new: the changes of the version in a line each,
+with an icon. Its version (`WHATS_NEW_VERSION`) is raised and its lines are
+rewritten with each release that has news for players. It opens by itself at
+the first login with that version on the account (`GearSetImproverDB.whatsNewSeen`;
+a first install gets the quick guide instead), and from the What's new button
+above Help in the sidebar or `/gsi whatsnew`.
+
 State that outlives a session is in the SavedVariables `GearSetImproverDB`
 (settings, custom weights, per-character sets) and `GearSetImproverLog`.
 

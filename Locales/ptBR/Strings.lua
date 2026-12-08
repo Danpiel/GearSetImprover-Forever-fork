@@ -1141,3 +1141,24 @@ GSI_AddTranslations("ptBR", {
     ["Score"] = "Pontuação",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Novo:|r Layout da aba Equipamento, em Configurações > Geral, mostra Equipamento como lista: uma linha por espaço, com Equipar e Travar na linha.",
 })
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("ptBR", {
+    ["What's new"] = "Novidades",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – Novidades da %s",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "A janela foi refeita: seis abas, uma para cada pergunta sua.",
+    ["What you wear and what is better, side by side"] = "O que você usa e o que é melhor, lado a lado",
+    ["Settings in the window"] = "Configurações na janela",
+    ["A tab of their own, Flat or Blizzard look"] = "Uma aba própria, visual Plano ou Blizzard",
+    ["Gear in the bank"] = "Equipamento no banco",
+    ["Counted while the bank is open"] = "Contado enquanto o banco está aberto",
+    ["Lighter"] = "Mais leve",
+    ["3 to 4 MB at login instead of 11"] = "3 a 4 MB ao entrar em vez de 11",
+    ["Fairer scores"] = "Pontuações mais justas",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "Bônus só contra mortos-vivos ou dracônicos não contam mais",
+    ["Honest tooltips"] = "Dicas honestas",
+    ["No false gain on the first hover"] = "Sem ganho falso ao passar o mouse pela primeira vez",
+    ["Full changelog"] = "Registro completo",
+    ["Got it"] = "Entendi",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - As novidades desta versão, em resumo",
+})

@@ -1141,3 +1141,24 @@ GSI_AddTranslations("zhTW", {
     ["Score"] = "分數",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00新增：|r 設定 > 一般中的裝備頁版面可將裝備頁顯示為清單：每個欄位一行，行內有裝備和鎖定。",
 })
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("zhTW", {
+    ["What's new"] = "新內容",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – %s 新內容",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "視窗已重做：六個分頁，每個回答你的一個問題。",
+    ["What you wear and what is better, side by side"] = "已穿戴與更好的裝備，並排顯示",
+    ["Settings in the window"] = "視窗內的設定",
+    ["A tab of their own, Flat or Blizzard look"] = "獨立分頁，扁平或 Blizzard 外觀",
+    ["Gear in the bank"] = "銀行中的裝備",
+    ["Counted while the bank is open"] = "銀行開啟時計入",
+    ["Lighter"] = "更輕量",
+    ["3 to 4 MB at login instead of 11"] = "登入時 3 到 4 MB，而非 11 MB",
+    ["Fairer scores"] = "更公平的評分",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "只對不死族或龍類有效的加成不再計入",
+    ["Honest tooltips"] = "如實的滑鼠提示",
+    ["No false gain on the first hover"] = "第一次懸停不再顯示虛假提升",
+    ["Full changelog"] = "完整更新日誌",
+    ["Got it"] = "知道了",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - 簡要查看此版本的新內容",
+})
