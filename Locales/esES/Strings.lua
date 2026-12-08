@@ -1123,3 +1123,13 @@ GSI_AddTranslations("esES", {
     ["Disenchant Value Warning"] = "Aviso de valor de desencantamiento",
     ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer/Auctionator) to warn before disenchanting if the expected material value is lower than Vendor or Auction House price."] = "Usa Simple Disenchant Tooltip (y TSM/Auctionizer/Auctionator) para avisar antes de desencantar si el valor esperado de los materiales es menor que el precio de vendedor o de la casa de subastas.",
 })
+
+-- The Gear tab's layout (Settings > General), the list layout's headings and its line in the 2.0.0 notes
+GSI_AddTranslations("esES", {
+    ["Gear tab layout"] = "Diseño de la pestaña Equipo",
+    ["Character window"] = "Ventana de personaje",
+    ["List"] = "Lista",
+    ["Slot"] = "Ranura",
+    ["Score"] = "Puntuación",
+    ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Nuevo:|r Diseño de la pestaña Equipo, en Ajustes > General, muestra Equipo como lista: una fila por ranura, con Equipar y Bloquear en la fila.",
+})

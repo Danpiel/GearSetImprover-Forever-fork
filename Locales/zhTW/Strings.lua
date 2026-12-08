@@ -1123,3 +1123,13 @@ GSI_AddTranslations("zhTW", {
     ["Disenchant Value Warning"] = "分解價值警告",
     ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer/Auctionator) to warn before disenchanting if the expected material value is lower than Vendor or Auction House price."] = "使用 Simple Disenchant Tooltip（以及 TSM/Auctionizer/Auctionator），在預期材料價值低於商人或拍賣場價格時於分解前發出警告。",
 })
+
+-- The Gear tab's layout (Settings > General), the list layout's headings and its line in the 2.0.0 notes
+GSI_AddTranslations("zhTW", {
+    ["Gear tab layout"] = "裝備頁版面",
+    ["Character window"] = "角色視窗",
+    ["List"] = "清單",
+    ["Slot"] = "欄位",
+    ["Score"] = "分數",
+    ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00新增：|r 設定 > 一般中的裝備頁版面可將裝備頁顯示為清單：每個欄位一行，行內有裝備和鎖定。",
+})

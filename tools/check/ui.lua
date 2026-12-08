@@ -666,21 +666,47 @@ local function run(locale, style)
                     try(tab.update .. " with upgrades", function() GSI_UI[tab.update](GSI_UI, frame) end)
                     -- The doll marks the two slots, the panel shows the bigger gain, the list holds both
                     try("the doll with upgrades", function()
-                        local slots, list = frame.slots, frame.listCard
+                        local doll = frame.views.doll
+                        local slots, list = doll.slots, doll.listCard
+                        if not doll:IsShown() or frame.views.list then problem("the tab does not open in the character window layout") end
                         if not (slots[1].arrow:IsShown() and slots[11].arrow:IsShown()) then problem("a slot with something better has no arrow") end
                         if slots[2].arrow:IsShown() then problem("a slot with nothing better has an arrow") end
-                        if frame.pickedSlot ~= 1 then problem("the slot with the biggest gain is not the one picked") end
-                        if not frame.slotCard.equipBtn:IsShown() then problem("the slot picked has no Equip button") end
+                        if doll.pickedSlot ~= 1 then problem("the slot with the biggest gain is not the one picked") end
+                        if not doll.slotCard.equipBtn:IsShown() then problem("the slot picked has no Equip button") end
                         if not (list.rows[1]:IsShown() and list.rows[2]:IsShown()) or list.rows[3]:IsShown() then
                             problem("the list does not hold exactly the two better items")
                         end
                         slots[11]:Click()
-                        if frame.pickedSlot ~= 11 or frame.slotCard.equipBtn:IsEnabled() then
+                        if doll.pickedSlot ~= 11 or doll.slotCard.equipBtn:IsEnabled() then
                             problem("the locked slot, picked, does not show a disabled Equip button")
                         end
                         slots[4]:Click()
-                        if frame.pickedSlot ~= 11 then problem("the shirt could be picked") end
+                        if doll.pickedSlot ~= 11 then problem("the shirt could be picked") end
                     end)
+                    -- The same scan in the list layout (Settings > General): a row per slot, Equip in
+                    -- the rows with something better, disabled in the locked one; its buttons are
+                    -- clicked here, while it is the layout on screen
+                    try("the list layout with upgrades", function()
+                        GSI_UI:SetGearLayout("list")
+                        GSI_UI[tab.update](GSI_UI, frame)
+                        local list, doll = frame.views.list, frame.views.doll
+                        if not (list and list:IsShown()) or doll:IsShown() then problem("the list layout is not the one shown") return end
+                        local rows = {}
+                        for _, row in ipairs(list.rows) do rows[row.slotID] = row end
+                        if rows[4] or rows[19] or #list.rows ~= 17 then problem("the list does not hold the 17 slots that score") end
+                        if not (rows[1].equipBtn:IsShown() and rows[1].equipBtn:IsEnabled()) then problem("the row with something better has no Equip button") end
+                        if not rows[11].equipBtn:IsShown() or rows[11].equipBtn:IsEnabled() then problem("the locked row does not show a disabled Equip button") end
+                        if rows[2].equipBtn:IsShown() then problem("a row with nothing better has an Equip button") end
+                        if not list.equipAllBtn:IsShown() then problem("the list layout has no Equip All") end
+                    end)
+                    clickNew(before, "tab " .. tab.id .. ", list layout")
+                    runTimers()
+                    withUpgrades()
+                    GSI_UI:SetGearLayout("doll")
+                    try(tab.update .. " back in the character window layout", function() GSI_UI[tab.update](GSI_UI, frame) end)
+                    local views = frame.views
+                    if (views.list and views.list:IsShown()) or not views.doll:IsShown() then problem("the character window layout did not come back") end
+                    if (rawget(_G, "GearSetImproverDB") or {}).gearLayout ~= nil then problem("the default layout is saved as a value") end
                     GSI_UI.scanStale = true
                     try(tab.update .. " with a stale scan", function() GSI_UI[tab.update](GSI_UI, frame) end)
                     withUpgrades()

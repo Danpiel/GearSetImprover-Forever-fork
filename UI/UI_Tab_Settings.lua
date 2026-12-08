@@ -282,6 +282,10 @@ local function BuildGeneralPage(page)
         "enabled", true, RefreshTooltips)
     AddFlagCheck(page, L["Show the minimap button"], nil, "showMinimap", true,
         function(v) GSI_MinimapButton:Toggle(v) end)
+    -- The Gear tab around the character as in the character window, or a row per slot
+    AddSelect(page, L["Gear tab layout"], { { "doll", L["Character window"] }, { "list", L["List"] } },
+        function() return GSI_UI:GetGearLayout() end,
+        function(v) GSI_UI:SetGearLayout(v) end)
     AddFlagCheck(page, L["Silent mode (no chat output)"], nil, "disableChatOutput", false)
     AddFlagCheck(page, L["Save Equipment Sets when GSI equips gear"],
         L["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."],

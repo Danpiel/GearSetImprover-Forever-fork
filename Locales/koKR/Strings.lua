@@ -1123,3 +1123,13 @@ GSI_AddTranslations("koKR", {
     ["Disenchant Value Warning"] = "마력 부여 해제 가치 경고",
     ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer/Auctionator) to warn before disenchanting if the expected material value is lower than Vendor or Auction House price."] = "Simple Disenchant Tooltip(및 TSM/Auctionizer/Auctionator)을 사용해, 예상 재료 가치가 상인 또는 경매장 가격보다 낮으면 마력 부여 해제 전에 경고합니다.",
 })
+
+-- The Gear tab's layout (Settings > General), the list layout's headings and its line in the 2.0.0 notes
+GSI_AddTranslations("koKR", {
+    ["Gear tab layout"] = "장비 탭 배치",
+    ["Character window"] = "캐릭터 창",
+    ["List"] = "목록",
+    ["Slot"] = "칸",
+    ["Score"] = "점수",
+    ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00새 기능:|r 설정 > 일반의 장비 탭 배치에서 장비 탭을 목록으로 볼 수 있습니다: 칸마다 한 줄이며, 그 줄에 장착과 잠금이 있습니다.",
+})

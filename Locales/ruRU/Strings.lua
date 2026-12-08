@@ -260,3 +260,13 @@ GSI_AddTranslations("ruRU", {
     ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• Щёлкните ячейку: панель справа покажет, что на ней надето и что лучше, с кнопкой |cffffcc00«Надеть»|r. |cffffcc00«Надеть всё»|r надевает всё, что лучше.\n",
     ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• Отметьте |cffffcc00«Закрепить»|r у ячейки, чтобы оставить надетое: аддон не будет его заменять.\n",
 })
+
+-- The Gear tab's layout (Settings > General), the list layout's headings and its line in the 2.0.0 notes
+GSI_AddTranslations("ruRU", {
+    ["Gear tab layout"] = "Вид вкладки «Экипировка»",
+    ["Character window"] = "Окно персонажа",
+    ["List"] = "Список",
+    ["Slot"] = "Ячейка",
+    ["Score"] = "Оценка",
+    ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Новое:|r в «Настройки» > «Общее» вкладку «Экипировка» можно показать списком: строка на ячейку, с «Надеть» и «Закрепить» в строке.",
+})

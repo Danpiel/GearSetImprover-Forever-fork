@@ -90,6 +90,11 @@ from `GSI_UI.THEME`; it does not test the style itself. A frame built at file
 scope is built before the saved style is known: the skin functions keep such
 calls and make them again at login when the style is not Flat.
 
+The Gear tab has two layouts: as the character window (the default) and a list
+with a row per slot, chosen on the Settings tab and saved in
+`GearSetImproverDB.gearLayout`. Each is a frame over the tab, built when it is
+first shown; a change shows at once, without a reload.
+
 State that outlives a session is in the SavedVariables `GearSetImproverDB`
 (settings, custom weights, per-character sets) and `GearSetImproverLog`.
 

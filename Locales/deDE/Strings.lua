@@ -569,3 +569,13 @@ GSI_AddTranslations("deDE", {
     ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• Klicke auf einen Platz: Rechts steht, was du dort trägst und was besser ist, mit |cffffcc00Anlegen|r. |cffffcc00Alles anlegen|r legt alles Bessere an.\n",
     ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• Hake |cffffcc00Sperren|r für einen Platz an, um zu behalten, was du dort trägst: Das Addon ersetzt es nicht.\n",
 })
+
+-- The Gear tab's layout (Settings > General), the list layout's headings and its line in the 2.0.0 notes
+GSI_AddTranslations("deDE", {
+    ["Gear tab layout"] = "Ansicht des Reiters Ausrüstung",
+    ["Character window"] = "Charakterfenster",
+    ["List"] = "Liste",
+    ["Slot"] = "Slot",
+    ["Score"] = "Wertung",
+    ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Neu:|r Ansicht des Reiters Ausrüstung unter Einstellungen > Allgemein zeigt Ausrüstung stattdessen als Liste: eine Zeile pro Platz, mit Anlegen und Sperren in der Zeile.",
+})
