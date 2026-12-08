@@ -410,6 +410,16 @@ function GSI_UI:OpenChangelog()
     end
 
     local logText = table.concat({
+        L["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"],
+        "--------------------------------------------------",
+        L["|cff00ff00New:|r The window has six tabs, one per question: Gear, Gear to get, Stat Weights, Macros & Sets, Clean-up and Settings. A Help button opens the quick guide."],
+        L["|cff00ff00New:|r Gear replaces Overview, Gear Slots and Best Available: next to each worn item, the better one from your bags or the open bank, with Equip and Lock. The bags are checked when the window opens."],
+        L["|cff00ff00New:|r Settings are a tab of the window (|cffffffff/gsi options|r), no longer in the game's Options or in EllesmereUI. Window look picks Flat or Blizzard; it shows after a |cffffffff/reload|r."],
+        L["|cff00ff00New:|r While the bank is open, Gear counts your character bank too, and Equip takes the item straight from its bank slot."],
+        L["|cff00ff00New:|r Less memory: 3 to 4 MB at login instead of about 11. Only your client's language loads, and the gear catalog is built when Gear to get first opens."],
+        L["|cff00ff00Fix:|r Effects against one kind of foe, such as Undead or Dragonkin (Seal and Rune of the Dawn, Dragon's Blood Necklace), no longer count in scores; Include situational effects now covers only raid effects."],
+        L["|cff00ff00Fix:|r On the first hover, a tooltip line compared with gear whose data had not loaded showed a false gain. It shows (...) until the data arrives, then the real difference."],
+        "",
         L["|cffffcc00Version 1.6.1 (Disenchant Guard on WoW Forever, Dropdown and Taint Fixes)|r"],
         "--------------------------------------------------",
         L["|cff00ff00Fix:|r The Disenchant Value Warning now catches a Disenchant click on a bag item on WoW Forever."],

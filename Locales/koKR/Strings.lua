@@ -1052,3 +1052,15 @@ GSI_AddTranslations("koKR", {
     -- UI/UI_Tab_Settings.lua
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "대상의 방어도를 낮추거나 주문 피해를 더 받게 하는 등 공격대 전체에 도움이 되는 효과는 점수에 포함됩니다. 한 종류의 적(언데드, 악마, 용족)을 상대로 한 보너스는 포함되지 않습니다.",
 })
+
+-- v2.0.0 what's new
+GSI_AddTranslations("koKR", {
+    ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00버전 2.0.0 (6개 탭으로 된 창, 창 안의 설정, 메모리 절감, 툴팁 수정)|r",
+    ["|cff00ff00New:|r The window has six tabs, one per question: Gear, Gear to get, Stat Weights, Macros & Sets, Clean-up and Settings. A Help button opens the quick guide."] = "|cff00ff00새 기능:|r 창이 질문마다 하나씩, 6개 탭으로 바뀌었습니다: 장비, 획득할 장비, 능력치 가중치, 매크로와 세트, 정리, 설정. 도움말 버튼은 빠른 안내서를 엽니다.",
+    ["|cff00ff00New:|r Gear replaces Overview, Gear Slots and Best Available: next to each worn item, the better one from your bags or the open bank, with Equip and Lock. The bags are checked when the window opens."] = "|cff00ff00새 기능:|r 장비 탭이 예전의 개요, 장비 칸, 최선의 장비 탭을 대신합니다. 착용한 아이템마다 옆에 가방이나 열린 은행의 더 나은 아이템이 장착, 잠금과 함께 표시됩니다. 창을 열 때 가방을 확인합니다.",
+    ["|cff00ff00New:|r Settings are a tab of the window (|cffffffff/gsi options|r), no longer in the game's Options or in EllesmereUI. Window look picks Flat or Blizzard; it shows after a |cffffffff/reload|r."] = "|cff00ff00새 기능:|r 설정은 이제 창의 탭입니다(|cffffffff/gsi options|r). 게임 설정과 EllesmereUI에는 더 이상 없습니다. 창 모양에서 플랫 또는 Blizzard를 고르며, |cffffffff/reload|r 후에 적용됩니다.",
+    ["|cff00ff00New:|r While the bank is open, Gear counts your character bank too, and Equip takes the item straight from its bank slot."] = "|cff00ff00새 기능:|r 은행이 열려 있는 동안 장비 탭은 캐릭터 은행도 함께 계산하고, 장착은 아이템을 은행 칸에서 바로 가져옵니다.",
+    ["|cff00ff00New:|r Less memory: 3 to 4 MB at login instead of about 11. Only your client's language loads, and the gear catalog is built when Gear to get first opens."] = "|cff00ff00새 기능:|r 메모리 절감: 접속 시 약 11MB 대신 3~4MB. 클라이언트 언어만 불러오고, 장비 목록은 획득할 장비 탭을 처음 열 때 만들어집니다.",
+    ["|cff00ff00Fix:|r Effects against one kind of foe, such as Undead or Dragonkin (Seal and Rune of the Dawn, Dragon's Blood Necklace), no longer count in scores; Include situational effects now covers only raid effects."] = "|cff00ff00수정:|r 언데드나 용족처럼 한 종류의 적에게만 통하는 효과(여명의 인장과 룬, 용족 상대 목걸이)는 더 이상 점수에 들어가지 않습니다. 상황별 효과 포함은 이제 공격대 효과에만 적용됩니다.",
+    ["|cff00ff00Fix:|r On the first hover, a tooltip line compared with gear whose data had not loaded showed a false gain. It shows (...) until the data arrives, then the real difference."] = "|cff00ff00수정:|r 처음 마우스를 올렸을 때, 아직 데이터를 불러오지 않은 장비와 비교한 툴팁 줄이 잘못된 이득을 보여 주었습니다. 이제 데이터가 올 때까지 (...)를 표시하고, 그다음 실제 차이를 보여 줍니다.",
+})

@@ -1052,3 +1052,15 @@ GSI_AddTranslations("zhTW", {
     -- UI/UI_Tab_Settings.lua
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "對整個團隊有幫助的效果，例如降低目標護甲或使其受到更多法術傷害，會計入評分。只對一種敵人（不死生物、惡魔、龍類）有效的加成從不計入。",
 })
+
+-- v2.0.0 what's new
+GSI_AddTranslations("zhTW", {
+    ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00版本 2.0.0（六個分頁的視窗、視窗內的設定、更少記憶體、滑鼠提示修正）|r",
+    ["|cff00ff00New:|r The window has six tabs, one per question: Gear, Gear to get, Stat Weights, Macros & Sets, Clean-up and Settings. A Help button opens the quick guide."] = "|cff00ff00新增：|r 視窗分為六個分頁，每頁回答一個問題：裝備、待取得、屬性權重、巨集與方案、清理和設定。說明按鈕會開啟快速指南。",
+    ["|cff00ff00New:|r Gear replaces Overview, Gear Slots and Best Available: next to each worn item, the better one from your bags or the open bank, with Equip and Lock. The bags are checked when the window opens."] = "|cff00ff00新增：|r 裝備頁取代了原本的概覽、裝備欄位和最佳可用頁：每件已穿戴物品旁顯示背包或已開啟銀行中更好的物品，並附有裝備和鎖定。開啟視窗時會檢查背包。",
+    ["|cff00ff00New:|r Settings are a tab of the window (|cffffffff/gsi options|r), no longer in the game's Options or in EllesmereUI. Window look picks Flat or Blizzard; it shows after a |cffffffff/reload|r."] = "|cff00ff00新增：|r 設定現在是視窗中的一個分頁（|cffffffff/gsi options|r），不再位於遊戲選項或 EllesmereUI 中。視窗外觀可選扁平或 Blizzard，在 |cffffffff/reload|r 後生效。",
+    ["|cff00ff00New:|r While the bank is open, Gear counts your character bank too, and Equip takes the item straight from its bank slot."] = "|cff00ff00新增：|r 銀行開啟時，裝備頁也會計入角色銀行，裝備會直接從銀行欄位取出物品。",
+    ["|cff00ff00New:|r Less memory: 3 to 4 MB at login instead of about 11. Only your client's language loads, and the gear catalog is built when Gear to get first opens."] = "|cff00ff00新增：|r 更少記憶體：登入時 3 到 4 MB，而非約 11 MB。只載入你用戶端的語言，裝備目錄在第一次開啟待取得時才建立。",
+    ["|cff00ff00Fix:|r Effects against one kind of foe, such as Undead or Dragonkin (Seal and Rune of the Dawn, Dragon's Blood Necklace), no longer count in scores; Include situational effects now covers only raid effects."] = "|cff00ff00修正：|r 只對一類敵人有效的效果，例如對不死族或龍類（黎明聖印、黎明符文和一條對龍類的項鍊），不再計入評分；計入情境效果現在只涵蓋團隊效果。",
+    ["|cff00ff00Fix:|r On the first hover, a tooltip line compared with gear whose data had not loaded showed a false gain. It shows (...) until the data arrives, then the real difference."] = "|cff00ff00修正：|r 第一次滑鼠懸停時，與資料尚未載入的裝備比較的提示行會顯示虛假的提升。現在在資料到達前顯示 (...)，之後顯示真實差值。",
+})
