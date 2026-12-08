@@ -144,14 +144,14 @@ local function EnsureSetupSnapshot(specIndex, effectiveMode)
 
     local baseKey = tostring(specIndex) .. ":" .. tostring(effectiveMode)
     local baseScore = cachedBaseScores[baseKey]
+    local complete = true
     if baseScore == nil then
-        local complete
         baseScore, complete = EvaluateSetupFull(cachedSetup, specIndex, effectiveMode)
         -- a score missing an item that has not loaded is not kept (ItemData.lua resets caches when it arrives)
         if complete then cachedBaseScores[baseKey] = baseScore end
     end
 
-    return cachedSetup, baseScore
+    return cachedSetup, baseScore, complete
 end
 
 -- ------------------------------------------------------------
@@ -511,7 +511,10 @@ local function BestPairScore(setupObjs, partnerSlot, itemLink, class, specIndex,
 end
 
 -- Compares itemLink against the best replacement slot in currentSetupObjs (or player's equipped gear).
--- Returns: bestEquippedLink, bestEquippedScore, bestNewScore, finalDelta, isUpgrade, bestSlotID, isLevelTooHigh, minLevel
+-- Returns: bestEquippedLink, bestEquippedScore, bestNewScore, finalDelta, isUpgrade, bestSlotID, isLevelTooHigh, minLevel,
+-- baseComplete. baseComplete is false when the gear compared with (the worn gear's score worked out here, or
+-- currentSetupObjs scored without a baseFullScore) holds an item the client has no data for yet: that slot
+-- counts as empty, so finalDelta is too high. A caller that passes baseFullScore knows itself whether it was.
 function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, overrideSpecIndex, overrideMode)
     if not itemLink or itemLink == "" then
         return nil, nil, nil, nil, nil
@@ -556,10 +559,11 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
 
     local setupObjs = currentSetupObjs
     local baseScore = baseFullScore
+    local baseComplete = true
     if not setupObjs then
-        setupObjs, baseScore = EnsureSetupSnapshot(specIndex, effectiveMode)
+        setupObjs, baseScore, baseComplete = EnsureSetupSnapshot(specIndex, effectiveMode)
     elseif baseScore == nil then
-        baseScore = (GSI_OptimizationEngine and GSI_OptimizationEngine.EvaluateSetup and GSI_OptimizationEngine:EvaluateSetup(setupObjs, specIndex, effectiveMode)) or 0
+        baseScore, baseComplete = EvaluateSetupFull(setupObjs, specIndex, effectiveMode)
     end
 
     if not GSI_OptimizationEngine or not GSI_OptimizationEngine.EvaluateSetup then
@@ -729,9 +733,10 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
     end
 
     if not bestSlotID then
-        return nil, 0, newScore, 0, false, nil, isLevelTooHigh, minLevel
+        return nil, 0, newScore, 0, false, nil, isLevelTooHigh, minLevel, baseComplete
     end
 
     local finalDelta = math.floor(bestDelta * 100 + 0.5) / 100
-    return bestEquippedLink, bestEquippedScore, bestNewScore, finalDelta, (finalDelta > 0), bestSlotID, isLevelTooHigh, minLevel
+    return bestEquippedLink, bestEquippedScore, bestNewScore, finalDelta, (finalDelta > 0), bestSlotID, isLevelTooHigh,
+        minLevel, baseComplete
 end

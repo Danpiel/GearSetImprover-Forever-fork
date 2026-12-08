@@ -180,7 +180,7 @@ local function BuildCacheKey(isShoppingTip, itemLink, playerClass, activeSpecInd
     local setSig = (GSI_UI and GSI_UI.GetSpecSetSignature and GSI_UI:GetSpecSetSignature()) or ""
 
     return string.format(
-        "%d|%s|%s|%s|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s|%s",
+        "%d|%s|%s|%s|%s|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s",
         flags,
         setSig,
         tostring(specKey),
@@ -670,17 +670,25 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
             local vsSetName = pInfo.setName
 
             GSI_IsProcessing = true
-            local ok, _, _, newScore, delta, isBetter, targetSlotID, isLevelTooHigh, minLevel = pcall(function()
-                local setSetup, setBase, setComplete = nil, nil, true
+            local setComplete = true
+            local ok, _, _, newScore, delta, isBetter, targetSlotID, isLevelTooHigh, minLevel, baseComplete = pcall(function()
+                local setSetup, setBase = nil, nil
                 if vsSetName then
-                    setSetup, setBase, setComplete = GSI_CompareEngine:GetSetSetup(vsSetName, specIdx, modeVal)
+                    local complete
+                    setSetup, setBase, complete = GSI_CompareEngine:GetSetSetup(vsSetName, specIdx, modeVal)
                     if not setSetup then vsSetName = nil end
-                    -- an item of the set is still loading: show this, but draw the tooltip anew next time
-                    if setComplete == false then shouldCache = false end
+                    setComplete = (complete ~= false)
                 end
                 return GSI_CompareEngine:Compare(itemLink, setSetup, setBase, specIdx, modeVal)
             end)
             GSI_IsProcessing = false
+
+            -- An item of the gear compared with (the set, or the gear worn) has no data in the client yet, as a
+            -- set item in the bank before it is first seen in a session: its slot counts as empty, and any item
+            -- for that slot would look like an upgrade by its whole score. The line shows the item's own score
+            -- and "(...)" for the difference; ItemData.lua draws open tooltips anew once the data arrives.
+            local basePending = ok and (not setComplete or baseComplete == false)
+            if basePending then shouldCache = false end
 
             if not ok then
                 shouldCache = false
@@ -688,7 +696,7 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                 addedAnyScore = true
 
                 local color = COLOR_VALUE
-                if not isShoppingTip then
+                if not isShoppingTip and not basePending then
                     if delta > 0 then
                         color = COLOR_BETTER
                     elseif delta < 0 then
@@ -697,7 +705,9 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                 end
 
                 local deltaPart = ""
-                if not isShoppingTip then
+                if basePending and not isShoppingTip then
+                    deltaPart = " " .. COLOR_SUB .. "(...)" .. COLOR_END
+                elseif not isShoppingTip then
                     local sign = (delta >= 0) and "+" or ""
                     local absDelta = math.abs(delta)
                     local deltaFormatted = (absDelta < 10 and absDelta > 0)
