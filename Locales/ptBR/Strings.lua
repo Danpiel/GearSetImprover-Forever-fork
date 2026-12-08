@@ -4,47 +4,40 @@
 
 -- Texts
 GSI_AddTranslations("ptBR", {
-    -- modules/EllesmereUI.lua
+    -- UI/UI_Tab_Settings.lua
     ["General"] = "Geral",
     ["Upgrade Toasts"] = "Alertas de melhoria",
+    -- UI/UI.lua
     ["Clean-up"] = "Limpeza",
-    ["Options"] = "Opções",
+    -- UI/UI_SpecCards.lua
     ["Spec %d"] = "Espec. %d",
+    -- UI/UI_Tab_Settings.lua
     ["Enable GearSetImprover"] = "Ativar GearSetImprover",
     ["Scores in tooltips, upgrade toasts and the GSI window."] = "Pontuações nas dicas de item, nos alertas de melhoria e na janela do GSI.",
-    ["Open GearSetImprover"] = "Abrir GearSetImprover",
     ["Show the minimap button"] = "Mostrar o botão do minimapa",
     ["Silent mode (no chat output)"] = "Modo silencioso (sem mensagens no bate-papo)",
     ["SCORING"] = "PONTUAÇÃO",
     ["Ignore item enchants"] = "Ignorar encantamentos dos itens",
     ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "As pontuações e comparações deixam os encantamentos de fora, então cada item é avaliado por si só.",
     ["Include situational effects"] = "Incluir efeitos situacionais",
-    ["Effects such as bonuses against Undead or Dragonkin count in the score."] = "Efeitos como bônus contra Mortos-vivos ou Dracônicos contam na pontuação.",
     ["Ignore item level requirements"] = "Ignorar requisitos de nível dos itens",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Itens acima do seu nível contam como utilizáveis: Melhor na Bolsa e seus botões Equipar os oferecem, e os alertas de melhoria os mostram, por mais acima do seu nível que estejam. O jogo decide se um item pode ser equipado; um item que ele recusar volta para a bolsa. As dicas de item e a Limpeza sempre os comparam.",
-    ["Offer armor lighter than your class's main type (e.g. cloth for druids; cloth, leather and mail for paladins)"] = "Oferecer armaduras mais leves que a principal da sua classe (ex.: tecido para druidas; tecido, couro e malha para paladinos)",
     ["Offer lighter armor types"] = "Oferecer tipos de armadura mais leves",
     ["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."] = "Melhor na Bolsa, os alertas de melhoria, as comparações das dicas de item e as Recomendações também oferecem armaduras mais leves que a principal da sua classe: tecido para druidas e ladinos; tecido, couro e malha para guerreiros e paladinos. Desativado, oferecem só o tipo principal. A Limpeza tem sua própria opção.",
     ["Save Equipment Sets when GSI equips gear"] = "Salvar Conjuntos de Equipamento quando o GSI equipar itens",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip salva o que equipou como o conjunto da especialização (\"Cat ST\", \"Resto AoE\", ...).",
     ["Debug: stat weights in tooltips"] = "Depuração: pesos dos atributos nas dicas de item",
-    ["UPGRADE TOASTS"] = "ALERTAS DE MELHORIA",
     ["Show upgrade toasts"] = "Mostrar alertas de melhoria",
     ["A toast when an item you pick up is an upgrade, with a button that puts it on. After a spec change toasts wait until the spec's set is on."] = "Um alerta quando um item que você pega é uma melhoria, com um botão para equipá-lo. Após trocar de especialização, os alertas esperam até o conjunto da especialização estar equipado.",
     ["Pulsing glow"] = "Brilho pulsante",
+    -- UI/UI_Style.lua
     ["Alert sound"] = "Som de alerta",
+    -- UI/UI_Tab_Settings.lua
     ["Display duration (seconds)"] = "Duração da exibição (segundos)",
     ["Test toast"] = "Testar alerta",
     ["POSITION"] = "POSIÇÃO",
     ["Move the toast"] = "Mover o alerta",
     ["Reset position"] = "Redefinir posição",
-    ["OUTDATED GEAR"] = "EQUIPAMENTO OBSOLETO",
-    ["The Clean-up tab lists gear in your bags that is worse than what you wear. Gray trash is never sold; Equipment Sets are protected."] = "A aba Limpeza lista os itens nas suas bolsas que são piores do que os que você usa. Itens de lixo cinza nunca são vendidos; os Conjuntos de Equipamento são protegidos.",
-    ["Worse by at least (GSI Score)"] = "Pior em pelo menos (Pontuação GSI)",
-    ["Include other armor classes"] = "Incluir outras classes de armadura",
-    ["For example Leather or Mail on a Mage."] = "Por exemplo, Couro ou Malha para um Mago.",
-    ["Include common (white) gear"] = "Incluir equipamento comum (branco)",
-    ["Include gear you cannot use"] = "Incluir equipamento que você não pode usar",
     ["Sell window at the merchant"] = "Janela de venda no vendedor",
     ["A window docked to the merchant with the Clean-up list and 'Sell All'."] = "Uma janela acoplada ao vendedor com a lista de Limpeza e \"Vender tudo\".",
     ["SPEC AND GEAR"] = "ESPECIALIZAÇÃO E EQUIPAMENTO",
@@ -58,39 +51,17 @@ GSI_AddTranslations("ptBR", {
     ["Picking a mode or a spec in the GSI window's header (or /gsi mode, /gsi spec) puts on that spec's set for those weights, after combat if you are fighting. A spec without a set for them: its only set, or you choose one."] = "Escolher um modo ou uma especialização no cabeçalho da janela do GSI (ou /gsi mode, /gsi spec) equipa o conjunto da especialização para esses pesos, após o combate se você estiver lutando. Uma especialização sem conjunto para eles: seu único conjunto, ou você escolhe um.",
     ["Tooltips: a line for every set of every spec"] = "Dicas: uma linha para cada conjunto de cada especialização",
     ["Every spec gets a tooltip line per set on its page, scored with the set's weights. Off: only the ticked lines, against the gear you wear."] = "Cada especialização recebe uma linha na dica por conjunto da sua página, pontuada com os pesos do conjunto. Desativado: apenas as linhas marcadas, comparadas ao equipamento que você usa.",
-    ["Line: %s"] = "Linha: %s",
-    ["TOOLTIP VS WORN GEAR"] = "DICA VS. EQUIPAMENTO USADO",
-    ["Tooltip lines scored with these weights against the gear you wear. A spec you are not playing that has sets compares with its sets instead."] = "Linhas da dica pontuadas com estes pesos em comparação ao equipamento que você usa. Uma especialização que você não está jogando e que tem conjuntos compara com os conjuntos dela.",
-    ["EQUIPMENT SETS"] = "CONJUNTOS DE EQUIPAMENTO",
-    ["EQUIPMENT SETS (AUTO)"] = "CONJUNTOS DE EQUIPAMENTO (AUTO)",
-    ["Your own list of sets for this spec."] = "Sua própria lista de conjuntos para esta especialização.",
-    ["Auto: the sets GSI saved for the spec (\"Cat ST\", \"Resto AoE\", ...), also those it saves later. Adding or removing one makes the list your own."] = "Auto: os conjuntos que o GSI salvou para a especialização (\"Cat ST\", \"Resto AoE\", ...), inclusive os que salvar depois. Adicionar ou remover um torna a lista sua.",
-    ["%s (missing)"] = "%s (ausente)",
-    ["%s (on)"] = "%s (equipado)",
-    ["Keep the weights"] = "Manter os pesos",
-    ["Remove from this spec"] = "Remover desta especialização",
-    ["The weights this set turns on when it goes on while you play this spec (the \"which set?\" prompt, /gsi go, the dual spec macro or the Equipment Manager). Its tooltip line is scored with them."] = "Os pesos que este conjunto ativa quando é equipado enquanto você joga com esta especialização (a pergunta \"qual conjunto?\", /gsi go, a macro de especialização dupla ou o Gerenciador de Equipamento). A linha dele na dica é pontuada com eles.",
-    ["Choose a set"] = "Escolher um conjunto",
-    ["Add a set"] = "Adicionar um conjunto",
-    ["With several sets, switching to the spec asks which one to put on."] = "Com vários conjuntos, ao trocar para a especialização será perguntado qual equipar.",
+    -- UI/UI_SpecCards.lua
     ["Back to Auto"] = "Voltar ao Auto",
-    ["Equip a set of this spec"] = "Equipar um conjunto desta especialização",
-    ["DUAL SPEC"] = "ESPECIALIZAÇÃO DUPLA",
-    ["The talent group /gsi go switches to for this spec. Auto takes the only group whose most-used tree is the spec's; choose one when both groups use the same tree (a Cat and a Bear build)."] = "O grupo de talentos para o qual /gsi go troca nesta especialização. Auto escolhe o único grupo cuja árvore mais usada é a da especialização; escolha um quando os dois grupos usam a mesma árvore (uma build de Gato e uma de Urso).",
-    ["Auto (group %s)"] = "Auto (grupo %s)",
+    -- UI/UI.lua
     ["Auto"] = "Auto",
-    ["Group 1"] = "Grupo 1",
-    ["Group 2"] = "Grupo 2",
-    ["Talent group"] = "Grupo de talentos",
-    ["Gear scores in tooltips, upgrade toasts and the Clean-up list."] = "Pontuações de equipamento nas dicas de item, nos alertas de melhoria e na lista de Limpeza.",
-    ["Specs & Sets"] = "Espec. e conjuntos",
-    ["Each spec's Equipment Sets, the weights each set turns on, its tooltip lines and its talent group."] = "Os Conjuntos de Equipamento de cada especialização, os pesos que cada conjunto ativa, suas linhas na dica e seu grupo de talentos.",
-    -- modules/EquipManager.lua
+    -- Features/EquipManager.lua
     ["|cffff0000[GearSetImprover]|r Items cannot be swapped in combat!"] = "|cffff0000[GearSetImprover]|r Não é possível trocar itens em combate!",
     ["|cffff0000[GearSetImprover]|r Skipped %s: requirements not met for your character!"] = "|cffff0000[GearSetImprover]|r %s ignorado: os requisitos não foram atendidos pelo seu personagem!",
+    ["|cffffcc00[GearSetImprover]|r %s is in the bank: open the bank to equip it."] = "|cffffcc00[GearSetImprover]|r %s está no banco: abra o banco para equipá-lo.",
     ["item"] = "item",
     ["|cffffcc00[GearSetImprover]|r Equipped: %s (Slot %d)"] = "|cffffcc00[GearSetImprover]|r Equipado: %s (Compartimento %d)",
-    -- modules/JunkTab.lua
+    -- Features/JunkTab.lua
     ["Are you sure you want to sell all listed obsolete gear items to the merchant?\n\n|cff88ff88Note:|r Equipment sets and locked items are safe and will not be sold."] = "Tem certeza de que deseja vender ao vendedor todos os itens de equipamento obsoleto listados?\n\n|cff88ff88Nota:|r Os conjuntos de equipamento e os itens travados estão seguros e não serão vendidos.",
     ["Sell Obsolete Gear"] = "Vender equipamento obsoleto",
     ["Cancel"] = "Cancelar",
@@ -113,51 +84,35 @@ GSI_AddTranslations("ptBR", {
     ["|cffff4444[GSI]|r Cannot pick up macros while in combat!"] = "|cffff4444[GSI]|r Não é possível pegar macros em combate!",
     ["|cff00ff00[GSI]|r Disenchant macro attached to cursor! Place it on your Action Bar and press it repeatedly to disenchant items one by one."] = "|cff00ff00[GSI]|r Macro de Desencantar anexada ao cursor! Coloque-a na sua barra de ação e pressione-a repetidamente para desencantar os itens um por um.",
     ["|cffff4444[GSI]|r PickupMacro error: %s"] = "|cffff4444[GSI]|r Erro de PickupMacro: %s",
-    ["Locked Items (Clean-up Protection)"] = "Itens travados (proteção da Limpeza)",
     ["These items are excluded from clean-up and will never be automatically sold."] = "Estes itens ficam fora da limpeza e nunca serão vendidos automaticamente.",
     ["Close"] = "Fechar",
     ["Unlock All"] = "Destravar tudo",
     ["No locked items."] = "Nenhum item travado.",
     ["Unlock"] = "Destravar",
     ["Item "] = "Item",
-    ["Obsolete Gear Clean-up"] = "Limpeza de equipamento obsoleto",
-    ["Scans bags for obsolete gear. Gray trash is never sold; equipment sets and locked items are safe."] = "Examina as bolsas em busca de equipamento obsoleto. Itens de lixo cinza nunca são vendidos; os conjuntos de equipamento e os itens travados estão seguros.",
     ["Sell All"] = "Vender tudo",
     ["|cffff4444[GSI]|r Please visit a merchant first!"] = "|cffff4444[GSI]|r Visite um vendedor primeiro!",
     ["Refresh"] = "Atualizar",
-    ["Locked (0)"] = "Travados (0)",
     ["Disenchant"] = "Desencantar",
     ["|cffffcc00Disenchant Next Item|r"] = "|cffffcc00Desencantar próximo item|r",
     ["Click repeatedly to disenchant listed obsolete gear items one by one."] = "Clique repetidamente para desencantar os itens obsoletos listados um por um.",
-    ["|cff888888Tip: You can also drag out an Action Bar macro in the Settings tab.|r"] = "|cff888888Dica: você também pode arrastar uma macro para a barra de ação na aba Configurações.|r",
-    ["Filter Threshold: Worse by at least %d GSI Score"] = "Limite do filtro: pior em pelo menos %d de Pontuação GSI",
-    ["Merchant Window:"] = "Janela do vendedor:",
     ["Show Clean-up sell window at merchant"] = "Mostrar a janela de venda da Limpeza no vendedor",
     ["Automatically docks a Clean-up sell panel next to the Merchant window with quick 'Sell' and 'Sell All' buttons."] = "Acopla automaticamente um painel de venda da Limpeza ao lado da janela do vendedor, com botões rápidos \"Vender\" e \"Vender tudo\".",
     ["Include Common (White) gear"] = "Incluir equipamento comum (branco)",
     ["Include unusable gear"] = "Incluir equipamento inutilizável",
-    ["Locked (%d)"] = "Travados (%d)",
-    ["No obsolete gear found in your bags."] = "Nenhum equipamento obsoleto encontrado nas suas bolsas.",
-    [" |cff00ff00(Merchant open - click item to sell)|r"] = " |cff00ff00(Vendedor aberto - clique no item para vender)|r",
-    [" |cff00ffff(Disenchant ready - click item to disenchant)|r"] = " |cff00ffff(Desencantar pronto - clique no item para desencantar)|r",
-    [" |cffff8800(No merchant open)|r"] = " |cffff8800(Nenhum vendedor aberto)|r",
-    ["%d obsolete item(s) found%s"] = "%d item(ns) obsoleto(s) encontrado(s)%s",
-    ["Disenchant (%d)"] = "Desencantar (%d)",
-    ["Disenchant (0)"] = "Desencantar (0)",
     ["Lock"] = "Travar",
     ["Lock Item"] = "Travar item",
     ["Permanently excludes this item from the clean-up list so it will never be sold."] = "Exclui permanentemente este item da lista de limpeza, de modo que nunca será vendido.",
     ["Sell"] = "Vender",
     ["Armor"] = "Armadura",
     ["|cffffcc00[GSI]|r %s locked. Excluded from clean-up list."] = "|cffffcc00[GSI]|r %s travado. Excluído da lista de limpeza.",
-    ["No obsolete gear found."] = "Nenhum equipamento obsoleto encontrado.",
-    -- modules/Logger.lua
+    -- Core/Logger.lua
     ["Press Ctrl+C to copy  |  Session: %d / %d lines  |  Saved sessions: %d / %d"] = "Pressione Ctrl+C para copiar  |  Sessão: %d / %d linhas  |  Sessões salvas: %d / %d",
     ["GearSetImprover - Log Export (WoW Forever)"] = "GearSetImprover - Exportação do registro (WoW Forever)",
     ["No log entries recorded in this session yet.\nRun an optimization or gear check to populate the log."] = "Ainda não há entradas de registro nesta sessão.\nExecute uma otimização ou verificação de equipamento para preencher o registro.",
     ["Clear Log"] = "Limpar registro",
     ["Select All"] = "Selecionar tudo",
-    -- modules/MacroPresets.lua
+    -- Features/MacroPresets.lua
     ["|cffff0000[GearSetImprover]|r Cannot create or edit macros while in combat!"] = "|cffff0000[GearSetImprover]|r Não é possível criar ou editar macros em combate!",
     ["|cffff0000[GearSetImprover]|r Error updating macro: %s"] = "|cffff0000[GearSetImprover]|r Erro ao atualizar a macro: %s",
     ["|cffff0000[GearSetImprover]|r Cannot create macro: Character and Account macro slots are both full! Please delete an unused macro via /macro."] = "|cffff0000[GearSetImprover]|r Não é possível criar a macro: os espaços de macro de Personagem e de Conta estão ambos cheios! Exclua uma macro não usada por meio de /macro.",
@@ -180,7 +135,7 @@ GSI_AddTranslations("ptBR", {
     ["|cffffcc00[GearSetImprover]|r Found |cff00ff00%d upgrade(s)|r (+%.1f GSI Score) for |cff00ff00%s (%s)|r. Equipping..."] = "|cffffcc00[GearSetImprover]|r Encontrada(s) |cff00ff00%d melhoria(s)|r (+%.1f de Pontuação GSI) para |cff00ff00%s (%s)|r. Equipando...",
     ["|cffff0000[GearSetImprover]|r Equipping interrupted: entered combat!"] = "|cffff0000[GearSetImprover]|r Equipagem interrompida: entrou em combate!",
     ["|cff00ff00[GearSetImprover]|r All %d upgrade(s) equipped! Total GSI Score gain: +%.1f for %s (%s)."] = "|cff00ff00[GearSetImprover]|r Todas as %d melhoria(s) equipada(s)! Ganho total de Pontuação GSI: +%.1f para %s (%s).",
-    -- modules/MerchantOverlay.lua
+    -- Features/MerchantOverlay.lua
     ["DE (%d)"] = "DE (%d)",
     ["DE (0)"] = "DE (0)",
     ["|cffffcc00GSI|r Clean-up"] = "|cffffcc00GSI|r Limpeza",
@@ -190,18 +145,18 @@ GSI_AddTranslations("ptBR", {
     ["|cffffcc00GSI Clean-up|r"] = "|cffffcc00Limpeza do GSI|r",
     ["Click to toggle the Clean-up gear panel."] = "Clique para alternar o painel de equipamento da Limpeza.",
     ["Item"] = "Item",
-    -- modules/MinimapButton.lua
+    -- Features/MinimapButton.lua
     ["Profile: |cff00ff00%s|r (%s)"] = "Perfil: |cff00ff00%s|r (%s)",
     ["Current GSI Score: |cff00ff00%.1f|r (%s)"] = "Pontuação GSI atual: |cff00ff00%.1f|r (%s)",
     ["|cff00ff00Left-Click:|r Open / Close Menu"] = "|cff00ff00Clique esquerdo:|r Abrir / fechar o menu",
     ["|cff00ff00Right-Click:|r Equip Best Available Gear"] = "|cff00ff00Clique direito:|r Equipar o melhor equipamento disponível",
     ["|cff00ff00Shift + Left-Click:|r Equip Best Available Gear"] = "|cff00ff00Shift + clique esquerdo:|r Equipar o melhor equipamento disponível",
     ["|cff00ff00Drag:|r Move Minimap Icon"] = "|cff00ff00Arrastar:|r Mover o ícone do minimapa",
-    -- modules/SideTab.lua
+    -- Features/SideTab.lua
     ["Gear optimization & Best Available Gear."] = "Otimização de equipamento e Melhor Equipamento Disponível.",
     ["Gear Score: |cffffffff%.1f|r"] = "Pontuação de equipamento: |cffffffff%.1f|r",
     ["|cff00ff00Left-Click:|r Toggle Addon window"] = "|cff00ff00Clique esquerdo:|r Alternar a janela do addon",
-    -- modules/SpecSets.lua
+    -- Features/SpecSets.lua
     ["|cffffcc00[GearSetImprover]|r Equipment Sets renamed: %s."] = "|cffffcc00[GearSetImprover]|r Conjuntos de Equipamento renomeados: %s.",
     ["|cffffcc00[GearSetImprover]|r Weights: |cff00ff00%s|r (set '|cffffcc00%s|r')."] = "|cffffcc00[GearSetImprover]|r Pesos: |cff00ff00%s|r (conjunto '|cffffcc00%s|r').",
     ["|cffff4444[GearSetImprover]|r Equipment Set '|cffffcc00%s|r' no longer exists."] = "|cffff4444[GearSetImprover]|r O Conjunto de Equipamento '|cffffcc00%s|r' não existe mais.",
@@ -213,7 +168,6 @@ GSI_AddTranslations("ptBR", {
     ["Keep current gear"] = "Manter o equipamento atual",
     ["|cff%s%s|r: which set?"] = "|cff%s%s|r: qual conjunto?",
     ["ON"] = "EQUIPADO",
-    ["|cffffcc00[GearSetImprover]|r No Equipment Set for |cff00ff00%s|r yet: GSI saves one when it equips gear for the spec (/gsi equip), or choose sets in the Settings tab."] = "|cffffcc00[GearSetImprover]|r Ainda não há Conjunto de Equipamento para |cff00ff00%s|r: o GSI salva um quando equipa itens para a especialização (/gsi equip), ou escolha os conjuntos na aba Configurações.",
     ["|cffffcc00[GearSetImprover]|r Specialization: |cff00ff00%s|r (set '|cffffcc00%s|r')."] = "|cffffcc00[GearSetImprover]|r Especialização: |cff00ff00%s|r (conjunto '|cffffcc00%s|r').",
     ["|cffff0000[GearSetImprover]|r Cannot change specialization or gear while in combat!"] = "|cffff0000[GearSetImprover]|r Não é possível trocar de especialização ou de equipamento em combate!",
     ["|cffffcc00[GearSetImprover]|r A talent group switch is already under way."] = "|cffffcc00[GearSetImprover]|r Uma troca de grupo de talentos já está em andamento.",
@@ -223,11 +177,10 @@ GSI_AddTranslations("ptBR", {
     ["|cffffcc00[GearSetImprover]|r Switching to talent group %d (|cff00ff00%s|r); the gear goes on when the switch is done."] = "|cffffcc00[GearSetImprover]|r Trocando para o grupo de talentos %d (|cff00ff00%s|r); o equipamento é colocado quando a troca terminar.",
     ["|cffffcc00[GearSetImprover]|r Switching to talent group %d for |cff00ff00%s|r; the gear goes on when the switch is done."] = "|cffffcc00[GearSetImprover]|r Trocando para o grupo de talentos %d para |cff00ff00%s|r; o equipamento é colocado quando a troca terminar.",
     ["|cffff4444[GearSetImprover]|r Could not switch to talent group %d; equipping the gear for %s only."] = "|cffff4444[GearSetImprover]|r Não foi possível trocar para o grupo de talentos %d; equipando o equipamento apenas para %s.",
-    ["|cffffcc00[GearSetImprover]|r Both talent groups use the tree of %s: choose its group in Settings (Specialization & Equipment Set). Staying in group %d."] = "|cffffcc00[GearSetImprover]|r Os dois grupos de talentos usam a árvore de %s: escolha o grupo dela em Configurações (Especialização e Conjunto de Equipamento). Permanecendo no grupo %d.",
     ["|cffffcc00[GearSetImprover]|r No talent group plays %s; only its gear is put on."] = "|cffffcc00[GearSetImprover]|r Nenhum grupo de talentos joga com %s; apenas o equipamento dela é colocado.",
     ["|cffffcc00[GearSetImprover]|r Dual specialization is not learned: only the gear for %s is put on."] = "|cffffcc00[GearSetImprover]|r A especialização dupla não foi aprendida: apenas o equipamento para %s é colocado.",
     ["|cffffcc00[GearSetImprover]|r Talent group switch interrupted; press the macro again to retry."] = "|cffffcc00[GearSetImprover]|r Troca de grupo de talentos interrompida; pressione a macro novamente para tentar de novo.",
-    -- modules/TooltipHook.lua
+    -- Features/TooltipHook.lua
     [" vs OH"] = " vs MS",
     [" vs MH"] = " vs MP",
     [" vs Finger %s"] = " vs Dedo %s",
@@ -247,11 +200,9 @@ GSI_AddTranslations("ptBR", {
     ["|cffff8800Set: %s (%d/%d Limit Reached)|r"] = "|cffff8800Conjunto: %s (limite %d/%d atingido)|r",
     [" (+%.1f GSI)"] = " (+%.1f GSI)",
     ["|cff00ff00Set: %s|r |cffaaaaaa(%d pcs, next at %d)%s|r"] = "|cff00ff00Conjunto: %s|r |cffaaaaaa(%d peças, próximo com %d)%s|r",
-    -- modules/UI.lua
+    -- UI/UI.lua
     ["WOW FOREVER"] = "WOW FOREVER",
     ["Settings"] = "Configurações",
-    ["Opens GearSetImprover settings and options."] = "Abre as configurações e opções do GearSetImprover.",
-    ["|cff00ff00Left-Click:|r Open addon options"] = "|cff00ff00Clique esquerdo:|r Abrir as opções do addon",
     ["GEAR SCORE"] = "PONTUAÇÃO DE EQUIPAMENTO",
     ["OPTIMAL"] = "IDEAL",
     ["Specialization"] = "Especialização",
@@ -263,25 +214,11 @@ GSI_AddTranslations("ptBR", {
     ["|cffff0000[GSI ERROR]|r Spec dropdown error: "] = "|cffff0000[ERRO DO GSI]|r Erro na lista de especializações:",
     ["|cffff0000[GSI ERROR]|r Mode dropdown error: "] = "|cffff0000[ERRO DO GSI]|r Erro na lista de modos:",
     ["WORKSPACE"] = "ÁREA DE TRABALHO",
-    ["Overview"] = "Visão geral",
-    ["Hero & KPI Analytics"] = "Herói e análise de KPIs",
-    ["Gear Slots"] = "Compartimentos de equipamento",
-    ["17-Slot Delta Engine"] = "Motor de deltas dos 17 compartimentos",
-    ["Best Available"] = "Melhor disponível",
-    ["Instant Upgrades"] = "Melhorias instantâneas",
     ["Stat Weights"] = "Pesos de atributos",
-    ["Scaling & Pawn Values"] = "Escala e valores do Pawn",
     ["Macros & Sets"] = "Macros e conjuntos",
-    ["1-Click Equip & Sync"] = "Equipar e sincronizar com 1 clique",
-    ["Outdated & Disenchant"] = "Obsoleto e desencantamento",
     ["Addon Configuration"] = "Configuração do addon",
-    ["OPTIMIZE GEAR"] = "OTIMIZAR EQUIPAMENTO",
-    ["Optimize Gear (Scan Bags)"] = "Otimizar equipamento (examinar bolsas)",
-    ["|cff00ff00Left-Click:|r Scan bags & open Best Available"] = "|cff00ff00Clique esquerdo:|r Examinar as bolsas e abrir Melhor disponível",
-    ["|cff00ff00Right-Click:|r Immediately equip all upgrades"] = "|cff00ff00Clique direito:|r Equipar imediatamente todas as melhorias",
     ["Debug & Optimization Log"] = "Registro de depuração e otimização",
     ["Export / Copy Log"] = "Exportar / copiar registro",
-    ["|cff00ff00[GearSetImprover]|r |cffff8800Interface settings cannot be opened during combat.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800As configurações da interface não podem ser abertas durante o combate.|r",
     ["|cffffcc00[GearSetImprover]|r Specialization: |cff00ff00Auto|r (now |cff00ff00%s|r, follows your talents)."] = "|cffffcc00[GearSetImprover]|r Especialização: |cff00ff00Auto|r (agora |cff00ff00%s|r, acompanha seus talentos).",
     ["|cffffcc00[GearSetImprover]|r Usage: |cffffcc00/gsi go <spec> [mode]|r, e.g. |cffffcc00/gsi go bear|r or |cffffcc00/gsi go cat aoe|r."] = "|cffffcc00[GearSetImprover]|r Uso: |cffffcc00/gsi go <espec> [modo]|r, p. ex. |cffffcc00/gsi go bear|r ou |cffffcc00/gsi go cat aoe|r.",
     ["|cffffcc00[GearSetImprover]|r Specialization set to |cff00ff00%s|r. Type |cffffcc00/gsi equip|r to equip Best Available Gear."] = "|cffffcc00[GearSetImprover]|r Especialização definida como |cff00ff00%s|r. Digite |cffffcc00/gsi equip|r para equipar o Melhor Equipamento Disponível.",
@@ -290,52 +227,18 @@ GSI_AddTranslations("ptBR", {
     ["|cffffcc00[GearSetImprover]|r Specify a valid mode: |cff00ff00survival|r, |cff00ff00threat|r, |cff00ff00st|r, or |cff00ff00aoe|r."] = "|cffffcc00[GearSetImprover]|r Informe um modo válido: |cff00ff00survival|r, |cff00ff00threat|r, |cff00ff00st|r ou |cff00ff00aoe|r.",
     ["|cffffcc00[GearSetImprover]|r Diagnostics dump removed."] = "|cffffcc00[GearSetImprover]|r Dump de diagnóstico removido.",
     ["|cffffcc00[GearSetImprover]|r Diagnostics saved (%d items, locale %s). Type |cffffcc00/reload|r to write them to disk."] = "|cffffcc00[GearSetImprover]|r Diagnóstico salvo (%d itens, idioma %s). Digite |cffffcc00/reload|r para gravá-lo no disco.",
-    -- modules/UI_BlizzardOptions.lua
-    ["Gear scoring & Best Available Gear optimizer built specifically for WoW Forever.\nConfigure addon settings below or access guides and tools."] = "Pontuação de equipamento e otimizador do Melhor Equipamento Disponível feitos especialmente para o WoW Forever.\nAjuste as configurações do addon abaixo ou acesse guias e ferramentas.",
-    ["Open Main Window"] = "Abrir janela principal",
-    ["Tutorial"] = "Tutorial",
+    -- UI/UI_Tab_Settings.lua
     ["Changelog"] = "Registro de alterações",
     ["Log Export"] = "Exportar registro",
     ["Credits"] = "Créditos",
-    ["Manage Locked Items..."] = "Gerenciar itens travados...",
-    ["Pickup DE Macro"] = "Pegar macro de DE",
+    -- UI/UI_Tab_Macros.lua
     ["|cffffcc00Disenchant Clean-up Macro|r"] = "|cffffcc00Macro de limpeza por desencantamento|r",
     ["Click or drag to place a macro ('GSI: DE Clean') on your Action Bar that disenchants obsolete gear items from the Clean-up list one by one."] = "Clique ou arraste para colocar na sua barra de ação uma macro ('GSI: DE Clean') que desencanta, um por um, os itens obsoletos da lista de Limpeza.",
     ["|cff00ff00Click / Drag:|r Attach macro to cursor"] = "|cff00ff00Clique / arrastar:|r Anexar a macro ao cursor",
-    ["Enable Addon"] = "Ativar addon",
-    ["Show Minimap Button"] = "Mostrar botão do minimapa",
-    ["Disable Chat Output (Silent Mode)"] = "Desativar mensagens no bate-papo (modo silencioso)",
-    ["Show Debug Stat Weights in Tooltips"] = "Mostrar pesos de atributos de depuração nas dicas de item",
-    ["Auto-save Equipment Sets to Character Profile"] = "Salvar Conjuntos de Equipamento automaticamente no perfil do personagem",
-    ["Include situational effects in GSI Score (e.g. vs Undead / Dragons)"] = "Incluir efeitos situacionais na Pontuação GSI (p. ex. contra Mortos-vivos / Dragões)",
-    ["Ignore item enchants in score and comparisons (Default: Enabled)"] = "Ignorar encantamentos dos itens na pontuação e nas comparações (Padrão: ativado)",
-    ["Ignore item level requirements (items above your level count as usable)"] = "Ignorar requisitos de nível dos itens (itens acima do seu nível contam como utilizáveis)",
-    ["Tooltip Orientations & Specs (ST, AoE, Tank):"] = "Orientações e especializações nas dicas (ST, AoE, Tanque):",
-    ["Choose which orientations and specs display a GSI Score in item tooltips:"] = "Escolha quais orientações e especializações mostram uma Pontuação GSI nas dicas dos itens:",
-    ["Clean-up (Outdated Gear) Settings:"] = "Configurações da Limpeza (equipamento obsoleto):",
-    ["Identifies obsolete gear in bags. Gray trash items are never sold; Equipment Sets are protected."] = "Identifica equipamento obsoleto nas bolsas. Itens de lixo cinza nunca são vendidos; os Conjuntos de Equipamento são protegidos.",
-    ["Threshold: |cffffffff%d GSI Score|r (Default: 5)"] = "Limite: |cffffffff%d de Pontuação GSI|r (Padrão: 5)",
-    ["Reset (5)"] = "Redefinir (5)",
-    ["Include other armor classes (e.g. Leather/Mail on Mage)"] = "Incluir outras classes de armadura (p. ex. Couro/Malha em Mago)",
-    ["Include Common (White) obsolete gear"] = "Incluir equipamento obsoleto comum (branco)",
-    ["Include unusable gear (weapons/armor class cannot equip)"] = "Incluir equipamento inutilizável (armas/classe de armadura que não pode equipar)",
-    ["Show Clean-up sell window at merchant (docked window with 'Sell All')"] = "Mostrar a janela de venda da Limpeza no vendedor (janela acoplada com \"Vender tudo\")",
-    ["Upgrade Toast Notifications:"] = "Alertas de melhoria:",
-    ["Enable on-screen Upgrade Toast alerts"] = "Ativar alertas de melhoria na tela",
-    ["Pulsing / Blinking glow animation"] = "Animação de brilho pulsante / piscante",
-    ["Play alert sound when an upgrade is found"] = "Tocar um som de alerta quando uma melhoria for encontrada",
-    ["Display Duration: |cffffffff%d seconds|r (Default: 60s)"] = "Duração da exibição: |cffffffff%d segundos|r (Padrão: 60s)",
-    ["10s"] = "10s",
-    ["120s"] = "120s",
-    ["Test Toast Alert"] = "Testar alerta",
-    ["Toast Notification Position & Anchor:"] = "Posição e âncora do alerta:",
-    ["Show movable Anchor on screen (Unlock to reposition)"] = "Mostrar âncora móvel na tela (destrave para reposicionar)",
-    ["Unlock Anchor"] = "Destravar âncora",
-    ["Reset Position"] = "Redefinir posição",
+    -- UI/UI_Tab_Settings.lua
     ["|cff888888Status: Locked in place|r"] = "|cff888888Estado: travada no lugar|r",
-    ["|cffff5555Lock Anchor|r"] = "|cffff5555Travar âncora|r",
     ["|cff00ff00Movable Mode Active – Drag box on screen, then click Lock.|r"] = "|cff00ff00Modo móvel ativo – arraste a caixa na tela e depois clique em Travar.|r",
-    -- modules/UI_Modals.lua
+    -- UI/UI_Modals.lua
     ["|cffffcc00GearSetImprover Forever (GSI)|r – Credits & Acknowledgments"] = "|cffffcc00GearSetImprover Forever (GSI)|r – Créditos e agradecimentos",
     ["GearSetImprover Forever for WoW Forever"] = "GearSetImprover Forever para o WoW Forever",
     ["|cffffcc00Community Supporters & Special Thanks|r"] = "|cffffcc00Apoiadores da comunidade e agradecimentos especiais|r",
@@ -348,31 +251,6 @@ GSI_AddTranslations("ptBR", {
     ["|cffffcc00GearSetImprover Forever|r – Quick Guide"] = "|cffffcc00GearSetImprover Forever|r – Guia rápido",
     ["< Back"] = "< Voltar",
     ["Next >"] = "Avançar >",
-    ["Step 1: Specializations & Modes"] = "Passo 1: Especializações e modos",
-    ["Welcome to |cffffcc00GearSetImprover Forever|r!\n\n"] = "Bem-vindo ao |cffffcc00GearSetImprover Forever|r!\n\n",
-    ["GSI analyzes your equipped gear and bag items using precise stat weights tuned for WoW Forever v2.\n\n"] = "O GSI analisa seu equipamento e os itens das bolsas usando pesos de atributos precisos, ajustados para o WoW Forever v2.\n\n",
-    ["• |cffffcc00Choose Specialization:|r Use the dropdown in the top-right header to switch talent trees (e.g. Fury, Arms, Protection) anytime.\n"] = "• |cffffcc00Escolher especialização:|r Use a lista no cabeçalho superior direito para trocar de árvore de talentos (p. ex. Fúria, Armas, Proteção) quando quiser.\n",
-    ["• |cffffcc00Select Mode:|r Switch between |cff00ff00Single Target (ST)|r and |cff00ff00AoE / Trash|r (or for Tanks: |cff00ff00Survival|r and |cff00ff00Threat / DPS|r).\n\n"] = "• |cffffcc00Escolher modo:|r Alterne entre |cff00ff00Alvo único (ST)|r e |cff00ff00Dano em área / Lixo|r (ou, para Tanques: |cff00ff00Sobrevivência|r e |cff00ff00Ameaça / DPS|r).\n\n",
-    ["All gear evaluations automatically update to match your active profile!"] = "Todas as avaliações de equipamento são atualizadas automaticamente para o seu perfil ativo!",
-    ["Step 2: Best Available Gear & Slot Locking"] = "Passo 2: Melhor equipamento disponível e travamento de compartimentos",
-    ["In the |cffffcc00'Best Available'|r tab, you'll find the optimal gear combination from your inventory:\n\n"] = "Na aba |cffffcc00'Melhor disponível'|r você encontra a combinação ideal de equipamento do seu inventário:\n\n",
-    ["• |cffffcc00Optimize Gear:|r Scans your bags and lists genuine upgrades with their exact GSI Score increase.\n"] = "• |cffffcc00Otimizar equipamento:|r Examina suas bolsas e lista as melhorias reais com o aumento exato de Pontuação GSI.\n",
-    ["• |cffffcc00Lock Slots [Lock]:|r Want to keep a specific slot (e.g. weapon set or specific ring) and avoid replacing it?\n"] = "• |cffffcc00Travar compartimentos [Travar]:|r Quer manter um compartimento específico (p. ex. um conjunto de armas ou um anel) sem substituí-lo?\n",
-    ["  Click the |cff888888Lock|r button on any slot row to toggle it to |cffff4444Locked|r!\n"] = "  Clique no botão |cff888888Travar|r em qualquer linha de compartimento para alterná-lo para |cffff4444Travado|r!\n",
-    ["• |cffffcc00Equip All:|r Equips all available upgrades at once - locked slots remain completely untouched and protected!"] = "• |cffffcc00Equipar tudo:|r Equipa todas as melhorias disponíveis de uma vez - os compartimentos travados permanecem totalmente intactos e protegidos!",
-    ["Step 3: Clean-up Filter (Outdated Gear)"] = "Passo 3: Filtro de limpeza (equipamento obsoleto)",
-    ["Formerly called 'Junk Manager' - this tool helps you identify obsolete gear sitting in your bags:\n\n"] = "Antes chamada de 'Gerenciador de lixo' - esta ferramenta ajuda a identificar equipamento obsoleto parado nas suas bolsas:\n\n",
-    ["• |cffff4444IMPORTANT:|r Gray trash items are NEVER sold! This only checks weak or outdated gear.\n"] = "• |cffff4444IMPORTANTE:|r Itens de lixo cinza NUNCA são vendidos! Ela só verifica equipamento fraco ou ultrapassado.\n",
-    ["• |cff00ff00Equipment Set Protection:|r Items saved in any Blizzard Equipment Set are NEVER marked as outdated.\n"] = "• |cff00ff00Proteção de Conjuntos de Equipamento:|r Itens salvos em qualquer Conjunto de Equipamento da Blizzard NUNCA são marcados como obsoletos.\n",
-    ["• |cffffcc00Lock Items:|r Click |cffff4444Lock|r next to any item in the Clean-up list to permanently exclude it.\n"] = "• |cffffcc00Travar itens:|r Clique em |cffff4444Travar|r ao lado de qualquer item da lista de Limpeza para excluí-lo permanentemente.\n",
-    ["• Click |cffffcc00'Locked Items...'|r anytime to view and unlock items you previously protected."] = "• Clique em |cffffcc00'Itens travados...'|r a qualquer momento para ver e destravar itens que você protegeu antes.",
-    ["Step 4: Stat Weights, Export/Import & Macros"] = "Passo 4: Pesos de atributos, exportar/importar e macros",
-    ["Full control over your gear theory:\n\n"] = "Controle total sobre a sua teoria de equipamento:\n\n",
-    ["• |cffffcc00Stat Weights:|r Customize individual stat weights or reset back to Forever v2 defaults.\n"] = "• |cffffcc00Pesos de atributos:|r Personalize cada peso de atributo ou volte aos padrões do Forever v2.\n",
-    ["• |cffffcc00Export / Import:|r Share weights with friends or import Pawn strings in seconds!\n"] = "• |cffffcc00Exportar / importar:|r Compartilhe pesos com amigos ou importe strings do Pawn em segundos!\n",
-    ["• |cffffcc00Macros:|r Generate 1-click gear swap macros directly onto your Action Bars.\n"] = "• |cffffcc00Macros:|r Gere macros de troca de equipamento com 1 clique direto nas suas barras de ação.\n",
-    ["• |cffffcc00Settings:|r All addon settings can be found in the game menu under |cffffcc00Options -> AddOns -> GearSetImprover|r.\n\n"] = "• |cffffcc00Configurações:|r Todas as configurações do addon estão no menu do jogo, em |cffffcc00Opções -> AddOns -> GearSetImprover|r.\n\n",
-    ["Enjoy gearing up and maximizing your character power!"] = "Divirta-se equipando seu personagem e maximizando o seu poder!",
     ["Finish Tutorial"] = "Concluir tutorial",
     ["|cffffcc00GearSetImprover Forever|r – Release Notes (Changelog)"] = "|cffffcc00GearSetImprover Forever|r – Notas de versão (registro de alterações)",
     ["|cffffcc00Version 1.5.1 (Russian Translation, Spec Cards, Sets & Weights in Sync, EllesmereUI)|r"] = "|cffffcc00Versão 1.5.1 (tradução para russo, cartões de especialização, conjuntos e pesos sincronizados, EllesmereUI)|r",
@@ -447,7 +325,7 @@ GSI_AddTranslations("ptBR", {
     ["• Dark Obsidian aesthetics, class-color accents, sleek scrollbars, shield usability fix, and auto re-scan after swaps."] = "• Estética Dark Obsidian, destaques na cor da classe, barras de rolagem elegantes, correção de usabilidade do escudo e nova varredura automática após as trocas.",
     ["|cffffcc00Version 1.0.0 (Official Release)|r"] = "|cffffcc00Versão 1.0.0 (versão oficial)|r",
     ["• Official release of GearSetImprover Forever for WoW Forever v2.2 mechanics, proc overrides, and set bonuses."] = "• Lançamento oficial do GearSetImprover Forever para as mecânicas, substituições de procs e bônus de conjunto do WoW Forever v2.2.",
-    -- modules/UI_Shared.lua
+    -- UI/UI_Shared.lua
     ["Strength"] = "Força",
     ["Agility"] = "Agilidade",
     ["Stamina"] = "Vigor",
@@ -490,34 +368,21 @@ GSI_AddTranslations("ptBR", {
     ["Frost Resistance"] = "Resistência a Gelo",
     ["Shadow Resistance"] = "Resistência a Sombras",
     ["Arcane Resistance"] = "Resistência a Arcano",
-    -- modules/UI_Tab_BiB.lua
-    ["Optimizing..."] = "Otimizando...",
-    ["|cffffff00Scanning bags...|r"] = "|cffffff00Examinando as bolsas...|r",
-    ["Optimize Gear"] = "Otimizar equipamento",
+    -- UI/UI_Tab_Gear.lua
     ["|cffff4444Optimization error:|r "] = "|cffff4444Erro de otimização:|r",
     ["|cffff4444[GearSetImprover] Optimization error:|r "] = "|cffff4444[GearSetImprover] Erro de otimização:|r",
-    ["Save Set"] = "Salvar conjunto",
     ["Save Equipment Set to Character Profile"] = "Salvar Conjunto de Equipamento no perfil do personagem",
     ["Saves current equipped gear as an Equipment Set in Blizzard Equipment Manager."] = "Salva o equipamento atual como um Conjunto de Equipamento no Gerenciador de Equipamento da Blizzard.",
+    -- UI/UI_Style.lua
     ["Equip All"] = "Equipar tudo",
-    ["BEST AVAILABLE OPTIMIZATION"] = "OTIMIZAÇÃO DO MELHOR DISPONÍVEL",
-    ["Scan your bags for automatic score upgrades & 1-click equip:"] = "Examine suas bolsas em busca de melhorias automáticas de pontuação e equipe com 1 clique:",
-    ["Click 'Optimize Gear' to scan bags for the best available gear."] = "Clique em 'Otimizar equipamento' para examinar as bolsas em busca do melhor equipamento disponível.",
+    -- UI/UI_Tab_Gear.lua
     ["|cffffcc00[GearSetImprover]|r All available upgrades are on locked slots. Unlock them first to equip."] = "|cffffcc00[GearSetImprover]|r Todas as melhorias disponíveis estão em compartimentos travados. Destrave-os primeiro para equipar.",
     ["Equipping..."] = "Equipando...",
-    ["|cff00ff00Equip All|r"] = "|cff00ff00Equipar tudo|r",
-    ["|cffffcc00[GearSetImprover]|r All available upgrades equipped! Optimizing..."] = "|cffffcc00[GearSetImprover]|r Todas as melhorias disponíveis equipadas! Otimizando...",
-    ["|cffffffffClick |r|cffffcc00'Optimize Gear'|r|cffffffff to scan bags for the best available gear.|r"] = "|cffffffffClique em |r|cffffcc00'Otimizar equipamento'|r|cffffffff para examinar as bolsas em busca do melhor equipamento disponível.|r",
     ["|cffffff00Spec / talents changed: rescanning bags with the new weights...|r"] = "|cffffff00Especialização / talentos alterados: examinando as bolsas novamente com os novos pesos...|r",
     [" (%d bag items checked)"] = " (%d itens das bolsas verificados)",
-    ["|cff00ff00Your current gear is already optimal!|r |cff888888[%s%s]|r"] = "|cff00ff00Seu equipamento atual já é o ideal!|r |cff888888[%s%s]|r",
-    ["|cffffcc00[GearSetImprover]|r Gear optimization complete: No upgrades found (gear is optimal)%s."] = "|cffffcc00[GearSetImprover]|r Otimização de equipamento concluída: nenhuma melhoria encontrada (o equipamento é ideal)%s.",
-    ["|cff00ff00%d Upgrade(s) found!|r Total Gain: |cff00ff00+%.1f GSI Score|r |cff888888[%s%s]|r"] = "|cff00ff00%d melhoria(s) encontrada(s)!|r Ganho total: |cff00ff00+%.1f de Pontuação GSI|r |cff888888[%s%s]|r",
-    ["|cffffcc00[GearSetImprover]|r |cff00ff00%d Upgrade(s)|r found! Total gain: |cff00ff00+%.1f GSI Score|r."] = "|cffffcc00[GearSetImprover]|r |cff00ff00%d melhoria(s)|r encontrada(s)! Ganho total: |cff00ff00+%.1f de Pontuação GSI|r.",
+    [" (%d bag items and %d bank items checked)"] = " (%d itens das bolsas e %d do banco verificados)",
     ["Equip"] = "Equipar",
     ["Locked"] = "Travado",
-    ["+%.1f (LOCKED)"] = "+%.1f (TRAVADO)",
-    ["+%.1f UPGRADE"] = "+%.1f MELHORIA",
     ["|cffffcc00[GearSetImprover]|r Slot |cff00ff00%s|r locked (will not be replaced during optimization)."] = "|cffffcc00[GearSetImprover]|r Compartimento |cff00ff00%s|r travado (não será substituído durante a otimização).",
     ["|cffffcc00[GearSetImprover]|r Slot |cff00ff00%s|r unlocked."] = "|cffffcc00[GearSetImprover]|r Compartimento |cff00ff00%s|r destravado.",
     ["Slot is Locked"] = "Compartimento travado",
@@ -525,36 +390,22 @@ GSI_AddTranslations("ptBR", {
     ["Lock Slot"] = "Travar compartimento",
     ["Click to LOCK this slot.\nLocked slots will not be automatically replaced, but upgrades will still be shown."] = "Clique para TRAVAR este compartimento.\nOs compartimentos travados não serão substituídos automaticamente, mas as melhorias ainda serão mostradas.",
     ["GSI: Confirm or cancel the open bind/trade dialog first"] = "GSI: confirme ou cancele primeiro a janela de vínculo/troca aberta",
-    -- modules/UI_Tab_Gear.lua
-    ["EQUIPPED GEAR (17 EQUIPMENT SLOTS)"] = "EQUIPAMENTO USADO (17 COMPARTIMENTOS)",
-    ["Character-window layout with item quality borders, EP scores & bag upgrade status:"] = "Layout da janela do personagem com bordas de qualidade do item, pontuações de EP e estado das melhorias nas bolsas:",
-    ["EMPTY"] = "VAZIO",
+    -- UI/UI_Tab_Gear.lua
     ["|cff555562Empty|r"] = "|cff555562Vazio|r",
     ["|cff666e80(2H Equipped)|r"] = "|cff666e80(2M equipada)|r",
-    ["2H ACTIVE"] = "2M ATIVA",
-    -- modules/UI_Tab_Macros.lua
+    -- UI/UI_Tab_Macros.lua
     ["Create All Macros"] = "Criar todas as macros",
-    ["Automatically creates all recommended Best Available macros for your class."] = "Cria automaticamente todas as macros de Melhor disponível recomendadas para a sua classe.",
-    ["Refresh Status"] = "Atualizar estado",
-    ["Best Available - Macro Manager"] = "Melhor disponível - Gerenciador de macros",
     ["Click or drag any macro card directly into an Action Bar slot!"] = "Clique ou arraste qualquer cartão de macro direto para um espaço da barra de ação!",
-    ["Macro Capacity: Loading..."] = "Capacidade de macros: carregando...",
-    ["Macro Capacity: |cffffffffCharacter:|r |cff00ff00%d/%d|r  |  |cffffffffAccount:|r |cff00ff00%d/%d|r"] = "Capacidade de macros: |cffffffffPersonagem:|r |cff00ff00%d/%d|r  |  |cffffffffConta:|r |cff00ff00%d/%d|r",
     ["Left-Click or Drag to place on Action Bar"] = "Clique esquerdo ou arraste para colocar na barra de ação",
     ["Create"] = "Criar",
     ["Drag to Bar"] = "Arrastar para a barra",
     ["Drag to Action Bar"] = "Arrastar para a barra de ação",
     ["Picks up this macro onto your mouse cursor so you can drop it into any Action Bar slot."] = "Pega esta macro com o cursor do mouse para você soltá-la em qualquer espaço da barra de ação.",
-    ["Equip Preset"] = "Equipar predefinição",
-    ["Equips Best Available for this preset and saves it as an Equipment Set in your Character Profile."] = "Equipa o Melhor disponível para esta predefinição e a salva como um Conjunto de Equipamento no seu perfil de personagem.",
-    ["Char"] = "Pers.",
     ["|cff00ff00[Ready]|r |cff888888(%s)|r"] = "|cff00ff00[Pronta]|r |cff888888(%s)|r",
     ["Update"] = "Atualizar",
     ["|cff888888[Not Created]|r"] = "|cff888888[Não criada]|r",
-    ["|cff00ff00Create|r"] = "|cff00ff00Criar|r",
     ["|cffffcc00[GearSetImprover]|r Commands & Help:"] = "|cffffcc00[GearSetImprover]|r Comandos e ajuda:",
     ["  |cff00ff00/gsi|r - Open / close main window"] = "  |cff00ff00/gsi|r - Abrir / fechar a janela principal",
-    ["  |cff00ff00/gsi gear|r (or |cff00ff00/gsi bib|r) - Open 'Best Available Gear'"] = "  |cff00ff00/gsi gear|r (ou |cff00ff00/gsi bib|r) - Abrir 'Melhor equipamento disponível'",
     ["  |cff00ff00/gsi cleanup|r (or |cff00ff00/gsi junk|r) - Open 'Clean-up'"] = "  |cff00ff00/gsi cleanup|r (ou |cff00ff00/gsi junk|r) - Abrir 'Limpeza'",
     ["  |cff00ff00/gsi weights|r - Open 'Stat Weights'"] = "  |cff00ff00/gsi weights|r - Abrir 'Pesos de atributos'",
     ["  |cff00ff00/gsi options|r (or |cff00ff00/gsi settings|r) - Open Addon Settings"] = "  |cff00ff00/gsi options|r (ou |cff00ff00/gsi settings|r) - Abrir as configurações do addon",
@@ -568,7 +419,6 @@ GSI_AddTranslations("ptBR", {
     ["      |cffffff00/gsi equip arms|r or |cffffff00/gsi equip fury aoe|r"] = "      |cffffff00/gsi equip arms|r ou |cffffff00/gsi equip fury aoe|r",
     ["      |cffffff00/gsi equip prot survival|r or |cffffff00/gsi equip prot threat|r"] = "      |cffffff00/gsi equip prot survival|r ou |cffffff00/gsi equip prot threat|r",
     ["      |cffffff00/gsiequip bear survival|r or |cffffff00/gsiequip cat st|r (Druid)"] = "      |cffffff00/gsiequip bear survival|r ou |cffffff00/gsiequip cat st|r (Druida)",
-    ["  |cff00ff00/gsi macros|r - Macro Manager for 1-click Action Bar macros"] = "  |cff00ff00/gsi macros|r - Gerenciador de macros para macros de 1 clique na barra de ação",
     ["  |cff00ff00/gsi spec <1-3|name>|r - Pin a specialization (scores stop following your talents)"] = "  |cff00ff00/gsi spec <1-3|name>|r - Fixar uma especialização (as pontuações deixam de seguir seus talentos)",
     ["  |cff00ff00/gsi spec auto|r - Follow your current talent specialization (default)"] = "  |cff00ff00/gsi spec auto|r - Seguir a especialização dos seus talentos atuais (padrão)",
     ["  |cff00ff00/gsi set|r - Equip the current spec's Equipment Set (asks which one when there are several)"] = "  |cff00ff00/gsi set|r - Equipar o Conjunto de Equipamento da especialização atual (pergunta qual quando há vários)",
@@ -582,29 +432,11 @@ GSI_AddTranslations("ptBR", {
     ["|cffff0000[GearSetImprover]|r Cannot save Equipment Set: maximum limit of %d sets reached! Please delete an unused set in your Character Profile."] = "|cffff0000[GearSetImprover]|r Não é possível salvar o Conjunto de Equipamento: limite máximo de %d conjuntos atingido! Exclua um conjunto não usado no seu perfil de personagem.",
     ["|cff00ff00[GearSetImprover]|r Saved Equipment Set '|cffffcc00%s|r' in Character Profile."] = "|cff00ff00[GearSetImprover]|r Conjunto de Equipamento '|cffffcc00%s|r' salvo no perfil de personagem.",
     ["|cffff0000[GearSetImprover]|r Error saving equipment set: %s"] = "|cffff0000[GearSetImprover]|r Erro ao salvar o conjunto de equipamento: %s",
-    -- modules/UI_Tab_Overview.lua
     ["Mana"] = "Mana",
+    -- UI/UI_Tab_Weights.lua
     ["Movement Speed (%)"] = "Velocidade de movimento (%)",
-    ["Weapon Speed (Sec)"] = "Velocidade da arma (seg)",
-    ["Health / 5s (HP5)"] = "Vida / 5 s (VP5)",
-    ["EQUIPPED SCORE"] = "PONTUAÇÃO EQUIPADA",
-    ["BAG UPGRADES"] = "MELHORIAS NAS BOLSAS",
-    ["UP TO DATE"] = "EM DIA",
-    ["WEAKEST SLOT"] = "COMPARTIMENTO MAIS FRACO",
-    ["BALANCED"] = "EQUILIBRADO",
-    ["STAT WEIGHT SCALING & RELATIVE ATTRIBUTES"] = "ESCALA DE PESOS DE ATRIBUTOS E ATRIBUTOS RELATIVOS",
-    ["Calculated relative importance for your active spec & gear values:"] = "Importância relativa calculada para a sua especialização ativa e seus valores de equipamento:",
-    ["|cff%s%s|r  |cff8a93a6Level %d %s %s|r"] = "|cff%s%s|r  |cff8a93a6Nível %d %s %s|r",
-    ["Survival Tank"] = "Tanque de sobrevivência",
-    ["Active Profile: %s (%s)"] = "Perfil ativo: %s (%s)",
-    ["ACTIVE PROFILE"] = "PERFIL ATIVO",
-    ["%d READY"] = "%d PRONTO(S)",
-    ["EMPTY SLOT"] = "COMPARTIMENTO VAZIO",
-    ["NONE"] = "NENHUM",
-    ["Score: %.0f EP"] = "Pontuação: %.0f EP",
-    ["Weight: %s"] = "Peso: %s",
-    ["Current equipped stat: %s"] = "Atributo equipado atual: %s",
     -- modules/UI_Tab_Settings.lua
+    -- UI/UI_SpecCards.lua
     ["%s (Survival)"] = "%s (Sobrevivência)",
     ["Threat"] = "Ameaça",
     ["%s (Threat / DMG)"] = "%s (Ameaça / Dano)",
@@ -624,7 +456,6 @@ GSI_AddTranslations("ptBR", {
     ["General Options"] = "Opções gerais",
     ["Disables all chat messages from the addon (e.g. login greeting, gear notifications, profile confirmations)."] = "Desativa todas as mensagens de bate-papo do addon (p. ex. saudação de login, avisos de equipamento, confirmações de perfil).",
     ["Automatically docks the Clean-up sell panel next to the merchant window with a 'Sell All' button."] = "Acopla automaticamente o painel de venda da Limpeza ao lado da janela do vendedor, com um botão 'Vender tudo'.",
-    ["Specs, Equipment Sets & Weights"] = "Especializações, Conjuntos de Equipamento e pesos",
     ["Detect the specialization from your talents (follows respecs)"] = "Detectar a especialização pelos seus talentos (acompanha as redistribuições)",
     ["Auto-detect specialization"] = "Detecção automática de especialização",
     ["Uses the talent tree with the most points. Picking a spec in the header dropdown (or /gsi spec <name>) pins it and turns this off; /gsi spec auto turns it back on."] = "Usa a árvore de talentos com mais pontos. Escolher uma especialização na lista do cabeçalho (ou /gsi spec <nome>) a fixa e desativa esta opção; /gsi spec auto a reativa.",
@@ -638,7 +469,6 @@ GSI_AddTranslations("ptBR", {
     ["Compare with every spec's sets"] = "Comparar com os conjuntos de todas as especializações",
     ["Every spec of your class gets one tooltip line per set on its card, scored with the set's weights (a set that keeps the weights: the spec's ticked or current mode)."] = "Cada especialização da sua classe recebe uma linha na dica por conjunto do seu cartão, pontuada com os pesos do conjunto (um conjunto que mantém os pesos: os marcados da especialização ou o modo atual).",
     ["Your active spec keeps its lines against the gear you wear and adds its sets that are not on now. Off: only the ticked lines, all against the gear you wear."] = "Sua especialização ativa mantém suas linhas contra o equipamento que você usa e acrescenta os conjuntos dela que não estão equipados agora. Desativado: apenas as linhas marcadas, todas contra o equipamento que você usa.",
-    ["Each card: the tooltip lines scored against the gear you wear, the spec's Equipment Sets with the weights each one turns on when it goes on, and its talent group. Sets and groups belong to this character."] = "Cada cartão: as linhas da dica pontuadas contra o equipamento que você usa, os Conjuntos de Equipamento da especialização com os pesos que cada um ativa quando é equipado, e seu grupo de talentos. Conjuntos e grupos pertencem a este personagem.",
     ["|cff888888No other Equipment Sets|r"] = "|cff888888Nenhum outro Conjunto de Equipamento|r",
     ["|cff888888Weights: keep|r"] = "|cff888888Pesos: manter|r",
     ["Weights: %s"] = "Pesos: %s",
@@ -649,13 +479,11 @@ GSI_AddTranslations("ptBR", {
     ["%s (active)"] = "%s (ativo)",
     ["Click: Auto, Group 1, Group 2. Auto takes the only group whose most-used tree is this spec's; choose the group when both use the same tree (a Cat and a Bear build)."] = "Clique: Auto, Grupo 1, Grupo 2. Auto escolhe o único grupo cuja árvore mais usada é a desta especialização; escolha o grupo quando ambos usam a mesma árvore (uma build de Gato e uma de Urso).",
     ["Used by /gsi go <spec>. The 'GSI Dual Spec' macro (/gsi toggle) just switches to the other group and puts on the gear of the spec it plays."] = "Usado por /gsi go <spec>. A macro 'GSI Dual Spec' (/gsi toggle) apenas troca para o outro grupo e equipa os itens da especialização que ele usa.",
-    ["Tooltip vs worn gear:"] = "Dica vs. equipamento usado:",
     ["A tooltip line scored with these weights against the gear you wear. A spec you are not playing that has sets compares with its sets instead."] = "Uma linha da dica pontuada com estes pesos contra o equipamento que você usa. Uma especialização que você não está jogando e que tem conjuntos compara com os conjuntos dela.",
     ["+ Add set"] = "+ Adicionar conjunto",
     ["Add an Equipment Set to this spec"] = "Adicionar um Conjunto de Equipamento a esta especialização",
     ["With several sets, switching to the spec asks which one to put on. A set's weights button says which weights it turns on."] = "Com vários conjuntos, ao trocar para a especialização será perguntado qual equipar. O botão de pesos de um conjunto diz quais pesos ele ativa.",
     ["The card lists the sets GSI saves for the spec again (\"Cat ST\", \"Resto AoE\", ...), also those it saves later."] = "O cartão volta a listar os conjuntos que o GSI salva para a especialização (\"Cat ST\", \"Resto AoE\", ...), inclusive os que salvar depois.",
-    ["PLAYING"] = "JOGANDO",
     ["|cffff4444%s (missing)|r"] = "|cffff4444%s (ausente)|r",
     ["Weights this set turns on"] = "Pesos que este conjunto ativa",
     ["When the set goes on while you play this spec (here, the \"which set?\" prompt, /gsi go, the dual spec macro or the character pane's Equipment Manager), GSI switches to these weights as the mode dropdown in the header does. Tooltip lines for this set are scored with them."] = "Quando o conjunto é equipado enquanto você joga com esta especialização (aqui, a pergunta \"qual conjunto?\", /gsi go, a macro de especialização dupla ou o Gerenciador de Equipamento do painel do personagem), o GSI muda para estes pesos como faz a lista de modos no cabeçalho. As linhas da dica deste conjunto são pontuadas com eles.",
@@ -668,20 +496,18 @@ GSI_AddTranslations("ptBR", {
     ["|cff888888Talents: -|r"] = "|cff888888Talentos: -|r",
     ["Talents: Group %d"] = "Talentos: Grupo %d",
     ["Talents: Auto |cff888888(%s)|r"] = "Talentos: Auto |cff888888(%s)|r",
-    -- modules/UI_Tab_Weights.lua
+    -- UI/UI_Tab_Weights.lua
     ["Enter profile name:"] = "Digite o nome do perfil:",
     ["New Stat Weight Profile"] = "Novo perfil de pesos de atributos",
     ["|cff00ff00[GearSetImprover]|r Profile |cffffcc00%s|r created!"] = "|cff00ff00[GearSetImprover]|r Perfil |cffffcc00%s|r criado!",
     ["Rename Profile"] = "Renomear perfil",
     ["Save"] = "Salvar",
     ["|cff00ff00[GearSetImprover]|r Profile renamed to |cffffcc00%s|r!"] = "|cff00ff00[GearSetImprover]|r Perfil renomeado para |cffffcc00%s|r!",
-    ["Customize Stat Weights"] = "Personalizar pesos de atributos",
     ["Profile:"] = "Perfil:",
     ["+ New"] = "+ Novo",
     ["Rename"] = "Renomear",
     ["Delete"] = "Excluir",
     ["|cffff4444[GearSetImprover]|r Profile |cffffcc00%s|r deleted."] = "|cffff4444[GearSetImprover]|r Perfil |cffffcc00%s|r excluído.",
-    ["Adjust stat weights for the active profile (negative numbers allowed for weapon speed):"] = "Ajuste os pesos de atributos do perfil ativo (números negativos são permitidos para a velocidade da arma):",
     ["Weapon Speed (Speed, +/-)"] = "Velocidade da arma (velocidade, +/-)",
     ["Arcane"] = "Arcano",
     ["Fire"] = "Fogo",
@@ -709,7 +535,7 @@ GSI_AddTranslations("ptBR", {
     ["Paste string here using Ctrl+V (Target Profile: |cffffcc00%s|r):\n|cffaaaaaaSupports GSI format and Pawn strings.|r"] = "Cole a string aqui com Ctrl+V (perfil de destino: |cffffcc00%s|r):\n|cffaaaaaaCompatível com o formato GSI e strings do Pawn.|r",
     ["|cffff4444[GearSetImprover] Import error:|r %s"] = "|cffff4444[GearSetImprover] Erro de importação:|r %s",
     ["No valid stat weights found."] = "Nenhum peso de atributo válido encontrado.",
-    -- modules/UpgradeToast.lua
+    -- Features/UpgradeToast.lua
     ["Lock Anchor"] = "Travar âncora",
     ["|cff33ccffUpgrade Toast Anchor|r"] = "|cff33ccffÂncora do alerta de melhoria|r",
     ["|cff9ca3afDrag to move · Compact 348x68|r"] = "|cff9ca3afArraste para mover · Compacto 348x68|r",
@@ -863,7 +689,7 @@ GSI_AddTranslations("ptBR", {
     ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "Proc: 2% de chance ao ser atingido de ganhar +25 em todos os atributos por 60s (tempo ativo ~60% em combate)",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Equipar: +44 de dano/cura de feitiço e +2% de acerto de feitiço (conversão de atributo fixo - lido da dica)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Equipar: +9 MP5 e +66 de feitiços de cura (conversão de atributo fixo - lido da dica)",
-    ["Equip: +81 Attack Power against Undead"] = "Equipar: +81 de Poder de Ataque contra Mortos-vivos",
+    ["Equip: +78 Attack Power against Undead"] = "Equipar: +78 de Poder de Ataque contra Mortos-vivos",
     ["Equip: +46 Spell Damage against Undead"] = "Equipar: +46 de dano de feitiço contra Mortos-vivos",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Equipar: permite coletar Pedras do Flagelo de Mortos-vivos",
     ["Equip: Increases defense and attack power against Dragonkin"] = "Equipar: aumenta a defesa e o poder de ataque contra Dracônicos",
@@ -979,9 +805,9 @@ GSI_AddSetNames("ptBR", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("ptBR", {
-    -- modules/EllesmereUI.lua
+    -- UI/UI_Tab_Settings.lua
     ["Rating display"] = "Exibição da avaliação",
-    -- modules/ItemOverlay.lua
+    -- Features/ItemOverlay.lua
     ["Green"] = "Verde",
     ["Gold"] = "Dourado",
     ["Blue"] = "Azul",
@@ -1047,24 +873,20 @@ GSI_AddTranslations("ptBR", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("ptBR", {
-    -- modules/ItemOverlay.lua
+    -- Features/ItemOverlay.lua
     ["EllesmereUI Bags"] = "EllesmereUI Bags",
     ["The bags, reagent bag and bank of EllesmereUI, in grid and list view."] = "As bolsas, a bolsa de reagentes e o banco do EllesmereUI, em grade e em lista.",
 })
 
 -- Added 2026-11-30
 GSI_AddTranslations("ptBR", {
-    -- modules/UI.lua
-    ["Recommendations"] = "Recomendações",
-    ["Upgrades to go for"] = "Melhorias a buscar",
-    -- modules/UI_Tab_Recs.lua
+    -- UI/UI_Tab_Recs.lua
     ["Drop"] = "Saque",
     ["Quest"] = "Missão",
     ["Vendor"] = "Vendedor",
     ["Crafted"] = "Fabricado",
     ["Reputation"] = "Reputação",
     ["PvP"] = "JxJ",
-    ["RECOMMENDATIONS"] = "RECOMENDAÇÕES",
     ["Gear you can get in WoW Forever that beats what you wear, scored for your spec, and where it comes from."] = "Equipamento que você pode obter no WoW Forever e que supera o que você usa, pontuado para a sua especialização, e de onde ele vem.",
     ["Where it comes from"] = "De onde vem",
     ["Required level"] = "Nível necessário",
@@ -1081,7 +903,7 @@ GSI_AddTranslations("ptBR", {
 
 -- Added 2026-11-30
 GSI_AddTranslations("ptBR", {
-    -- modules/UI_Tab_Recs.lua
+    -- UI/UI_Tab_Recs.lua
     ["Rings"] = "Anéis",
     ["Trinkets"] = "Berloques",
     ["Ranged"] = "À distância",
@@ -1105,6 +927,209 @@ GSI_AddTranslations("ptBR", {
 
 -- Added 2026-12-01
 GSI_AddTranslations("ptBR", {
-    -- modules/UI_Shared.lua
+    -- UI/UI_Shared.lua
     ["|cff00ff00[GearSetImprover]|r |cffff8800In combat: the window will open or close when combat ends.|r"] = "|cff00ff00[GearSetImprover]|r |cffff8800Em combate: a janela abrirá ou fechará quando o combate terminar.|r",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("ptBR", {
+    -- UI/UI.lua
+    ["Worn gear and bags"] = "Vestido e suas bolsas",
+    ["Gear to get"] = "A obter",
+    ["Where to find better"] = "Onde achar melhor",
+    ["What stats are worth"] = "Valor dos atributos",
+    ["Sets and bar buttons"] = "Conjuntos e botões",
+    ["Sell or disenchant"] = "Vender ou desencantar",
+    ["Help"] = "Ajuda",
+    -- UI/UI_Tab_Gear.lua
+    ["Check again"] = "Verificar de novo",
+    ["Checking..."] = "Verificando...",
+    ["Checking your bags..."] = "Verificando suas bolsas...",
+    ["Save as set"] = "Salvar conjunto",
+    ["Worn"] = "Vestido",
+    ["Better in your bags"] = "Melhor nas bolsas",
+    ["Better gear in your bags: %d. Together: +%.1f score."] = "Equipamento melhor nas suas bolsas: %d. Juntos: +%.1f de pontuação.",
+    ["You wear the best gear you have."] = "Você está com o melhor equipamento que tem.",
+    -- UI/UI_Tab_Weights.lua
+    ["Really delete?"] = "Excluir mesmo?",
+    ["Show all stats"] = "Mostrar todos os atributos",
+    ["What one point of each stat is worth to this spec. Your changes count after Save."] = "Quanto vale um ponto de cada atributo para esta especialização. Suas mudanças valem depois de Salvar.",
+    ["Stat weights: %s, %s"] = "Pesos de atributos: %s, %s",
+    -- UI/UI_SpecCards.lua
+    ["Wear set"] = "Usar conjunto",
+    ["Show in item tooltips:"] = "Mostrar nas dicas de item:",
+    ["Playing now"] = "Jogando agora",
+    ["Worn now"] = "Vestido agora",
+    -- Features/SpecSets.lua
+    ["|cffffcc00[GearSetImprover]|r No Equipment Set for |cff00ff00%s|r yet: GSI saves one when it equips gear for the spec (/gsi equip), or choose sets on the Macros & Sets tab."] = "|cffffcc00[GearSetImprover]|r Ainda não há conjunto de equipamento para |cff00ff00%s|r: o GSI salva um quando equipa itens para a especialização (/gsi equip), ou escolha conjuntos na aba Macros e conjuntos.",
+    -- UI/UI_Tab_Macros.lua
+    ["Equip best gear"] = "Equipar o melhor",
+    ["Does now what the macro does: puts on the best gear you have for this spec and mode and saves it as an Equipment Set."] = "Faz agora o que a macro faz: veste o melhor que você tem para esta especialização e modo e salva como conjunto de equipamento.",
+    ["Writes this macro again with GSI's command and icon."] = "Escreve esta macro de novo com o comando e o ícone do GSI.",
+    ["Makes this macro. Then click or drag its icon to put it on your action bar."] = "Cria esta macro. Depois clique no ícone dela ou arraste-o para colocá-la na sua barra de ação.",
+    ["Created (this character)"] = "Criada (este personagem)",
+    ["Created (all characters)"] = "Criada (todos personagens)",
+    ["Not created yet"] = "Ainda não criada",
+    ["%d of %d macros created."] = "%d de %d macros criadas.",
+    ["Macro slots in use: %d of %d for this character, %d of %d for all your characters."] = "Vagas de macros em uso: %d de %d deste personagem, %d de %d de todos os seus personagens.",
+    ["Makes every macro of this page that is missing and updates the others."] = "Cria cada macro que falta nesta página e atualiza as outras.",
+    ["Take disenchant macro"] = "Pegar macro de desencantar",
+    ["Macros"] = "Macros",
+    ["A macro is a button for your action bar. One press puts on the best gear you have for its spec and mode and saves it as a set."] = "Uma macro é um botão para a sua barra de ação. Um clique veste o melhor que você tem para a especialização e o modo dela e salva como conjunto.",
+    ["Sets"] = "Conjuntos",
+    ["A spec's set is saved gear that goes on when you switch to that spec. With several sets, GSI asks which one."] = "O conjunto de uma especialização é equipamento salvo que é vestido ao trocar para essa especialização. Com vários conjuntos, o GSI pergunta qual.",
+    ["  |cff00ff00/gsi gear|r - Open 'Gear'"] = "  |cff00ff00/gsi gear|r - Abrir 'Equipamento'",
+    ["  |cff00ff00/gsi get|r - Open 'Gear to get'"] = "  |cff00ff00/gsi get|r - Abrir 'A obter'",
+    ["  |cff00ff00/gsi macros|r - Open 'Macros & Sets'"] = "  |cff00ff00/gsi macros|r - Abrir 'Macros e conjuntos'",
+    -- Features/JunkTab.lua
+    ["|cff888888No vendor price|r"] = "|cff888888Sem preço de venda|r",
+    ["Locked items"] = "Itens travados",
+    ["Filters"] = "Filtros",
+    ["Locked items (%d)"] = "Travados (%d)",
+    ["Gear in your bags that is worse than what you wear and is in no equipment set. Gray junk is not touched."] = "Equipamento nas suas bolsas que é pior que o que você veste e não está em nenhum conjunto de equipamento. Itens cinzas não são tocados.",
+    ["Disenchant next (%d)"] = "Desencantar próximo (%d)",
+    ["|cff888888Tip: the tab 'Macros & Sets' of the GSI window has this as a macro for your action bar.|r"] = "|cff888888Dica: a aba Macros e conjuntos da janela do GSI tem isto como macro para a sua barra de ação.|r",
+    ["List gear that is worse by at least %d score"] = "Listar se for pior em pelo menos %d de pontuação",
+    ["Include armor lighter than your class's main type"] = "Incluir armadura mais leve que o tipo principal da classe",
+    ["Why it is listed"] = "Por que está na lista",
+    ["No old gear in your bags."] = "Nenhum equipamento velho nas suas bolsas.",
+    ["Old gear in your bags: %d. Sell it to the merchant."] = "Equipamento velho nas suas bolsas: %d. Venda-o ao vendedor.",
+    ["Old gear in your bags: %d. Disenchant it, or sell it at a merchant."] = "Equipamento velho nas suas bolsas: %d. Desencante-o ou venda-o a um vendedor.",
+    ["Old gear in your bags: %d. Open a merchant to sell it."] = "Equipamento velho nas suas bolsas: %d. Abra um vendedor para vendê-lo.",
+    ["You cannot use it"] = "Você não pode usar",
+    ["Lighter armor type"] = "Armadura mais leve",
+    ["Score %.0f, worse by %.0f"] = "Pont. %.0f, pior em %.0f",
+    ["At a merchant"] = "Em um vendedor",
+    -- UI/UI_Modals.lua
+    ["1. Your spec and what you gear for"] = "1. Sua especialização e seu objetivo",
+    ["GearSetImprover gives every item a score for your spec, with stat weights made for WoW Forever. A higher score is better.\n\n"] = "O GearSetImprover dá a cada item uma pontuação para a sua especialização, com pesos de atributos feitos para o WoW Forever. Quanto maior a pontuação, melhor.\n\n",
+    ["At the top of the window choose your |cffffcc00spec|r and what you gear for: one target or many, and for a tank survival or threat.\n\n"] = "No alto da janela escolha sua |cffffcc00especialização|r e para que você se equipa: um alvo ou vários, e para um tanque sobrevivência ou ameaça.\n\n",
+    ["Every number in the window follows that choice."] = "Todos os números da janela seguem essa escolha.",
+    ["2. Gear: what you wear and what is better"] = "2. Equipamento: o que você veste e o que é melhor",
+    ["• |cffffcc00Save as set|r stores what you wear as the equipment set of this spec."] = "• |cffffcc00Salvar conjunto|r guarda o que você veste como o conjunto de equipamento desta especialização.",
+    ["3. Gear to get, and Clean-up"] = "3. A obter, e Limpeza",
+    ["|cffffcc00Gear to get|r shows, slot by slot, items better than yours and where they come from: drops, quests, vendors, crafting, reputation.\n\n"] = "|cffffcc00A obter|r mostra, espaço por espaço, itens melhores que os seus e de onde vêm: saques, missões, vendedores, profissões, reputação.\n\n",
+    ["|cffffcc00Clean-up|r lists gear in your bags that is worse than what you wear, to sell or disenchant.\n"] = "|cffffcc00Limpeza|r lista o equipamento das suas bolsas que é pior que o que você veste, para vender ou desencantar.\n",
+    ["• Gray junk is not touched, and items of your equipment sets are never listed.\n"] = "• Itens cinzas não são tocados, e itens dos seus conjuntos de equipamento nunca entram na lista.\n",
+    ["• Lock an item in that list and it will not be offered again."] = "• Trave um item nessa lista e ele não será oferecido de novo.",
+    ["4. Stat weights, macros and settings"] = "4. Pesos de atributos, macros e configurações",
+    ["• |cffffcc00Stat Weights|r: what each stat is worth for your spec. Change the numbers, or import a Pawn string.\n"] = "• |cffffcc00Pesos de atributos|r: quanto vale cada atributo para a sua especialização. Mude os números ou importe uma string do Pawn.\n",
+    ["• |cffffcc00Macros & Sets|r: buttons for your action bars that put a set on, and the sets of each spec.\n"] = "• |cffffcc00Macros e conjuntos|r: botões para suas barras de ação que vestem um conjunto, e os conjuntos de cada especialização.\n",
+    ["The |cffffcc00Help|r button at the bottom left opens this guide again."] = "O botão |cffffcc00Ajuda|r no canto inferior esquerdo abre este guia de novo.",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("ptBR", {
+    -- UI/UI_Style.lua
+    ["Flat"] = "Plano",
+    ["GSI's own look: flat panels, switches, your class colour."] = "O visual próprio do GSI: painéis planos, interruptores, a cor da sua classe.",
+    ["Blizzard"] = "Blizzard",
+    ["The game's look: its buttons, check boxes and borders."] = "O visual do jogo: seus botões, caixas de seleção e bordas.",
+    ["How GSI's windows look. A change shows after the interface reloads."] = "Como são as janelas do GSI. A mudança aparece depois de recarregar a interface.",
+    ["In use"] = "Em uso",
+    ["Use this look"] = "Usar este visual",
+    ["Reload the interface to see the chosen look."] = "Recarregue a interface para ver o visual escolhido.",
+    ["Reload UI"] = "Recarregar interface",
+    ["After reload"] = "Após recarregar",
+    -- UI/UI.lua
+    ["Options and look"] = "Opções e visual",
+    -- Features/SpecSets.lua
+    ["|cffffcc00[GearSetImprover]|r Both talent groups use the tree of %s: choose its group on the spec's card (Macros & Sets). Staying in group %d."] = "|cffffcc00[GearSetImprover]|r Os dois grupos de talentos usam a árvore de %s: escolha o grupo dela no cartão da especialização (Macros e conjuntos). Permanecendo no grupo %d.",
+    -- UI/UI_Modals.lua
+    ["• |cffffcc00Settings|r: every switch of the addon, and the look of its windows.\n\n"] = "• |cffffcc00Configurações|r: todas as opções do addon e o visual das janelas dele.\n\n",
+    -- UI/UI_Tab_Settings.lua
+    ["What the list shows (how much worse, lighter armor, white gear, gear you cannot use) is set under Filters on the Clean-up tab."] = "O que a lista mostra (quanto pior, armadura mais leve, equipamento branco, equipamento que você não pode usar) é definido em Filtros, na aba Limpeza.",
+    ["Window look"] = "Visual da janela",
+})
+
+-- Added 2026-12-07
+GSI_AddTranslations("ptBR", {
+    -- UI/UI_Tab_Settings.lua
+    ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Efeitos que ajudam a raide inteira, como reduzir a armadura do alvo ou fazê-lo sofrer mais dano de feitiços, contam na pontuação. Bônus contra um só tipo de inimigo (Mortos-vivos, Demônios, Dracônicos) nunca contam.",
+})
+
+-- v2.0.0 what's new
+GSI_AddTranslations("ptBR", {
+    ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Versão 2.0.0 (janela em seis abas, configurações na janela, menos memória, correções nas dicas)|r",
+    ["|cff00ff00New:|r The window has six tabs, one per question: Gear, Gear to get, Stat Weights, Macros & Sets, Clean-up and Settings. A Help button opens the quick guide."] = "|cff00ff00Novo:|r a janela tem seis abas, uma por pergunta: Equipamento, A obter, Pesos de atributos, Macros e conjuntos, Limpeza e Configurações. O botão Ajuda abre o guia rápido.",
+    ["|cff00ff00New:|r Gear replaces Overview, Gear Slots and Best Available and is laid out like the character window: a green arrow marks a slot with something better in your bags or the open bank, and a click shows both, with Equip and Lock. The bags are checked when the window opens."] = "|cff00ff00Novo:|r Equipamento substitui as antigas abas de visão geral, espaços e melhor disponível e tem o visual da janela do personagem: uma seta verde marca um espaço com algo melhor nas suas bolsas ou no banco aberto, e um clique mostra os dois, com Equipar e Travar. As bolsas são verificadas quando a janela abre.",
+    ["|cff00ff00New:|r Settings are a tab of the window (|cffffffff/gsi options|r), no longer in the game's Options or in EllesmereUI. Window look picks Flat or Blizzard; it shows after a |cffffffff/reload|r."] = "|cff00ff00Novo:|r as configurações são uma aba da janela (|cffffffff/gsi options|r) e não ficam mais nas opções do jogo nem no EllesmereUI. Visual da janela escolhe Plano ou Blizzard; vale após um |cffffffff/reload|r.",
+    ["|cff00ff00New:|r While the bank is open, Gear counts your character bank too, and Equip takes the item straight from its bank slot."] = "|cff00ff00Novo:|r enquanto o banco está aberto, Equipamento conta também o banco do personagem, e Equipar pega o item direto do seu espaço no banco.",
+    ["|cff00ff00New:|r Less memory: 3 to 4 MB at login instead of about 11. Only your client's language loads, and the gear catalog is built when Gear to get first opens."] = "|cff00ff00Novo:|r menos memória: 3 a 4 MB ao entrar em vez de cerca de 11. Só o idioma do seu cliente é carregado, e o catálogo de equipamentos é montado na primeira vez que A obter abre.",
+    ["|cff00ff00Fix:|r Effects against one kind of foe, such as Undead or Dragonkin (Seal and Rune of the Dawn, Dragon's Blood Necklace), no longer count in scores; Include situational effects now covers only raid effects."] = "|cff00ff00Correção:|r efeitos contra um só tipo de inimigo, como mortos-vivos ou dracônicos (Selo e Runa da Alvorada, um colar contra dracônicos), não contam mais nas pontuações; Incluir efeitos situacionais agora cobre só efeitos de raide.",
+    ["|cff00ff00Fix:|r On the first hover, a tooltip line compared with gear whose data had not loaded showed a false gain. It shows (...) until the data arrives, then the real difference."] = "|cff00ff00Correção:|r ao passar o mouse pela primeira vez, uma linha da dica comparada com equipamento cujos dados não tinham carregado mostrava um ganho falso. Agora mostra (...) até os dados chegarem e depois a diferença real.",
+})
+
+-- Gear tab laid out as the character window (UI/UI_Tab_Gear.lua) and its page of the guide
+GSI_AddTranslations("ptBR", {
+    ["Shirt"] = "Camisa",
+    ["Tabard"] = "Tabardo",
+    ["Click to see this slot on the right."] = "Clique para ver este espaço à direita.",
+    ["Better"] = "Melhor",
+    ["Nothing better in your bags or bank."] = "Nada melhor nas bolsas ou no banco.",
+    ["Click a slot to see it here."] = "Clique em um espaço para vê-lo aqui.",
+    ["and %d more"] = "e mais %d",
+    ["The |cffffcc00Gear|r tab shows what you wear the way the character window does. A green arrow marks a slot with something better in your bags or bank; the number under the slot's score is what it adds.\n\n"] = "A aba |cffffcc00Equipamento|r mostra o que você veste como a janela do personagem. Uma seta verde marca um espaço com algo melhor nas bolsas ou no banco; o número sob a pontuação do espaço é o quanto ele soma.\n\n",
+    ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• Clique em um espaço: o painel à direita mostra o que você veste ali e o que é melhor, com |cffffcc00Equipar|r. |cffffcc00Equipar tudo|r coloca tudo o que é melhor.\n",
+    ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• Marque |cffffcc00Travar|r em um espaço para manter o que você veste ali: o addon não vai substituí-lo.\n",
+})
+
+-- The disenchant warning and the changelog of 1.5.3 to 1.6.1
+GSI_AddTranslations("ptBR", {
+    -- Features/TooltipHook.lua
+    ["AH %s > DE %s"] = "Leilão %s > Desen. %s",
+    ["Vendor %s > DE %s"] = "Vendedor %s > Desen. %s",
+    ["|cffff5544! Do not disenchant|r"] = "|cffff5544! Não desencantar|r",
+    -- Features/JunkTab.lua
+    ["|cffff6644[GSI]|r Warning: %s has lower disenchant value than Vendor/AH price!"] = "|cffff6644[GSI]|r Aviso: %s vale menos desencantado do que o preço do vendedor ou do leilão!",
+    ["|cffff6644Disenchant Value Warning|r"] = "|cffff6644Aviso de valor do desencanto|r",
+    ["Disenchanting this item yields less value than selling it:"] = "Desencantar este item rende menos do que vendê-lo:",
+    ["Expected Disenchant Value:"] = "Valor esperado do desencanto:",
+    ["Vendor Sell Price:"] = "Preço de venda ao vendedor:",
+    ["Auction House Price:"] = "Preço na casa de leilões:",
+    ["Disenchant Anyway"] = "Desencantar mesmo assim",
+    ["Skip Item"] = "Pular item",
+    ["|cffffcc00[GSI]|r Skipped %s for disenchanting this session."] = "|cffffcc00[GSI]|r %s será pulado no desencanto nesta sessão.",
+    ["%s |cff888888(Soulbound)|r"] = "%s |cff888888(Vinculado)|r",
+    ["|cff888888No AH data|r"] = "|cff888888Sem dados do leilão|r",
+    ["|cffff6644[GSI]|r Disenchanting %s (%s) yields less than selling (%s). Confirm in the popup."] = "|cffff6644[GSI]|r Desencantar %s (%s) rende menos do que vender (%s). Confirme na janela.",
+    ["|cffff6644Warning: Disenchanting loses value!|r"] = "|cffff6644Aviso: desencantar perde valor!|r",
+    ["Expected DE:"] = "Desen. esperado:",
+    ["Vendor Price:"] = "Preço do vendedor:",
+    ["AH Price:"] = "Preço do leilão:",
+    ["! Disenchant"] = "! Desencantar",
+    -- UI/UI_Modals.lua
+    ["|cffffcc00Version 1.6.1 (Disenchant Guard on WoW Forever, Dropdown and Taint Fixes)|r"] = "|cffffcc00Versão 1.6.1 (proteção ao desencantar no WoW Forever, correções de menus suspensos e de taint)|r",
+    ["|cff00ff00Fix:|r The Disenchant Value Warning now catches a Disenchant click on a bag item on WoW Forever."] = "|cff00ff00Correção:|r O aviso de valor do desencanto agora detecta um clique de Desencantar em um item das bolsas no WoW Forever.",
+    ["|cff00ff00Fix:|r The spec and mode dropdowns close when you click beside them; the disenchant warning window no longer taints Blizzard code."] = "|cff00ff00Correção:|r Os menus de especialização e modo fecham ao clicar fora deles; a janela do aviso de desencanto não causa mais taint no código da Blizzard.",
+    ["|cffffcc00Version 1.6.0 (Recommendations, Ratings on Item Icons, Every Language, Trinkets Scored)|r"] = "|cffffcc00Versão 1.6.0 (recomendações, avaliação nos ícones de itens, todos os idiomas, berloques pontuados)|r",
+    ["|cff00ff00New:|r Recommendations tab: per slot, the WoW Forever gear that beats yours, with its source (boss, quest, vendor, crafting, reputation, PvP); trinkets ranked by Wowhead's BiS guide of your spec."] = "|cff00ff00Novo:|r Aba Recomendações: por espaço, o equipamento do WoW Forever que supera o seu, com a origem (chefe, missão, vendedor, profissão, reputação, JxJ); berloques ordenados pelo guia BiS da Wowhead para a sua especialização.",
+    ["|cff00ff00New:|r Upgrade arrows and numbers on item icons in bags, bank, merchants, loot, quest rewards, EllesmereUI Bags and Baganator; every element set on the new Rating display page (|cffffffff/gsi rating|r)."] = "|cff00ff00Novo:|r Setas e números de melhoria nos ícones de itens nas bolsas, banco, vendedores, saque, recompensas de missão, EllesmereUI Bags e Baganator; cada elemento é ajustado na nova página Exibição da avaliação (|cffffffff/gsi rating|r).",
+    ["|cff00ff00New:|r Every language of the WoW Forever client; item stats no longer depend on the client language."] = "|cff00ff00Novo:|r Todos os idiomas do cliente do WoW Forever; os atributos dos itens não dependem mais do idioma do cliente.",
+    ["|cff00ff00New:|r Trinkets are scored with their Use and proc effects (wowsims sims where they exist); Feral Combat skill counts for Cat and Bear."] = "|cff00ff00Novo:|r Os berloques são pontuados com seus efeitos de Uso e de ativação (simulações do wowsims onde existem); a perícia Combate Feral conta para Gato e Urso.",
+    ["|cff00ff00Changed:|r The Settings tab is gone: spec cards are on Macros & Sets, switches in the settings (gear in the header)."] = "|cff00ff00Alterado:|r A aba Configurações saiu: os cartões de especialização estão em Macros e conjuntos, os interruptores nas configurações (engrenagem no cabeçalho).",
+    ["|cffffcc00Version 1.5.4 (German deDE Language Pack)|r"] = "|cffffcc00Versão 1.5.4 (pacote de idioma alemão deDE)|r",
+    ["|cff00ff00New:|r Added full German (|cffffffffdeDE|r) language pack (|cffffffffLocales/deDE/|r) covering all windows, tabs, tooltips, settings, macros, upgrade toasts, and Disenchant Value Warnings."] = "|cff00ff00Novo:|r Pacote de idioma alemão completo (|cffffffffdeDE|r, |cffffffffLocales/deDE/|r) cobrindo todas as janelas, abas, dicas, configurações, macros, avisos de melhoria e avisos de valor do desencanto.",
+    ["|cffffcc00Version 1.5.3 (Disenchant Value Warning & English Consistency)|r"] = "|cffffcc00Versão 1.5.3 (aviso de valor do desencanto e consistência dos textos em inglês)|r",
+    ["|cff00ff00New:|r Disenchant Value Warning prevents disenchanting items worth less than their Vendor sell price or Auction House price, with a 1-click confirmation modal (Disenchant Anyway / Skip / Lock)."] = "|cff00ff00Novo:|r O aviso de valor do desencanto impede desencantar itens que valem menos que o preço de venda ao vendedor ou na casa de leilões, com uma janela de confirmação de 1 clique (Desencantar mesmo assim / Pular / Travar).",
+    ["|cff00ff00New:|r Integrates with |cffffffffSimple Disenchant Tooltip|r and automatically queries |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r, and |cffffffffBlackthornes_TS|r (including suffix links and Forever tooltip sell prices)."] = "|cff00ff00Novo:|r Integra-se ao |cffffffffSimple Disenchant Tooltip|r e consulta automaticamente |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r e |cffffffffBlackthornes_TS|r (incluindo links com sufixo e preços de venda das dicas do Forever).",
+    ["|cff00ff00New:|r Protects Clean-up buttons, the |cffffffffGSI: DE Clean|r macro, direct Spellbook/Actionbar Disenchant clicks in bags, and adds a |cffff5544! Do not disenchant|r line to item tooltips."] = "|cff00ff00Novo:|r Protege os botões da Limpeza, a macro |cffffffffGSI: DE Clean|r e os cliques diretos em Desencantar pelo grimório ou pela barra de ações nas bolsas, e adiciona uma linha |cffff5544! Não desencantar|r às dicas dos itens.",
+    -- UI/UI_Tab_Settings.lua
+    ["Warn when disenchant value is lower"] = "Avisar se desencantar vale menos",
+    ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer) to warn before disenchanting if expected value is below Vendor or AH price."] = "Usa o Simple Disenchant Tooltip (e TSM/Auctionizer) para avisar antes de desencantar se o valor esperado for menor que o preço do vendedor ou do leilão.",
+    ["Compare AH price on Soulbound items too"] = "Comparar também o preço do leilão em itens vinculados",
+    ["Unbound (BoE) items always compare against AH prices. Enable this to also compare AH prices on Soulbound items."] = "Itens não vinculados (BoE) sempre são comparados ao preço do leilão. Ative para comparar também os itens vinculados.",
+    -- (shown from data)
+    ["Disenchant Value Warning"] = "Aviso de valor do desencanto",
+    ["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer/Auctionator) to warn before disenchanting if the expected material value is lower than Vendor or Auction House price."] = "Usa o Simple Disenchant Tooltip (e TSM/Auctionizer/Auctionator) para avisar antes de desencantar se o valor esperado dos materiais for menor que o preço do vendedor ou da casa de leilões.",
+})
+
+-- The Gear tab's layout (Settings > General), the list layout's headings and its line in the 2.0.0 notes
+GSI_AddTranslations("ptBR", {
+    ["Gear tab layout"] = "Layout da aba Equipamento",
+    ["Character window"] = "Janela do personagem",
+    ["List"] = "Lista",
+    ["Slot"] = "Espaço",
+    ["Score"] = "Pontuação",
+    ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Novo:|r Layout da aba Equipamento, em Configurações > Geral, mostra Equipamento como lista: uma linha por espaço, com Equipar e Travar na linha.",
 })

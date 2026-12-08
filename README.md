@@ -33,11 +33,11 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
 * **Tooltip Item Scores (GSI Score):**
   Hover over any equippable item to see its calculated score for your current class and talent spec. If it's in your bags, you'll see the exact upgrade delta (e.g. `+14.2 GSI Score`) compared to what you're currently wearing.
 
-* **Best Available Gear (BiB Optimizer):**
-  Click **"Optimize Gear"** in the Best Available tab to scan your inventory. The addon calculates the highest-scoring combination across all 17 gear slots and equips upgrades sequentially outside of combat.
+* **Gear: what you wear and what is better:**
+  The **Gear** tab shows what you wear the way the character window does: each item in its slot around your character's model, with its score. A green arrow marks a slot with something better in your bags or bank, with what it adds. Click a slot to see what you wear there and the better item side by side in the panel on the right; **Equip** puts that one item on, **Equip All** everything that is better (outside of combat). Prefer a list? **Gear tab layout** under Settings > General shows a row per slot instead, with Equip and Lock in each row.
 
 * **Slot Locking:**
-  Have a specific weapon, trinket, or pair of run-speed boots you never want swapped out? Click the **[Lock]** button on that slot. The addon will still show you potential upgrades, but will never replace a locked item when you hit "Equip All".
+  Have a specific weapon, trinket, or pair of run-speed boots you never want swapped out? Click its slot on the Gear tab and tick **Lock** (in the list layout the tick is in the slot's row). The addon will still show you what would be better, but will never replace a locked item.
 
 * **Proc & Special Effect Overrides:**
   Items with procs, on-use effects, or special bonuses (Hand of Justice, Ironfoe, Darkmoon Card: Maelstrom, Blackhand's Breadth, etc.) are scored using calculated uptime values (Effect x Uptime). Tooltips display `[GSI Override: +X.X]` with the explanation. Situational bonuses (like extra damage vs Undead) are clearly flagged.
@@ -61,10 +61,10 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
   Fine-tune any stat weight using smooth sliders (0.0 to 10.0, step 0.1). You can export and import custom strings, fully compatible with standard Pawn strings.
 
 * **1-Click Action Bar Macros:**
-  The Macros tab generates ready-to-use equip macros for your class (e.g. Tank Survival vs Threat, DPS Single-Target vs AoE) that you can drag straight onto your action bars.
+  The **Macros & Sets** tab makes ready-to-use equip macros for your class (e.g. Tank Survival vs Threat, DPS Single-Target vs AoE) that you can drag straight onto your action bars.
 
-* **Blizzard Options Integration:**
-  Access addon settings anytime in the game menu under `Options -> AddOns -> GearSetImprover`.
+* **Settings in the window:**
+  The addon's settings are the **Settings** tab of the GSI window, on five pages: General, Window look, Rating display, Upgrade Toasts and Clean-up.
 
 ---
 
@@ -72,8 +72,9 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
 
 * `/gsi` – Open or close the main window
 * `/gsi equip` (or `/gsibib`) – Optimize and equip best available gear
-* `/gsi options` (or `/gsi settings`) – Open settings in the Blizzard interface menu
-* `/gsi macros` – Open the Macro Manager
+* `/gsi options` (or `/gsi settings`) – Open the Settings tab of the window
+* `/gsi gear` – Open the Gear tab (what you wear and what is better in your bags)
+* `/gsi macros` – Open the Macros & Sets tab
 * `/gsi help` – Display available commands in chat
 
 **Role shortcuts for macros:**
@@ -104,3 +105,13 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
    `World of Warcraft\_classic_\Interface\AddOns\`
 3. Ensure the folder name is `GearSetImprover` (containing `GearSetImprover.toc` directly inside).
 4. Launch the game and type `/gsi` in chat.
+
+---
+
+### Development
+
+* [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the layout (`Core`, `Weights`, `Scoring`, `Features`, `UI`), load order, what the addon loads and what it costs, where data comes from.
+* [`AGENTS.md`](AGENTS.md): the rules for changing the repository, for AI agents and people alike.
+* [`tools/weights/README.md`](tools/weights/README.md): the one way to update stat weights and simmed trinket and relic values.
+* `bash tools/check/all.sh` runs every check CI runs (on Windows in WSL).
+* A release is the addon and the weights committed with it: `tools/` and `docs/` are not in the ZIP.

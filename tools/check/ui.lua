@@ -1,0 +1,814 @@
+-- Headless window check (Lua 5.1, no game): loads every file of the TOC against a stand-in for the
+-- client, logs in, opens the main window and walks through its tabs and the pages of the Settings
+-- tab, then puts old gear into the bags and fills the Clean-up list with it. The first locale runs
+-- once more with the Blizzard window style saved, so both branches of the skin functions are run.
+--   lua5.1 tools/check/ui.lua [locale ...]        from the repository root; no locale: enUS and ruRU
+--
+-- What it catches: a Lua error at load, at login, or while a tab is built, filled, clicked or its
+-- sliders are moved (a nil call, a missing helper, a text formatted with the wrong arguments). The
+-- window swallows most errors in game (RefreshPanel runs the tabs in pcall), so here every pcall
+-- that fails with a Lua runtime error is reported too.
+-- What it cannot catch: anything visual (sizes, anchors, overlaps, fonts, textures) and anything that
+-- depends on what the real client returns. The client here is a stand-in: frames accept every method,
+-- the API list comes from tools/luacheck/wow_forever.lua, and only the calls the addon needs an answer
+-- from are answered (STUBS below). A new unguarded call may need a line there.
+
+local TOC = "GearSetImprover.toc"
+local DEFAULT_LOCALES = { "enUS", "ruRU" }
+local unpack = unpack or table.unpack
+
+local problems = {}
+local stage = "start"
+local function problem(msg)
+    problems[#problems + 1] = string.format("[%s] %s", stage, msg)
+end
+
+-- ---------------------------------------------------------------------------
+-- Widgets: an object that takes any method. Fields the addon sets are plain fields; a name that
+-- starts with a capital letter and was never set is a method (or a template's child), answered by
+-- its name: Create* gives a widget, Is* false, a few Get* a number or what was stored.
+-- ---------------------------------------------------------------------------
+local Widget = {}
+local created = {}   -- every widget, in creation order
+local named = {}     -- global name -> widget
+
+local function newWidget(kind, name, parent)
+    local w = setmetatable({}, Widget)
+    rawset(w, "__kind", kind or "Frame")
+    rawset(w, "__name", name)
+    rawset(w, "__parent", parent)
+    rawset(w, "__shown", true)
+    rawset(w, "__scripts", {})
+    rawset(w, "__events", {})
+    rawset(w, "__attr", {})
+    created[#created + 1] = w
+    if type(name) == "string" then
+        named[name] = w
+        rawset(_G, name, w)
+    end
+    return w
+end
+
+local function fire(w, script, ...)
+    local fn = rawget(w, "__scripts")[script]
+    if fn then return fn(w, ...) end
+end
+
+local function isVisible(w)
+    while w do
+        if not rawget(w, "__shown") then return false end
+        w = rawget(w, "__parent")
+    end
+    return true
+end
+
+local function setShown(w, shown)
+    shown = shown and true or false
+    if rawget(w, "__shown") == shown then return end
+    rawset(w, "__shown", shown)
+    fire(w, shown and "OnShow" or "OnHide")
+end
+
+local METHODS = {
+    Show = function(w) setShown(w, true) end,
+    Hide = function(w) setShown(w, false) end,
+    SetShown = function(w, shown) setShown(w, shown) end,
+    IsShown = function(w) return rawget(w, "__shown") end,
+    IsVisible = function(w) return isVisible(w) end,
+    SetScript = function(w, script, fn) rawget(w, "__scripts")[script] = fn end,
+    GetScript = function(w, script) return rawget(w, "__scripts")[script] end,
+    HasScript = function() return true end,
+    HookScript = function(w, script, fn)
+        local scripts = rawget(w, "__scripts")
+        local old = scripts[script]
+        scripts[script] = old and function(...) old(...); return fn(...) end or fn
+    end,
+    RegisterEvent = function(w, event) rawget(w, "__events")[event] = true end,
+    RegisterUnitEvent = function(w, event) rawget(w, "__events")[event] = true end,
+    UnregisterEvent = function(w, event) rawget(w, "__events")[event] = nil end,
+    UnregisterAllEvents = function(w) rawset(w, "__events", {}) end,
+    IsEventRegistered = function(w, event) return rawget(w, "__events")[event] or false end,
+    SetParent = function(w, parent) rawset(w, "__parent", parent) end,
+    GetParent = function(w) return rawget(w, "__parent") end,
+    GetName = function(w) return rawget(w, "__name") end,
+    GetObjectType = function(w) return rawget(w, "__kind") end,
+    IsObjectType = function(w, kind) return rawget(w, "__kind") == kind end,
+    SetText = function(w, text) rawset(w, "__text", text) end,
+    SetFormattedText = function(w, fmt, ...) rawset(w, "__text", string.format(fmt, ...)) end,
+    GetText = function(w) return rawget(w, "__text") end,
+    SetChecked = function(w, checked) rawset(w, "__checked", checked and true or false) end,
+    GetChecked = function(w) return rawget(w, "__checked") or false end,
+    -- a slider tells its script when its value changes, as the client does
+    SetValue = function(w, value)
+        local changed = rawget(w, "__value") ~= value
+        rawset(w, "__value", value)
+        if changed and rawget(w, "__kind") == "Slider" then fire(w, "OnValueChanged", value, false) end
+    end,
+    GetValue = function(w) return rawget(w, "__value") or 0 end,
+    SetMinMaxValues = function(w, lo, hi) rawset(w, "__min", lo); rawset(w, "__max", hi) end,
+    GetMinMaxValues = function(w) return rawget(w, "__min") or 0, rawget(w, "__max") or 100 end,
+    SetAttribute = function(w, key, value) rawget(w, "__attr")[key] = value end,
+    GetAttribute = function(w, key) return rawget(w, "__attr")[key] end,
+    SetEnabled = function(w, on) rawset(w, "__disabled", not on) end,
+    Enable = function(w) rawset(w, "__disabled", false) end,
+    Disable = function(w) rawset(w, "__disabled", true) end,
+    IsEnabled = function(w) return not rawget(w, "__disabled") end,
+    Click = function(w, button) fire(w, "PreClick", button or "LeftButton", false); fire(w, "OnClick", button or "LeftButton", false); fire(w, "PostClick", button or "LeftButton", false) end,
+    GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "" end,
+    GetTextColor = function() return 1, 1, 1, 1 end,
+    GetVertexColor = function() return 1, 1, 1, 1 end,
+    GetBackdropColor = function() return 0, 0, 0, 1 end,
+    GetBackdropBorderColor = function() return 0, 0, 0, 1 end,
+    GetFrameStrata = function() return "MEDIUM" end,
+    GetNumPoints = function() return 0 end,
+    GetNumChildren = function() return 0 end,
+    GetNumRegions = function() return 0 end,
+    GetChildren = function() end,
+    GetRegions = function() end,
+    GetPoint = function() end,
+    GetCenter = function() return 400, 300 end,
+    GetCursorPosition = function() return 0 end,
+    GetID = function() return 0 end,
+    NumLines = function() return 0 end,
+    GetItem = function() end,
+    GetSpell = function() end,
+    GetUnit = function() end,
+    GetOwner = function() end,
+    GetAnchorType = function() end,
+    GetTexture = function() end,
+    GetAtlas = function() end,
+    SetTexture = function() return true end,
+}
+-- Methods that answer with a number
+for _, name in ipairs({ "GetWidth", "GetHeight", "GetStringWidth", "GetStringHeight", "GetUnboundedStringWidth",
+    "GetWrappedWidth", "GetLineHeight", "GetFrameLevel", "GetEffectiveScale", "GetScale", "GetAlpha",
+    "GetEffectiveAlpha", "GetLeft", "GetRight", "GetTop", "GetBottom", "GetVerticalScroll",
+    "GetHorizontalScroll", "GetVerticalScrollRange", "GetHorizontalScrollRange", "GetNumLines",
+    "GetNumLetters", "GetCursorPosition", "GetValueStep", "GetSpacing", "GetDrawLayer", "GetTextWidth",
+    "GetTextHeight", "GetMaxLines", "GetFontHeight", "GetRotation", "GetFacing", "GetModelScale" }) do
+    METHODS[name] = METHODS[name] or function() return 100 end
+end
+METHODS.GetScale = function() return 1 end
+METHODS.GetEffectiveScale = function() return 1 end
+METHODS.GetAlpha = function() return 1 end
+METHODS.GetFrameLevel = function() return 1 end
+METHODS.GetSize = function() return 100, 100 end
+
+-- A method (or a template's child) the addon asked for by name
+local memberCache = {}
+local function member(name)
+    local m = memberCache[name]
+    if m then return m end
+    local fn = METHODS[name]
+    if not fn then
+        if name:find("^Create") or name:find("^Get%u%l+Texture$") or name == "GetFontString"
+            or name == "GetThumbTexture" or name == "GetScrollChild" or name == "GetAnimationGroups" then
+            fn = function(w) return newWidget(name, nil, w) end
+        elseif name:find("^Is") or name:find("^Has") or name:find("^Can") then
+            fn = function() return false end
+        else
+            fn = function() end
+        end
+    end
+    -- callable (a method) and indexable (a child such as .Text or .ScrollBar)
+    m = setmetatable({}, { __call = function(_, ...) return fn(...) end, __index = Widget.__index })
+    rawset(m, "__shown", true)
+    rawset(m, "__scripts", {})
+    rawset(m, "__events", {})
+    rawset(m, "__attr", {})
+    memberCache[name] = m
+    return m
+end
+
+Widget.__call = function() end
+Widget.__index = function(_, key)
+    -- a GSI... field is the addon's own mark on a frame (button.GSIRatingOverlay): nil until it is set
+    if type(key) == "string" and key:find("^%u") and not key:find("^GSI") then
+        return member(key)
+    end
+    return nil
+end
+
+-- ---------------------------------------------------------------------------
+-- The client's globals
+-- ---------------------------------------------------------------------------
+local timers = {}
+local now = 1000
+-- What a run changes about the player while it goes: the backpack (slot -> item id) and the spells known
+local bagItems = {}
+local knownSpells = {}
+
+local function fakeLink(id)
+    return string.format("|cff0070dd|Hitem:%d::::::::60:::::|h[Test item %d]|h|r", id, id)
+end
+local EQUIP_LOC = { [1] = "INVTYPE_HEAD", [2] = "INVTYPE_NECK", [3] = "INVTYPE_SHOULDER", [5] = "INVTYPE_CHEST",
+    [6] = "INVTYPE_WAIST", [7] = "INVTYPE_LEGS", [8] = "INVTYPE_FEET", [9] = "INVTYPE_WRIST", [10] = "INVTYPE_HAND",
+    [11] = "INVTYPE_FINGER", [13] = "INVTYPE_TRINKET", [15] = "INVTYPE_CLOAK", [16] = "INVTYPE_2HWEAPON" }
+local function itemId(item)
+    if type(item) == "number" then return item end
+    if type(item) == "string" then return tonumber(item:match("item:(%d+)")) or tonumber(item) end
+end
+-- Items 10001..10018 are the worn ones (10000 + slot); 20000 + slot sit in the bags, plate like the
+-- worn ones. The player is a warrior, so 30000 + slot (white cloth) is armor lighter than his own and
+-- 40000 + slot (a wand) is nothing he can use.
+local function itemInfo(item)
+    local id = itemId(item)
+    if not id then return end
+    local loc = EQUIP_LOC[id % 100] or "INVTYPE_HEAD"
+    if id >= 40000 then
+        return "Test wand " .. id, fakeLink(id), 3, 60, 55, "Weapon", "Wands", 1, "INVTYPE_RANGEDRIGHT", 134400, 12345, 2, 19
+    elseif id >= 30000 then
+        return "Test cloth " .. id, fakeLink(id), 1, 60, 55, "Armor", "Cloth", 1, loc, 134400, 12345, 4, 1
+    end
+    return "Test item " .. id, fakeLink(id), 3, 60, 55, "Armor", "Plate", 1, loc, 134400, 12345, 4, 4
+end
+-- What is on an item: the worn ones have more of it than anything in the bags, so the plate there
+-- scores worse than what is worn
+local function itemStats(item)
+    local id = itemId(item)
+    if id then return { ITEM_MOD_STRENGTH_SHORT = (id < 20000) and 40 or 10 } end
+end
+
+local STUBS = {
+    GetLocale = function() return "enUS" end,   -- replaced per run
+    GetTime = function() return now end,
+    GetTimePreciseSec = function() return now end,
+    debugprofilestop = function() return now * 1000 end,
+    time = os.time,
+    date = os.date,
+    GetBuildInfo = function() return "1.60.1", "71139", "Jan 1 2026", 16001 end,
+    GetRealmName = function() return "Test" end,
+    UnitName = function() return "Tester" end,
+    UnitClass = function() return "Warrior", "WARRIOR", 1 end,
+    UnitRace = function() return "Human", "Human", 1 end,
+    UnitLevel = function() return 60 end,
+    UnitGUID = function() return "Player-1-00000001" end,
+    UnitFactionGroup = function() return "Alliance", "Alliance" end,
+    UnitExists = function() return false end,
+    UnitSex = function() return 2 end,
+    InCombatLockdown = function() return false end,
+    IsShiftKeyDown = function() return false end,
+    IsControlKeyDown = function() return false end,
+    IsAltKeyDown = function() return false end,
+    IsModifiedClick = function() return false end,
+    GetCursorPosition = function() return 0, 0 end,
+    GetScreenWidth = function() return 1920 end,
+    GetScreenHeight = function() return 1080 end,
+    GetPhysicalScreenSize = function() return 1920, 1080 end,
+    GetNumAddOns = function() return 0 end,
+    IsAddOnLoaded = function() return false end,
+    GetAddOnMetadata = function() return "0.0.0" end,
+    GetInventoryItemLink = function(_, slot) if EQUIP_LOC[slot] then return fakeLink(10000 + slot) end end,
+    GetInventoryItemID = function(_, slot) if EQUIP_LOC[slot] then return 10000 + slot end end,
+    GetInventoryItemTexture = function(_, slot) if EQUIP_LOC[slot] then return 134400 end end,
+    GetInventoryItemQuality = function(_, slot) if EQUIP_LOC[slot] then return 3 end end,
+    GetInventorySlotInfo = function(token) return 1, "Interface\\PaperDoll\\UI-PaperDoll-Slot-" .. tostring(token) end,
+    GetItemInfo = itemInfo,
+    GetItemInfoInstant = function(item)
+        local name, _, _, _, _, class, subclass, _, loc, icon, _, classID, subClassID = itemInfo(item)
+        if name then return itemId(item), class, subclass, loc, icon, classID, subClassID end
+    end,
+    GetItemStats = itemStats,
+    GetItemIcon = function() return 134400 end,
+    GetItemQualityColor = function() return 0, 0.44, 0.87, "ff0070dd" end,
+    GetItemCount = function() return 1 end,
+    GetNumMacros = function() return 3, 2 end,
+    GetMacroInfo = function() end,
+    GetMacroIndexByName = function() return 0 end,
+    GetNumTalentTabs = function() return 3 end,
+    GetNumTalentGroups = function() return 1 end,
+    GetActiveTalentGroup = function() return 1 end,
+    GetNumSpecGroups = function() return 1 end,
+    GetActiveSpecGroup = function() return 1 end,
+    GetMoney = function() return 0 end,
+    GetCoinTextureString = function(n) return tostring(n) end,
+    GetMerchantNumItems = function() return 0 end,
+    GetNumSkillLines = function() return 0 end,
+    GetNumSpellTabs = function() return 0 end,
+    IsSpellKnown = function(id) return knownSpells[id] or false end,
+    IsPlayerSpell = function() return false end,
+    GetUnitSpeed = function() return 0 end,
+    IsEquippableItem = function() return true end,
+    IsInInstance = function() return false, "none" end,
+    PlaySound = function() end,
+    PlaySoundFile = function() end,
+    hooksecurefunc = function() end,
+    issecurevariable = function() return true end,
+    securecallfunction = function(fn, ...) return fn(...) end,
+    geterrorhandler = function() return function() end end,   -- what reaches it was reported where it happened
+    seterrorhandler = function() end,
+    strsplit = function(sep, text, limit)
+        local out, from = {}, 1
+        while true do
+            local a, b = string.find(text, sep, from, true)
+            if not a or (limit and #out + 1 >= limit) then break end
+            out[#out + 1] = string.sub(text, from, a - 1)
+            from = b + 1
+        end
+        out[#out + 1] = string.sub(text, from)
+        return unpack(out)
+    end,
+    strjoin = function(sep, ...) return table.concat({ ... }, sep) end,
+    strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end,
+    strlen = string.len, strlower = string.lower, strupper = string.upper, strrep = string.rep,
+    strmatch = string.match, strfind = string.find, strsub = string.sub, strbyte = string.byte,
+    strchar = string.char, gsub = string.gsub, gmatch = string.gmatch, format = string.format,
+    tinsert = table.insert, tremove = table.remove, sort = table.sort, wipe = function(t) for k in pairs(t) do t[k] = nil end return t end,
+    tContains = function(t, v) for _, x in pairs(t) do if x == v then return true end end return false end,
+    CopyTable = function(t) local c = {} for k, v in pairs(t) do c[k] = v end return c end,
+    floor = math.floor, ceil = math.ceil, abs = math.abs, max = math.max, min = math.min,
+    Round = function(x) return math.floor(x + 0.5) end,
+    Clamp = function(x, lo, hi) return math.max(lo, math.min(hi, x)) end,
+    CreateColor = function(r, g, b, a) return { r = r, g = g, b = b, a = a, GetRGB = function() return r, g, b end, GetRGBA = function() return r, g, b, a end } end,
+    CreateFrame = function(kind, name, parent) return newWidget(kind, name, parent) end,
+    CreateFont = function(name) return newWidget("Font", name) end,
+    Mixin = function(obj) return obj end,
+    BackdropTemplateMixin = {},
+    INVSLOT_HEAD = 1, INVSLOT_NECK = 2, INVSLOT_SHOULDER = 3, INVSLOT_BODY = 4, INVSLOT_CHEST = 5,
+    INVSLOT_WAIST = 6, INVSLOT_LEGS = 7, INVSLOT_FEET = 8, INVSLOT_WRIST = 9, INVSLOT_HAND = 10,
+    INVSLOT_FINGER1 = 11, INVSLOT_FINGER2 = 12, INVSLOT_TRINKET1 = 13, INVSLOT_TRINKET2 = 14,
+    INVSLOT_BACK = 15, INVSLOT_MAINHAND = 16, INVSLOT_OFFHAND = 17, INVSLOT_RANGED = 18,
+    INVSLOT_TABARD = 19, INVSLOT_FIRST_EQUIPPED = 1, INVSLOT_LAST_EQUIPPED = 19,
+    NUM_BAG_SLOTS = 4, NUM_TOTAL_EQUIPPED_BAG_SLOTS = 5, NUM_BANKBAGSLOTS = 7, BANK_CONTAINER = -1, BACKPACK_CONTAINER = 0,
+    MAX_PLAYER_LEVEL = 60, MAX_ACCOUNT_MACROS = 120, MAX_CHARACTER_MACROS = 18,
+    MERCHANT_ITEMS_PER_PAGE = 10, LOOTFRAME_NUMBUTTONS = 4,
+    LE_ITEM_QUALITY_COMMON = 1, WOW_PROJECT_ID = 2, WOW_PROJECT_CLASSIC = 2, WOW_PROJECT_MAINLINE = 1,
+    RAID_CLASS_COLORS = setmetatable({}, { __index = function() return { r = 0.78, g = 0.61, b = 0.43, colorStr = "ffc79c6e" } end }),
+    ITEM_QUALITY_COLORS = setmetatable({}, { __index = function() return { r = 0, g = 0.44, b = 0.87, hex = "|cff0070dd" } end }),
+    StaticPopupDialogs = {}, SlashCmdList = {}, UISpecialFrames = {},
+    SOUNDKIT = setmetatable({}, { __index = function() return 856 end }),
+    Enum = setmetatable({}, { __index = function(t, k) local v = setmetatable({}, { __index = function() return 0 end }); rawset(t, k, v); return v end }),
+}
+STUBS.C_Timer = {
+    After = function(delay, fn) timers[#timers + 1] = { at = now + (delay or 0), fn = fn } end,
+    NewTimer = function(delay, fn)
+        local t = { at = now + (delay or 0), fn = fn }
+        function t:Cancel() self.cancelled = true end
+        function t:IsCancelled() return self.cancelled or false end
+        timers[#timers + 1] = t
+        return t
+    end,
+    NewTicker = function() return { Cancel = function() end, IsCancelled = function() return true end } end,
+}
+STUBS.C_Item = {
+    GetItemInfo = itemInfo,
+    GetItemInfoInstant = STUBS.GetItemInfoInstant,
+    GetItemIconByID = function() return 134400 end,
+    GetItemQualityColor = STUBS.GetItemQualityColor,
+    GetItemCount = function() return 1 end,
+    GetItemStats = itemStats,
+    IsEquippableItem = function() return true end,
+    DoesItemExistByID = function() return true end,
+    GetDetailedItemLevelInfo = function() return 60 end,
+    RequestLoadItemDataByID = function() end,
+}
+-- The backpack holds what bagItems says (nothing, most of the time); the other bags are empty
+STUBS.C_Container = {
+    GetContainerNumSlots = function(bag) return bag == 0 and #bagItems or 0 end,
+    GetContainerNumFreeSlots = function() return 0, 0 end,
+    GetContainerItemLink = function(bag, slot)
+        if bag == 0 and bagItems[slot] then return fakeLink(bagItems[slot]) end
+    end,
+}
+STUBS.C_AddOns = {
+    GetAddOnMetadata = function() return "0.0.0" end,
+    IsAddOnLoaded = function() return false end,
+    GetNumAddOns = function() return 0 end,
+}
+STUBS.C_EquipmentSet = {
+    GetEquipmentSetIDs = function() return {} end,
+    GetNumEquipmentSets = function() return 0 end,
+    GetEquipmentSetID = function() end,
+    GetEquipmentSetInfo = function() end,
+    CanUseEquipmentSets = function() return true end,
+}
+
+-- The names the client has (tools/luacheck/wow_forever.lua): one that is not answered above exists
+-- but answers nothing; an ALL_CAPS name is a text constant; a name the client lacks is nil.
+local clientNames, clientSpaces = {}, {}
+do
+    local chunk = loadfile("tools/luacheck/wow_forever.lua")
+    local std = chunk and chunk() or { read_globals = {} }
+    for k, v in pairs(std.read_globals or {}) do
+        if type(k) == "number" then
+            clientNames[v] = true
+        else
+            clientNames[k] = true
+            clientSpaces[k] = v.fields or {}
+        end
+    end
+    for _, extra in ipairs({ std.globals or {} }) do
+        for k, v in pairs(extra) do clientNames[type(k) == "number" and v or k] = true end
+    end
+end
+
+-- The list was dumped from a client with addons loaded: their globals are not the client's
+local OTHER_ADDONS = { LibStub = true, EllesmereUI = true, ElvUI = true, Baganator = true, CCS = true,
+    option = true, CUSTOM_CLASS_COLORS = true, TradeSkillMaster = true, Auctionator = true }
+local function notTheClients(name)
+    return OTHER_ADDONS[name] or name:find("^GSI") or name:find("^GearSetImprover") or name:find("^EUI_")
+        or name:find("^SLASH_GSI") or name:find("^SLASH_GEARSET") or name:find("^Lib%u") or name:find("^TSM")
+end
+
+local luaGlobals = {}
+for k in pairs(_G) do luaGlobals[k] = true end
+
+local function installGlobals()
+    for k in pairs(_G) do
+        if not luaGlobals[k] then rawset(_G, k, nil) end
+    end
+    for k, v in pairs(STUBS) do rawset(_G, k, v) end
+    setmetatable(_G, { __index = function(t, name)
+        if type(name) ~= "string" or not clientNames[name] or notTheClients(name) then return nil end
+        local value
+        if clientSpaces[name] then
+            -- a namespace (C_Something): its functions exist and answer nothing
+            value = {}
+            for _, field in ipairs(clientSpaces[name]) do value[field] = function() end end
+        elseif name:find("^NUM_") or name:find("^MAX_") or name:find("^MIN_") or name:find("^LE_") then
+            value = 10
+        elseif name:find("^[%u%d_]+$") then
+            value = name
+        else
+            -- a function, a frame or a mixin: something that can be called and indexed, and is not shown
+            value = newWidget("Global", name)
+            rawset(value, "__shown", false)
+        end
+        rawset(t, name, value)
+        return value
+    end })
+    -- A namespace answered in part above: the client's other functions of it exist too
+    for name, fields in pairs(clientSpaces) do
+        local have = rawget(_G, name)
+        if type(have) == "table" then
+            for _, field in ipairs(fields) do
+                if have[field] == nil then have[field] = function() end end
+            end
+        end
+    end
+end
+
+-- Errors a pcall swallowed: the addon guards whole tab updates with pcall, so a Lua runtime error
+-- in one would pass unnoticed in game. An error raised in the addon's own Lua names its file and
+-- line (a nil call, a bad argument to format); what a client function refuses has no such prefix.
+local realPcall = pcall
+local function watchedPcall(fn, ...)
+    local res = { realPcall(fn, ...) }
+    if not res[1] and type(res[2]) == "string" and res[2]:find("^[%w_/%.%-]+%.lua:%d+: ") then
+        problem("swallowed by pcall: " .. res[2])
+    end
+    return unpack(res)
+end
+
+local function runTimers()
+    local rounds = 0
+    while #timers > 0 and rounds < 2000 do
+        rounds = rounds + 1
+        local due = timers
+        timers = {}
+        table.sort(due, function(a, b) return a.at < b.at end)
+        for _, t in ipairs(due) do
+            if not t.cancelled then
+                if t.at > now then now = t.at end
+                local ok, err = xpcall(t.fn, debug.traceback)
+                if not ok then problem("timer: " .. tostring(err)) end
+            end
+        end
+    end
+    if #timers > 0 then problem("timers never ran dry") end
+end
+
+local function fireEvent(event, ...)
+    local n = #created
+    for i = 1, n do
+        local w = created[i]
+        if rawget(w, "__events")[event] then
+            local fn = rawget(w, "__scripts").OnEvent
+            if fn then
+                local ok, err = xpcall(function(...) fn(w, event, ...) end, debug.traceback, ...)
+                if not ok then problem(event .. ": " .. tostring(err)) end
+            end
+        end
+    end
+end
+
+-- The files the client loads for a language, in order
+local function tocFiles(locale)
+    local files = {}
+    for line in io.lines(TOC) do
+        line = line:gsub("\r$", ""):gsub("^%s+", ""):gsub("%s+$", "")
+        if line ~= "" and line:sub(1, 1) ~= "#" then
+            local path, cond = line:match("^(.-)%s*%[AllowLoadTextLocale%s+([^%]]+)%]$")
+            path = path or line
+            local allowed = true
+            if cond then
+                allowed = false
+                for l in cond:gmatch("%a+") do
+                    if l == locale then allowed = true end
+                end
+            end
+            if allowed then
+                path = path:gsub("\\", "/")
+                if path:match("%.xml$") then
+                    local dir = path:match("^(.*)/[^/]+$")
+                    for xmlLine in io.lines(path) do
+                        local script = xmlLine:match('<Script%s+file="([^"]+)"')
+                        if script then files[#files + 1] = dir .. "/" .. script:gsub("\\", "/") end
+                    end
+                else
+                    files[#files + 1] = path
+                end
+            end
+        end
+    end
+    return files
+end
+
+local function try(what, fn, ...)
+    local ok, err = xpcall(fn, debug.traceback, ...)
+    if not ok then problem(what .. ": " .. tostring(err)) end
+    return ok
+end
+
+local function isInside(w, frame)
+    while w do
+        if w == frame then return true end
+        w = rawget(w, "__parent")
+    end
+    return false
+end
+
+-- Clicks every button made since widget number `from` that is on screen, and moves every slider
+-- to both ends and back. With `inside`, only what is on that frame.
+local function clickNew(from, what, inside)
+    local clicked = 0
+    for i = from + 1, #created do
+        local w = created[i]
+        local scripts = rawget(w, "__scripts")
+        local onScreen = isVisible(w) and not rawget(w, "__disabled") and (not inside or isInside(w, inside))
+        if onScreen and rawget(w, "__kind") == "Slider" and scripts.OnValueChanged then
+            local lo, hi = w:GetMinMaxValues()
+            local was = w:GetValue()
+            for _, value in ipairs({ lo, hi, was }) do
+                try(what .. ": slider at " .. tostring(value), function() w:SetValue(value) end)
+            end
+            runTimers()
+        end
+        if (scripts.OnClick or scripts.PostClick) and onScreen then
+            clicked = clicked + 1
+            -- a checkbox is ticked and unticked again: both branches of its handler run, its state stays
+            local times = rawget(w, "__kind") == "CheckButton" and 2 or 1
+            for _ = 1, times do
+                if times == 2 then rawset(w, "__checked", not rawget(w, "__checked")) end
+                try(what .. ": click on \"" .. tostring(rawget(w, "__text") or rawget(w, "__name") or "?") .. "\"", function()
+                    if scripts.PreClick then scripts.PreClick(w, "LeftButton", false) end
+                    if scripts.OnClick then scripts.OnClick(w, "LeftButton", false) end
+                    if scripts.PostClick then scripts.PostClick(w, "LeftButton", false) end
+                end)
+            end
+            try(what .. ": hover", function()
+                if scripts.OnEnter then scripts.OnEnter(w) end
+                if scripts.OnLeave then scripts.OnLeave(w) end
+            end)
+            runTimers()
+        end
+    end
+    return clicked
+end
+
+local TABS = {
+    { id = "GEAR",    draw = "DrawGear",            update = "UpdateGear" },
+    { id = "RECS",    draw = "DrawRecommendations", update = "UpdateRecommendations" },
+    { id = "WEIGHTS", draw = "DrawWeights",         update = "UpdateWeights" },
+    { id = "MACROS",  draw = "DrawMacros",          update = "UpdateMacros" },
+    { id = "JUNK",    draw = "DrawJunk",            update = "UpdateJunkList" },
+    -- its pages are built when they are first opened: each is opened and clicked on its own
+    { id = "SETTINGS", draw = "DrawSettings",       update = "UpdateSettings",
+      open = "OpenSettingsPage", pages = { "GENERAL", "LOOK", "RATING", "TOASTS", "CLEANUP" } },
+}
+
+-- style: the window style saved before login ("blizzard"); without it the addon starts in its own, Flat
+local function run(locale, style)
+    local label = style and (locale .. " " .. style) or locale
+    created, named, memberCache, timers = {}, {}, {}, {}
+    bagItems, knownSpells = {}, {}
+    installGlobals()
+    STUBS.GetLocale = function() return locale end
+    rawset(_G, "GetLocale", STUBS.GetLocale)
+    rawset(_G, "pcall", watchedPcall)
+    rawset(_G, "print", function() end)
+    newWidget("Frame", "UIParent")
+    newWidget("GameTooltip", "GameTooltip")
+    newWidget("Frame", "Minimap")
+    newWidget("Frame", "CharacterFrame")
+    newWidget("Frame", "UIErrorsFrame")
+    -- Lists the client keeps on its frames and the addon walks with pairs(): empty, not a stand-in
+    newWidget("Frame", "QuestInfoRewardsFrame").RewardButtons = {}
+    newWidget("Frame", "MapQuestInfoRewardsFrame").RewardButtons = {}
+
+    stage = label .. " load"
+    for _, path in ipairs(tocFiles(locale)) do
+        local chunk, err = loadfile(path)
+        if not chunk then
+            problem(tostring(err))
+        else
+            try(path, chunk, "GearSetImprover", {})
+        end
+    end
+    if type(rawget(_G, "GSI_UI")) ~= "table" then
+        problem("GSI_UI is missing after load")
+        return
+    end
+
+    stage = label .. " login"
+    -- The client has read the SavedVariables by now: the shell of the window, built Flat while the
+    -- files ran, is drawn again in the saved style, and everything built later is made in it
+    if style then rawset(_G, "GearSetImproverDB", { windowStyle = style }) end
+    fireEvent("ADDON_LOADED", "GearSetImprover")
+    fireEvent("PLAYER_LOGIN")
+    fireEvent("PLAYER_ENTERING_WORLD", true, false)
+    runTimers()
+    if style and GSI_UI.style ~= style then problem("the saved window style is not in effect") end
+
+    stage = label .. " window"
+    try("open the window", function() GSI_UI:Toggle() end)
+    runTimers()
+    if not (GSI_UI.mainFrame and GSI_UI.mainFrame:IsShown()) then problem("the window did not open") end
+
+    -- Something better in the bags for two slots, one of them locked: the Gear tab's arrows, panel and list
+    local function withUpgrades()
+        GSI_UI.lastScanned, GSI_UI.scanStale = true, false
+        GSI_UI.lastUpgrades = {
+            [1]  = { slotID = 1,  itemLink = fakeLink(20001), bag = 0, slot = 1, delta = 5.5 },
+            [11] = { slotID = 11, itemLink = fakeLink(20011), bag = 1, slot = 3, delta = 2.25, isLocked = true },
+        }
+        GSI_UI.lastTotalGain = 7.75
+        GSI_UI.lastScanStats = { equippableFound = 12, bankFound = 3 }
+    end
+
+    for _, tab in ipairs(TABS) do
+        stage = label .. " tab " .. tab.id
+        local before = #created
+        -- the way the window does it
+        try("SelectTab", function() GSI_UI:SelectTab(tab.id) end)
+        runTimers()
+        if GSI_UI.activeTab ~= tab.id then problem("the tab was not selected") end
+        if not (GSI_UI.mainFrame.tabFrames and GSI_UI.mainFrame.tabFrames[tab.id]) then problem("the tab was not built") end
+        -- and once more outside the window's pcall, on a frame of its own
+        if type(GSI_UI[tab.draw]) ~= "function" or type(GSI_UI[tab.update]) ~= "function" then
+            problem("GSI_UI:" .. tab.draw .. " or GSI_UI:" .. tab.update .. " is missing")
+        else
+            local frame = newWidget("Frame", nil, GSI_UI.mainFrame.content)
+            if try(tab.draw, function() GSI_UI[tab.draw](GSI_UI, frame) end) then
+                try(tab.update, function() GSI_UI[tab.update](GSI_UI, frame, true) end)
+                if tab.id == "GEAR" then
+                    withUpgrades()
+                    try(tab.update .. " with upgrades", function() GSI_UI[tab.update](GSI_UI, frame) end)
+                    -- The doll marks the two slots, the panel shows the bigger gain, the list holds both
+                    try("the doll with upgrades", function()
+                        local doll = frame.views.doll
+                        local slots, list = doll.slots, doll.listCard
+                        if not doll:IsShown() or frame.views.list then problem("the tab does not open in the character window layout") end
+                        if not (slots[1].arrow:IsShown() and slots[11].arrow:IsShown()) then problem("a slot with something better has no arrow") end
+                        if slots[2].arrow:IsShown() then problem("a slot with nothing better has an arrow") end
+                        if doll.pickedSlot ~= 1 then problem("the slot with the biggest gain is not the one picked") end
+                        if not doll.slotCard.equipBtn:IsShown() then problem("the slot picked has no Equip button") end
+                        if not (list.rows[1]:IsShown() and list.rows[2]:IsShown()) or list.rows[3]:IsShown() then
+                            problem("the list does not hold exactly the two better items")
+                        end
+                        slots[11]:Click()
+                        if doll.pickedSlot ~= 11 or doll.slotCard.equipBtn:IsEnabled() then
+                            problem("the locked slot, picked, does not show a disabled Equip button")
+                        end
+                        slots[4]:Click()
+                        if doll.pickedSlot ~= 11 then problem("the shirt could be picked") end
+                    end)
+                    -- The same scan in the list layout (Settings > General): a row per slot, Equip in
+                    -- the rows with something better, disabled in the locked one; its buttons are
+                    -- clicked here, while it is the layout on screen
+                    try("the list layout with upgrades", function()
+                        GSI_UI:SetGearLayout("list")
+                        GSI_UI[tab.update](GSI_UI, frame)
+                        local list, doll = frame.views.list, frame.views.doll
+                        if not (list and list:IsShown()) or doll:IsShown() then problem("the list layout is not the one shown") return end
+                        local rows = {}
+                        for _, row in ipairs(list.rows) do rows[row.slotID] = row end
+                        if rows[4] or rows[19] or #list.rows ~= 17 then problem("the list does not hold the 17 slots that score") end
+                        if not (rows[1].equipBtn:IsShown() and rows[1].equipBtn:IsEnabled()) then problem("the row with something better has no Equip button") end
+                        if not rows[11].equipBtn:IsShown() or rows[11].equipBtn:IsEnabled() then problem("the locked row does not show a disabled Equip button") end
+                        if rows[2].equipBtn:IsShown() then problem("a row with nothing better has an Equip button") end
+                        if not list.equipAllBtn:IsShown() then problem("the list layout has no Equip All") end
+                    end)
+                    clickNew(before, "tab " .. tab.id .. ", list layout")
+                    runTimers()
+                    withUpgrades()
+                    GSI_UI:SetGearLayout("doll")
+                    try(tab.update .. " back in the character window layout", function() GSI_UI[tab.update](GSI_UI, frame) end)
+                    local views = frame.views
+                    if (views.list and views.list:IsShown()) or not views.doll:IsShown() then problem("the character window layout did not come back") end
+                    if (rawget(_G, "GearSetImproverDB") or {}).gearLayout ~= nil then problem("the default layout is saved as a value") end
+                    GSI_UI.scanStale = true
+                    try(tab.update .. " with a stale scan", function() GSI_UI[tab.update](GSI_UI, frame) end)
+                    withUpgrades()
+                    try(tab.update .. " with upgrades", function() GSI_UI[tab.update](GSI_UI, frame) end)
+                end
+            end
+            runTimers()
+            local clicked = clickNew(before, "tab " .. tab.id)
+            if clicked == 0 then problem("no button of the tab could be clicked") end
+        end
+        runTimers()
+
+        -- The pages of the window's own tab, opened the way a slash command opens them. A click
+        -- on the tab's page switch leaves one page on screen, so each page is clicked by itself.
+        local tabFrame = GSI_UI.mainFrame.tabFrames and GSI_UI.mainFrame.tabFrames[tab.id]
+        for _, pageId in ipairs(tab.pages or {}) do
+            stage = label .. " tab " .. tab.id .. " page " .. pageId
+            try(tab.open, function() GSI_UI[tab.open](GSI_UI, pageId) end)
+            runTimers()
+            local page = tabFrame and tabFrame.pages and tabFrame.pages[pageId]
+            if not (page and tabFrame.page == pageId and page:IsVisible()) then
+                problem("the page did not open")
+            else
+                local clicked = clickNew(before, "page " .. pageId, page)
+                -- "Window look" is filled by UI_Style.lua and is empty without its BuildStylePage
+                local mayBeEmpty = (pageId == "LOOK" and type(GSI_UI.BuildStylePage) ~= "function")
+                if clicked == 0 and not mayBeEmpty then problem("no button of the page could be clicked") end
+            end
+            runTimers()
+        end
+    end
+
+    -- Old gear in the bags. The tabs above saw empty ones, so the rows of the Clean-up list were never
+    -- built. Here the backpack holds gear of each kind the list knows (worse than what is worn, lighter
+    -- armor, unusable), and the list is filled and clicked in each state its rows have: nothing to do
+    -- with the gear here, a merchant to sell it to, Disenchant known. Selling and disenchanting reach
+    -- the client as calls that do nothing here, so the gear stays in the bags.
+    stage = label .. " clean-up list"
+    try("the list", function()
+        bagItems = { 20001, 20007, 30005, 40018 }
+        local lighterArmor = GearSetImproverDB.junkIncludeOtherArmor
+        GearSetImproverDB.junkIncludeOtherArmor = true   -- off by default, and the cloth is listed only with it
+        local kinds = {}
+        for _, item in ipairs(GSI_UI.ScanBagsForJunk()) do
+            kinds[item.isUnusable and "unusable" or item.isOtherArmor and "lighter" or "worse"] = true
+        end
+        if not (kinds.worse and kinds.lighter and kinds.unusable) then
+            problem("the bags do not give the list old gear of all three kinds")
+        end
+
+        local before = #created
+        local frame = newWidget("Frame", nil, GSI_UI.mainFrame.content)
+        GSI_UI:DrawJunk(frame)
+        local function fill(state)
+            -- the window's own list, the way the window fills it, and one outside the window's pcall
+            try("SelectTab, " .. state, function() GSI_UI:SelectTab("JUNK") end)
+            try("UpdateJunkList, " .. state, function() GSI_UI:UpdateJunkList(frame) end)
+            runTimers()
+            clickNew(before, "clean-up list, " .. state)
+            GearSetImproverDB.lockedCleanUpItems = nil   -- the clicks locked gear away: the next state lists it again
+        end
+        fill("no merchant and no Disenchant")
+        MerchantFrame:Show()
+        fill("at a merchant")
+        MerchantFrame:Hide()
+        knownSpells[13262] = true   -- Disenchant
+        fill("Disenchant known")
+        GearSetImproverDB.junkIncludeOtherArmor = lighterArmor
+    end)
+    bagItems, knownSpells = {}, {}
+
+    stage = label .. " commands"
+    for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "changelog", "credits", "settings", "rating" }) do
+        try("/gsi " .. cmd, function() GSI_UI:HandleSlashCommand(cmd) end)
+        runTimers()
+    end
+
+    stage = label .. " events"
+    for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_TALENT_UPDATE", "BANKFRAME_OPENED",
+        "BANKFRAME_CLOSED", "EQUIPMENT_SETS_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "MERCHANT_SHOW", "MERCHANT_CLOSED" }) do
+        stage = label .. " event " .. event
+        fireEvent(event, 1)
+        runTimers()
+    end
+    print = _G.print
+end
+
+local realPrint = print
+local locales = { ... }
+if #locales == 0 then locales = DEFAULT_LOCALES end
+local function report(locale, style)
+    local before = #problems
+    run(locale, style)
+    realPrint(string.format("%s: %d widgets, %s", style and (locale .. ", " .. style .. " style") or locale, #created,
+        (#problems == before) and "tabs open and their buttons click" or (#problems - before) .. " problem(s)"))
+end
+for _, locale in ipairs(locales) do report(locale) end
+-- Once more in the other window style (UI_Style.lua): every skin function takes its other branch
+report(locales[1], "blizzard")
+if #problems > 0 then
+    realPrint("")
+    for _, p in ipairs(problems) do realPrint("FAIL " .. p) end
+    os.exit(1)
+end
+realPrint("ui check: ok")

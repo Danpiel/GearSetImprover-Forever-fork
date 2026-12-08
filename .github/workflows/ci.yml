@@ -5,21 +5,20 @@ on:
   pull_request:
 
 jobs:
-  lint-and-package:
-    name: Luacheck & Package Dry-Run
+  check:
+    name: Lint, load, weights & package checks
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install luacheck
+      - name: Install Lua 5.1 and luacheck
         run: |
           sudo apt-get update
-          sudo apt-get install -y lua-check
+          sudo apt-get install -y lua5.1 lua-check
 
-      - name: Run luacheck
-        run: luacheck .
-
-      - name: Verify addon ZIP packaging (dry-run)
-        run: python3 tools/release_curseforge.py --dry-run
+      # Lua syntax and lint, the addon's load in Lua 5.1, generated weights against the sim results,
+      # line endings, and what a release would hold
+      - name: Run every check
+        run: bash tools/check/all.sh

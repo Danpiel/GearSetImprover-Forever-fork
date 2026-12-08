@@ -1,0 +1,790 @@
+-- ============================================================
+-- GearSetImprover - UI_Tab_Recs.lua (WoW Forever)
+-- Recommendations: for each slot, the gear you can get in WoW Forever that
+-- beats what you wear, scored by GSI for the active spec, with where it comes
+-- from (boss and dungeon, quest, vendor, craft, reputation, PvP).
+--
+-- The items come from LibForeverItemData's Catalog (wowsims data: only what
+-- Forever has; loot of raids opening on a date is marked). A quick sum of the
+-- catalog's stats times the spec's weights picks the best candidates of the
+-- slot; those are then scored with GSI itself (GSI_CompareEngine, against what
+-- you wear) as the client loads their data, a few per frame.
+-- ============================================================
+
+GSI_UI = GSI_UI or {}
+local L = GSI_L
+
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo or function() return nil end
+local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant or function() return nil end
+local BACKDROP_TEMPLATE = BackdropTemplateMixin and "BackdropTemplate" or nil
+
+local CANDIDATES = 60   -- best by the quick sum, scored with GSI
+local WEAPON_CANDIDATES = 200 -- weapons: the quick sum hardly sees procs
+local SHOWN = 40        -- rows at most
+local PER_TICK = 6      -- GSI scores per frame
+
+-- The slots, in the character window's order: catalog item type (and hands
+-- for weapons) -> the inventory slots it is compared in
+local SLOTS = {
+    { id = 1,  label = L["Head"],      types = { [1] = true } },
+    { id = 2,  label = L["Neck"],      types = { [2] = true } },
+    { id = 3,  label = L["Shoulders"], types = { [3] = true } },
+    { id = 15, label = L["Back"],      types = { [4] = true } },
+    { id = 5,  label = L["Chest"],     types = { [5] = true } },
+    { id = 9,  label = L["Wrists"],    types = { [6] = true } },
+    { id = 10, label = L["Hands"],     types = { [7] = true } },
+    { id = 6,  label = L["Waist"],     types = { [8] = true } },
+    { id = 7,  label = L["Legs"],      types = { [9] = true } },
+    { id = 8,  label = L["Feet"],      types = { [10] = true } },
+    { id = 11, label = L["Rings"],     types = { [11] = true }, also = 12 },
+    { id = 13, label = L["Trinkets"],  types = { [12] = true }, also = 14 },
+    { id = 16, label = L["Main Hand"], types = { [13] = true }, hands = { [1] = true, [2] = true, [4] = true } },
+    { id = 17, label = L["Off Hand"],  types = { [13] = true }, hands = { [3] = true }, dualWield = true },
+    { id = 18, label = L["Ranged"],    types = { [14] = true } },
+}
+
+-- Source kinds for the filter, ticked freely; "all" ticks or clears every one, "world": the catalog knows no source
+-- (world drops, BoE)
+local KINDS = {
+    { "all", L["All sources"] }, { "d", L["Drop"] }, { "q", L["Quest"] }, { "v", L["Vendor"] },
+    { "c", L["Crafted"] }, { "r", L["Reputation"] }, { "p", L["PvP"] }, { "world", L["World drop"] },
+}
+local LEVELS = { { "mine", L["Up to my level"] }, { "plus5", L["Up to 5 levels above"] }, { "any", L["Any level"] } }
+
+local PROFESSIONS = { [1] = L["Alchemy"], [2] = L["Blacksmithing"], [3] = L["Enchanting"], [4] = L["Engineering"],
+    [8] = L["Leatherworking"], [9] = L["Mining"], [10] = L["Skinning"], [11] = L["Tailoring"] }
+
+local function LFID() return LibStub and LibStub("LibForeverItemData-1.0", true) end
+
+local function State()
+    if not GearSetImproverDB then GearSetImproverDB = {} end
+    GearSetImproverDB.recs = GearSetImproverDB.recs or {}
+    local s = GearSetImproverDB.recs
+    s.slot = s.slot or 1
+    -- hideKinds: the source kinds left out of the list (empty: all of them shown). Before, one kind was picked
+    -- (s.kind): the others start hidden.
+    if not s.hideKinds then
+        s.hideKinds = {}
+        if s.kind and s.kind ~= "all" then
+            for _, v in ipairs(KINDS) do
+                if v[1] ~= "all" and v[1] ~= s.kind then s.hideKinds[v[1]] = true end
+            end
+        end
+    end
+    s.kind = nil
+    s.level = s.level or "mine"
+    return s
+end
+
+-- The names of the source kinds shown, and whether that is every one of them
+local function ShownKinds(st)
+    local names, all = {}, true
+    for _, v in ipairs(KINDS) do
+        if v[1] ~= "all" then
+            if st.hideKinds[v[1]] then all = false else names[#names + 1] = v[2] end
+        end
+    end
+    return names, all
+end
+
+-- A kind ticked or cleared; "all": every kind ticked, or cleared when they all were
+local function ToggleKind(k)
+    local st = State()
+    if k == "all" then
+        local _, all = ShownKinds(st)
+        wipe(st.hideKinds)
+        if all then
+            for _, v in ipairs(KINDS) do
+                if v[1] ~= "all" then st.hideKinds[v[1]] = true end
+            end
+        end
+    else
+        st.hideKinds[k] = (not st.hideKinds[k]) or nil
+    end
+end
+
+-- ------------------------------------------------------------
+-- Names of sources in the client's language where it knows them
+-- ------------------------------------------------------------
+
+local function ZoneName(cat, id)
+    if not id or id == 0 then return nil end
+    if C_Map and C_Map.GetAreaInfo then
+        local ok, n = pcall(C_Map.GetAreaInfo, id)
+        if ok and type(n) == "string" and n ~= "" then return n end
+    end
+    return cat.zone[id]
+end
+
+local function QuestName(cat, id)
+    if C_QuestLog and C_QuestLog.GetTitleForQuestID then
+        local ok, n = pcall(C_QuestLog.GetTitleForQuestID, id)
+        if ok and type(n) == "string" and n ~= "" then return n end
+    end
+    return cat.quest[id] or ("#" .. tostring(id))
+end
+
+local function FactionName(cat, id)
+    if C_Reputation and C_Reputation.GetFactionDataByID then
+        local ok, d = pcall(C_Reputation.GetFactionDataByID, id)
+        if ok and type(d) == "table" and d.name and d.name ~= "" then return d.name end
+    end
+    if GetFactionInfoByID then
+        local ok, n = pcall(GetFactionInfoByID, id)
+        if ok and type(n) == "string" and n ~= "" then return n end
+    end
+    return cat.faction[id]
+end
+
+local function Join(a, b)
+    if a and b and a ~= b then return a .. " — " .. b end
+    return a or b or ""
+end
+
+-- One source as a line: "Drop: Emperor Dagran Thaurissan — Blackrock Depths"
+local function SourceText(cat, s)
+    local k = s[1]
+    if k == "d" then
+        return L["Drop"] .. ": " .. Join(cat.npc[s[2]], ZoneName(cat, s[3]))
+    elseif k == "q" then
+        return L["Quest"] .. ": " .. Join(QuestName(cat, s[2]), ZoneName(cat, s[3]))
+    elseif k == "v" then
+        return L["Vendor"] .. ": " .. Join(cat.npc[s[2]], ZoneName(cat, s[3]))
+    elseif k == "c" then
+        return L["Crafted"] .. ": " .. (PROFESSIONS[s[2]] or L["Crafting"])
+    elseif k == "r" then
+        local standing = _G["FACTION_STANDING_LABEL" .. tostring(s[3] or 0)]
+        return L["Reputation"] .. ": " .. Join(FactionName(cat, s[2]), standing)
+    elseif k == "p" then
+        return L["PvP"]
+    end
+    return ""
+end
+
+-- ------------------------------------------------------------
+-- Candidates
+-- ------------------------------------------------------------
+
+local function PlayerFaction()
+    local f = UnitFactionGroup and UnitFactionGroup("player")
+    return (f == "Alliance" and 1) or (f == "Horde" and 2) or 0
+end
+
+-- The item's sources the character can use (the other faction's vendors and quests left out)
+local function OwnSources(e, side)
+    if not e.src then return nil end
+    local out = {}
+    for _, s in ipairs(e.src) do
+        local sSide = (s[1] == "q" or s[1] == "v") and s[4] or (s[1] == "r" and s[4]) or 0
+        if not sSide or sSide == 0 or side == 0 or sSide == side then out[#out + 1] = s end
+    end
+    return out
+end
+
+local function QuickScore(e, w)
+    local v = 0
+    for k, x in pairs(e.s or {}) do v = v + x * (w[k] or 0) end
+    if e.dps then
+        -- bows, guns, crossbows, thrown, wands count by the ranged weapon weight
+        local dpsW = (e.t == 14) and (w.RangedDPS or 0) or (w.WeaponDamage or 0)
+        v = v + e.dps * dpsW
+    end
+    return v
+end
+
+-- The slot's candidates: { id, quick, src, opens }, best quick score first
+local function Collect(slot, st)
+    local lib = LFID()
+    local cat = lib and lib.Catalog
+    if not cat then return {}, 0 end
+    local w = (GSI_StatWeights and GSI_StatWeights.GetWeightsReadOnly and GSI_StatWeights:GetWeightsReadOnly()) or {}
+    local level = UnitLevel("player") or 60
+    local maxLevel = (st.level == "any" and 999) or (st.level == "plus5" and level + 5) or level
+    local _, _, classID = UnitClass("player")
+    local side = PlayerFaction()
+    local now = (GetServerTime and GetServerTime()) or time()
+    local dual = slot.dualWield and GSI_ClassicData and GSI_ClassicData.CanDualWield and GSI_ClassicData:CanDualWield()
+    local hide = st.hideKinds
+    local _, allKinds = ShownKinds(st)
+    local list, total = {}, 0
+    for id, e in pairs(cat.items) do
+        local fits = slot.types[e.t] and (not slot.hands or slot.hands[e.h or 0] or (dual and e.h == 2))
+        if fits and (e.r or 0) <= maxLevel and not (st.hideLater and e.o and e.o > now) then
+            local classOK = true
+            if e.c then
+                classOK = false
+                for _, c in ipairs(e.c) do if c == classID then classOK = true end end
+            end
+            if classOK then
+                local src = OwnSources(e, side)
+                -- shown when any of its sources is of a ticked kind
+                local kindOK = allKinds or (not hide.world and not (e.src and #e.src > 0))
+                if not kindOK and src then
+                    for _, s in ipairs(src) do
+                        if not hide[s[1]] then kindOK = true; break end
+                    end
+                end
+                -- every source of it belongs to the other faction: not for this character
+                if kindOK and not (e.src and #e.src > 0 and src and #src == 0) then
+                    local usable = true
+                    if GSI_OptimizationEngine and GSI_OptimizationEngine.IsItemUsableForPlayer then
+                        -- armor, weapon and shield rules only: the tooltip check runs in the GSI comparison, a few
+                        -- items per frame (a scan here for every item of the slot stalled the game)
+                        local ok, u = pcall(GSI_OptimizationEngine.IsItemUsableForPlayer, GSI_OptimizationEngine, "item:" .. id, nil, nil, true, true)
+                        usable = (not ok) or u ~= false
+                    end
+                    if usable then
+                        total = total + 1
+                        list[#list + 1] = { id = id, quick = QuickScore(e, w), src = src, entry = e,
+                            opens = (e.o and e.o > now) and e.o or nil }
+                    end
+                end
+            end
+        end
+    end
+    table.sort(list, function(a, b) return a.quick > b.quick end)
+    -- Trinkets are mostly their Use and proc effects, which the catalog's stats leave out, and relics have no stats at
+    -- all: all of them are scored with GSI (there are few). Weapons keep more: their quick sum is mostly their DPS, so
+    -- a proc weapon (Felstriker, Persuader) falls behind plain high-DPS PvP weapons it beats in the full score.
+    if not (slot.types[12] or slot.types[14]) then
+        local keep = slot.types[13] and WEAPON_CANDIDATES or CANDIDATES
+        for i = #list, keep + 1, -1 do list[i] = nil end
+    end
+    return list, total
+end
+
+-- ------------------------------------------------------------
+-- GSI scores of the candidates, as their data loads
+-- ------------------------------------------------------------
+
+local scoreCache = {}
+
+local function ClearScores()
+    wipe(scoreCache)
+end
+GSI_UI.ClearRecommendationScores = ClearScores
+
+-- { delta, score, base } once the client has the item, false when it cannot be compared, nil while it loads
+local function Score(id)
+    local c = scoreCache[id]
+    if c ~= nil then return c end
+    local name, link = GetItemInfo(id)
+    if not name then
+        if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+        return nil
+    end
+    c = false
+    if GSI_CompareEngine and GSI_CompareEngine.Compare then
+        local ok, _, base, score, delta = pcall(GSI_CompareEngine.Compare, GSI_CompareEngine, link)
+        if ok and type(delta) == "number" then c = { delta = delta, score = score or 0, base = base or 0 } end
+    end
+    scoreCache[id] = c
+    return c
+end
+
+-- ------------------------------------------------------------
+-- The tab
+-- ------------------------------------------------------------
+
+local openRecsMenus = {}
+local recsBackdrop
+
+local function CloseRecsMenus()
+    for _, m in ipairs(openRecsMenus) do
+        if m and m:IsShown() then m:Hide() end
+    end
+    if recsBackdrop then recsBackdrop:Hide() end
+end
+
+local function EnsureRecsBackdrop()
+    if recsBackdrop then return recsBackdrop end
+    recsBackdrop = CreateFrame("Button", "GSI_RecsDropdownBackdrop", UIParent)
+    recsBackdrop:SetFrameStrata("FULLSCREEN_DIALOG")
+    recsBackdrop:SetFrameLevel(450)
+    recsBackdrop:SetAllPoints(UIParent)
+    recsBackdrop:EnableMouse(true)
+    recsBackdrop:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    recsBackdrop:SetScript("OnClick", CloseRecsMenus)
+    recsBackdrop:Hide()
+    return recsBackdrop
+end
+
+local function LayoutDropdownLabel(btn)
+    local fs = btn.GetFontString and btn:GetFontString()
+    if not fs then return end
+    fs:ClearAllPoints()
+    if btn.check then
+        -- beside the box, whatever width the window's style gives it
+        fs:SetPoint("LEFT", btn.check, "RIGHT", 6, 0)
+    else
+        fs:SetPoint("LEFT", btn, "LEFT", 8, 0)
+    end
+    if btn.arrow then
+        fs:SetPoint("RIGHT", btn.arrow, "LEFT", -3, 0)
+    else
+        fs:SetPoint("RIGHT", btn, "RIGHT", -6, 0)
+    end
+    if fs.SetJustifyH then fs:SetJustifyH("LEFT") end
+    if fs.SetWordWrap then fs:SetWordWrap(false) end
+end
+
+-- Whether the button's text fits beside its arrow
+local function LabelFits(btn)
+    local fs = btn.GetFontString and btn:GetFontString()
+    if not fs then return true end
+    local w = (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth()) or fs:GetStringWidth()
+    return w <= btn:GetWidth() - 8 - (btn.arrow and 23 or 6)
+end
+
+-- A dropdown of values ({ value, text }): model.isOn(value) and model.pick(value); model.label() gives the
+-- button's text and a shorter one for when it does not fit (without it: the text of the value that is on);
+-- model.multi: the values are checkboxes, the menu stays open while they are ticked; model.tipLines() adds lines
+-- to the button's tooltip.
+local function DropdownButton(parent, width, values, model, tip)
+    local T = GSI_UI.THEME
+    local b = CreateFrame("Button", nil, parent, BACKDROP_TEMPLATE)
+    b:SetSize(width, 24)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+
+    local function Label()
+        if model.label then return model.label() end
+        for _, v in ipairs(values) do if model.isOn(v[1]) then return v[2] end end
+        return values[1][2]
+    end
+
+    local itemH, itemGap, pad = 24, 2, 4
+    local menu = CreateFrame("Frame", nil, UIParent, BACKDROP_TEMPLATE)
+    menu:SetSize(width, pad * 2 + #values * itemH + math.max(0, #values - 1) * itemGap)
+    menu:SetFrameStrata("FULLSCREEN_DIALOG")
+    menu:SetFrameLevel(500)
+    menu:SetClampedToScreen(true)
+    menu:EnableMouse(true)
+    menu:Hide()
+    GSI_UI:SkinFrame(menu, T.bgCardBottom, true)
+    openRecsMenus[#openRecsMenus + 1] = menu
+
+    local menuItems = {}
+    for i, v in ipairs(values) do
+        local item = CreateFrame("Button", nil, menu, BACKDROP_TEMPLATE)
+        item:SetSize(width - pad * 2, itemH)
+        item:SetPoint("TOP", menu, "TOP", 0, -pad - (i - 1) * (itemH + itemGap))
+        item:SetFrameLevel(510)
+        item:EnableMouse(true)
+        item:RegisterForClicks("LeftButtonUp")
+        GSI_UI:SkinButton(item, v[2], "SECONDARY")
+        if model.multi then
+            -- the box only shows the state: the whole row takes the click
+            local cb = CreateFrame("CheckButton", nil, item, "UICheckButtonTemplate")
+            cb:SetSize(22, 22)
+            cb:SetPoint("LEFT", item, "LEFT", 3, 0)
+            cb:EnableMouse(false)
+            if GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(cb) end
+            item.check = cb
+        end
+        LayoutDropdownLabel(item)
+        item._val = v[1]
+        item:SetScript("OnClick", function()
+            if not model.multi then CloseRecsMenus() end
+            model.pick(v[1])
+            b:Refresh()
+        end)
+        menuItems[i] = item
+    end
+
+    local function RefreshMenuSelection()
+        for _, item in ipairs(menuItems) do
+            if item.check then
+                item.check:SetChecked(model.isOn(item._val) and true or false)
+            else
+                GSI_UI:SkinButton(item, item:GetText(), model.isOn(item._val) and "PRIMARY" or "SECONDARY")
+                LayoutDropdownLabel(item)
+            end
+        end
+    end
+
+    function b:Refresh()
+        local text, short = Label()
+        self:SetText(text)
+        LayoutDropdownLabel(self)
+        if short and not LabelFits(self) then
+            self:SetText(short)
+            LayoutDropdownLabel(self)
+        end
+        if menu:IsShown() then
+            RefreshMenuSelection()
+        end
+    end
+
+    menu:HookScript("OnShow", function()
+        if b.arrow then b.arrow:SetExpanded(true) end
+        EnsureRecsBackdrop():Show()
+    end)
+    menu:HookScript("OnHide", function()
+        if b.arrow then b.arrow:SetExpanded(false) end
+        local anyOpen = false
+        for _, m in ipairs(openRecsMenus) do
+            if m and m:IsShown() then anyOpen = true; break end
+        end
+        if not anyOpen and recsBackdrop then recsBackdrop:Hide() end
+    end)
+
+    b:SetScript("OnClick", function(self)
+        if menu:IsShown() then
+            CloseRecsMenus()
+            return
+        end
+        CloseRecsMenus()
+        RefreshMenuSelection()
+        menu:ClearAllPoints()
+        menu:SetPoint("TOPLEFT", self, "BOTTOMLEFT", 0, -2)
+        menu:Show()
+    end)
+    b:SetScript("OnEnter", function(self)
+        if menu:IsShown() then return end
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine(tip, 1, 1, 1)
+        for _, line in ipairs(model.tipLines and model.tipLines() or {}) do
+            GameTooltip:AddLine(line, 0.9, 0.9, 0.9)
+        end
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    GSI_UI:SkinButton(b, (Label()), "SECONDARY")
+    b.arrow = GSI_UI:CreateChevron(b, 14)
+    b.arrow:SetPoint("RIGHT", b, "RIGHT", -6, 0)
+    b:Refresh()
+    return b
+end
+
+function GSI_UI:DrawRecommendations(parent)
+    local T = self.THEME
+    local st = State()
+
+    local title = self:CreateText(parent, "TITLE", L["Gear to get"], "LEFT")
+    title:SetPoint("TOPLEFT", 16, -16)
+    local sub = self:CreateText(parent, "SMALL", L["Gear you can get in WoW Forever that beats what you wear, scored for your spec, and where it comes from."], "LEFT")
+    sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
+    sub:SetPoint("RIGHT", parent, "RIGHT", -20, 0)
+    sub:SetWordWrap(true)
+
+    -- Slots on the left
+    parent.slotButtons = {}
+    local prev
+    for i, slot in ipairs(SLOTS) do
+        local b = CreateFrame("Button", nil, parent)
+        b:SetSize(140, 28)
+        if prev then b:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -2) else b:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", -2, -12) end
+        b.bg = b:CreateTexture(nil, "BACKGROUND")
+        b.bg:SetAllPoints()
+        b.bg:SetColorTexture(1, 1, 1, 1)
+        b.bg:SetVertexColor(0, 0, 0, 0)
+        b.pill = b:CreateTexture(nil, "OVERLAY")
+        b.pill:SetSize(self:PP(3), 20)
+        b.pill:SetPoint("LEFT", 0, 0)
+        b.pill:SetColorTexture(unpack(T.accent))
+        b.icon = b:CreateTexture(nil, "ARTWORK")
+        b.icon:SetSize(22, 22)
+        b.icon:SetPoint("LEFT", 6, 0)
+        b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        b.text = self:CreateText(b, "BODY", slot.label, "LEFT")
+        b.text:SetPoint("LEFT", b.icon, "RIGHT", 8, 0)
+        b.text:SetPoint("RIGHT", b, "RIGHT", -4, 0)
+        b.text:SetWordWrap(false)
+        b.slot = slot
+        b:SetScript("OnClick", function()
+            State().slot = slot.id
+            GSI_UI:UpdateRecommendations(parent, true)
+        end)
+        b:SetScript("OnEnter", function(self) if State().slot ~= slot.id then self.bg:SetVertexColor(1, 1, 1, 0.04) end end)
+        b:SetScript("OnLeave", function(self) if State().slot ~= slot.id then self.bg:SetVertexColor(0, 0, 0, 0) end end)
+        parent.slotButtons[i] = b
+        prev = b
+    end
+
+    -- Filters on top of the list (2 clean rows so German labels never overflow)
+    local filters = CreateFrame("Frame", nil, parent)
+    filters:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 156, -12)
+    filters:SetPoint("RIGHT", parent, "RIGHT", -20, 0)
+    filters:SetHeight(52)
+    local kindBtn = DropdownButton(filters, 170, KINDS, {
+        multi = true,
+        label = function()
+            local names, all = ShownKinds(State())
+            if all then return L["All sources"] end
+            if #names == 0 then return L["No sources"] end
+            return table.concat(names, ", "), string.format(L["Sources: %d of %d"], #names, #KINDS - 1)
+        end,
+        isOn = function(v)
+            if v == "all" then return select(2, ShownKinds(State())) end
+            return not State().hideKinds[v]
+        end,
+        pick = function(v) ToggleKind(v); GSI_UI:UpdateRecommendations(parent, true) end,
+        tipLines = function()
+            local names, all = ShownKinds(State())
+            return (not all) and names or nil
+        end,
+    }, L["Where it comes from"])
+    kindBtn:SetPoint("TOPLEFT", filters, "TOPLEFT", 0, 0)
+    local levelBtn = DropdownButton(filters, 170, LEVELS, {
+        isOn = function(v) return State().level == v end,
+        pick = function(v) State().level = v; GSI_UI:UpdateRecommendations(parent, true) end,
+    }, L["Required level"])
+    levelBtn:SetPoint("LEFT", kindBtn, "RIGHT", 6, 0)
+    if parent.HookScript then
+        parent:HookScript("OnHide", CloseRecsMenus)
+    end
+    local later = CreateFrame("CheckButton", nil, filters, "UICheckButtonTemplate")
+    later:SetSize(28, 20)
+    later:SetPoint("TOPLEFT", filters, "TOPLEFT", 0, -30)
+    if self.SkinCheckbox then self:SkinCheckbox(later) end
+    later.label = self:CreateText(later, "SMALL", L["Hide raids not open yet"], "LEFT")
+    later.label:SetPoint("LEFT", later, "RIGHT", 8, 0)
+    later.label:SetPoint("RIGHT", filters, "RIGHT", 0, 0)
+    later.label:SetWordWrap(false)
+    later:SetChecked(st.hideLater and true or false)
+    later:SetScript("OnClick", function(cb)
+        State().hideLater = cb:GetChecked() and true or nil
+        GSI_UI:UpdateRecommendations(parent, true)
+    end)
+    parent.filterButtons = { kindBtn, levelBtn }
+
+    local status = self:CreateText(parent, "SMALL", "", "LEFT")
+    status:SetPoint("TOPLEFT", filters, "BOTTOMLEFT", 0, -6)
+    status:SetPoint("RIGHT", parent, "RIGHT", -20, 0)
+    status:SetWordWrap(false)
+    parent.status = status
+
+    local scroll = CreateFrame("ScrollFrame", "GSI_RecsScroll", parent, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", status, "BOTTOMLEFT", 0, -6)
+    scroll:SetPoint("BOTTOMRIGHT", -26, 12)
+    if self.SkinScrollBar then self:SkinScrollBar(scroll) end
+    local child = CreateFrame("Frame", nil, scroll)
+    child:SetSize(540, 400)
+    scroll:SetScrollChild(child)
+    parent.scroll, parent.child, parent.rows = scroll, child, {}
+
+    -- One redraw for a burst of events (item data comes in dozens at a time): recollect when the scores changed
+    local updateQueued, recollectQueued = false, false
+    local function QueueUpdate(recollect)
+        if recollect then recollectQueued = true end
+        if updateQueued then return end
+        updateQueued = true
+        C_Timer.After(0.15, function()
+            updateQueued = false
+            local re = recollectQueued
+            recollectQueued = false
+            if parent:IsVisible() then GSI_UI:UpdateRecommendations(parent, re) elseif re then parent.dirty = true end
+        end)
+    end
+
+    -- Item data arriving, the level: the open tab follows. Gear, talent and weight changes come through the score
+    -- resets below (GearSetImprover.lua and ItemData.lua reset once per burst, after the weights are updated), and
+    -- any change of the weights in use (another profile, mode or spec, an edited or imported profile) through the
+    -- weights cache: the candidates are picked again by the new weights and every item is scored again.
+    local ev = CreateFrame("Frame", nil, parent)
+    for _, e in ipairs({ "GET_ITEM_INFO_RECEIVED", "PLAYER_LEVEL_UP" }) do
+        pcall(ev.RegisterEvent, ev, e)
+    end
+    ev:SetScript("OnEvent", function(_, e)
+        if e == "GET_ITEM_INFO_RECEIVED" then
+            if parent:IsVisible() then QueueUpdate(false) end
+        else
+            ClearScores()
+            QueueUpdate(true)
+        end
+    end)
+    if not GSI_UI._recsHooked then
+        GSI_UI._recsHooked = true
+        local function ScoresChanged() ClearScores(); QueueUpdate(true) end
+        if GSI_ItemScore and GSI_ItemScore.ResetCache then hooksecurefunc(GSI_ItemScore, "ResetCache", ScoresChanged) end
+        if GSI_ItemScore and GSI_ItemScore.ResetScores then hooksecurefunc(GSI_ItemScore, "ResetScores", ScoresChanged) end
+        if GSI_StatWeights and GSI_StatWeights.InvalidateCache then hooksecurefunc(GSI_StatWeights, "InvalidateCache", ScoresChanged) end
+    end
+end
+
+-- A row of the list
+local function Row(parent, i)
+    local r = parent.rows[i]
+    if r then return r end
+    local T = GSI_UI.THEME
+    r = CreateFrame("Button", nil, parent.child)
+    r:SetSize(536, 40)
+    r:RegisterForClicks("LeftButtonUp")
+    local div = r:CreateTexture(nil, "ARTWORK")
+    div:SetPoint("BOTTOMLEFT", 4, 0)
+    div:SetPoint("BOTTOMRIGHT", -4, 0)
+    div:SetHeight(GSI_UI:PP(1))
+    div:SetColorTexture(1, 1, 1, 0.06)
+    r.hl = r:CreateTexture(nil, "BACKGROUND")
+    r.hl:SetAllPoints()
+    r.hl:SetColorTexture(1, 1, 1, 0.04)
+    r.hl:Hide()
+    r.iconFrame = CreateFrame("Frame", nil, r)
+    r.iconFrame:SetSize(30, 30)
+    r.iconFrame:SetPoint("LEFT", 6, 0)
+    GSI_UI:ApplyMicroBorder(r.iconFrame, T.borderSpecular)
+    r.icon = r.iconFrame:CreateTexture(nil, "ARTWORK")
+    r.icon:SetAllPoints()
+    r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    r.name = GSI_UI:CreateText(r, "BODY", "", "LEFT")
+    r.name:SetPoint("TOPLEFT", r.iconFrame, "TOPRIGHT", 8, -1)
+    r.name:SetPoint("RIGHT", r, "RIGHT", -120, 0)
+    r.name:SetWordWrap(false)
+    r.src = GSI_UI:CreateText(r, "SMALL", "", "LEFT")
+    r.src:SetPoint("BOTTOMLEFT", r.iconFrame, "BOTTOMRIGHT", 8, 1)
+    r.src:SetPoint("RIGHT", r, "RIGHT", -120, 0)
+    r.src:SetWordWrap(false)
+    r.delta = GSI_UI:CreateText(r, "VALUE", "", "RIGHT")
+    r.delta:SetPoint("TOPRIGHT", r, "TOPRIGHT", -8, -4)
+    r.note = GSI_UI:CreateText(r, "SMALL", "", "RIGHT")
+    r.note:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", -8, 5)
+    r:SetScript("OnEnter", function(self)
+        self.hl:Show()
+        if not self.id then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetHyperlink("item:" .. self.id)
+        if self.sources and #self.sources > 0 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(L["Where it comes from"], 1, 0.82, 0)
+            for _, s in ipairs(self.sources) do GameTooltip:AddLine(s, 0.9, 0.9, 0.9, true) end
+        end
+        if self.opens then
+            GameTooltip:AddLine(string.format(L["Its raid opens on %s."], date("%d.%m.%Y", self.opens)), 1, 0.6, 0.2, true)
+        end
+        GameTooltip:AddLine(L["Shift-click: link in chat, Ctrl-click: try on."], 0.6, 0.6, 0.6, true)
+        GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function(self) self.hl:Hide(); GameTooltip:Hide() end)
+    r:SetScript("OnClick", function(self)
+        if not self.id then return end
+        local _, link = GetItemInfo(self.id)
+        link = link or ("item:" .. self.id)
+        if IsModifiedClick and IsModifiedClick("CHATLINK") and ChatEdit_InsertLink then
+            ChatEdit_InsertLink(link)
+        elseif IsModifiedClick and IsModifiedClick("DRESSUP") and DressUpItemLink then
+            DressUpItemLink(link)
+        end
+    end)
+    parent.rows[i] = r
+    return r
+end
+
+local function SlotByID(id)
+    for _, s in ipairs(SLOTS) do if s.id == id then return s end end
+    return SLOTS[1]
+end
+
+-- recollect: the slot or a filter changed (else only scores that arrived are drawn)
+function GSI_UI:UpdateRecommendations(parent, recollect)
+    if not parent or not parent.rows then return end
+    local T = self.THEME
+    local st = State()
+    local slot = SlotByID(st.slot)
+    if parent.dirty then recollect = true; parent.dirty = nil end
+
+    for _, b in ipairs(parent.slotButtons) do
+        local on = b.slot.id == slot.id
+        b.pill:SetShown(on)
+        b.bg:SetVertexColor(1, 1, 1, on and 0.06 or 0)
+        b.text:SetTextColor(unpack(on and T.textPrimary or T.textSecondary))
+        local link = GetInventoryItemLink("player", b.slot.id)
+        local icon = link and select(5, GetItemInfoInstant(link))
+        b.icon:SetTexture(icon or "Interface\\PaperDoll\\UI-Backpack-EmptySlot")
+    end
+    for _, fb in ipairs(parent.filterButtons or {}) do fb:Refresh() end
+
+    local cat = LFID() and LFID().Catalog
+    if not cat then
+        parent.status:SetText(L["The item catalog is not loaded: restart the game client after updating GearSetImprover."])
+        for _, r in ipairs(parent.rows) do r:Hide() end
+        return
+    end
+
+    if recollect or not parent.candidates or parent.candidateSlot ~= slot.id then
+        parent.candidates, parent.total = Collect(slot, st)
+        parent.candidateSlot = slot.id
+        parent.cursor = 1
+    end
+
+    -- Score a few per frame; draw what is known
+    local pending = 0
+    local function Pass()
+        local done = 0
+        for _, c in ipairs(parent.candidates) do
+            if c.gsi == nil then
+                local s = Score(c.id)
+                if s == nil then
+                    pending = pending + 1
+                else
+                    c.gsi = s
+                    done = done + 1
+                    if done >= PER_TICK then break end
+                end
+            end
+        end
+        return done
+    end
+    if Pass() >= PER_TICK and not parent.ticking then
+        parent.ticking = true
+        C_Timer.After(0, function()
+            parent.ticking = nil
+            if parent:IsVisible() then GSI_UI:UpdateRecommendations(parent, false) end
+        end)
+    end
+
+    -- Rows: by GSI gain in every slot (upgrades first), those still loading left out until they are scored
+    local scored, loading = {}, 0
+    for _, c in ipairs(parent.candidates) do
+        if c.gsi then
+            scored[#scored + 1] = c
+        elseif c.gsi == nil then
+            loading = loading + 1
+        end
+    end
+    table.sort(scored, function(a, b) return a.gsi.delta > b.gsi.delta end)
+    local ups = 0
+    for _, c in ipairs(scored) do if c.gsi.delta > 0 then ups = ups + 1 end end
+
+    local slotName = slot.label
+    local text = string.format(L["%s: %d items for you in WoW Forever, %d better than what you wear among the best %d."],
+        slotName, parent.total or 0, ups, #parent.candidates)
+    if loading > 0 then text = text .. " " .. string.format(L["Loading %d items..."], loading) end
+    parent.status:SetText(text)
+
+    local y = 0
+    local n = math.min(#scored, SHOWN)
+    for i = 1, n do
+        local c = scored[i]
+        local r = Row(parent, i)
+        r:ClearAllPoints()
+        r:SetPoint("TOPLEFT", 0, -y)
+        r.id, r.opens = c.id, c.opens
+        local name, _, quality = GetItemInfo(c.id)
+        local _, _, _, _, icon = GetItemInfoInstant(c.id)
+        r.icon:SetTexture(icon)
+        local qc = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality or c.entry.q or 1]
+        r.name:SetText(name or ("#" .. c.id))
+        if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
+        -- sources: the first one on the row, all of them in the tooltip
+        local lines = {}
+        for _, s in ipairs(c.src or {}) do lines[#lines + 1] = SourceText(cat, s) end
+        if #lines == 0 then lines[1] = L["World drop or unknown source"] end
+        r.sources = lines
+        r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
+        local d = c.gsi.delta
+        local pct = (c.gsi.base and c.gsi.base > 0) and string.format(" |cff888888(%+.0f%%)|r", d / c.gsi.base * 100) or ""
+        if d > 0 then
+            r.delta:SetText(string.format("|cff33ff33%+.1f|r%s", d, pct))
+        else
+            r.delta:SetText(string.format("|cff888888%+.1f|r", d))
+        end
+        local note = string.format(L["Level %d"], c.entry.r or 0)
+        if c.opens then note = string.format(L["from %s"], date("%d.%m", c.opens)) .. "  " .. note end
+        r.note:SetText(note)
+        r:Show()
+        y = y + 42
+    end
+    for i = n + 1, #parent.rows do parent.rows[i]:Hide() end
+    parent.child:SetHeight(math.max(y, 10))
+end

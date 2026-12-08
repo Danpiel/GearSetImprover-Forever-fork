@@ -18,8 +18,13 @@ ADDON_NAME = "GearSetImprover"
 DEFAULT_PROJECT_ID = "1711424"
 DEFAULT_GAME_VERSIONS = [17053]  # WoW Forever 1.60.1
 
-EXCLUDED_TOP_DIRS = {"tools", "dist", ".git", ".github"}
-EXCLUDED_SUFFIXES = (".bak", ".tmp", ".zip")
+# What a release holds: the TOC, every file the TOC loads (an XML's includes too), and the assets the code
+# refers to. Nothing else of the repository goes in: no tools, docs, READMEs or sim results.
+ASSET_DIRS = ("Fonts", "Textures")
+ASSET_SUFFIXES = (".ttf", ".otf", ".tga", ".blp", ".png", ".jpg")
+CODE_SUFFIXES = (".lua", ".xml")
+# Top-level folders that are not part of the addon; code anywhere else must be loaded by the TOC
+NOT_ADDON_DIRS = {"tools", "docs", "dist"}
 
 
 def parse_toc(toc_path: Path) -> dict[str, str]:
@@ -87,44 +92,102 @@ def extract_changelog(repo_root: Path, version: str) -> str:
     return f"# GearSetImprover Forever v{clean_ver}\n\nRelease v{clean_ver}.\n"
 
 
-def build_zip(repo_root: Path, out_zip: Path) -> int:
-    out_zip.parent.mkdir(parents=True, exist_ok=True)
-    files_to_pack: list[tuple[Path, str]] = []
-
+def repo_files(repo_root: Path) -> set[str]:
+    """Every file of the addon's folders, as posix paths with their exact case."""
+    found: set[str] = set()
     for root, dirs, files in os.walk(repo_root):
-        root_path = Path(root)
-        rel_root = root_path.relative_to(repo_root)
+        rel_root = Path(root).relative_to(repo_root)
+        dirs[:] = sorted(
+            d for d in dirs if not d.startswith(".") and not (rel_root == Path(".") and d in NOT_ADDON_DIRS)
+        )
+        for fname in files:
+            if not fname.startswith("."):
+                found.add((rel_root / fname).as_posix())
+    return found
 
-        # Prune dot-directories and top-level dev directories
-        kept_dirs: list[str] = []
-        for d in sorted(dirs):
-            if d.startswith("."):
-                continue
-            if rel_root == Path(".") and d in EXCLUDED_TOP_DIRS:
-                continue
-            kept_dirs.append(d)
-        dirs[:] = kept_dirs
 
-        for fname in sorted(files):
-            if fname.startswith("."):
-                continue
-            if fname.lower().endswith(EXCLUDED_SUFFIXES):
-                continue
-            full_path = root_path / fname
-            rel_path = full_path.relative_to(repo_root).as_posix()
-            arc_name = f"{ADDON_NAME}/{rel_path}"
-            files_to_pack.append((full_path, arc_name))
+def toc_entries(toc_path: Path) -> list[str]:
+    """The files a TOC loads, in load order (a line's "[AllowLoadTextLocale ...]" and the like dropped)."""
+    entries: list[str] = []
+    for line in toc_path.read_text(encoding="utf-8").splitlines():
+        line = re.sub(r"\s*\[[^\]]*\]\s*$", "", line.strip())
+        if line and not line.startswith("#"):
+            entries.append(line.replace("\\", "/"))
+    return entries
 
+
+def addon_files(repo_root: Path) -> tuple[list[str], list[str]]:
+    """The files of a release and what is wrong with the tree, if anything.
+
+    The release is the TOC, what it loads and the assets. Wrong: a loaded file that does not exist (or differs
+    in case: Linux clients and CI tell the two apart), a file loaded twice, code that nothing loads, an asset no
+    code names, and a file in an asset folder that is not an asset.
+    """
+    toc = f"{ADDON_NAME}.toc"
+    have = repo_files(repo_root)
+    problems: list[str] = []
+    loaded: list[str] = []
+    seen: set[str] = set()
+
+    def load(rel: str, by: str) -> None:
+        if rel in seen:
+            problems.append(f"{rel} is loaded twice (again by {by})")
+            return
+        seen.add(rel)
+        if rel not in have:
+            problems.append(f"{by} loads {rel}, which does not exist (the case of the path counts)")
+            return
+        loaded.append(rel)
+        if rel.lower().endswith(".xml"):
+            text = (repo_root / rel).read_text(encoding="utf-8")
+            folder = Path(rel).parent
+            for inc in re.findall(r'<(?:Script|Include)\s+file="([^"]+)"', text):
+                load((folder / inc.replace("\\", "/")).as_posix(), rel)
+
+    for entry in toc_entries(repo_root / toc):
+        load(entry, toc)
+
+    code = "\n".join((repo_root / rel).read_text(encoding="utf-8", errors="replace") for rel in loaded)
+    code += (repo_root / toc).read_text(encoding="utf-8")
+    assets: list[str] = []
+    for rel in sorted(have - seen - {toc}):
+        top = rel.split("/", 1)[0]
+        if top in ASSET_DIRS:
+            if not rel.lower().endswith(ASSET_SUFFIXES):
+                problems.append(f"{rel} is in an asset folder and is not an asset")
+            elif Path(rel).stem not in code:
+                problems.append(f"{rel}: no loaded file names this asset; delete it, or name it in the code")
+            else:
+                assets.append(rel)
+        elif rel.lower().endswith(CODE_SUFFIXES):
+            problems.append(f"{rel} is not loaded by {toc}: list it there or delete it")
+
+    return [toc] + loaded + assets, problems
+
+
+def build_zip(repo_root: Path, out_zip: Path) -> int:
+    files, problems = addon_files(repo_root)
+    if problems:
+        for p in problems:
+            print(f"ERROR: {p}", file=sys.stderr)
+        raise SystemExit(1)
+
+    out_zip.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
-        for full_path, arc_name in files_to_pack:
-            zf.write(full_path, arc_name)
+        for rel in files:
+            zf.write(repo_root / rel, f"{ADDON_NAME}/{rel}")
 
     with zipfile.ZipFile(out_zip, "r") as zf:
         bad = zf.testzip()
         if bad is not None:
             raise RuntimeError(f"Corrupted ZIP entry detected: {bad}")
 
-    return len(files_to_pack)
+    by_top: dict[str, int] = {}
+    for rel in files:
+        top = rel.split("/", 1)[0] if "/" in rel else "(root)"
+        by_top[top] = by_top.get(top, 0) + 1
+    print("In the ZIP: " + ", ".join(f"{top} {n}" for top, n in sorted(by_top.items())))
+    return len(files)
 
 
 def upload_to_curseforge(

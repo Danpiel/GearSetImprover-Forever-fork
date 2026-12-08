@@ -44,6 +44,12 @@ const use = (kind, id, name) => { if (id && name && !used[kind].has(id)) used[ki
 
 const q = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 const r3 = v => Math.round(v * 1000) / 1000;
+// A Lua long string, with a bracket level the text does not close
+function LongString(s) {
+  let eq = '==';
+  while (s.includes(']' + eq + ']')) eq += '=';
+  return '[' + eq + '[' + s + ']' + eq + ']';
+}
 
 let items = '', n = 0, skipped = 0, dated = 0;
 for (const it of db.items.sort((a, b) => a.id - b.id)) {
@@ -115,16 +121,20 @@ const lua = `-- LibForeverItemData-1.0: the gear that can be had in WoW Forever
 --   side} reputation, {"p"} PvP; side 1 Alliance, 2 Horde, 0 both. English
 --   names of npcs, zones, quests and factions below; the client's own names
 --   win where it has them (C_Map, C_QuestLog, GetFactionInfoByID).
+-- Kept as text: as tables it takes about 5 MB, and only a gear browser reads
+-- it. lib.Catalog makes the tables the first time it is read
+-- (LibForeverItemData-1.0.lua).
 local lib = LibStub and LibStub("LibForeverItemData-1.0", true)
 if not lib then return end
-lib.Catalog = {
+lib.Catalog = nil
+lib.CatalogSource = ${LongString(`return {
   npc = {${names('npc')}},
   zone = {${names('zone')}},
   quest = {${names('quest')}},
   faction = {${names('faction')}},
   items = {
 ${items}  },
-}
+}`)}
 `;
 fs.writeFileSync(OUT, lua);
 console.log(`Catalog.lua: ${n} items (${dated} from raids opening later), ${skipped} from closed raids left out`);

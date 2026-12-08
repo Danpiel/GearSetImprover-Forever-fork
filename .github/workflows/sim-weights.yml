@@ -1,8 +1,9 @@
 name: Sim weights
 
-# GearSetImprover's default stat weights from wowsims/forever (tools/simweights/README.md): sims every damage, AoE
-# and tank-threat profile, writes modules/profiles/Profiles_Sim.lua and a report. Releases take the newest
-# successful run's weights (release.yml).
+# Sims GearSetImprover's stat weights with wowsims/forever (tools/simweights) and hands the result to
+# tools/weights/update.js, the one way simmed numbers get into the addon (tools/weights/README.md): the
+# results and the files generated from them go to a branch data/weights-<run> with a pull request.
+# A release packs what the repository holds; it takes nothing from a run.
 
 on:
   workflow_dispatch:
@@ -19,14 +20,15 @@ on:
         description: "Only these profile ids, comma-separated (empty: all)"
         required: false
         default: ""
-      commit:
-        description: "Commit the new Profiles_Sim.lua to this branch"
+      pull_request:
+        description: "Push the new weights to a branch data/weights-<run> and open a pull request"
         required: false
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: sim-weights-${{ github.ref }}
@@ -87,27 +89,31 @@ jobs:
           [[ -n "$ONLY" ]] && args+=(-only "$ONLY")
           ./simweights "${args[@]}"
 
-      - name: Write Profiles_Sim.lua and the report
+      # The run's profiles replace their earlier results (tools/weights/results/stat-weights.json); the
+      # addon's files are written again from all results. The report covers every profile.
+      - name: Take the result into the addon
         if: ${{ !cancelled() && hashFiles('tools/simweights/sim-weights.json') != '' }}
+        working-directory: .
         run: |
-          node apply.js sim-weights.json --lua ../../modules/profiles/Profiles_Sim.lua --report report.md
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          rc=0
+          node tools/weights/update.js tools/simweights/sim-weights.json --report tools/simweights/report.md || rc=$?
+          [[ -f tools/simweights/report.md ]] && cat tools/simweights/report.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
 
-      - name: Install luacheck
+      - name: Install Lua 5.1 and luacheck
         run: |
           sudo apt-get update
-          sudo apt-get install -y lua-check
+          sudo apt-get install -y lua5.1 lua-check
 
-      - name: Run luacheck
+      - name: Run every check
         working-directory: .
-        run: luacheck .
+        run: bash tools/check/all.sh
 
-      - name: Upload the weights
+      - name: Upload the result
         uses: actions/upload-artifact@v4
         with:
           name: sim-weights
           path: |
-            modules/profiles/Profiles_Sim.lua
             tools/simweights/sim-weights.json
             tools/simweights/report.md
 
@@ -120,16 +126,29 @@ jobs:
             tools/simweights/sim-weights.json
             tools/simweights/report.md
 
-      - name: Commit the weights
-        if: ${{ inputs.commit }}
+      # A push with the workflow's token starts no CI run; the checks above are the same ones.
+      - name: Open a pull request with the new weights
+        if: ${{ inputs.pull_request }}
         working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          branch="data/weights-${{ github.run_id }}"
+          title="Weights from wowsims ${WOWSIMS:0:7} (Sim weights run ${{ github.run_id }})"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add modules/profiles/Profiles_Sim.lua
+          git add tools/weights/results Weights/Profiles_Sim.lua \
+            Libs/LibForeverTrinketData-1.0/Data/SimValues.lua Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua
           if git diff --cached --quiet; then
-            echo "Profiles_Sim.lua has not changed"
+            echo "The repository already has these weights: nothing to propose." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git commit -m "Weights from wowsims ${WOWSIMS:0:7} (Sim weights run ${{ github.run_id }})"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git commit --quiet -m "$title"
+          git push origin "HEAD:refs/heads/$branch"
+          if ! gh pr create --base "$GITHUB_REF_NAME" --head "$branch" --title "$title" --body-file tools/simweights/report.md; then
+            {
+              echo
+              echo "The weights are on the branch \`$branch\`, but the pull request could not be opened (the repository may not let Actions open them)."
+              echo "Open it here: https://github.com/${GITHUB_REPOSITORY}/compare/${GITHUB_REF_NAME}...${branch}?expand=1"
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

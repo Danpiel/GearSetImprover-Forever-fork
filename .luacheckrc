@@ -9,7 +9,7 @@ allow_defined = true
 -- WoW tables addons add entries to
 globals = { "StaticPopupDialogs", "SlashCmdList", "UISpecialFrames" }
 -- Weight tables keep later values on purpose (upstream data)
-files["modules/profiles/"] = { ignore = { "314" } }
+files["Weights/Profiles_*.lua"] = { ignore = { "314" } }
 
 -- Globals of other addons and libraries GSI talks to
 stds.addons = { read_globals = {
