@@ -145,9 +145,7 @@ GSI_AddTranslations("ruRU", {
     ["Checking..."] = "Проверяю...",
     ["Checking your bags..."] = "Проверяю сумки...",
     ["Save as set"] = "Сохранить комплект",
-    ["Slot"] = "Ячейка",
     ["Worn"] = "Надето",
-    ["Score"] = "Оценка",
     ["Better in your bags"] = "Лучше в сумках",
     ["Better gear in your bags: %d. Together: +%.1f score."] = "В сумках есть вещи лучше надетых: %d. Вместе: +%.1f к оценке.",
     ["You wear the best gear you have."] = "На вас лучшее из того, что есть.",
@@ -207,9 +205,6 @@ GSI_AddTranslations("ruRU", {
     ["At the top of the window choose your |cffffcc00spec|r and what you gear for: one target or many, and for a tank survival or threat.\n\n"] = "Вверху окна выберите |cffffcc00специализацию|r и то, под что одеваетесь: одна цель или много, а для танка выживание или угроза.\n\n",
     ["Every number in the window follows that choice."] = "Все числа в окне считаются под этот выбор.",
     ["2. Gear: what you wear and what is better"] = "2. Экипировка: что надето и что лучше",
-    ["The |cffffcc00Gear|r tab lists what you wear, slot by slot. When an item in your bags or bank is better, it stands in the same row with what it adds to the score.\n\n"] = "Вкладка |cffffcc00«Экипировка»|r показывает надетое по ячейкам. Если в сумках или банке есть вещь лучше, она стоит в той же строке вместе с тем, сколько добавит к оценке.\n\n",
-    ["• |cffffcc00Equip|r puts that one item on. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• |cffffcc00Надеть|r надевает эту вещь. |cffffcc00Надеть всё|r надевает всё, что лучше.\n",
-    ["• Tick |cffffcc00Lock|r in a row to keep what you wear there: the addon will not replace it.\n"] = "• Отметьте |cffffcc00Закрепить|r в строке, чтобы оставить надетую там вещь: аддон не станет её менять.\n",
     ["• |cffffcc00Save as set|r stores what you wear as the equipment set of this spec."] = "• |cffffcc00Сохранить комплект|r запоминает надетое как комплект экипировки этой специализации.",
     ["3. Gear to get, and Clean-up"] = "3. Что добыть и очистка",
     ["|cffffcc00Gear to get|r shows, slot by slot, items better than yours and where they come from: drops, quests, vendors, crafting, reputation.\n\n"] = "|cffffcc00«Что добыть»|r показывает по ячейкам вещи лучше ваших и откуда они: добыча, задания, торговцы, ремёсла, репутация.\n\n",
@@ -250,4 +245,18 @@ GSI_AddTranslations("ruRU", {
 GSI_AddTranslations("ruRU", {
     -- UI/UI_Tab_Settings.lua
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Эффекты, которые помогают всему рейду, например снижение брони цели или повышение урона, который она получает от заклинаний, учитываются в оценке. Бонусы против одного типа противников (нежить, демоны, драконы) не учитываются никогда.",
+})
+
+-- Gear tab laid out as the character window (UI/UI_Tab_Gear.lua) and its page of the guide
+GSI_AddTranslations("ruRU", {
+    ["Shirt"] = "Рубашка",
+    ["Tabard"] = "Гербовая накидка",
+    ["Click to see this slot on the right."] = "Щелчок — показать ячейку справа.",
+    ["Better"] = "Лучше",
+    ["Nothing better in your bags or bank."] = "В сумках и банке нет ничего лучше.",
+    ["Click a slot to see it here."] = "Щёлкните ячейку, чтобы увидеть её здесь.",
+    ["and %d more"] = "и ещё %d",
+    ["The |cffffcc00Gear|r tab shows what you wear the way the character window does. A green arrow marks a slot with something better in your bags or bank; the number under the slot's score is what it adds.\n\n"] = "Вкладка |cffffcc00«Экипировка»|r показывает надетое так же, как окно персонажа. Зелёная стрелка отмечает ячейку, для которой в сумках или банке есть вещь лучше; число под оценкой ячейки — сколько она добавит.\n\n",
+    ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• Щёлкните ячейку: панель справа покажет, что на ней надето и что лучше, с кнопкой |cffffcc00«Надеть»|r. |cffffcc00«Надеть всё»|r надевает всё, что лучше.\n",
+    ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• Отметьте |cffffcc00«Закрепить»|r у ячейки, чтобы оставить надетое: аддон не будет его заменять.\n",
 })

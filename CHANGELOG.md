@@ -3,7 +3,7 @@
 ### A Window in Six Tabs, Settings Inside It, a Lighter Load & No False Gains in Tooltips
 
 * **One tab per question:** the window has six tabs with plain names.
-  * **Gear** takes the place of Overview, Gear Slots and Best Available: each slot's worn item and, in the same row, the better item from your bags or the open bank, what it adds, an Equip button and a Lock tick. The bags are checked when the window opens, so the Optimize Gear button is gone; Check again and Equip All are on the tab.
+  * **Gear** takes the place of Overview, Gear Slots and Best Available and is laid out like the character window: your worn items stand in their slots around your character's model, each with its score. A green arrow marks a slot with something better in your bags or the open bank, with what it adds under the score. The panel on the right holds Equip All, Check again and Save as set, the slot you click (what you wear there, the better item, Equip and a Lock tick) and the list of everything better. The bags are checked when the window opens, so the Optimize Gear button is gone.
   * **Gear to get** is the old Recommendations. The labels of its source list no longer hide under their switches.
   * **Stat Weights** names the spec and mode whose numbers it edits, hides the stats worth nothing to that spec until you tick Show all stats, and asks before it deletes a profile.
   * **Macros & Sets** has two pages, Macros and Sets. The two buttons that both said Equip now say what each does, and the page keeps up with your macros without a Refresh Status button.

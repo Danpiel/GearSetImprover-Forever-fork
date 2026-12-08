@@ -946,9 +946,7 @@ GSI_AddTranslations("koKR", {
     ["Checking..."] = "확인 중...",
     ["Checking your bags..."] = "가방 확인 중...",
     ["Save as set"] = "세트로 저장",
-    ["Slot"] = "칸",
     ["Worn"] = "착용 중",
-    ["Score"] = "점수",
     ["Better in your bags"] = "가방에 더 좋은 장비",
     ["Better gear in your bags: %d. Together: +%.1f score."] = "가방에 있는 더 좋은 장비: %d개. 합계: 점수 +%.1f.",
     ["You wear the best gear you have."] = "가진 것 중 가장 좋은 장비를 착용하고 있습니다.",
@@ -1008,9 +1006,6 @@ GSI_AddTranslations("koKR", {
     ["At the top of the window choose your |cffffcc00spec|r and what you gear for: one target or many, and for a tank survival or threat.\n\n"] = "창 위쪽에서 |cffffcc00전문화|r와 장비 목표를 고르세요. 단일 대상 또는 다수 대상, 탱커는 생존 또는 위협입니다.\n\n",
     ["Every number in the window follows that choice."] = "창의 모든 숫자는 이 선택을 따릅니다.",
     ["2. Gear: what you wear and what is better"] = "2. 장비: 착용 중인 것과 더 좋은 것",
-    ["The |cffffcc00Gear|r tab lists what you wear, slot by slot. When an item in your bags or bank is better, it stands in the same row with what it adds to the score.\n\n"] = "|cffffcc00장비|r 탭에는 착용 중인 장비가 칸별로 나옵니다. 가방이나 은행에 더 좋은 아이템이 있으면 같은 줄에 점수가 얼마나 오르는지와 함께 표시됩니다.\n\n",
-    ["• |cffffcc00Equip|r puts that one item on. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• |cffffcc00장착|r은 그 아이템 하나만 착용합니다. |cffffcc00모두 장착|r은 더 좋은 것을 전부 착용합니다.\n",
-    ["• Tick |cffffcc00Lock|r in a row to keep what you wear there: the addon will not replace it.\n"] = "• 줄에서 |cffffcc00잠금|r을 체크하면 그 칸에 착용한 것을 유지합니다. 애드온이 바꾸지 않습니다.\n",
     ["• |cffffcc00Save as set|r stores what you wear as the equipment set of this spec."] = "• |cffffcc00세트로 저장|r은 착용 중인 장비를 이 전문화의 장비 세트로 저장합니다.",
     ["3. Gear to get, and Clean-up"] = "3. 획득할 장비와 정리",
     ["|cffffcc00Gear to get|r shows, slot by slot, items better than yours and where they come from: drops, quests, vendors, crafting, reputation.\n\n"] = "|cffffcc00획득할 장비|r는 내 장비보다 좋은 아이템과 그 출처를 칸별로 보여 줍니다. 전리품, 퀘스트, 상인, 제작, 평판 등입니다.\n\n",
@@ -1057,10 +1052,24 @@ GSI_AddTranslations("koKR", {
 GSI_AddTranslations("koKR", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00버전 2.0.0 (6개 탭으로 된 창, 창 안의 설정, 메모리 절감, 툴팁 수정)|r",
     ["|cff00ff00New:|r The window has six tabs, one per question: Gear, Gear to get, Stat Weights, Macros & Sets, Clean-up and Settings. A Help button opens the quick guide."] = "|cff00ff00새 기능:|r 창이 질문마다 하나씩, 6개 탭으로 바뀌었습니다: 장비, 획득할 장비, 능력치 가중치, 매크로와 세트, 정리, 설정. 도움말 버튼은 빠른 안내서를 엽니다.",
-    ["|cff00ff00New:|r Gear replaces Overview, Gear Slots and Best Available: next to each worn item, the better one from your bags or the open bank, with Equip and Lock. The bags are checked when the window opens."] = "|cff00ff00새 기능:|r 장비 탭이 예전의 개요, 장비 칸, 최선의 장비 탭을 대신합니다. 착용한 아이템마다 옆에 가방이나 열린 은행의 더 나은 아이템이 장착, 잠금과 함께 표시됩니다. 창을 열 때 가방을 확인합니다.",
+    ["|cff00ff00New:|r Gear replaces Overview, Gear Slots and Best Available and is laid out like the character window: a green arrow marks a slot with something better in your bags or the open bank, and a click shows both, with Equip and Lock. The bags are checked when the window opens."] = "|cff00ff00새 기능:|r 장비 탭이 예전의 개요, 장비 칸, 최선의 장비 탭을 대신하며 캐릭터 창처럼 보입니다. 가방이나 열린 은행에 더 나은 아이템이 있는 칸에는 초록색 화살표가 표시되고, 클릭하면 두 아이템이 장착, 잠금과 함께 표시됩니다. 창을 열 때 가방을 확인합니다.",
     ["|cff00ff00New:|r Settings are a tab of the window (|cffffffff/gsi options|r), no longer in the game's Options or in EllesmereUI. Window look picks Flat or Blizzard; it shows after a |cffffffff/reload|r."] = "|cff00ff00새 기능:|r 설정은 이제 창의 탭입니다(|cffffffff/gsi options|r). 게임 설정과 EllesmereUI에는 더 이상 없습니다. 창 모양에서 플랫 또는 Blizzard를 고르며, |cffffffff/reload|r 후에 적용됩니다.",
     ["|cff00ff00New:|r While the bank is open, Gear counts your character bank too, and Equip takes the item straight from its bank slot."] = "|cff00ff00새 기능:|r 은행이 열려 있는 동안 장비 탭은 캐릭터 은행도 함께 계산하고, 장착은 아이템을 은행 칸에서 바로 가져옵니다.",
     ["|cff00ff00New:|r Less memory: 3 to 4 MB at login instead of about 11. Only your client's language loads, and the gear catalog is built when Gear to get first opens."] = "|cff00ff00새 기능:|r 메모리 절감: 접속 시 약 11MB 대신 3~4MB. 클라이언트 언어만 불러오고, 장비 목록은 획득할 장비 탭을 처음 열 때 만들어집니다.",
     ["|cff00ff00Fix:|r Effects against one kind of foe, such as Undead or Dragonkin (Seal and Rune of the Dawn, Dragon's Blood Necklace), no longer count in scores; Include situational effects now covers only raid effects."] = "|cff00ff00수정:|r 언데드나 용족처럼 한 종류의 적에게만 통하는 효과(여명의 인장과 룬, 용족 상대 목걸이)는 더 이상 점수에 들어가지 않습니다. 상황별 효과 포함은 이제 공격대 효과에만 적용됩니다.",
     ["|cff00ff00Fix:|r On the first hover, a tooltip line compared with gear whose data had not loaded showed a false gain. It shows (...) until the data arrives, then the real difference."] = "|cff00ff00수정:|r 처음 마우스를 올렸을 때, 아직 데이터를 불러오지 않은 장비와 비교한 툴팁 줄이 잘못된 이득을 보여 주었습니다. 이제 데이터가 올 때까지 (...)를 표시하고, 그다음 실제 차이를 보여 줍니다.",
+})
+
+-- Gear tab laid out as the character window (UI/UI_Tab_Gear.lua) and its page of the guide
+GSI_AddTranslations("koKR", {
+    ["Shirt"] = "속옷",
+    ["Tabard"] = "휘장",
+    ["Click to see this slot on the right."] = "클릭하면 오른쪽에 이 칸을 보여 줍니다.",
+    ["Better"] = "더 좋은 장비",
+    ["Nothing better in your bags or bank."] = "가방이나 은행에 더 좋은 장비가 없습니다.",
+    ["Click a slot to see it here."] = "칸을 클릭하면 여기에 표시됩니다.",
+    ["and %d more"] = "외 %d개",
+    ["The |cffffcc00Gear|r tab shows what you wear the way the character window does. A green arrow marks a slot with something better in your bags or bank; the number under the slot's score is what it adds.\n\n"] = "|cffffcc00장비|r 탭은 캐릭터 창처럼 착용 중인 장비를 보여 줍니다. 초록색 화살표는 가방이나 은행에 더 좋은 아이템이 있는 칸을 표시하며, 칸 점수 아래 숫자는 그 아이템이 더해 주는 점수입니다.\n\n",
+    ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• 칸을 클릭하면 오른쪽 패널에 그 칸에 착용한 장비와 더 좋은 아이템이 |cffffcc00장착|r 버튼과 함께 나옵니다. |cffffcc00모두 장착|r은 더 좋은 아이템을 모두 착용합니다.\n",
+    ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• 칸의 |cffffcc00잠금|r을 체크하면 그 칸의 장비를 유지합니다. 애드온이 교체하지 않습니다.\n",
 })

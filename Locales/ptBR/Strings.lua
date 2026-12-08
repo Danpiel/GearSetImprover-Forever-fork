@@ -946,9 +946,7 @@ GSI_AddTranslations("ptBR", {
     ["Checking..."] = "Verificando...",
     ["Checking your bags..."] = "Verificando suas bolsas...",
     ["Save as set"] = "Salvar conjunto",
-    ["Slot"] = "Espaço",
     ["Worn"] = "Vestido",
-    ["Score"] = "Pontuação",
     ["Better in your bags"] = "Melhor nas bolsas",
     ["Better gear in your bags: %d. Together: +%.1f score."] = "Equipamento melhor nas suas bolsas: %d. Juntos: +%.1f de pontuação.",
     ["You wear the best gear you have."] = "Você está com o melhor equipamento que tem.",
@@ -1008,9 +1006,6 @@ GSI_AddTranslations("ptBR", {
     ["At the top of the window choose your |cffffcc00spec|r and what you gear for: one target or many, and for a tank survival or threat.\n\n"] = "No alto da janela escolha sua |cffffcc00especialização|r e para que você se equipa: um alvo ou vários, e para um tanque sobrevivência ou ameaça.\n\n",
     ["Every number in the window follows that choice."] = "Todos os números da janela seguem essa escolha.",
     ["2. Gear: what you wear and what is better"] = "2. Equipamento: o que você veste e o que é melhor",
-    ["The |cffffcc00Gear|r tab lists what you wear, slot by slot. When an item in your bags or bank is better, it stands in the same row with what it adds to the score.\n\n"] = "A aba |cffffcc00Equipamento|r lista o que você veste, espaço por espaço. Quando um item das suas bolsas ou do banco é melhor, ele aparece na mesma linha com o quanto soma à pontuação.\n\n",
-    ["• |cffffcc00Equip|r puts that one item on. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• |cffffcc00Equipar|r veste só aquele item. |cffffcc00Equipar tudo|r veste tudo o que for melhor.\n",
-    ["• Tick |cffffcc00Lock|r in a row to keep what you wear there: the addon will not replace it.\n"] = "• Marque |cffffcc00Travar|r numa linha para manter o que você veste ali: o addon não vai trocar.\n",
     ["• |cffffcc00Save as set|r stores what you wear as the equipment set of this spec."] = "• |cffffcc00Salvar conjunto|r guarda o que você veste como o conjunto de equipamento desta especialização.",
     ["3. Gear to get, and Clean-up"] = "3. A obter, e Limpeza",
     ["|cffffcc00Gear to get|r shows, slot by slot, items better than yours and where they come from: drops, quests, vendors, crafting, reputation.\n\n"] = "|cffffcc00A obter|r mostra, espaço por espaço, itens melhores que os seus e de onde vêm: saques, missões, vendedores, profissões, reputação.\n\n",
@@ -1057,10 +1052,24 @@ GSI_AddTranslations("ptBR", {
 GSI_AddTranslations("ptBR", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Versão 2.0.0 (janela em seis abas, configurações na janela, menos memória, correções nas dicas)|r",
     ["|cff00ff00New:|r The window has six tabs, one per question: Gear, Gear to get, Stat Weights, Macros & Sets, Clean-up and Settings. A Help button opens the quick guide."] = "|cff00ff00Novo:|r a janela tem seis abas, uma por pergunta: Equipamento, A obter, Pesos de atributos, Macros e conjuntos, Limpeza e Configurações. O botão Ajuda abre o guia rápido.",
-    ["|cff00ff00New:|r Gear replaces Overview, Gear Slots and Best Available: next to each worn item, the better one from your bags or the open bank, with Equip and Lock. The bags are checked when the window opens."] = "|cff00ff00Novo:|r Equipamento substitui as antigas abas de visão geral, espaços e melhor disponível: ao lado de cada item equipado, o melhor das suas bolsas ou do banco aberto, com Equipar e Travar. As bolsas são verificadas quando a janela abre.",
+    ["|cff00ff00New:|r Gear replaces Overview, Gear Slots and Best Available and is laid out like the character window: a green arrow marks a slot with something better in your bags or the open bank, and a click shows both, with Equip and Lock. The bags are checked when the window opens."] = "|cff00ff00Novo:|r Equipamento substitui as antigas abas de visão geral, espaços e melhor disponível e tem o visual da janela do personagem: uma seta verde marca um espaço com algo melhor nas suas bolsas ou no banco aberto, e um clique mostra os dois, com Equipar e Travar. As bolsas são verificadas quando a janela abre.",
     ["|cff00ff00New:|r Settings are a tab of the window (|cffffffff/gsi options|r), no longer in the game's Options or in EllesmereUI. Window look picks Flat or Blizzard; it shows after a |cffffffff/reload|r."] = "|cff00ff00Novo:|r as configurações são uma aba da janela (|cffffffff/gsi options|r) e não ficam mais nas opções do jogo nem no EllesmereUI. Visual da janela escolhe Plano ou Blizzard; vale após um |cffffffff/reload|r.",
     ["|cff00ff00New:|r While the bank is open, Gear counts your character bank too, and Equip takes the item straight from its bank slot."] = "|cff00ff00Novo:|r enquanto o banco está aberto, Equipamento conta também o banco do personagem, e Equipar pega o item direto do seu espaço no banco.",
     ["|cff00ff00New:|r Less memory: 3 to 4 MB at login instead of about 11. Only your client's language loads, and the gear catalog is built when Gear to get first opens."] = "|cff00ff00Novo:|r menos memória: 3 a 4 MB ao entrar em vez de cerca de 11. Só o idioma do seu cliente é carregado, e o catálogo de equipamentos é montado na primeira vez que A obter abre.",
     ["|cff00ff00Fix:|r Effects against one kind of foe, such as Undead or Dragonkin (Seal and Rune of the Dawn, Dragon's Blood Necklace), no longer count in scores; Include situational effects now covers only raid effects."] = "|cff00ff00Correção:|r efeitos contra um só tipo de inimigo, como mortos-vivos ou dracônicos (Selo e Runa da Alvorada, um colar contra dracônicos), não contam mais nas pontuações; Incluir efeitos situacionais agora cobre só efeitos de raide.",
     ["|cff00ff00Fix:|r On the first hover, a tooltip line compared with gear whose data had not loaded showed a false gain. It shows (...) until the data arrives, then the real difference."] = "|cff00ff00Correção:|r ao passar o mouse pela primeira vez, uma linha da dica comparada com equipamento cujos dados não tinham carregado mostrava um ganho falso. Agora mostra (...) até os dados chegarem e depois a diferença real.",
+})
+
+-- Gear tab laid out as the character window (UI/UI_Tab_Gear.lua) and its page of the guide
+GSI_AddTranslations("ptBR", {
+    ["Shirt"] = "Camisa",
+    ["Tabard"] = "Tabardo",
+    ["Click to see this slot on the right."] = "Clique para ver este espaço à direita.",
+    ["Better"] = "Melhor",
+    ["Nothing better in your bags or bank."] = "Nada melhor nas bolsas ou no banco.",
+    ["Click a slot to see it here."] = "Clique em um espaço para vê-lo aqui.",
+    ["and %d more"] = "e mais %d",
+    ["The |cffffcc00Gear|r tab shows what you wear the way the character window does. A green arrow marks a slot with something better in your bags or bank; the number under the slot's score is what it adds.\n\n"] = "A aba |cffffcc00Equipamento|r mostra o que você veste como a janela do personagem. Uma seta verde marca um espaço com algo melhor nas bolsas ou no banco; o número sob a pontuação do espaço é o quanto ele soma.\n\n",
+    ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• Clique em um espaço: o painel à direita mostra o que você veste ali e o que é melhor, com |cffffcc00Equipar|r. |cffffcc00Equipar tudo|r coloca tudo o que é melhor.\n",
+    ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• Marque |cffffcc00Travar|r em um espaço para manter o que você veste ali: o addon não vai substituí-lo.\n",
 })

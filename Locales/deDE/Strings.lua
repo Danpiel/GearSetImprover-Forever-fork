@@ -946,9 +946,7 @@ GSI_AddTranslations("deDE", {
     ["Checking..."] = "Prüfe...",
     ["Checking your bags..."] = "Prüfe deine Taschen...",
     ["Save as set"] = "Als Set speichern",
-    ["Slot"] = "Slot",
     ["Worn"] = "Angelegt",
-    ["Score"] = "Wertung",
     ["Better in your bags"] = "Besser in den Taschen",
     ["Better gear in your bags: %d. Together: +%.1f score."] = "Bessere Ausrüstung in deinen Taschen: %d. Zusammen: +%.1f Wertung.",
     ["You wear the best gear you have."] = "Du trägst die beste Ausrüstung, die du hast.",
@@ -1008,9 +1006,6 @@ GSI_AddTranslations("deDE", {
     ["At the top of the window choose your |cffffcc00spec|r and what you gear for: one target or many, and for a tank survival or threat.\n\n"] = "Wähle oben im Fenster deine |cffffcc00Spezialisierung|r und dein Ausrüstungsziel: ein Ziel oder viele, und als Tank Überleben oder Bedrohung.\n\n",
     ["Every number in the window follows that choice."] = "Jede Zahl im Fenster folgt dieser Wahl.",
     ["2. Gear: what you wear and what is better"] = "2. Ausrüstung: was du trägst und was besser ist",
-    ["The |cffffcc00Gear|r tab lists what you wear, slot by slot. When an item in your bags or bank is better, it stands in the same row with what it adds to the score.\n\n"] = "Der Tab |cffffcc00Ausrüstung|r listet auf, was du trägst, Slot für Slot. Ist ein Gegenstand in deinen Taschen oder deiner Bank besser, steht er in derselben Zeile, zusammen mit dem, was er zur Wertung beiträgt.\n\n",
-    ["• |cffffcc00Equip|r puts that one item on. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• |cffffcc00Anlegen|r legt genau diesen Gegenstand an. |cffffcc00Alles anlegen|r legt alles Bessere an.\n",
-    ["• Tick |cffffcc00Lock|r in a row to keep what you wear there: the addon will not replace it.\n"] = "• Setze in einer Zeile ein Häkchen bei |cffffcc00Sperren|r, um zu behalten, was du dort trägst: Das Addon ersetzt es nicht.\n",
     ["• |cffffcc00Save as set|r stores what you wear as the equipment set of this spec."] = "• |cffffcc00Als Set speichern|r speichert, was du trägst, als Ausrüstungsset dieser Spezialisierung.",
     ["3. Gear to get, and Clean-up"] = "3. Zu beschaffen und Aufräumen",
     ["|cffffcc00Gear to get|r shows, slot by slot, items better than yours and where they come from: drops, quests, vendors, crafting, reputation.\n\n"] = "|cffffcc00Zu beschaffen|r zeigt Slot für Slot Gegenstände, die besser sind als deine, und woher sie kommen: Beute, Quests, Händler, Handwerk, Ruf.\n\n",
@@ -1051,4 +1046,18 @@ GSI_AddTranslations("deDE", {
 GSI_AddTranslations("deDE", {
     -- UI/UI_Tab_Settings.lua
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Effekte, die dem ganzen Schlachtzug helfen, etwa die Rüstung des Ziels senken oder es mehr Zauberschaden erleiden lassen, zählen in der Wertung. Boni gegen eine Art von Gegner (Untote, Dämonen, Drachkin) zählen nie.",
+})
+
+-- Gear tab laid out as the character window (UI/UI_Tab_Gear.lua) and its page of the guide
+GSI_AddTranslations("deDE", {
+    ["Shirt"] = "Hemd",
+    ["Tabard"] = "Wappenrock",
+    ["Click to see this slot on the right."] = "Klicken, um diesen Platz rechts zu sehen.",
+    ["Better"] = "Besser",
+    ["Nothing better in your bags or bank."] = "Nichts Besseres in Taschen oder Bank.",
+    ["Click a slot to see it here."] = "Klicke auf einen Platz, um ihn hier zu sehen.",
+    ["and %d more"] = "und %d weitere",
+    ["The |cffffcc00Gear|r tab shows what you wear the way the character window does. A green arrow marks a slot with something better in your bags or bank; the number under the slot's score is what it adds.\n\n"] = "Der Tab |cffffcc00Ausrüstung|r zeigt, was du trägst, wie das Charakterfenster. Ein grüner Pfeil markiert einen Platz, für den Taschen oder Bank etwas Besseres haben; die Zahl unter der Wertung des Platzes ist, was es bringt.\n\n",
+    ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• Klicke auf einen Platz: Rechts steht, was du dort trägst und was besser ist, mit |cffffcc00Anlegen|r. |cffffcc00Alles anlegen|r legt alles Bessere an.\n",
+    ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• Hake |cffffcc00Sperren|r für einen Platz an, um zu behalten, was du dort trägst: Das Addon ersetzt es nicht.\n",
 })

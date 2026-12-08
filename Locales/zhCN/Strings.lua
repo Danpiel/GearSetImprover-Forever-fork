@@ -946,9 +946,7 @@ GSI_AddTranslations("zhCN", {
     ["Checking..."] = "检查中...",
     ["Checking your bags..."] = "正在检查背包...",
     ["Save as set"] = "保存为方案",
-    ["Slot"] = "栏位",
     ["Worn"] = "已穿戴",
-    ["Score"] = "评分",
     ["Better in your bags"] = "背包中更好",
     ["Better gear in your bags: %d. Together: +%.1f score."] = "背包中更好的装备：%d件。合计：评分+%.1f。",
     ["You wear the best gear you have."] = "你穿的已是现有最好的装备。",
@@ -1008,9 +1006,6 @@ GSI_AddTranslations("zhCN", {
     ["At the top of the window choose your |cffffcc00spec|r and what you gear for: one target or many, and for a tank survival or threat.\n\n"] = "在窗口顶部选择你的|cffffcc00专精|r和装备目标：单体或多目标，坦克则选生存或仇恨。\n\n",
     ["Every number in the window follows that choice."] = "窗口中的每个数字都跟随这个选择。",
     ["2. Gear: what you wear and what is better"] = "2. 装备：已穿戴的与更好的",
-    ["The |cffffcc00Gear|r tab lists what you wear, slot by slot. When an item in your bags or bank is better, it stands in the same row with what it adds to the score.\n\n"] = "|cffffcc00装备|r标签页按栏位列出你穿的装备。如果背包或银行里有更好的物品，它会和提升的评分一起显示在同一行。\n\n",
-    ["• |cffffcc00Equip|r puts that one item on. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• |cffffcc00装备|r只穿上那一件物品。|cffffcc00全部装备|r会穿上所有更好的物品。\n",
-    ["• Tick |cffffcc00Lock|r in a row to keep what you wear there: the addon will not replace it.\n"] = "• 在某一行勾选|cffffcc00锁定|r，保留你在该栏位穿的装备：插件不会替换它。\n",
     ["• |cffffcc00Save as set|r stores what you wear as the equipment set of this spec."] = "• |cffffcc00保存为方案|r把你穿的装备保存为该专精的装备方案。",
     ["3. Gear to get, and Clean-up"] = "3. 待获取与清理",
     ["|cffffcc00Gear to get|r shows, slot by slot, items better than yours and where they come from: drops, quests, vendors, crafting, reputation.\n\n"] = "|cffffcc00待获取|r按栏位显示比你现有更好的物品及其来源：掉落、任务、商人、制造、声望。\n\n",
@@ -1057,10 +1052,24 @@ GSI_AddTranslations("zhCN", {
 GSI_AddTranslations("zhCN", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00版本 2.0.0（六个标签页的窗口、窗口内的设置、更少内存、鼠标提示修复）|r",
     ["|cff00ff00New:|r The window has six tabs, one per question: Gear, Gear to get, Stat Weights, Macros & Sets, Clean-up and Settings. A Help button opens the quick guide."] = "|cff00ff00新增：|r 窗口分为六个标签页，每页回答一个问题：装备、待获取、属性权重、宏与方案、清理和设置。帮助按钮会打开快速指南。",
-    ["|cff00ff00New:|r Gear replaces Overview, Gear Slots and Best Available: next to each worn item, the better one from your bags or the open bank, with Equip and Lock. The bags are checked when the window opens."] = "|cff00ff00新增：|r 装备页取代了原来的概览、装备栏位和最佳可用页：每件已穿戴物品旁边显示背包或已打开银行中更好的物品，并附带装备和锁定。打开窗口时会检查背包。",
+    ["|cff00ff00New:|r Gear replaces Overview, Gear Slots and Best Available and is laid out like the character window: a green arrow marks a slot with something better in your bags or the open bank, and a click shows both, with Equip and Lock. The bags are checked when the window opens."] = "|cff00ff00新增：|r 装备页取代了原来的概览、装备栏位和最佳可用页，并像角色窗口一样排列：背包或已打开银行中有更好物品的栏位会显示绿色箭头，点击即可同时查看两件物品，并附带装备和锁定。打开窗口时会检查背包。",
     ["|cff00ff00New:|r Settings are a tab of the window (|cffffffff/gsi options|r), no longer in the game's Options or in EllesmereUI. Window look picks Flat or Blizzard; it shows after a |cffffffff/reload|r."] = "|cff00ff00新增：|r 设置现在是窗口中的一个标签页（|cffffffff/gsi options|r），不再位于游戏选项或 EllesmereUI 中。窗口外观可选扁平或 Blizzard，在 |cffffffff/reload|r 后生效。",
     ["|cff00ff00New:|r While the bank is open, Gear counts your character bank too, and Equip takes the item straight from its bank slot."] = "|cff00ff00新增：|r 银行打开时，装备页也会计入角色银行，装备会直接从银行栏位取出物品。",
     ["|cff00ff00New:|r Less memory: 3 to 4 MB at login instead of about 11. Only your client's language loads, and the gear catalog is built when Gear to get first opens."] = "|cff00ff00新增：|r 更少内存：登录时 3 到 4 MB，而不是约 11 MB。只加载你客户端的语言，装备目录在首次打开待获取时才建立。",
     ["|cff00ff00Fix:|r Effects against one kind of foe, such as Undead or Dragonkin (Seal and Rune of the Dawn, Dragon's Blood Necklace), no longer count in scores; Include situational effects now covers only raid effects."] = "|cff00ff00修复：|r 只对一类敌人有效的效果，例如对亡灵或龙类（黎明圣印、黎明符文和一条对龙类的项链），不再计入评分；计入情境效果现在只涵盖团队效果。",
     ["|cff00ff00Fix:|r On the first hover, a tooltip line compared with gear whose data had not loaded showed a false gain. It shows (...) until the data arrives, then the real difference."] = "|cff00ff00修复：|r 首次悬停时，与数据尚未加载的装备比较的提示行会显示虚假的提升。现在在数据到达前显示 (...)，之后显示真实差值。",
+})
+
+-- Gear tab laid out as the character window (UI/UI_Tab_Gear.lua) and its page of the guide
+GSI_AddTranslations("zhCN", {
+    ["Shirt"] = "衬衣",
+    ["Tabard"] = "战袍",
+    ["Click to see this slot on the right."] = "点击在右侧查看此栏位。",
+    ["Better"] = "更好",
+    ["Nothing better in your bags or bank."] = "背包和银行中没有更好的装备。",
+    ["Click a slot to see it here."] = "点击一个栏位即可在此查看。",
+    ["and %d more"] = "还有 %d 件",
+    ["The |cffffcc00Gear|r tab shows what you wear the way the character window does. A green arrow marks a slot with something better in your bags or bank; the number under the slot's score is what it adds.\n\n"] = "|cffffcc00装备|r标签页像角色窗口一样显示你穿的装备。绿色箭头标出背包或银行里有更好物品的栏位；栏位评分下方的数字是它能提升的评分。\n\n",
+    ["• Click a slot: the panel on the right shows what you wear there and what is better, with |cffffcc00Equip|r. |cffffcc00Equip All|r puts on everything that is better.\n"] = "• 点击一个栏位：右侧面板显示该处穿的物品和更好的物品，并有|cffffcc00装备|r按钮。|cffffcc00全部装备|r会穿上所有更好的物品。\n",
+    ["• Tick |cffffcc00Lock|r for a slot to keep what you wear there: the addon will not replace it.\n"] = "• 为栏位勾选|cffffcc00锁定|r可保留该处的装备：插件不会替换它。\n",
 })

@@ -635,7 +635,7 @@ local function run(locale, style)
     runTimers()
     if not (GSI_UI.mainFrame and GSI_UI.mainFrame:IsShown()) then problem("the window did not open") end
 
-    -- Something better in the bags for two slots, one of them locked: the Gear tab's full rows
+    -- Something better in the bags for two slots, one of them locked: the Gear tab's arrows, panel and list
     local function withUpgrades()
         GSI_UI.lastScanned, GSI_UI.scanStale = true, false
         GSI_UI.lastUpgrades = {
@@ -664,6 +664,23 @@ local function run(locale, style)
                 if tab.id == "GEAR" then
                     withUpgrades()
                     try(tab.update .. " with upgrades", function() GSI_UI[tab.update](GSI_UI, frame) end)
+                    -- The doll marks the two slots, the panel shows the bigger gain, the list holds both
+                    try("the doll with upgrades", function()
+                        local slots, list = frame.slots, frame.listCard
+                        if not (slots[1].arrow:IsShown() and slots[11].arrow:IsShown()) then problem("a slot with something better has no arrow") end
+                        if slots[2].arrow:IsShown() then problem("a slot with nothing better has an arrow") end
+                        if frame.pickedSlot ~= 1 then problem("the slot with the biggest gain is not the one picked") end
+                        if not frame.slotCard.equipBtn:IsShown() then problem("the slot picked has no Equip button") end
+                        if not (list.rows[1]:IsShown() and list.rows[2]:IsShown()) or list.rows[3]:IsShown() then
+                            problem("the list does not hold exactly the two better items")
+                        end
+                        slots[11]:Click()
+                        if frame.pickedSlot ~= 11 or frame.slotCard.equipBtn:IsEnabled() then
+                            problem("the locked slot, picked, does not show a disabled Equip button")
+                        end
+                        slots[4]:Click()
+                        if frame.pickedSlot ~= 11 then problem("the shirt could be picked") end
+                    end)
                     GSI_UI.scanStale = true
                     try(tab.update .. " with a stale scan", function() GSI_UI[tab.update](GSI_UI, frame) end)
                     withUpgrades()

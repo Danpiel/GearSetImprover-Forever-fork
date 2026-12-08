@@ -34,10 +34,10 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
   Hover over any equippable item to see its calculated score for your current class and talent spec. If it's in your bags, you'll see the exact upgrade delta (e.g. `+14.2 GSI Score`) compared to what you're currently wearing.
 
 * **Gear: what you wear and what is better:**
-  The **Gear** tab lists what you wear, slot by slot, with its score. When an item in your bags or bank is better, it stands in the same row with what it adds. **Equip** puts that one item on, **Equip All** everything that is better (outside of combat).
+  The **Gear** tab shows what you wear the way the character window does: each item in its slot around your character's model, with its score. A green arrow marks a slot with something better in your bags or bank, with what it adds. Click a slot to see what you wear there and the better item side by side in the panel on the right; **Equip** puts that one item on, **Equip All** everything that is better (outside of combat).
 
 * **Slot Locking:**
-  Have a specific weapon, trinket, or pair of run-speed boots you never want swapped out? Tick **Lock** in that row. The addon will still show you what would be better, but will never replace a locked item.
+  Have a specific weapon, trinket, or pair of run-speed boots you never want swapped out? Click its slot on the Gear tab and tick **Lock**. The addon will still show you what would be better, but will never replace a locked item.
 
 * **Proc & Special Effect Overrides:**
   Items with procs, on-use effects, or special bonuses (Hand of Justice, Ironfoe, Darkmoon Card: Maelstrom, Blackhand's Breadth, etc.) are scored using calculated uptime values (Effect x Uptime). Tooltips display `[GSI Override: +X.X]` with the explanation. Situational bonuses (like extra damage vs Undead) are clearly flagged.
