@@ -367,7 +367,9 @@ STUBS.C_Container = {
     GetContainerNumSlots = function(bag) return bag == 0 and #bagItems or 0 end,
     GetContainerNumFreeSlots = function() return 0, 0 end,
     GetContainerItemLink = function(bag, slot)
-        if bag == 0 and bagItems[slot] then return fakeLink(bagItems[slot]) end
+        local item = bag == 0 and bagItems[slot]
+        if type(item) == "string" then return item end
+        if item then return fakeLink(item) end
     end,
 }
 STUBS.C_AddOns = {
@@ -777,6 +779,31 @@ local function run(locale, style)
         GearSetImproverDB.junkIncludeOtherArmor = lighterArmor
     end)
     bagItems, knownSpells = {}, {}
+
+    stage = label .. " equipment set variants"
+    local equipmentSets, decodeLocation = C_EquipmentSet, EquipmentManager_GetLocationData
+    try("only the saved suffix is protected", function()
+        local saved = "|cff0070dd|Hitem:20001::::::123:0:60:::::|h[Test item of the Bear]|h|r"
+        local spare = "|cff0070dd|Hitem:20001::::::456:0:60:::::|h[Test item of the Tiger]|h|r"
+        bagItems = { spare, saved }
+        C_EquipmentSet = setmetatable({
+            GetEquipmentSetIDs = function() return { 1 } end,
+            GetEquipmentSetID = function(name) if name == "Variant test" then return 1 end end,
+            GetItemIDs = function() return { [INVSLOT_HEAD] = 20001 } end,
+            GetItemLocations = function() return { [INVSLOT_HEAD] = 200 } end,
+        }, { __index = equipmentSets })
+        EquipmentManager_GetLocationData = function()
+            return { isPlayer = true, isBags = true, bag = 0, slot = 2 }
+        end
+        GSI_CompareEngine:ResetCache()
+        local setup = GSI_CompareEngine:GetSetSetup("Variant test", 1, "ST")
+        assert(setup and setup[INVSLOT_HEAD] and setup[INVSLOT_HEAD].link == saved, "wrong variant used for set scoring")
+        local items = GSI_UI:ScanBagsForJunk()
+        assert(#items == 1 and items[1].link == spare, "the spare suffix should be listed and the saved suffix protected")
+    end)
+    C_EquipmentSet, EquipmentManager_GetLocationData = equipmentSets, decodeLocation
+    bagItems = {}
+    GSI_CompareEngine:ResetCache()
 
     stage = label .. " commands"
     for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "changelog", "credits", "settings", "rating" }) do

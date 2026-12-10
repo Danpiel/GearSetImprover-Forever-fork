@@ -321,7 +321,7 @@ function GSI_UI:DrawSpecCards(scrollChild, host)
         end)
         card.group:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-        -- The lines item tooltips show for the spec (scored against the gear worn), one tick per mode
+        -- Choose the spec's tooltip modes, one tick per mode.
         card.tipLabel = self:CreateText(card, "SMALL", L["Show in item tooltips:"])
         card.tipLabel:SetPoint("TOPLEFT", card, "TOPLEFT", 38, -40)
         local prevTick = card.tipLabel
@@ -346,7 +346,7 @@ function GSI_UI:DrawSpecCards(scrollChild, host)
                 cb:SetScript("OnEnter", function(selfBtn)
                     GameTooltip:SetOwner(selfBtn, "ANCHOR_RIGHT")
                     GameTooltip:AddLine(pInfo.label or "", 1, 0.82, 0)
-                    GameTooltip:AddLine(L["A tooltip line scored with these weights against the gear you wear. A spec you are not playing that has sets compares with its sets instead."], 1, 1, 1, true)
+                    GameTooltip:AddLine(L["Show this mode in item tooltips. With set comparisons enabled, the tooltip uses a matching saved set when available."], 1, 1, 1, true)
                     GameTooltip:Show()
                 end)
                 cb:SetScript("OnLeave", function() GameTooltip:Hide() end)

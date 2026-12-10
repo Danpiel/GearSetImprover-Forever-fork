@@ -1,6 +1,6 @@
 -- ============================================================
 -- GearSetImprover - JunkTab.lua (WoW Forever)
--- Lists bag gear that is weaker than currently equipped items.
+-- Lists bag gear that is weaker for the player's gear profiles.
 -- Supports quick selling at merchants and disenchanting.
 -- ============================================================
 
@@ -455,34 +455,29 @@ local function IsProtectedFromCleanUp(link, itemID, bagID, slotID)
     return false
 end
 
--- Collects all item IDs saved in any player Equipment Set
-local function GetAllEquipmentSetItemIDs()
-    local setItemIDs = {}
+-- Protect exact bag slots when the game can locate the saved item.
+local function GetEquipmentSetProtection()
+    local setItemIDs, setBagSlots = {}, {}
 
     if C_EquipmentSet and C_EquipmentSet.GetEquipmentSetIDs then
         local ok, setIDs = pcall(C_EquipmentSet.GetEquipmentSetIDs)
-        if ok and setIDs then
+        if ok and type(setIDs) == "table" then
             for _, setID in ipairs(setIDs) do
-                local ok2, itemIDs = pcall(C_EquipmentSet.GetItemIDs, setID)
-                if ok2 and itemIDs then
-                    for _, id in pairs(itemIDs) do
-                        if id and type(id) == "number" and id > 0 then
+                local itemIDs, locations = GSI_CompareEngine:GetEquipmentSetItems(setID)
+                if not itemIDs then return nil end
+                for equipSlot, id in pairs(itemIDs) do
+                    if type(id) == "number" and id > 0 then
+                        local link, bag, slot = GSI_CompareEngine:GetEquipmentSetItemLink(locations[equipSlot], id)
+                        if not link then
                             setItemIDs[id] = true
-                        end
-                    end
-                end
-                if C_EquipmentSet.GetItemLocations then
-                    local ok3, locs = pcall(C_EquipmentSet.GetItemLocations, setID)
-                    if ok3 and locs then
-                        for _, loc in pairs(locs) do
-                            if loc and loc > 0 and C_Item and C_Item.GetItemIDByLocation then
-                                local ok4, id = pcall(C_Item.GetItemIDByLocation, loc)
-                                if ok4 and id then setItemIDs[id] = true end
-                            end
+                        elseif bag ~= nil then
+                            setBagSlots[bag] = setBagSlots[bag] or {}
+                            setBagSlots[bag][slot] = true
                         end
                     end
                 end
             end
+            return setItemIDs, setBagSlots
         end
     end
 
@@ -505,10 +500,67 @@ local function GetAllEquipmentSetItemIDs()
         end
     end
 
-    return setItemIDs
+    return setItemIDs, setBagSlots
 end
 
-local function ScanBagsForJunk()
+local function GetCleanUpComparisons(playerClass, activeSpec)
+    local weights = GSI_StatWeights
+    local specs = { [activeSpec] = true }
+    local numSpecs = playerClass == "DRUID" and 4 or 3
+    local numGroups = weights:GetNumTalentGroups()
+    if numGroups > 1 then
+        local current, fromTalents = weights:DetectCurrentSpec()
+        local alternate = GSI_UI:GetDualSpecTarget()
+        if fromTalents and alternate then
+            specs[current] = true
+            specs[alternate] = true
+        else
+            -- Talent data can arrive after login or a spec switch.
+            for spec = 1, numSpecs do specs[spec] = true end
+        end
+        for spec = 1, numSpecs do
+            local bound = GSI_UI:GetSpecTalentGroup(spec)
+            if bound and bound <= numGroups then specs[spec] = true end
+        end
+    end
+    -- Both Feral roles use the same talent tree.
+    if playerClass == "DRUID" and (specs[2] or specs[3]) then
+        specs[2], specs[3] = true, true
+    end
+
+    local comparisons = {}
+    for spec = 1, numSpecs do
+        local mode = weights:ResolveActiveMode(playerClass, spec)
+        local hasModeSet = false
+        for _, set in ipairs(GSI_UI:GetCompareSetsForProfile(spec, mode)) do
+            local setMode = weights:ResolveActiveMode(playerClass, spec, set.mode)
+            hasModeSet = hasModeSet or setMode == mode
+            local setup, score, complete = GSI_CompareEngine:GetSetSetup(set.name, spec, setMode)
+            comparisons[#comparisons + 1] = {
+                spec = spec, mode = setMode, setup = setup, score = score,
+                incomplete = not setup or not complete,
+            }
+        end
+        if spec == activeSpec or (specs[spec] and not hasModeSet) then
+            comparisons[#comparisons + 1] = { spec = spec, mode = mode }
+        end
+    end
+    return comparisons
+end
+
+local function IsWorseForCleanUp(link, comparisons, threshold, anyArmorType)
+    for _, baseline in ipairs(comparisons) do
+        if baseline.incomplete then return false end
+        local _, _, _, delta, _, slot, _, _, complete = GSI_CompareEngine:Compare(
+            link, baseline.setup, baseline.score, baseline.spec, baseline.mode, anyArmorType)
+        if not complete or not slot or not delta or not (delta < 0 and -delta >= threshold) then
+            return false
+        end
+    end
+    return true
+end
+
+local function ScanBagsForJunk(target)
     local threshold = (GearSetImproverDB and GearSetImproverDB.junkThreshold) or (GSI_Config and GSI_Config.JunkThreshold) or 5
     local includeOtherArmor = (GearSetImproverDB and GearSetImproverDB.junkIncludeOtherArmor) or false
     local includeWhiteGear = true
@@ -525,18 +577,28 @@ local function ScanBagsForJunk()
     end
     local minQuality = includeWhiteGear and 1 or 2
     local junkItems = {}
-    local equipSetItems = GetAllEquipmentSetItemIDs()
+    local equipSetItems, equipSetBagSlots = GetEquipmentSetProtection()
+    if not equipSetItems then return junkItems end
     local playerClass = UnitClass and (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass()) or select(2, UnitClass("player"))
     local activeSpec = (GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex()) or 1
     local isShieldTank = (playerClass == "WARRIOR" and activeSpec == 3) or (playerClass == "PALADIN" and activeSpec == 2)
     local isFeralDruid = (playerClass == "DRUID" and (activeSpec == 2 or activeSpec == 3))
 
-    local maxBags = NUM_BAG_SLOTS or 5
-    for bagID = 0, maxBags do
-        local numSlots = SafeGetNumBagSlots(bagID)
-        for slotID = 1, numSlots do
+    local comparisons
+    local function IsWorseForAllProfiles(link, anyArmorType)
+        comparisons = comparisons or GetCleanUpComparisons(playerClass, activeSpec)
+        return IsWorseForCleanUp(link, comparisons, threshold, anyArmorType)
+    end
+
+    local firstBag = target and target.bagID or 0
+    local lastBag = target and target.bagID or NUM_BAG_SLOTS or 5
+    for bagID = firstBag, lastBag do
+        local protectedSlots = equipSetBagSlots[bagID]
+        local firstSlot = target and target.slotID or 1
+        local lastSlot = target and target.slotID or SafeGetNumBagSlots(bagID)
+        for slotID = firstSlot, lastSlot do
             local link = SafeGetBagItemLink(bagID, slotID)
-            if link then
+            if link and (not target or link == target.link) then
                 local _, _, quality, ilvl, _, _, _, _, equipLoc, _, sellPrice = GetItemInfo(link)
                 if equipLoc and equipLoc ~= "" and equipLoc ~= "INVTYPE_NON_EQUIP"
                     and equipLoc ~= "INVTYPE_BODY" and equipLoc ~= "INVTYPE_TABARD" and equipLoc ~= "INVTYPE_BAG"
@@ -552,7 +614,8 @@ local function ScanBagsForJunk()
 
                             -- 2. Equipment set protection (WoW Gearsets)
                             local itemID = tonumber(link:match("item:(%d+)"))
-                            local isInEquipmentSet = itemID and equipSetItems[itemID]
+                            local isInEquipmentSet = (protectedSlots and protectedSlots[slotID])
+                                or (itemID and equipSetItems[itemID])
 
                             -- 3. Locked / ignored items
                             local itemKey = GSI_UI and GSI_UI.GetItemKey and GSI_UI:GetItemKey(link)
@@ -592,7 +655,7 @@ local function ScanBagsForJunk()
                                 else
                                     local otherArmor = IsOtherArmorClass(link)
                                     if otherArmor then
-                                        if includeOtherArmor then
+                                        if includeOtherArmor and IsWorseForAllProfiles(link, true) then
                                             local bestEquipped = 0
                                             for _, sid in ipairs(slots) do
                                                 local eq = GetEquippedScore(sid)
@@ -625,14 +688,19 @@ local function ScanBagsForJunk()
                                                     allSlotsEquipped = false
                                                     break
                                                 end
-                                                local candScore = GSI_ItemScore:Calculate(link, nil, nil, nil, sid) or 0
+                                                local candScore = GSI_ItemScore:Calculate(link, nil, nil, nil, sid)
+                                                if candScore == nil then
+                                                    allSlotsEquipped = false
+                                                    break
+                                                end
                                                 local slotDelta = eq - candScore
                                                 if minDelta == nil or slotDelta < minDelta then
                                                     minDelta = slotDelta
                                                     matchedCandScore = candScore
                                                 end
                                             end
-                                            if allSlotsEquipped and minDelta and minDelta >= threshold then
+                                            if allSlotsEquipped and minDelta and minDelta >= threshold
+                                                and IsWorseForAllProfiles(link) then
                                                 table.insert(junkItems, {
                                                     link    = link,
                                                     ilvl    = ilvl or 0,
@@ -657,7 +725,23 @@ local function ScanBagsForJunk()
     table.sort(junkItems, function(a, b) return a.delta > b.delta end)
     return junkItems
 end
-GSI_UI.ScanBagsForJunk = ScanBagsForJunk
+function GSI_UI:ScanBagsForJunk()
+    return ScanBagsForJunk()
+end
+
+local function IsStillCleanUpItem(item)
+    return item and #ScanBagsForJunk(item) > 0
+end
+
+function GSI_UI:SellCleanUpItem(item)
+    if not (MerchantFrame and MerchantFrame:IsShown()) or not IsStillCleanUpItem(item) then
+        return false
+    end
+    local sellPrice = select(11, GetItemInfo(item.link))
+    if not sellPrice or sellPrice <= 0 then return false end
+    SafeUseBagItem(item.bagID, item.slotID)
+    return true
+end
 
 function GSI_UI:ExecuteSellAll()
     local items = ScanBagsForJunk()
@@ -686,9 +770,7 @@ function GSI_UI:ExecuteSellAll()
             return
         end
         local item = table.remove(queue, 1)
-        local _, _, _, _, _, _, _, _, _, _, sellPrice = GetItemInfo(item.link)
-        if sellPrice and sellPrice > 0 then
-            SafeUseBagItem(item.bagID, item.slotID)
+        if GSI_UI:SellCleanUpItem(item) then
             soldCount = soldCount + 1
         end
         C_Timer.After(0.08, SellNext)
@@ -1312,7 +1394,7 @@ local function DisenchantAction_PreClick(self)
 
     local warn, eval = ShouldWarnBeforeDisenchant(item)
     if warn then
-        GSI_UI:ShowDisenchantWarningModal(item, eval)
+        GSI_UI:ShowDisenchantWarningModal(item, eval, true)
         return
     end
     if _sessionApprovedDE[item.link] then
@@ -1538,7 +1620,7 @@ function GSI_UI:SetDEWarnSoulboundAH(enabled)
     RefreshCleanUpViews()
 end
 
-function GSI_UI:ShowDisenchantWarningModal(item, eval)
+function GSI_UI:ShowDisenchantWarningModal(item, eval, fromCleanUp)
     if not item or not eval then return end
     if InCombatLockdown and InCombatLockdown() then
         print(string.format(L["|cffff6644[GSI]|r Warning: %s has lower disenchant value than Vendor/AH price!"], item.link or ""))
@@ -1656,6 +1738,7 @@ function GSI_UI:ShowDisenchantWarningModal(item, eval)
             if not f._itemLink or f._bagID == nil or f._slotID == nil then return end
             local cur = SafeGetBagItemLink(f._bagID, f._slotID)
             if not cur or cur ~= f._itemLink then return end
+            if f._cleanUpItem and not IsStillCleanUpItem(f._cleanUpItem) then return end
             _sessionApprovedDE[f._itemLink] = true
             SetDEProxyTarget(selfBtn, f._bagID, f._slotID)
         end)
@@ -1722,6 +1805,7 @@ function GSI_UI:ShowDisenchantWarningModal(item, eval)
     f._itemLink = item.link
     f._bagID = item.bagID
     f._slotID = item.slotID
+    f._cleanUpItem = fromCleanUp and item or nil
 
     f._icon:SetTexture(GetItemIcon(item.link))
     if self.SkinItemIcon then
@@ -2372,12 +2456,10 @@ function GSI_UI:UpdateJunkList(parent)
                 if InCombatLockdown and InCombatLockdown() then return end
                 ClearDEProxyAttributes(selfBtn)
                 local target = selfBtn._targetItem
-                if not target or not target.link then return end
-                local cur = SafeGetBagItemLink(target.bagID, target.slotID)
-                if not cur or cur ~= target.link then return end
+                if not IsStillCleanUpItem(target) then return end
                 local warn, eval = ShouldWarnBeforeDisenchant(target)
                 if warn then
-                    GSI_UI:ShowDisenchantWarningModal(target, eval)
+                    GSI_UI:ShowDisenchantWarningModal(target, eval, true)
                     return
                 end
                 if _sessionApprovedDE[target.link] then
@@ -2486,7 +2568,7 @@ function GSI_UI:UpdateJunkList(parent)
             row._sellBtn:Enable()
             row._sellBtn:SetText(L["Sell"])
             row._sellBtn:SetScript("OnClick", function()
-                SafeUseBagItem(bagID, slotID)
+                GSI_UI:SellCleanUpItem(item)
                 C_Timer.After(0.15, function()
                     if GSI_UI.activeTab == "JUNK" and GSI_UI.mainFrame and GSI_UI.mainFrame:IsShown() then
                         local frame = GSI_UI.mainFrame.tabFrames and GSI_UI.mainFrame.tabFrames["JUNK"]

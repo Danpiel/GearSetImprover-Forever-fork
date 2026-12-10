@@ -12,14 +12,6 @@ GSI_UI = GSI_UI or {}
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo or function() return nil end
 local GetItemIcon = _G.GSI_GetItemIcon or function() return "Interface\\Icons\\INV_Misc_QuestionMark" end
 
-local function SafeUseBagItem(bag, slot)
-    if C_Container and C_Container.UseContainerItem then
-        C_Container.UseContainerItem(bag, slot)
-    elseif UseContainerItem then
-        UseContainerItem(bag, slot)
-    end
-end
-
 -- The client's own coin letters: g/s/c, on a Russian client з/с/м
 local G_SYM = _G.GOLD_AMOUNT_SYMBOL or "g"
 local S_SYM = _G.SILVER_AMOUNT_SYMBOL or "s"
@@ -530,7 +522,7 @@ function GSI_UI:UpdateMerchantPanel(manualToggle)
         end
 
         row.singleSellBtn:SetScript("OnClick", function()
-            SafeUseBagItem(item.bagID, item.slotID)
+            GSI_UI:SellCleanUpItem(item)
             C_Timer.After(0.12, function()
                 if GSI_UI.UpdateMerchantPanel then
                     GSI_UI:UpdateMerchantPanel()
@@ -582,6 +574,8 @@ local merchantWatcher = CreateFrame("Frame")
 merchantWatcher:RegisterEvent("MERCHANT_SHOW")
 merchantWatcher:RegisterEvent("MERCHANT_CLOSED")
 merchantWatcher:RegisterEvent("BAG_UPDATE_DELAYED")
+merchantWatcher:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+merchantWatcher:RegisterEvent("EQUIPMENT_SETS_CHANGED")
 
 local function OnMerchantShow()
     if GSI_UI.merchantOverlay then
@@ -601,7 +595,7 @@ merchantWatcher:SetScript("OnEvent", function(self, event)
             GSI_UI.merchantOverlay._userClosed = false
             GSI_UI.merchantOverlay._userOpened = false
         end
-    elseif event == "BAG_UPDATE_DELAYED" then
+    else
         -- one rebuild per burst: selling all changes the bags once per item sold
         if self.updateQueued then return end
         self.updateQueued = true

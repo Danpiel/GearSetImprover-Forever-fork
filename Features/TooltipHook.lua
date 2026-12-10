@@ -176,7 +176,7 @@ local function BuildCacheKey(isShoppingTip, itemLink, playerClass, activeSpecInd
     local cacheRev = (GSI_TooltipCache and (GSI_TooltipCache.GetRevision and GSI_TooltipCache:GetRevision() or GSI_TooltipCache.revision)) or 0
     local hookRev = GSI_TooltipHook._revision or 1
     local playerLevel = (UnitLevel and UnitLevel("player")) or 60
-    -- Other specs' lines compare with the set tied to them (option + set names)
+    -- Set comparisons depend on the option and the spec's linked sets.
     local setSig = (GSI_UI and GSI_UI.GetSpecSetSignature and GSI_UI:GetSpecSetSignature()) or ""
 
     return string.format(
@@ -567,22 +567,11 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
             end
         end
 
-        -- Equipment Sets in tooltips (Settings, on by default): every spec of
-        -- the class gets one line per set it has (the sets GSI saved for it,
-        -- or those chosen in Settings), "vs <set>", each in the mode the set
-        -- was saved for (own sets: the spec's ticked modes, else its current
-        -- one). A spec you are not playing compares only with its sets; the
-        -- active spec keeps its lines against the gear worn and adds its sets
-        -- in its other modes. A line two sources would give shows once.
+        -- Show saved sets for every spec, including the active one. Sets that
+        -- keep the spec's weights use its selected tooltip modes or current mode.
         local linesToShow = profilesToShow
         if GSI_UI and GSI_UI.IsCompareSpecSets and GSI_UI:IsCompareSpecSets()
             and GSI_UI.GetCompareSetsForProfile and GSI_UI.GetCurrentModeFor and GSI_CompareEngine.GetSetSetup then
-            local function ModeLabel(specIdx, mode)
-                for _, p in ipairs(availableProfiles) do
-                    if p.specIndex == specIdx and p.mode == mode then return p.modeLabel end
-                end
-                return nil
-            end
             local numSpecs = (playerClass == "DRUID") and 4 or 3
             local tickedModes, tickedLines, specOrder, inOrder = {}, {}, {}, {}
             for _, pInfo in ipairs(profilesToShow) do
@@ -597,33 +586,20 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                 if not inOrder[s] then inOrder[s] = true; specOrder[#specOrder + 1] = s end
             end
 
-            -- The spec played compares with the gear worn: a set of it gets no line
-            -- in a mode the spec already has a line against the worn gear in, worn
-            -- in full or not ("Resto Single" and "Resto Single Resto" were the same
-            -- comparison twice, the second against the set's older weapon). Its
-            -- sets in its other modes keep their lines (Resto Single ticked,
-            -- "GSI: Resto AoE" on: the AoE line stays, as while another spec is played).
-            local function HasWornLine(s, mode)
-                for _, m in ipairs(tickedModes[s] or {}) do
-                    if m == mode then return true end
-                end
-                return false
-            end
-
             local seenLine = {}
-            local setLines = {}
+            local setLines, setModes = {}, {}
             for s = 1, numSpecs do
                 for _, lineMode in ipairs(tickedModes[s] or { GSI_UI:GetCurrentModeFor(s) }) do
                     for _, set in ipairs(GSI_UI:GetCompareSetsForProfile(s, lineMode)) do
                         local key = tostring(s) .. "|" .. tostring(set.mode) .. "|" .. set.name
-                        if not seenLine[key]
-                            and not (s == activeSpecIndex and HasWornLine(s, set.mode)) then
+                        if not seenLine[key] then
                             seenLine[key] = true
                             setLines[s] = setLines[s] or {}
+                            setModes[s] = setModes[s] or {}
+                            setModes[s][set.mode] = true
                             setLines[s][#setLines[s] + 1] = {
                                 specIndex = s,
                                 mode = set.mode,
-                                modeLabel = ModeLabel(s, set.mode) or set.mode,
                                 setName = set.name,
                             }
                         end
@@ -631,12 +607,12 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                 end
             end
 
-            -- Spec by spec: its lines against the gear worn (the active spec,
-            -- or a ticked spec without sets), then its set lines
+            -- Keep worn-gear comparisons for specs without sets and for
+            -- selected modes of the active spec without a matching set.
             linesToShow = {}
             for _, s in ipairs(specOrder) do
-                if s == activeSpecIndex or not setLines[s] then
-                    for _, pInfo in ipairs(tickedLines[s] or {}) do
+                for _, pInfo in ipairs(tickedLines[s] or {}) do
+                    if not setModes[s] or (s == activeSpecIndex and not setModes[s][pInfo.mode]) then
                         linesToShow[#linesToShow + 1] = pInfo
                     end
                 end
