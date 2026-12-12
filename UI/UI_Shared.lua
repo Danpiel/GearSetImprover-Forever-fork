@@ -211,6 +211,8 @@ GSI_UI.ICONS = {
     JUNK     = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_junk.tga",
     SETTINGS = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_settings.tga",
     CLOSE    = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_close.tga",
+    LOCK     = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_lock.tga",
+    LOCK_OPEN = "Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_lock_open.tga",
 }
 
 GSI_UI.TEX = {

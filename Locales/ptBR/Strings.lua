@@ -1162,3 +1162,43 @@ GSI_AddTranslations("ptBR", {
     ["Got it"] = "Entendi",
     ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - As novidades desta versão, em resumo",
 })
+
+-- Added 2026-12-12
+GSI_AddTranslations("ptBR", {
+    -- UI/UI_Tab_Gear.lua
+    ["Locked for current build"] = "Bloqueado para o conjunto atual",
+    ["Click to lock this slot for all builds."] = "Clique para bloquear este espaço em todos os conjuntos.",
+    ["Locked for all builds"] = "Bloqueado para todos os conjuntos",
+    ["Click to unlock this slot."] = "Clique para desbloquear este espaço.",
+    ["Free"] = "Livre",
+    ["Click to lock this slot for the current build."] = "Clique para bloquear este espaço no conjunto atual.",
+    ["%d upgrades | +%.1f"] = "%d melhorias | +%.1f",
+    ["Optimized"] = "Otimizado",
+    ["Upgrade"] = "Melhoria",
+    ["Current hit chance: %.1f%%"] = "Chance de acerto atual: %.1f%%",
+    ["Hit chance is unavailable."] = "Chance de acerto indisponível.",
+    ["Same-level target: %.1f%%"] = "Alvo do mesmo nível: %.1f%%",
+    ["Raid boss cap: %.1f%%"] = "Limite contra chefe de raide: %.1f%%",
+    ["Same-level target reached"] = "Alvo do mesmo nível alcançado",
+    ["Same-level target not reached"] = "Alvo do mesmo nível não alcançado",
+    ["Required crit immunity: %.1f%%"] = "Imunidade a crítico necessária: %.1f%%",
+    ["Crit immunity"] = "Imunidade a crítico",
+    ["Defense-based contribution to critical-hit reduction."] = "Contribuição da defesa para a redução de acertos críticos.",
+    ["The outer edge is the crit immunity threshold."] = "A borda externa representa o limite de imunidade a crítico.",
+    ["Hit chance"] = "Chance de acerto",
+    ["The outer edge is the raid boss hit cap."] = "A borda externa representa o limite de acerto contra chefes de raide.",
+    ["Higher means more value per point; this is not your equipped stat total."] = "Um valor maior indica mais valor por ponto; não é o total do atributo equipado.",
+    ["Available bag items"] = "Itens disponíveis nas bolsas",
+    ["Loading bag items..."] = "Carregando itens das bolsas...",
+    ["No items available for this slot in your bags."] = "Não há itens disponíveis para este espaço nas suas bolsas.",
+    -- (shown from data)
+    ["Current level"] = "Nível atual",
+    ["Raid boss"] = "Chefe de raide",
+    ["Hit targets"] = "Alvos de acerto",
+    ["Level"] = "Nível",
+    ["Boss"] = "Chefe",
+    ["Required hit: %.1f%%"] = "Acerto necessário: %.1f%%",
+    ["Goal reached"] = "Meta alcançada",
+    ["Goal not reached"] = "Meta não alcançada",
+    ["Hit"] = "Acerto",
+})

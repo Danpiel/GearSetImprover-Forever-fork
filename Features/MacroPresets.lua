@@ -781,6 +781,7 @@ function GSI_UI:EquipBestInBag(targetSpec, targetMode, onDone, targetPreset)
 
     local class = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass()) or select(2, UnitClass("player")) or "WARRIOR"
     local specIndex = GSI_StatWeights:GetActiveSpecIndex()
+    local modeVal = GSI_StatWeights:ResolveActiveMode(class, specIndex)
     local classData = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[class]
     local specData = classData and classData.specs and classData.specs[specIndex]
     local specName = L[specData and (specData.name or specData.nameDE) or ("Spec " .. tostring(specIndex))]
@@ -800,7 +801,9 @@ function GSI_UI:EquipBestInBag(targetSpec, targetMode, onDone, targetPreset)
         local list = {}
         local lockedCount = 0
         for sID, u in pairs(upgrades or {}) do
-            local isLocked = u.isLocked or (GearSetImproverDB and GearSetImproverDB.lockedGearSlots and GearSetImproverDB.lockedGearSlots[sID])
+            local lockMode = GSI_Config and GSI_Config.GetGearSlotLockMode
+                and GSI_Config:GetGearSlotLockMode(sID, specIndex, modeVal)
+            local isLocked = u.isLocked or lockMode ~= nil
             if isLocked then
                 lockedCount = lockedCount + 1
             else

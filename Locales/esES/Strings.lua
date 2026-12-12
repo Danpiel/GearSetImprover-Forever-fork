@@ -1162,3 +1162,43 @@ GSI_AddTranslations("esES", {
     ["Got it"] = "Entendido",
     ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - Las novedades de esta versión, en breve",
 })
+
+-- Added 2026-12-12
+GSI_AddTranslations("esES", {
+    -- UI/UI_Tab_Gear.lua
+    ["Locked for current build"] = "Bloqueado para el equipo actual",
+    ["Click to lock this slot for all builds."] = "Haz clic para bloquear este espacio en todos los equipos.",
+    ["Locked for all builds"] = "Bloqueado para todos los equipos",
+    ["Click to unlock this slot."] = "Haz clic para desbloquear este espacio.",
+    ["Free"] = "Libre",
+    ["Click to lock this slot for the current build."] = "Haz clic para bloquear este espacio en el equipo actual.",
+    ["%d upgrades | +%.1f"] = "%d mejoras | +%.1f",
+    ["Optimized"] = "Optimizado",
+    ["Upgrade"] = "Mejora",
+    ["Current hit chance: %.1f%%"] = "Probabilidad de golpe actual: %.1f%%",
+    ["Hit chance is unavailable."] = "La probabilidad de golpe no está disponible.",
+    ["Same-level target: %.1f%%"] = "Objetivo del mismo nivel: %.1f%%",
+    ["Raid boss cap: %.1f%%"] = "Límite contra jefes de banda: %.1f%%",
+    ["Same-level target reached"] = "Se alcanzó el objetivo del mismo nivel",
+    ["Same-level target not reached"] = "No se alcanzó el objetivo del mismo nivel",
+    ["Required crit immunity: %.1f%%"] = "Inmunidad a críticos necesaria: %.1f%%",
+    ["Crit immunity"] = "Inmunidad a críticos",
+    ["Defense-based contribution to critical-hit reduction."] = "Contribución de la defensa a la reducción de golpes críticos.",
+    ["The outer edge is the crit immunity threshold."] = "El borde exterior representa el umbral de inmunidad a críticos.",
+    ["Hit chance"] = "Probabilidad de golpe",
+    ["The outer edge is the raid boss hit cap."] = "El borde exterior representa el límite de golpe contra jefes de banda.",
+    ["Higher means more value per point; this is not your equipped stat total."] = "Un valor mayor indica más valor por punto; no es el total de la estadística equipada.",
+    ["Available bag items"] = "Objetos disponibles en las bolsas",
+    ["Loading bag items..."] = "Cargando objetos de las bolsas...",
+    ["No items available for this slot in your bags."] = "No hay objetos disponibles para este espacio en tus bolsas.",
+    -- (shown from data)
+    ["Current level"] = "Nivel actual",
+    ["Raid boss"] = "Jefe de banda",
+    ["Hit targets"] = "Objetivos de golpe",
+    ["Level"] = "Nivel",
+    ["Boss"] = "Jefe",
+    ["Required hit: %.1f%%"] = "Golpe necesario: %.1f%%",
+    ["Goal reached"] = "Objetivo alcanzado",
+    ["Goal not reached"] = "Objetivo no alcanzado",
+    ["Hit"] = "Golpe",
+})

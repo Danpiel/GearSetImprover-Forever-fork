@@ -48,6 +48,46 @@ local function ClickSound()
     end)
 end
 
+local function ShowItemTooltip(owner, preferLeft, populate)
+    local showDetails = IsShiftKeyDown and IsShiftKeyDown()
+    local previousGearTooltip = GSI_UI._gearHoverTooltip
+    GSI_UI._gearHoverTooltip = true
+    GameTooltip:SetOwner(owner, "ANCHOR_NONE")
+    local ok, err = pcall(populate)
+    GSI_UI._gearHoverTooltip = previousGearTooltip
+    if not ok then error(err, 0) end
+    GameTooltip:Show()
+
+    local ownerLeft, ownerRight = owner:GetLeft(), owner:GetRight()
+    local screenWidth = UIParent:GetWidth()
+    local tooltipWidth = GameTooltip:GetWidth()
+    if not tooltipWidth or tooltipWidth <= 0 then tooltipWidth = 280 end
+    local fitsLeft = ownerLeft and ownerLeft >= tooltipWidth + 12
+    local fitsRight = ownerRight and ownerRight + tooltipWidth + 12 <= screenWidth
+    local openLeft
+    if preferLeft then
+        openLeft = fitsLeft or not fitsRight
+    else
+        openLeft = not fitsRight
+    end
+
+    GameTooltip:ClearAllPoints()
+    if openLeft then
+        GameTooltip:SetPoint("TOPRIGHT", owner, "TOPLEFT", -12, 0)
+    else
+        GameTooltip:SetPoint("TOPLEFT", owner, "TOPRIGHT", 12, 0)
+    end
+    local tooltipLeft = GameTooltip:GetLeft()
+    if openLeft and tooltipLeft and tooltipLeft < 0 and fitsRight then
+        GameTooltip:ClearAllPoints()
+        GameTooltip:SetPoint("TOPLEFT", owner, "TOPRIGHT", 12, 0)
+    end
+    if not showDetails then
+        if ShoppingTooltip1 then ShoppingTooltip1:Hide() end
+        if ShoppingTooltip2 then ShoppingTooltip2:Hide() end
+    end
+end
+
 -- ----------------------------------------------------------------------------
 -- The bag scan
 -- ----------------------------------------------------------------------------
@@ -150,8 +190,10 @@ end
 -- A scan is over, finished or broken on the way: the tab's button works again
 function GSI_UI:ScanEnded()
     EachView(function(view)
-        view.rescanBtn:Enable()
-        view.rescanBtn:SetText(L["Check again"])
+        if view.rescanBtn then
+            view.rescanBtn:Enable()
+            view.rescanBtn:SetText(L["Check again"])
+        end
     end)
 end
 
@@ -164,9 +206,11 @@ function GSI_UI:RunOptimization(onComplete)
     local gear = GSI_UI.gearFrame
     local gearShown = gear and gear:IsShown()
     EachView(function(view)
-        view.rescanBtn:Disable()
-        view.rescanBtn:SetText(L["Checking..."])
-        if gearShown then
+        if view.rescanBtn then
+            view.rescanBtn:Disable()
+            view.rescanBtn:SetText(L["Checking..."])
+        end
+        if gearShown and view.statusText then
             view.statusText:SetText(L["Checking your bags..."])
             view.statusText:SetTextColor(unpack(GSI_UI.THEME.textSecondary))
         end
@@ -224,7 +268,9 @@ function GSI_UI:RunOptimization(onComplete)
         GSI_UI.isOptimizing = false
         GSI_UI:ScanEnded()
         EachView(function(view)
-            view.statusText:SetText(L["|cffff4444Optimization error:|r "] .. tostring(err))
+            if view.statusText then
+                view.statusText:SetText(L["|cffff4444Optimization error:|r "] .. tostring(err))
+            end
         end)
         print(L["|cffff4444[GearSetImprover] Optimization error:|r "] .. tostring(err))
     end
@@ -243,9 +289,21 @@ local function AfterSingleEquip()
     end)
 end
 
+local function CurrentLockBuild()
+    local class = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
+        or (UnitClass and select(2, UnitClass("player")))
+        or "UNKNOWN"
+    local specIndex = GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex
+        and GSI_StatWeights:GetActiveSpecIndex() or 1
+    local mode = GSI_StatWeights and GSI_StatWeights.ResolveActiveMode
+        and GSI_StatWeights:ResolveActiveMode(class, specIndex) or "ST"
+    return specIndex, mode
+end
+
 local function IsSlotLocked(slotID, up)
-    local locked = GearSetImproverDB and GearSetImproverDB.lockedGearSlots
-    return ((up and up.isLocked) or (locked and locked[slotID])) and true or false
+    local lockMode = GSI_Config and GSI_Config.GetGearSlotLockMode
+        and GSI_Config:GetGearSlotLockMode(slotID, CurrentLockBuild())
+    return ((up and up.isLocked) or lockMode ~= nil) and true or false
 end
 
 -- Puts on every upgrade the scan found, one after another, leaving locked slots alone
@@ -327,15 +385,16 @@ end
 -- A row's Equip button. Where the client has it, the button is an InsecureActionButton: a hardware click
 -- runs "/equipslot" for an item that is once in the bags and goes to one slot; everything else (rings,
 -- trinkets, weapons, several copies, the bank) is equipped by GSI_UI:EquipUpgradeItem after the click.
-local function CreateEquipButton(row)
+local function CreateEquipButton(row, iconOnly, owner)
+    owner = owner or row
     local template = BACKDROP_TEMPLATE and ("InsecureActionButtonTemplate," .. BACKDROP_TEMPLATE) or "InsecureActionButtonTemplate"
-    local ok, btn = pcall(CreateFrame, "Button", nil, row, template)
+    local ok, btn = pcall(CreateFrame, "Button", nil, owner, template)
     local plain = not ok or not btn
     if plain then
-        btn = CreateFrame("Button", nil, row, BACKDROP_TEMPLATE)
+        btn = CreateFrame("Button", nil, owner, BACKDROP_TEMPLATE)
     end
-    btn:SetSize(64, 22)
-    btn:SetText(L["Equip"])
+    btn:SetSize(iconOnly and 24 or 64, iconOnly and 24 or 22)
+    btn:SetText(iconOnly and "" or L["Equip"])
     GSI_UI:SkinButton(btn, nil, "PRIMARY")
     if btn.SetAttribute then btn:SetAttribute("useOnKeyDown", false) end
     if btn.RegisterForClicks then btn:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
@@ -423,8 +482,6 @@ local SLOT_TOKENS = {
 }
 -- Shirt and tabard stand where the character window has them; they add nothing to a score
 local LOOK_ONLY = { [4] = true, [19] = true }
-local ARROW_UP = "Interface\\AddOns\\GearSetImprover\\Textures\\UpgradeArrow.tga"
-
 local function EmptySlotTexture(token)
     if type(GetInventorySlotInfo) == "function" then
         local ok, _, tex = pcall(GetInventorySlotInfo, token)
@@ -460,6 +517,44 @@ local function SetBorderQuality(frame, quality)
     local T = GSI_UI.THEME
     local q = T.quality[quality or 1] or T.borderSpecular
     if frame.SetBorderColor then frame:SetBorderColor(q[1], q[2], q[3], 1.0) end
+
+    if not frame.qualityBorders then
+        frame.qualityBorders = {}
+        for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+            local border = frame:CreateTexture(nil, "OVERLAY", nil, 7)
+            border:SetColorTexture(1, 1, 1, 1)
+            frame.qualityBorders[side] = border
+        end
+    end
+
+    local thickness = math.max(1, math.floor(GSI_UI:PP(1) + 0.5))
+    local borders = frame.qualityBorders
+    borders.TOP:ClearAllPoints()
+    borders.TOP:SetPoint("TOPLEFT", frame, "TOPLEFT")
+    borders.TOP:SetPoint("TOPRIGHT", frame, "TOPRIGHT")
+    borders.TOP:SetHeight(thickness)
+    borders.BOTTOM:ClearAllPoints()
+    borders.BOTTOM:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT")
+    borders.BOTTOM:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT")
+    borders.BOTTOM:SetHeight(thickness)
+    borders.LEFT:ClearAllPoints()
+    borders.LEFT:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -thickness)
+    borders.LEFT:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, thickness)
+    borders.LEFT:SetWidth(thickness)
+    borders.RIGHT:ClearAllPoints()
+    borders.RIGHT:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -thickness)
+    borders.RIGHT:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, thickness)
+    borders.RIGHT:SetWidth(thickness)
+    for _, border in pairs(borders) do
+        border:SetVertexColor(q[1], q[2], q[3], 1)
+        border:Show()
+    end
+end
+
+local function ClearBorderQuality(frame)
+    if frame.qualityBorders then
+        for _, border in pairs(frame.qualityBorders) do border:Hide() end
+    end
 end
 
 local function ScoreText(link, slotID)
@@ -467,8 +562,7 @@ local function ScoreText(link, slotID)
     return (ok and type(score) == "number") and string.format("%.1f", score) or "..."
 end
 
--- Lock: "Equip All" and the macros leave a locked slot alone. The tick in the doll's slot card
--- and in each row of the list.
+-- The list layout keeps its checkbox; the character layout uses a separate three-state icon.
 local function CreateLockCheck(owner, view, getSlotID)
     local lock = CreateFrame("CheckButton", nil, owner, "UICheckButtonTemplate")
     lock:SetSize(20, 20)
@@ -476,9 +570,8 @@ local function CreateLockCheck(owner, view, getSlotID)
     lock:SetScript("OnClick", function(selfCheck)
         local slotID = getSlotID()
         if not slotID then return end
-        GearSetImproverDB.lockedGearSlots = GearSetImproverDB.lockedGearSlots or {}
         local nowLocked = selfCheck:GetChecked() and true or false
-        GearSetImproverDB.lockedGearSlots[slotID] = nowLocked or nil
+        GSI_Config:SetGearSlotLockMode(slotID, nowLocked and "all" or nil, CurrentLockBuild())
         if nowLocked then
             print(string.format(L["|cffffcc00[GearSetImprover]|r Slot |cff00ff00%s|r locked (will not be replaced during optimization)."], SlotName(slotID)))
         else
@@ -500,6 +593,68 @@ local function CreateLockCheck(owner, view, getSlotID)
     end)
     lock:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return lock
+end
+
+local function GetLockMode(slotID)
+    return GSI_Config and GSI_Config.GetGearSlotLockMode
+        and GSI_Config:GetGearSlotLockMode(slotID, CurrentLockBuild())
+end
+
+local function UpdateLockIcon(button, slotID)
+    local lockMode = GetLockMode(slotID)
+    button.lockMode = lockMode
+    if lockMode == "build" then
+        button.icon:SetTexture(GSI_UI.ICONS.LOCK)
+        button.icon:SetVertexColor(1, 0.58, 0.12)
+        button.icon:SetAlpha(1)
+        button.icon:SetSize(19.2, 19.2)
+    elseif lockMode == "all" then
+        button.icon:SetTexture(GSI_UI.ICONS.LOCK)
+        button.icon:SetVertexColor(1, 0.16, 0.16)
+        button.icon:SetAlpha(1)
+        button.icon:SetSize(19.2, 19.2)
+    else
+        button.icon:SetTexture(GSI_UI.ICONS.LOCK_OPEN)
+        button.icon:SetVertexColor(0.62, 0.66, 0.72)
+        button.icon:SetAlpha(0.5)
+        button.icon:SetSize(19.2, 19.2)
+    end
+    button.icon:ClearAllPoints()
+    button.icon:SetPoint("CENTER")
+end
+
+local function CreateSlotLockButton(owner, view, slotID)
+    local button = CreateFrame("Button", nil, owner)
+    button:SetSize(24, 24)
+    button:SetFrameLevel(owner:GetFrameLevel() + 5)
+
+    button.icon = button:CreateTexture(nil, "ARTWORK")
+    UpdateLockIcon(button, slotID)
+
+    button:SetScript("OnClick", function()
+        local currentMode = GetLockMode(slotID)
+        local nextMode = currentMode == nil and "build" or (currentMode == "build" and "all" or nil)
+        GSI_Config:SetGearSlotLockMode(slotID, nextMode, CurrentLockBuild())
+        GSI_UI:RunOptimization()
+        GSI_UI:UpdateGear(view.tab)
+    end)
+    button:SetScript("OnEnter", function(selfButton)
+        GameTooltip:SetOwner(selfButton, "ANCHOR_RIGHT")
+        local lockMode = GetLockMode(slotID)
+        if lockMode == "build" then
+            GameTooltip:AddLine(L["Locked for current build"], 1, 0.58, 0.12)
+            GameTooltip:AddLine(L["Click to lock this slot for all builds."], 1, 1, 1, true)
+        elseif lockMode == "all" then
+            GameTooltip:AddLine(L["Locked for all builds"], 1, 0.16, 0.16)
+            GameTooltip:AddLine(L["Click to unlock this slot."], 1, 1, 1, true)
+        else
+            GameTooltip:AddLine(L["Free"], 0.62, 0.66, 0.72)
+            GameTooltip:AddLine(L["Click to lock this slot for the current build."], 1, 1, 1, true)
+        end
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return button
 end
 
 local function CreateSaveSetButton(owner)
@@ -549,56 +704,62 @@ local function UpdateStatus(view, count)
 
     if not GSI_UI.lastScanned then
         view.equipAllBtn:Hide()
-        status:SetText(L["Checking your bags..."])
+        status:SetText(view.compactStatus and L["Checking..."] or L["Checking your bags..."])
         status:SetTextColor(unpack(T.textSecondary))
         return
     end
     if GSI_UI.scanStale then
         view.equipAllBtn:Hide()
-        status:SetText(L["|cffffff00Spec / talents changed: rescanning bags with the new weights...|r"])
+        status:SetText(view.compactStatus and L["Checking..."]
+            or L["|cffffff00Spec / talents changed: rescanning bags with the new weights...|r"])
         status:SetTextColor(unpack(T.textSecondary))
         return
     end
 
     if count > 0 then
         if not GSI_UI.isEquippingAll then view.equipAllBtn:Show() end
-        status:SetText(string.format(L["Better gear in your bags: %d. Together: +%.1f score."], count, GSI_UI.lastTotalGain or 0))
+        if view.compactStatus then
+            status:SetText(string.format(L["%d upgrades | +%.1f"], count, GSI_UI.lastTotalGain or 0))
+        else
+            status:SetText(string.format(L["Better gear in your bags: %d. Together: +%.1f score."],
+                count, GSI_UI.lastTotalGain or 0))
+        end
         status:SetTextColor(unpack(T.success))
         return
     end
 
     if not GSI_UI.isEquippingAll then view.equipAllBtn:Hide() end
-    local stats = GSI_UI.lastScanStats
-    local detail = ""
-    if stats and stats.equippableFound then
-        if (stats.bankFound or 0) > 0 then
-            detail = string.format(L[" (%d bag items and %d bank items checked)"], stats.equippableFound, stats.bankFound)
-        else
-            detail = string.format(L[" (%d bag items checked)"], stats.equippableFound)
+    if view.compactStatus then
+        status:SetText(L["Optimized"])
+    else
+        local stats = GSI_UI.lastScanStats
+        local detail = ""
+        if stats and stats.equippableFound then
+            if (stats.bankFound or 0) > 0 then
+                detail = string.format(L[" (%d bag items and %d bank items checked)"],
+                    stats.equippableFound, stats.bankFound)
+            else
+                detail = string.format(L[" (%d bag items checked)"], stats.equippableFound)
+            end
         end
+        status:SetText(L["You wear the best gear you have."] .. "|cff888888" .. detail .. "|r")
     end
-    status:SetText(L["You wear the best gear you have."] .. "|cff888888" .. detail .. "|r")
     status:SetTextColor(unpack(T.textPrimary))
 end
 
 -- ----------------------------------------------------------------------------
 -- As the character window
--- The gear stands where the game's character window has it: a column of slots
--- on each side of the character's model and the weapons under it. A green arrow
--- marks a slot with something better in the bags or the open bank, the number
--- under a slot's score is what that item adds. On the right, a panel: what the
--- scan found with its buttons, the slot picked (what is worn, what is better,
--- Equip and Lock), and the list of the better items.
+-- Gear stands around a stat radar. Suggested upgrade icons sit beside
+-- equipped items; scan status sits beside the tab title.
 -- ----------------------------------------------------------------------------
 
 local LEFT_SLOTS   = { 1, 2, 3, 15, 5, 4, 19, 9 }
 local RIGHT_SLOTS  = { 10, 6, 7, 8, 11, 12, 13, 14 }
 local BOTTOM_SLOTS = { 16, 17, 18 }
 
--- The tab is 748 x 605: the doll on the left, the panel on the right
-local DOLL_X, DOLL_TOP, DOLL_W = 16, -50, 440
-local SLOT_SIZE, SLOT_STEP = 40, 46
-local LABEL_W = 56
+-- The tab is 748 x 605: gear slots flank an expanded center radar
+local DOLL_X, DOLL_TOP, DOLL_W = 16, -50, 600
+local SLOT_SIZE, SLOT_STEP = 40, 60
 local PANEL_X, PANEL_W = DOLL_X + DOLL_W + 16, 260
 local LIST_ROWS = 9
 
@@ -608,13 +769,17 @@ local function PickSlot(view, slotID)
     GSI_UI:UpdateGear(view.tab)
 end
 
--- A slot of the doll: the worn item's icon, its score beside it (under it for a weapon) and what the
--- better item adds under the score. A click shows the slot in the panel.
+local ToggleBagDropdown
+local CreateBagDropdown
+local CreateRadar, UpdateRadar, AnimateRadar
+
+-- A slot of the doll: worn gear, its score, an adjacent clickable upgrade icon, and a lock control.
 local function CreateSlotButton(view, slotID, side)
     local T = GSI_UI.THEME
     local btn = CreateFrame("Button", nil, view)
     btn:SetSize(SLOT_SIZE, SLOT_SIZE)
     btn.slotID = slotID
+    btn.slotSide = side
     btn.emptyTexture = EmptySlotTexture(SLOT_TOKENS[slotID])
 
     btn.iconFrame = CreateFrame("Frame", nil, btn)
@@ -624,120 +789,542 @@ local function CreateSlotButton(view, slotID, side)
     btn.icon:SetAllPoints()
     btn.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 
+    btn.lockButton = CreateSlotLockButton(btn, view, slotID)
+
+    btn:SetScript("OnClick", function()
+        if ToggleBagDropdown then ToggleBagDropdown(view, slotID) end
+    end)
+
+    if not LOOK_ONLY[slotID] then
+        local upgradeRow = { slotID = slotID }
+        btn.upgradeButton = CreateEquipButton(upgradeRow, true, btn)
+        btn.upgradeRow = upgradeRow
+        btn.upgradeIcon = btn.upgradeButton:CreateTexture(nil, "ARTWORK")
+        btn.upgradeIcon:SetPoint("TOPLEFT", 2, -2)
+        btn.upgradeIcon:SetPoint("BOTTOMRIGHT", -2, 2)
+        btn.upgradeIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        if side == "LEFT" then
+            btn.upgradeButton:SetPoint("LEFT", btn, "RIGHT", 3, 0)
+        elseif side == "RIGHT" then
+            btn.upgradeButton:SetPoint("RIGHT", btn, "LEFT", -3, 0)
+        else
+            btn.upgradeButton:SetPoint("BOTTOM", btn, "TOP", 0, 3)
+        end
+        btn.upgradeButton:SetScript("OnEnter", function(upgradeButton)
+            upgradeButton.hover:Show()
+            local preferLeft = side == "LEFT"
+            ShowItemTooltip(upgradeButton, preferLeft, function()
+                if upgradeRow.upgrade and upgradeRow.upgrade.itemLink then
+                    GameTooltip:SetHyperlink(upgradeRow.upgrade.itemLink)
+                end
+            end)
+        end)
+        btn.upgradeButton:SetScript("OnLeave", function(upgradeButton)
+            upgradeButton.hover:Hide()
+            GameTooltip:Hide()
+        end)
+        btn.upgradeButton.hover = btn.upgradeButton:CreateTexture(nil, "OVERLAY")
+        btn.upgradeButton.hover:SetAllPoints()
+        btn.upgradeButton.hover:SetColorTexture(1, 1, 1, 0.12)
+        btn.upgradeButton.hover:Hide()
+        btn.upgradeButton:Hide()
+    end
+
     btn.hover = btn.iconFrame:CreateTexture(nil, "OVERLAY", nil, 1)
     btn.hover:SetAllPoints()
     btn.hover:SetColorTexture(1, 1, 1, 0.12)
     btn.hover:Hide()
 
-    -- The slot picked: a ring in the class colour
-    btn.ring = CreateFrame("Frame", nil, btn)
-    btn.ring:SetPoint("TOPLEFT", -3, 3)
-    btn.ring:SetPoint("BOTTOMRIGHT", 3, -3)
-    GSI_UI:ApplyMicroBorder(btn.ring, T.accentBright)
-    if btn.ring.SetBorderColor then btn.ring:SetBorderColor(T.accentBright[1], T.accentBright[2], T.accentBright[3], 1) end
-    btn.ring:Hide()
-
-    -- Something better in the bags or the bank; orange while the slot is locked
-    btn.arrow = btn.iconFrame:CreateTexture(nil, "OVERLAY", nil, 7)
-    btn.arrow:SetSize(16, 16)
-    btn.arrow:SetPoint("TOPRIGHT", btn.iconFrame, "TOPRIGHT", 3, 3)
-    btn.arrow:SetTexture(ARROW_UP)
-    btn.arrow:Hide()
-
-    local justify = (side == "LEFT" and "LEFT") or (side == "RIGHT" and "RIGHT") or "CENTER"
-    btn.scoreText = GSI_UI:CreateText(view, "MONO_NUM", "", justify)
-    btn.gainText = GSI_UI:CreateText(view, "MONO_NUM", "", justify)
-    for _, fs in ipairs({ btn.scoreText, btn.gainText }) do
-        fs:SetWidth(LABEL_W)
-        fs:SetWordWrap(false)
-    end
-    btn.scoreText:SetTextColor(unpack(T.textSecondary))
-    if side == "LEFT" then
-        btn.scoreText:SetPoint("TOPLEFT", btn, "TOPRIGHT", 6, -4)
-        btn.gainText:SetPoint("TOPLEFT", btn.scoreText, "BOTTOMLEFT", 0, -3)
-    elseif side == "RIGHT" then
-        btn.scoreText:SetPoint("TOPRIGHT", btn, "TOPLEFT", -6, -4)
-        btn.gainText:SetPoint("TOPRIGHT", btn.scoreText, "BOTTOMRIGHT", 0, -3)
-    else
-        btn.scoreText:SetPoint("TOP", btn, "BOTTOM", 0, -3)
-        btn.gainText:SetPoint("TOP", btn.scoreText, "BOTTOM", 0, -2)
-    end
-
     btn:SetScript("OnEnter", function(selfBtn)
         selfBtn.hover:Show()
-        GameTooltip:SetOwner(selfBtn, "ANCHOR_RIGHT")
-        if selfBtn.wornLink then
-            local ok = pcall(GameTooltip.SetInventoryItem, GameTooltip, "player", slotID)
-            if not ok then GameTooltip:SetHyperlink(selfBtn.wornLink) end
-        else
-            GameTooltip:AddLine(SlotName(slotID), 1, 1, 1)
-            GameTooltip:AddLine(selfBtn.emptyNote or L["|cff555562Empty|r"])
-        end
-        local up = selfBtn.upgrade
-        if up then
-            GameTooltip:AddLine(" ")
-            GameTooltip:AddLine(L["Better in your bags"], 1, 0.82, 0)
-            local mark = IsSlotLocked(slotID, up) and T.warning or T.success
-            GameTooltip:AddDoubleLine(UpgradeText(up), string.format("+%.1f", up.delta or 0), 1, 1, 1, mark[1], mark[2], mark[3])
-        end
-        if not LOOK_ONLY[slotID] then
-            GameTooltip:AddLine(L["Click to see this slot on the right."], 0.55, 0.58, 0.65)
-        end
-        GameTooltip:Show()
+        ShowItemTooltip(selfBtn, side == "LEFT", function()
+            if selfBtn.wornLink then
+                local ok = pcall(GameTooltip.SetInventoryItem, GameTooltip, "player", slotID)
+                if not ok then GameTooltip:SetHyperlink(selfBtn.wornLink) end
+            else
+                GameTooltip:AddLine(SlotName(slotID), 1, 1, 1)
+                GameTooltip:AddLine(selfBtn.emptyNote or L["|cff555562Empty|r"])
+            end
+            local up = selfBtn.upgrade
+            if up then
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine(L["Upgrade"], 1, 0.82, 0)
+                local mark = IsSlotLocked(slotID, up) and T.warning or T.success
+                GameTooltip:AddDoubleLine(UpgradeText(up), string.format("+%.1f", up.delta or 0), 1, 1, 1, mark[1], mark[2], mark[3])
+            end
+        end)
     end)
     btn:SetScript("OnLeave", function(selfBtn)
         selfBtn.hover:Hide()
         GameTooltip:Hide()
     end)
-    btn:SetScript("OnClick", function() PickSlot(view, slotID) end)
     return btn
 end
 
--- The character between the two columns; dragged with the mouse it turns, as in the character window
-local function CreateModel(view)
-    local left = DOLL_X + SLOT_SIZE + LABEL_W + 10
-    local width = DOLL_W - 2 * (SLOT_SIZE + LABEL_W + 10)
-    local height = #LEFT_SLOTS * SLOT_STEP - (SLOT_STEP - SLOT_SIZE)
+local RADAR_AXIS_COUNT = 6
+local RADAR_RADIUS = 118
+local RADAR_LABEL_RADIUS = 148
+local RADAR_TITLE_RADIUS = RADAR_LABEL_RADIUS + 26
+local RADAR_DETAIL_RADIUS = RADAR_LABEL_RADIUS - 18
+local RADAR_FILL_STEP = 1
+local RADAR_PROGRESS_COLORS = {
+    { 1.00, 0.20, 0.20 },
+    { 1.00, 0.48, 0.12 },
+    { 1.00, 0.82, 0.15 },
+    { 0.68, 0.90, 0.18 },
+    { 0.20, 0.88, 0.35 },
+}
 
-    local cr, cg, cb = GSI_UI:GetClassColor()
-    local glow = view:CreateTexture(nil, "BACKGROUND", nil, 2)
-    glow:SetSize(width, width)
-    glow:SetPoint("CENTER", view, "TOPLEFT", left + width / 2, DOLL_TOP - height / 2)
-    glow:SetTexture(GSI_UI.TEX.RADIAL_GLOW)
-    glow:SetBlendMode("ADD")
-    glow:SetVertexColor(cr, cg, cb, 0.18)
-
-    local ok, model = pcall(CreateFrame, "PlayerModel", nil, view)
-    if not ok or not model then return nil end
-    model:SetPoint("TOPLEFT", view, "TOPLEFT", left, DOLL_TOP)
-    model:SetSize(width, height)
-    model.rotation = 0
-    model:EnableMouse(true)
-
-    local function Turn(selfM)
-        if not GetCursorPosition then return end
-        local x = GetCursorPosition()
-        selfM.rotation = (selfM.rotation or 0) + (x - (selfM.lastX or x)) * 0.015
-        selfM.lastX = x
-        pcall(selfM.SetRotation, selfM, selfM.rotation)
-    end
-    model:SetScript("OnMouseDown", function(selfM, button)
-        if button ~= "LeftButton" then return end
-        selfM.lastX = GetCursorPosition and GetCursorPosition() or 0
-        selfM:SetScript("OnUpdate", Turn)
-    end)
-    model:SetScript("OnMouseUp", function(selfM) selfM:SetScript("OnUpdate", nil) end)
-    model:SetScript("OnHide", function(selfM) selfM:SetScript("OnUpdate", nil) end)
-    return model
+local function RadarProgressColor(progress)
+    if progress < 0.25 then return RADAR_PROGRESS_COLORS[1] end
+    if progress < 0.50 then return RADAR_PROGRESS_COLORS[2] end
+    if progress < 0.75 then return RADAR_PROGRESS_COLORS[3] end
+    if progress < 0.90 then return RADAR_PROGRESS_COLORS[4] end
+    return RADAR_PROGRESS_COLORS[5]
 end
 
--- The model is dressed anew when what is worn changes, and each time the layout is shown
-local function RefreshModel(view, wornSignature)
-    local model = view.model
-    if not model or view.modelSignature == wornSignature then return end
-    view.modelSignature = wornSignature
-    pcall(model.SetUnit, model, "player")
-    pcall(model.SetRotation, model, model.rotation or 0)
+local function CreateRadarLine(parent, color, alpha, thickness)
+    local line = parent:CreateTexture(nil, "ARTWORK")
+    line:SetColorTexture(color[1], color[2], color[3], alpha)
+    line:SetSize(1, thickness)
+    return line
+end
+
+local function SetRadarSegment(line, parent, x1, y1, x2, y2)
+    local dx, dy = x2 - x1, y2 - y1
+    local length = math.sqrt(dx * dx + dy * dy)
+    line:SetSize(length, line:GetHeight())
+    line:ClearAllPoints()
+    line:SetPoint("CENTER", parent, "CENTER", (x1 + x2) / 2, (y1 + y2) / 2)
+    line:SetRotation(math.atan2(dy, dx))
+end
+
+local function RadarPoint(index, radius)
+    local angle = math.pi / 2 - ((index - 1) * (2 * math.pi / RADAR_AXIS_COUNT))
+    return math.cos(angle) * radius, math.sin(angle) * radius
+end
+
+local function RenderRadarFill(radar, points, progress)
+    if not radar.fillSlices then return end
+
+    for sliceIndex, slice in ipairs(radar.fillSlices) do
+        local x = -RADAR_RADIUS + (sliceIndex - 0.5) * RADAR_FILL_STEP
+        local intersections = {}
+        for index = 1, #points do
+            local nextIndex = index % #points + 1
+            local first, second = points[index], points[nextIndex]
+            local firstX, firstY = first[1] * progress, first[2] * progress
+            local secondX, secondY = second[1] * progress, second[2] * progress
+            if (firstX <= x and secondX > x) or (secondX <= x and firstX > x) then
+                local ratio = (x - firstX) / (secondX - firstX)
+                intersections[#intersections + 1] = firstY + (secondY - firstY) * ratio
+            end
+        end
+        table.sort(intersections)
+
+        for intervalIndex, texture in ipairs(slice) do
+            local firstY = intersections[(intervalIndex - 1) * 2 + 1]
+            local secondY = intersections[(intervalIndex - 1) * 2 + 2]
+            if firstY and secondY and secondY - firstY > 0.5 then
+                texture:ClearAllPoints()
+                texture:SetPoint("CENTER", radar, "CENTER", x, (firstY + secondY) / 2)
+                texture:SetSize(RADAR_FILL_STEP * 2 + 0.02, secondY - firstY)
+                texture:Show()
+            else
+                texture:Hide()
+            end
+        end
+    end
+end
+
+local function ShowRadarTooltip(owner, axis)
+    if not axis or axis.title == "" then return end
+    local centerX = owner:GetCenter()
+    local anchor = centerX and UIParent and centerX > UIParent:GetWidth() / 2
+        and "ANCHOR_LEFT" or "ANCHOR_RIGHT"
+    GameTooltip:SetOwner(owner, anchor)
+    GameTooltip:ClearLines()
+    GameTooltip:AddLine(axis.title, 1, 0.82, 0)
+    if axis.detail and axis.detail ~= "" then
+        local color = axis.trafficLight and axis.progress ~= nil
+            and RadarProgressColor(axis.progress) or { 1, 1, 1 }
+        GameTooltip:AddLine(axis.detail, color[1], color[2], color[3])
+    end
+    if axis.hitTargets then
+        local hit = axis.hitTargets
+        if hit.current ~= nil then
+            GameTooltip:AddLine(string.format(L["Current hit chance: %.1f%%"], hit.current), 1, 1, 1)
+        else
+            GameTooltip:AddLine(L["Hit chance is unavailable."], 0.78, 0.82, 0.9)
+        end
+        GameTooltip:AddLine(string.format(L["Same-level target: %.1f%%"], hit.currentLevelCap), 0.78, 0.82, 0.9)
+        GameTooltip:AddLine(string.format(L["Raid boss cap: %.1f%%"], hit.raidBossCap), 0.78, 0.82, 0.9)
+        if hit.current ~= nil then
+            local T = GSI_UI.THEME
+            if hit.current >= hit.currentLevelCap then
+                GameTooltip:AddLine(L["Same-level target reached"], T.success[1], T.success[2], T.success[3])
+            else
+                GameTooltip:AddLine(L["Same-level target not reached"], T.warning[1], T.warning[2], T.warning[3])
+            end
+        end
+    elseif axis.critTargets then
+        GameTooltip:AddLine(string.format(L["Required crit immunity: %.1f%%"], axis.critTargets.required), 0.78, 0.82, 0.9)
+        if axis.tooltip and axis.tooltip ~= "" then
+            GameTooltip:AddLine(axis.tooltip, 0.78, 0.82, 0.9, true)
+        end
+    elseif axis.tooltip and axis.tooltip ~= "" then
+        GameTooltip:AddLine(axis.tooltip, 0.78, 0.82, 0.9, true)
+    end
+    if axis.capTooltip then
+        GameTooltip:AddLine(axis.capTooltip, 0.78, 0.82, 0.9, true)
+    end
+    GameTooltip:Show()
+end
+
+local function CreateRadarHotspot(radar, index, width, height)
+    local button = CreateFrame("Button", nil, radar)
+    button:SetSize(width, height)
+    button:SetFrameLevel(radar:GetFrameLevel() + 6)
+    button:EnableMouse(true)
+    button:SetScript("OnEnter", function(self)
+        ShowRadarTooltip(self, self.axis)
+    end)
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    button.axisIndex = index
+    return button
+end
+
+local function RenderRadarValues(radar, axes, fillProgress)
+    if not axes then return end
+
+    local points = {}
+    for index = 1, RADAR_AXIS_COUNT do
+        local axis = axes[index]
+        local value = math.max(0, math.min(1, axis.value or 0))
+        local x, y = RadarPoint(index, RADAR_RADIUS * value)
+        points[index] = { x, y }
+        radar.nodes[index]:ClearAllPoints()
+        radar.nodes[index]:SetPoint("CENTER", radar, "CENTER", x, y)
+        local nodeColor = axis.trafficLight and axis.progress ~= nil
+            and RadarProgressColor(axis.progress) or GSI_UI.THEME.accent
+        radar.nodes[index]:SetColorTexture(nodeColor[1], nodeColor[2], nodeColor[3], 1)
+        radar.nodes[index]:Show()
+
+        local nodeHotspot = radar.nodeHotspots[index]
+        nodeHotspot:ClearAllPoints()
+        nodeHotspot:SetPoint("CENTER", radar, "CENTER", x, y)
+        nodeHotspot:SetShown(axis.title ~= "")
+    end
+
+    radar.dataPoints = points
+    RenderRadarFill(radar, points, fillProgress)
+
+    for index = 1, RADAR_AXIS_COUNT do
+        local nextIndex = index % RADAR_AXIS_COUNT + 1
+        local a, b = points[index], points[nextIndex]
+        SetRadarSegment(radar.dataSegments[index], radar, a[1], a[2], b[1], b[2])
+    end
+end
+
+AnimateRadar = function(view)
+    local radar = view and view.radar
+    if not radar or not radar:IsShown() or not radar.axes then return end
+    radar.isAnimating = true
+    radar.dataProgress = 0
+    RenderRadarValues(radar, radar.axes, 0)
+    GSI_UI:Animate(radar.fillSlices, 0.72, function(_, dataProgress)
+        radar.dataProgress = dataProgress
+        RenderRadarFill(radar, radar.dataPoints, dataProgress)
+    end, function()
+        radar.dataProgress = 1
+        RenderRadarFill(radar, radar.dataPoints, 1)
+        radar.isAnimating = false
+        radar.hasAnimated = true
+    end, "easeOutCubic")
+end
+
+function GSI_UI:AnimateGearRadar(view)
+    AnimateRadar(view)
+end
+
+CreateRadar = function(view)
+    local T = GSI_UI.THEME
+    local radar = CreateFrame("Frame", nil, view)
+    radar:SetSize(440, 440)
+    radar:SetPoint("CENTER", view, "TOPLEFT", DOLL_X + DOLL_W / 2, DOLL_TOP - 216)
+    radar:SetFrameLevel(view:GetFrameLevel() + 1)
+    radar:EnableMouse(false)
+    view.radar = radar
+
+    local red, green, blue = GSI_UI:GetClassColor()
+    radar.glow = radar:CreateTexture(nil, "BACKGROUND", nil, 2)
+    radar.glow:SetSize(220, 220)
+    radar.glow:SetPoint("CENTER")
+    radar.glow:SetTexture(GSI_UI.TEX.RADIAL_GLOW)
+    radar.glow:SetBlendMode("ADD")
+    radar.glow:SetVertexColor(red, green, blue, 0.13)
+
+    radar.fillSlices = {}
+    local fillColor = T.accent
+    local sliceCount = math.ceil((RADAR_RADIUS * 2) / RADAR_FILL_STEP)
+    for sliceIndex = 1, sliceCount do
+        local slice = {}
+        for intervalIndex = 1, math.ceil(RADAR_AXIS_COUNT / 2) do
+            local texture = radar:CreateTexture(nil, "ARTWORK", nil, -1)
+            texture:SetColorTexture(fillColor[1], fillColor[2], fillColor[3], 0.095)
+            texture:Hide()
+            slice[intervalIndex] = texture
+        end
+        radar.fillSlices[sliceIndex] = slice
+    end
+
+    radar.gridSegments = {}
+    local gridColor = T.borderSubtle
+    for ring = 1, 4 do
+        local radius = RADAR_RADIUS * ring / 4
+        for index = 1, RADAR_AXIS_COUNT do
+            local nextIndex = index % RADAR_AXIS_COUNT + 1
+            local x1, y1 = RadarPoint(index, radius)
+            local x2, y2 = RadarPoint(nextIndex, radius)
+            local line = CreateRadarLine(radar, gridColor, ring == 4 and 0.72 or 0.42, GSI_UI:PP(1))
+            SetRadarSegment(line, radar, x1, y1, x2, y2)
+            radar.gridSegments[#radar.gridSegments + 1] = line
+        end
+    end
+
+    radar.spokes = {}
+    for index = 1, RADAR_AXIS_COUNT do
+        local x, y = RadarPoint(index, RADAR_RADIUS)
+        local line = CreateRadarLine(radar, gridColor, 0.36, GSI_UI:PP(1))
+        SetRadarSegment(line, radar, 0, 0, x, y)
+        radar.spokes[index] = line
+    end
+
+    radar.dataSegments = {}
+    radar.nodes = {}
+    radar.labels = {}
+    radar.details = {}
+    radar.nodeHotspots = {}
+    radar.labelHotspots = {}
+    for index = 1, RADAR_AXIS_COUNT do
+        radar.dataSegments[index] = CreateRadarLine(radar, T.accent, 0.95, GSI_UI:PP(2))
+        local node = radar:CreateTexture(nil, "OVERLAY")
+        node:SetSize(6, 6)
+        node:SetColorTexture(T.accent[1], T.accent[2], T.accent[3], 1)
+        radar.nodes[index] = node
+
+        local label = GSI_UI:CreateText(radar, "SMALL", "", "CENTER")
+        label:SetWidth(104)
+        label:SetHeight(36)
+        label:SetWordWrap(true)
+        local titleRadius = RADAR_TITLE_RADIUS
+        if index == 1 or index == 4 then
+            titleRadius = titleRadius - 12
+        elseif index == 2 or index == 3 then
+            titleRadius = titleRadius + 12
+        end
+        local titleX, titleY = RadarPoint(index, titleRadius)
+        label:SetPoint("CENTER", radar, "CENTER", titleX, titleY)
+        label:SetTextColor(unpack(T.textSecondary))
+        radar.labels[index] = label
+
+        local detail = GSI_UI:CreateText(radar, "MONO_NUM", "", "CENTER")
+        detail:SetWidth(112)
+        detail:SetHeight(16)
+        detail:SetWordWrap(false)
+        local detailRadius = RADAR_DETAIL_RADIUS
+        if index == 2 or index == 3 then
+            detailRadius = detailRadius + 12
+        end
+        local detailX, detailY = RadarPoint(index, detailRadius)
+        detail:SetPoint("CENTER", radar, "CENTER", detailX, detailY)
+        detail:SetTextColor(unpack(T.textSecondary))
+        radar.details[index] = detail
+
+        local hotspotX, hotspotY = RadarPoint(index, (titleRadius + detailRadius) / 2)
+        local labelHotspot = CreateRadarHotspot(radar, index, 120, 78)
+        labelHotspot:SetPoint("CENTER", radar, "CENTER", hotspotX, hotspotY)
+        radar.labelHotspots[index] = labelHotspot
+        radar.nodeHotspots[index] = CreateRadarHotspot(radar, index, 18, 18)
+    end
+
+    radar.heading = GSI_UI:CreateText(view, "CARD_TITLE", "", "CENTER")
+    radar.heading:SetPoint("TOP", view, "TOPLEFT", DOLL_X + DOLL_W / 2, DOLL_TOP - 18)
+    radar.heading:SetWidth(DOLL_W - 80)
+    radar.heading:SetWordWrap(false)
+
+    view:HookScript("OnShow", function()
+        radar.isAnimating = false
+        AnimateRadar(view)
+    end)
+    view:HookScript("OnHide", function()
+        if radar.isAnimating then radar.isAnimating = false end
+    end)
+end
+
+local function BuildRadarAxes()
+    local axes = {}
+    local specIndex = (GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex
+        and GSI_StatWeights:GetActiveSpecIndex()) or 1
+    local role = (GSI_StatWeights and GSI_StatWeights.GetRole
+        and GSI_StatWeights:GetRole(specIndex)) or "dps"
+    local usesSpellHit = GSI_StatWeights and GSI_StatWeights.IsCasterSpec
+        and GSI_StatWeights:IsCasterSpec(specIndex) or false
+    local hit = nil
+    if GSI_ItemScore and GSI_ItemScore.GetCurrentHit then
+        local ok, value = pcall(GSI_ItemScore.GetCurrentHit, GSI_ItemScore, usesSpellHit, specIndex, role)
+        if ok and type(value) == "number" then hit = value end
+    end
+    local currentLevelCap = usesSpellHit and 4 or 5
+    local caps = GSI_Config and GSI_Config.Caps or {}
+    local raidBossCap = usesSpellHit and (caps.SpellHitCap or 16) or (caps.MeleeHitCap or 9)
+    local hitTargets = {
+        current = hit,
+        currentLevelCap = currentLevelCap,
+        raidBossCap = raidBossCap,
+    }
+
+    if role == "tank" then
+        local defense = nil
+        if GSI_ItemScore and GSI_ItemScore.GetCurrentDefense then
+            local ok, value = pcall(GSI_ItemScore.GetCurrentDefense, GSI_ItemScore)
+            if ok and type(value) == "number" then defense = value end
+        end
+        local playerLevel = (UnitLevel and UnitLevel("player")) or 60
+        local baseDefense = playerLevel * 5
+        local defenseCap = caps.TankDefenseCap or 440
+        local requiredCritReduction = math.max(0.1, (defenseCap - baseDefense) * 0.04)
+        local defenseCritReduction = defense and math.max(0, defense - baseDefense) * 0.04 or 0
+        local defenseComplete = nil
+        if defense then defenseComplete = defenseCritReduction >= requiredCritReduction end
+        axes[#axes + 1] = {
+            title = L["Crit immunity"],
+            detail = defense and string.format("%.1f%%", defenseCritReduction) or "--",
+            value = math.min(1, defenseCritReduction / requiredCritReduction),
+            progress = defense and math.max(0, math.min(1, defenseCritReduction / requiredCritReduction)) or nil,
+            trafficLight = true,
+            complete = defenseComplete,
+            tooltip = L["Defense-based contribution to critical-hit reduction."],
+            critTargets = { required = requiredCritReduction },
+            capTooltip = L["The outer edge is the crit immunity threshold."],
+        }
+    end
+
+    axes[#axes + 1] = {
+        title = L["Hit chance"],
+        detail = hit and string.format("%.1f%%", hit) or "--",
+        value = hit and math.max(0, hit) / raidBossCap or 0,
+        progress = hit and math.max(0, math.min(1, hit / raidBossCap)) or nil,
+        trafficLight = true,
+        complete = hit and hit >= currentLevelCap or nil,
+        hitTargets = hitTargets,
+        capTooltip = L["The outer edge is the raid boss hit cap."],
+    }
+
+    local weights = {}
+    if GSI_StatWeights and GSI_StatWeights.GetWeightsReadOnly then
+        local ok, result = pcall(GSI_StatWeights.GetWeightsReadOnly, GSI_StatWeights, specIndex)
+        if ok and type(result) == "table" then weights = result end
+    end
+
+    local statNames = GSI_UI.STAT_DISPLAY_NAMES or {}
+    local weightedStats = {}
+    for statKey, value in pairs(weights) do
+        if statKey ~= "Hit" and statKey ~= "Defense"
+            and statNames[statKey] and type(value) == "number"
+            and value > 0 and value == value and value < math.huge then
+            weightedStats[#weightedStats + 1] = {
+                key = statKey,
+                name = statNames[statKey],
+                weight = value,
+            }
+        end
+    end
+    table.sort(weightedStats, function(a, b)
+        if a.weight ~= b.weight then return a.weight > b.weight end
+        return a.key < b.key
+    end)
+
+    local weightCount = RADAR_AXIS_COUNT - #axes
+    local topWeight = weightedStats[1] and weightedStats[1].weight or 1
+    for index = 1, weightCount do
+        local stat = weightedStats[index]
+        if stat then
+            axes[#axes + 1] = {
+                title = stat.name,
+                detail = string.format("%.1f", stat.weight),
+                value = stat.weight / topWeight,
+                tooltip = L["Higher means more value per point; this is not your equipped stat total."],
+            }
+        end
+    end
+
+    while #axes < RADAR_AXIS_COUNT do
+        axes[#axes + 1] = { title = "", detail = "", value = 0 }
+    end
+    return axes, role, hitTargets
+end
+
+UpdateRadar = function(view)
+    local radar = view and view.radar
+    if not radar then return end
+
+    local axes = BuildRadarAxes()
+    radar.heading:SetText(GSI_UI:GetActiveModeLabel())
+    radar.axes = axes
+    local signatureParts = {}
+    for index = 1, RADAR_AXIS_COUNT do
+        local axis = axes[index]
+        signatureParts[#signatureParts + 1] = axis.title or ""
+        signatureParts[#signatureParts + 1] = axis.detail or ""
+        signatureParts[#signatureParts + 1] = string.format("%.6f", axis.value or 0)
+    end
+    signatureParts[#signatureParts + 1] = radar.heading:GetText() or ""
+    local signature = table.concat(signatureParts, "\031")
+    local axesChanged = radar.axesSignature ~= signature
+    radar.axesSignature = signature
+
+    for index = 1, RADAR_AXIS_COUNT do
+        local axis = axes[index]
+        local label = radar.labels[index]
+        local detail = radar.details[index]
+        local labelHotspot = radar.labelHotspots[index]
+        labelHotspot.axis = axis
+        radar.nodeHotspots[index].axis = axis
+        if axis.title ~= "" then
+            label:SetText(axis.title)
+            label:Show()
+            detail:SetText(type(axis.detail) == "string" and axis.detail ~= "" and axis.detail or "-")
+            detail:Show()
+            labelHotspot:Show()
+            local T = GSI_UI.THEME
+            label:SetTextColor(unpack(T.textSecondary))
+            if axis.trafficLight and axis.progress ~= nil then
+                local color = RadarProgressColor(axis.progress)
+                detail:SetTextColor(color[1], color[2], color[3], 1)
+            elseif axis.trafficLight then
+                detail:SetTextColor(unpack(T.textMuted))
+            elseif axis.complete == true then
+                detail:SetTextColor(unpack(T.success))
+            elseif axis.complete == false then
+                detail:SetTextColor(unpack(T.warning))
+            else
+                detail:SetTextColor(unpack(T.textSecondary))
+            end
+        else
+            label:SetText("")
+            label:Hide()
+            detail:SetText("")
+            detail:Hide()
+            labelHotspot:Hide()
+        end
+    end
+
+    if radar:IsShown() and axesChanged then
+        AnimateRadar(view)
+    else
+        RenderRadarValues(radar, axes, radar.dataProgress or 1)
+    end
 end
 
 local function CreatePanelCard(view, top, height)
@@ -791,30 +1378,31 @@ local function SetItemLine(line, texture, quality, text, value, color)
 end
 
 -- What the scan found, and its buttons
-local function CreateSummaryCard(view)
-    local card = CreatePanelCard(view, -14, 108)
-
-    local status = GSI_UI:CreateText(card, "CARD_TITLE", L["Checking your bags..."], "LEFT")
-    status:SetPoint("TOPLEFT", 10, -9)
-    status:SetPoint("RIGHT", card, "RIGHT", -10, 0)
-    status:SetHeight(30)
-    status:SetJustifyV("TOP")
-    status:SetWordWrap(true)
+local function CreateSummaryStatus(view)
+    local status = GSI_UI:CreateText(view, "SMALL", L["Checking..."], "LEFT")
+    status:SetPoint("LEFT", view.tab.gearTitle, "RIGHT", 10, 0)
+    status:SetWidth(170)
+    status:SetWordWrap(false)
     view.statusText = status
+    view.compactStatus = true
+end
 
-    view.equipAllBtn = CreateEquipAllButton(card, view)
-    view.equipAllBtn:SetHeight(24)
-    view.equipAllBtn:SetPoint("TOPLEFT", 10, -44)
-    view.equipAllBtn:SetPoint("RIGHT", card, "RIGHT", -10, 0)
+local function CreateActionBar(view)
+    local bar = CreateFrame("Frame", nil, view)
+    bar:SetSize(434, 28)
+    bar:SetPoint("TOPRIGHT", view, "TOPRIGHT", -16, -12)
 
-    local half = (PANEL_W - 20 - 8) / 2
-    view.rescanBtn = CreateRescanButton(card)
-    view.rescanBtn:SetSize(half, 24)
-    view.rescanBtn:SetPoint("TOPLEFT", 10, -74)
+    view.equipAllBtn = CreateEquipAllButton(bar, view)
+    view.equipAllBtn:SetSize(136, 24)
+    view.equipAllBtn:SetPoint("LEFT", bar, "LEFT", 0, 0)
 
-    local saveSetBtn = CreateSaveSetButton(card)
-    saveSetBtn:SetSize(half, 24)
-    saveSetBtn:SetPoint("TOPRIGHT", -10, -74)
+    view.rescanBtn = CreateRescanButton(bar)
+    view.rescanBtn:SetSize(126, 24)
+    view.rescanBtn:SetPoint("LEFT", view.equipAllBtn, "RIGHT", 8, 0)
+
+    local saveSetBtn = CreateSaveSetButton(bar)
+    saveSetBtn:SetSize(156, 24)
+    saveSetBtn:SetPoint("LEFT", view.rescanBtn, "RIGHT", 8, 0)
 end
 
 -- The slot picked: what is worn there, what is better, Equip and Lock
@@ -939,35 +1527,57 @@ local function CreateListCard(view)
 end
 
 local function DrawDoll(view)
-    view.model = CreateModel(view)
-    -- Shown again, the model is dressed again: the client can drop it while the layout is hidden
-    view:HookScript("OnShow", function()
-        view.modelSignature = nil
-        if view.wornSignature then RefreshModel(view, view.wornSignature) end
-    end)
+    CreateRadar(view)
 
     view.slots = {}
     for i, slotID in ipairs(LEFT_SLOTS) do
         local btn = CreateSlotButton(view, slotID, "LEFT")
-        btn:SetPoint("TOPLEFT", view, "TOPLEFT", DOLL_X, DOLL_TOP - (i - 1) * SLOT_STEP)
+        btn:SetPoint("TOPLEFT", view, "TOPLEFT", DOLL_X + 12, DOLL_TOP - (i - 1) * SLOT_STEP)
         view.slots[slotID] = btn
     end
     for i, slotID in ipairs(RIGHT_SLOTS) do
         local btn = CreateSlotButton(view, slotID, "RIGHT")
-        btn:SetPoint("TOPLEFT", view, "TOPLEFT", DOLL_X + DOLL_W - SLOT_SIZE, DOLL_TOP - (i - 1) * SLOT_STEP)
+        btn:SetPoint("TOPLEFT", view, "TOPLEFT", DOLL_X + DOLL_W - SLOT_SIZE - 12, DOLL_TOP - (i - 1) * SLOT_STEP)
         view.slots[slotID] = btn
     end
-    local weaponsTop = DOLL_TOP - #LEFT_SLOTS * SLOT_STEP - 8
+    local weaponsTop = DOLL_TOP - ((#LEFT_SLOTS - 1) * SLOT_STEP + SLOT_SIZE) - 20
     local center = DOLL_X + DOLL_W / 2
     for i, slotID in ipairs(BOTTOM_SLOTS) do
         local btn = CreateSlotButton(view, slotID, "BOTTOM")
-        btn:SetPoint("TOPLEFT", view, "TOPLEFT", center - SLOT_SIZE / 2 + (i - 2) * 72, weaponsTop)
+        btn:SetPoint("TOPLEFT", view, "TOPLEFT", center - SLOT_SIZE / 2 + (i - 2) * 88, weaponsTop)
         view.slots[slotID] = btn
     end
 
-    CreateSummaryCard(view)
-    CreateSlotCard(view)
-    CreateListCard(view)
+    local labels = CreateFrame("Frame", nil, view)
+    labels:SetAllPoints()
+    labels:SetFrameLevel(view:GetFrameLevel() + 5)
+    view.slotLabels = labels
+    for _, btn in pairs(view.slots) do
+        btn.scoreText = GSI_UI:CreateText(labels, "MONO_NUM", "", "CENTER")
+        btn.gainText = GSI_UI:CreateText(labels, "MONO_NUM", "", "CENTER")
+        for _, fs in ipairs({ btn.scoreText, btn.gainText }) do
+            fs:SetWidth(SLOT_SIZE)
+            fs:SetWordWrap(false)
+        end
+        btn.scoreText:SetTextColor(unpack(GSI_UI.THEME.textSecondary))
+        btn.scoreText:SetPoint("TOP", btn, "BOTTOM", 0, -2)
+        if btn.lockButton then
+            if btn.slotSide == "LEFT" then
+                btn.lockButton:SetPoint("RIGHT", btn.scoreText, "LEFT", 7, 0)
+            else
+                btn.lockButton:SetPoint("LEFT", btn.scoreText, "RIGHT", -7, 0)
+            end
+        end
+        if btn.slotSide ~= "BOTTOM" and btn.upgradeButton then
+            btn.gainText:SetPoint("TOP", btn.upgradeButton, "BOTTOM", 0, -2)
+        else
+            btn.gainText:SetPoint("TOP", btn.scoreText, "BOTTOM", 0, -2)
+        end
+    end
+
+    CreateBagDropdown(view)
+    CreateSummaryStatus(view)
+    CreateActionBar(view)
 end
 
 local function UpdateSlotCard(view)
@@ -1051,17 +1661,240 @@ local function UpdateListCard(view, sorted)
     end
 end
 
+CreateBagDropdown = function(view)
+    local T = GSI_UI.THEME
+    local panel = CreateFrame("Frame", nil, UIParent, BACKDROP_TEMPLATE)
+    panel:SetSize(PANEL_W, 360)
+    panel:SetFrameStrata("FULLSCREEN_DIALOG")
+    panel:SetFrameLevel(500)
+    GSI_UI:SkinCard(panel)
+    panel:Hide()
+    view.bagDropdown = panel
+    view:HookScript("OnHide", function() panel:Hide() end)
+
+    panel.title = GSI_UI:CreateText(panel, "CARD_TITLE", "", "LEFT")
+    panel.title:SetPoint("TOPLEFT", 10, -10)
+    panel.title:SetPoint("RIGHT", panel, "RIGHT", -34, 0)
+    panel.title:SetWordWrap(false)
+
+    panel.close = CreateFrame("Button", nil, panel)
+    panel.close:SetSize(22, 22)
+    panel.close:SetPoint("TOPRIGHT", -4, -4)
+    panel.close.icon = panel.close:CreateTexture(nil, "ARTWORK")
+    panel.close.icon:SetSize(14, 14)
+    panel.close.icon:SetPoint("CENTER")
+    panel.close.icon:SetTexture(GSI_UI.ICONS.CLOSE)
+    panel.close:SetScript("OnClick", function()
+        panel:Hide()
+        view.pickedSlot = nil
+    end)
+
+    panel.message = GSI_UI:CreateText(panel, "SMALL", "", "LEFT")
+    panel.message:SetPoint("TOPLEFT", 10, -34)
+    panel.message:SetPoint("RIGHT", panel, "RIGHT", -10, 0)
+    panel.message:SetHeight(18)
+    panel.message:SetTextColor(unpack(T.textMuted))
+
+    panel.scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+    panel.scroll:SetPoint("TOPLEFT", 6, -52)
+    panel.scroll:SetPoint("BOTTOMRIGHT", -26, 10)
+    panel.content = CreateFrame("Frame", nil, panel.scroll)
+    panel.content:SetSize(PANEL_W - 42, 1)
+    panel.scroll:SetScrollChild(panel.content)
+    panel.scroll:EnableMouseWheel(true)
+    panel.scroll:SetScript("OnMouseWheel", function(scroll, delta)
+        local maxScroll = math.max(0, panel.content:GetHeight() - scroll:GetHeight())
+        local newScroll = math.max(0, math.min(maxScroll, scroll:GetVerticalScroll() - delta * 84))
+        scroll:SetVerticalScroll(newScroll)
+    end)
+    panel.rows = {}
+    panel:SetScript("OnUpdate", function(self)
+        local mouseDown = IsMouseButtonDown("LeftButton") or IsMouseButtonDown("RightButton")
+        if mouseDown and not self.mouseWasDown then
+            local cursorX, cursorY = GetCursorPosition()
+            local scale = UIParent:GetEffectiveScale()
+            cursorX, cursorY = cursorX / scale, cursorY / scale
+            if cursorX < self:GetLeft() or cursorX > self:GetRight()
+                or cursorY < self:GetBottom() or cursorY > self:GetTop() then
+                self:Hide()
+                view.pickedSlot = nil
+            end
+        end
+        self.mouseWasDown = mouseDown
+    end)
+end
+
+local function CreateBagDropdownRow(view, panel, index)
+    local T = GSI_UI.THEME
+    local row = CreateFrame("Button", nil, panel.content)
+    row:SetSize(PANEL_W - 44, 28)
+    row:SetPoint("TOPLEFT", 0, -(index - 1) * 28)
+
+    row.hover = row:CreateTexture(nil, "BACKGROUND", nil, 1)
+    row.hover:SetAllPoints()
+    row.hover:SetColorTexture(1, 1, 1, 0.06)
+    row.hover:Hide()
+
+    row.iconFrame = CreateFrame("Frame", nil, row)
+    row.iconFrame:SetSize(22, 22)
+    row.iconFrame:SetPoint("LEFT", 2, 0)
+    GSI_UI:ApplyMicroBorder(row.iconFrame, T.borderSpecular)
+    row.icon = row.iconFrame:CreateTexture(nil, "ARTWORK")
+    row.icon:SetAllPoints()
+    row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+    row.score = GSI_UI:CreateText(row, "MONO_NUM", "", "RIGHT")
+    row.score:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+    row.score:SetWidth(48)
+    row.score:SetWordWrap(false)
+
+    row.name = GSI_UI:CreateText(row, "BODY", "", "LEFT")
+    row.name:SetPoint("LEFT", row.iconFrame, "RIGHT", 6, 0)
+    row.name:SetPoint("RIGHT", row.score, "LEFT", -4, 0)
+    row.name:SetWordWrap(false)
+
+    row:SetScript("OnEnter", function(selfRow)
+        selfRow.hover:Show()
+        local candidate = selfRow.candidate
+        if candidate and candidate.link then
+            ShowItemTooltip(selfRow, true, function()
+                GameTooltip:SetHyperlink(candidate.link)
+            end)
+        end
+    end)
+    row:SetScript("OnLeave", function(selfRow)
+        selfRow.hover:Hide()
+        GameTooltip:Hide()
+    end)
+    row:SetScript("OnClick", function(selfRow)
+        local candidate = selfRow.candidate
+        local slotID = view.pickedSlot
+        if not candidate or not slotID then return end
+        if IsBindConfirmPopupOpen() then
+            WarnBindPopup()
+            return
+        end
+        local upgrade = {
+            itemLink = candidate.link,
+            slotID = slotID,
+            bag = candidate.bag,
+            slot = candidate.slot,
+        }
+        if GSI_UI:EquipUpgradeItem(upgrade, slotID) then
+            panel:Hide()
+            view.pickedSlot = nil
+            AfterSingleEquip()
+        end
+    end)
+    return row
+end
+
+local function UpdateBagDropdown(view)
+    local panel = view.bagDropdown
+    local slotID = view.pickedSlot
+    if not panel or not panel:IsShown() or not slotID then return end
+
+    panel.title:SetText(SlotName(slotID) .. " - " .. L["Available bag items"])
+    if GSI_UI.isOptimizing or not GSI_UI.lastScanned or GSI_UI.scanStale then
+        panel.message:SetText(L["Loading bag items..."])
+        panel.message:Show()
+        panel.scroll:Hide()
+        return
+    end
+
+    local candidatesBySlot = GSI_OptimizationEngine and GSI_OptimizationEngine.lastBagCandidatesBySlot
+    local candidates = candidatesBySlot and candidatesBySlot[slotID] or {}
+    local bagCandidates = {}
+    for _, candidate in ipairs(candidates) do
+        if candidate.link and candidate.bag ~= nil and not IsBankBag(candidate.bag) then
+            bagCandidates[#bagCandidates + 1] = candidate
+        end
+    end
+
+    if #bagCandidates == 0 then
+        panel.message:SetText(L["No items available for this slot in your bags."])
+        panel.message:Show()
+        panel.scroll:Hide()
+        return
+    end
+
+    panel.message:Hide()
+    panel.scroll:Show()
+    panel.content:SetHeight(#bagCandidates * 28)
+    panel.scroll:SetVerticalScroll(0)
+    for i, candidate in ipairs(bagCandidates) do
+        local row = panel.rows[i]
+        if not row then
+            row = CreateBagDropdownRow(view, panel, i)
+            panel.rows[i] = row
+        end
+        local name, _, quality = GetItemInfo(candidate.link)
+        if not name then name = candidate.link:match("%[(.-)%]") or candidate.link end
+        row.candidate = candidate
+        row.icon:SetTexture(GetItemIcon(candidate.link))
+        SetBorderQuality(row.iconFrame, quality)
+        row.name:SetText(name)
+        local qualityColor = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+        if qualityColor then
+            row.name:SetTextColor(qualityColor.r, qualityColor.g, qualityColor.b)
+        else
+            local linkColor = candidate.link:match("|c(%x+)")
+            if linkColor and #linkColor >= 6 then
+                linkColor = linkColor:sub(-6)
+                row.name:SetTextColor(
+                    tonumber(linkColor:sub(1, 2), 16) / 255,
+                    tonumber(linkColor:sub(3, 4), 16) / 255,
+                    tonumber(linkColor:sub(5, 6), 16) / 255
+                )
+            else
+                row.name:SetTextColor(1, 1, 1)
+            end
+        end
+        row.score:SetText(string.format("%.1f", candidate.score or 0))
+        row:Show()
+    end
+    for i = #bagCandidates + 1, #panel.rows do
+        panel.rows[i].candidate = nil
+        panel.rows[i]:Hide()
+    end
+end
+
+ToggleBagDropdown = function(view, slotID)
+    local panel = view.bagDropdown
+    if not panel then return end
+    if panel:IsShown() and view.pickedSlot == slotID then
+        panel:Hide()
+        view.pickedSlot = nil
+        return
+    end
+
+    view.pickedSlot = slotID
+    panel.mouseWasDown = IsMouseButtonDown("LeftButton") or IsMouseButtonDown("RightButton")
+    local slotButton = view.slots and view.slots[slotID]
+    if slotButton then
+        panel:ClearAllPoints()
+        if slotButton.slotSide == "LEFT" then
+            panel:SetPoint("TOPLEFT", slotButton, "TOPRIGHT", 8, 0)
+        elseif slotButton.slotSide == "RIGHT" then
+            panel:SetPoint("TOPRIGHT", slotButton, "TOPLEFT", -8, 0)
+        else
+            panel:SetPoint("BOTTOMLEFT", slotButton, "TOPLEFT", 0, 8)
+        end
+    end
+    panel:Show()
+    UpdateBagDropdown(view)
+    if (not GSI_UI.lastScanned or GSI_UI.scanStale) and not GSI_UI.isOptimizing then
+        GSI_UI:RunOptimization()
+    end
+end
+
 local function UpdateDoll(view, state)
     local T = GSI_UI.THEME
-    -- Nothing picked yet: the slot with the biggest gain
-    if not view.pickedSlot and state.sorted[1] then view.pickedSlot = state.sorted[1].slotID end
 
-    local worn = {}
     for slotID = 1, 19 do
         local btn = view.slots[slotID]
         if btn then
             local link = WornLink(state.setup, slotID)
-            worn[#worn + 1] = link or "-"
             btn.wornLink, btn.emptyNote = link, nil
             btn.wornTexture, btn.wornQuality, btn.wornScore = nil, nil, nil
             btn.scoreText:SetText("")
@@ -1081,34 +1914,45 @@ local function UpdateDoll(view, state)
                 btn.emptyNote = L["|cff666e80(2H Equipped)|r"]
                 btn.icon:SetTexture(GetItemIcon(state.mainHand) or btn.emptyTexture)
                 btn.icon:SetVertexColor(0.45, 0.45, 0.5, 0.6)
+                ClearBorderQuality(btn.iconFrame)
                 if btn.iconFrame.SetBorderColor then btn.iconFrame:SetBorderColor(0.2, 0.2, 0.2, 0.5) end
             else
                 btn.icon:SetTexture(btn.emptyTexture)
                 btn.icon:SetVertexColor(0.52, 0.55, 0.62, 0.85)
+                ClearBorderQuality(btn.iconFrame)
                 if btn.iconFrame.SetBorderColor then btn.iconFrame:SetBorderColor(0.2, 0.2, 0.2, 0.5) end
             end
 
             local up = (not LOOK_ONLY[slotID]) and state.upgrades[slotID] or nil
             if up and not up.itemLink then up = nil end
             btn.upgrade = up
+            local isLocked = IsSlotLocked(slotID, up)
+            if btn.lockButton then UpdateLockIcon(btn.lockButton, slotID) end
+            if btn.upgradeButton then
+                btn.upgradeRow.upgrade = up
+                if up then
+                    btn.upgradeIcon:SetTexture(GetItemIcon(up.itemLink))
+                    SetBorderQuality(btn.upgradeButton, select(3, GetItemInfo(up.itemLink)))
+                    if isLocked then btn.upgradeButton:Disable() else btn.upgradeButton:Enable() end
+                    btn.upgradeButton:Show()
+                else
+                    btn.upgradeIcon:SetTexture(nil)
+                    btn.upgradeButton:Enable()
+                    btn.upgradeButton:Hide()
+                end
+            end
             if up then
-                local mark = IsSlotLocked(slotID, up) and T.warning or T.success
-                btn.arrow:SetVertexColor(mark[1], mark[2], mark[3], 1)
-                btn.arrow:Show()
+                local mark = isLocked and T.warning or T.success
                 btn.gainText:SetText(string.format("+%.1f", up.delta or 0))
                 btn.gainText:SetTextColor(mark[1], mark[2], mark[3], 1)
             else
-                btn.arrow:Hide()
                 btn.gainText:SetText("")
             end
-            btn.ring:SetShown(view.pickedSlot == slotID)
         end
     end
 
-    view.wornSignature = table.concat(worn, ",")
-    RefreshModel(view, view.wornSignature)
-    UpdateSlotCard(view)
-    UpdateListCard(view, state.sorted)
+    if UpdateRadar then UpdateRadar(view) end
+    UpdateBagDropdown(view)
 end
 
 -- ----------------------------------------------------------------------------
@@ -1323,6 +2167,7 @@ local function UpdateRows(view, state)
         else
             row.worn.icon:SetTexture(row.emptyTexture)
             row.worn.icon:SetVertexColor(0.52, 0.55, 0.62, 0.85)
+            ClearBorderQuality(row.worn.iconFrame)
             if row.worn.iconFrame.SetBorderColor then row.worn.iconFrame:SetBorderColor(0.2, 0.2, 0.2, 0.5) end
             row.scoreText:SetText("")
             if slotID == 17 and state.isTwoHanded then
@@ -1396,7 +2241,7 @@ local function ShowLayout(tab)
         tab.views[layout] = view
         if layout == "list" then DrawRows(view) else DrawDoll(view) end
         -- Built while a scan runs: its button says so, as the other layout's does
-        if GSI_UI.isOptimizing then
+        if GSI_UI.isOptimizing and view.rescanBtn then
             view.rescanBtn:Disable()
             view.rescanBtn:SetText(L["Checking..."])
         end
@@ -1414,6 +2259,7 @@ function GSI_UI:DrawGear(parent)
 
     local title = self:CreateText(parent, "TITLE", L["Gear"], "LEFT")
     title:SetPoint("TOPLEFT", 16, -18)
+    parent.gearTitle = title
 end
 
 function GSI_UI:UpdateGear(parent)

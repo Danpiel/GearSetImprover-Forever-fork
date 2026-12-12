@@ -2,6 +2,34 @@
 -- ruRU files hold the rest). Keep every %s / %d / %.1f, |cff...|r colour,
 -- |T...|t texture and \n exactly as in the English text.
 
+GSI_AddTranslations("ruRU", {
+    -- Gear tab radar
+    ["Crit immunity"] = "Защита от критов",
+    ["Hit chance"] = "Меткость",
+    ["Current level"] = "Текущий уровень",
+    ["Raid boss"] = "Рейдовый босс",
+    ["Hit targets"] = "Порог меткости",
+    ["Level"] = "Уровень",
+    ["Boss"] = "Босс",
+    ["Current hit chance: %.1f%%"] = "Текущая меткость: %.1f%%",
+    ["Required hit: %.1f%%"] = "Требуемая меткость: %.1f%%",
+    ["Same-level target: %.1f%%"] = "Цель для равного уровня: %.1f%%",
+    ["Raid boss cap: %.1f%%"] = "Предел для рейдового босса: %.1f%%",
+    ["Required crit immunity: %.1f%%"] = "Требуемая защита от критов: %.1f%%",
+    ["Same-level target reached"] = "Цель для равного уровня достигнута",
+    ["Same-level target not reached"] = "Цель для равного уровня не достигнута",
+    ["The outer edge is the crit immunity threshold."] = "Внешний край — порог иммунитета к критическим ударам.",
+    ["The outer edge is the raid boss hit cap."] = "Внешний край — предел меткости для рейдового босса.",
+    ["%d upgrades | +%.1f"] = "Улучшений: %d | +%.1f",
+    ["Optimized"] = "Оптимально",
+    ["Hit chance is unavailable."] = "Меткость недоступна.",
+    ["Goal reached"] = "Цель достигнута",
+    ["Goal not reached"] = "Цель не достигнута",
+    ["Defense-based contribution to critical-hit reduction."] = "Вклад защиты в снижение вероятности критического удара.",
+    ["Higher means more value per point; this is not your equipped stat total."] = "Чем выше значение, тем ценнее характеристика; это не количество характеристики на экипировке.",
+    ["Hit"] = "Меткость",
+})
+
 -- Added 2026-11-30
 GSI_AddTranslations("ruRU", {
     -- UI/UI_Tab_Settings.lua
@@ -269,4 +297,19 @@ GSI_AddTranslations("ruRU", {
     ["Slot"] = "Ячейка",
     ["Score"] = "Оценка",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Новое:|r в «Настройки» > «Общее» вкладку «Экипировка» можно показать списком: строка на ячейку, с «Надеть» и «Закрепить» в строке.",
+})
+
+-- Added 2026-12-12
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Gear.lua
+    ["Locked for current build"] = "Закреплено для текущего набора",
+    ["Click to lock this slot for all builds."] = "Нажмите, чтобы закрепить этот слот во всех наборах.",
+    ["Locked for all builds"] = "Закреплено во всех наборах",
+    ["Click to unlock this slot."] = "Нажмите, чтобы снять закрепление слота.",
+    ["Free"] = "Не закреплено",
+    ["Click to lock this slot for the current build."] = "Нажмите, чтобы закрепить этот слот для текущего набора.",
+    ["Upgrade"] = "Улучшение",
+    ["Available bag items"] = "Доступные предметы в сумках",
+    ["Loading bag items..."] = "Загрузка предметов из сумок...",
+    ["No items available for this slot in your bags."] = "В сумках нет предметов для этого слота.",
 })

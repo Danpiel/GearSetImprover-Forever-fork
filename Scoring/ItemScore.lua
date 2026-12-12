@@ -344,6 +344,19 @@ local function GetEffectiveCurrentHit(self, class, specIndex, role, usesSpellHit
     return baseHit + extraUniversal + extraSchool
 end
 
+function GSI_ItemScore:GetCurrentHit(usesSpellHit, overrideSpecIndex, overrideRole)
+    if type(usesSpellHit) ~= "boolean" then return nil end
+    local class = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
+        or select(2, UnitClass("player")) or "WARRIOR"
+    local specIndex = overrideSpecIndex
+        or (GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex())
+        or 1
+    local role = overrideRole
+        or (GSI_StatWeights and GSI_StatWeights.GetRole and GSI_StatWeights:GetRole(specIndex))
+        or "dps"
+    return GetEffectiveCurrentHit(self, class, specIndex, role, usesSpellHit)
+end
+
 -- Non-recursive linear base score helper used only to choose which multi-slot (e.g. Ring 1 vs Ring 2) an unequipped bag item replaces
 local function EstimateLinearSlotScore(self, itemLink, slotID, class, specIndex, role, weights)
     if not itemLink then return 0 end

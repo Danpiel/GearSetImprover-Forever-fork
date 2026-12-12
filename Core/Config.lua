@@ -77,6 +77,64 @@ end
 
 GSI_Config = {}
 
+local function GearSlotLockBuildKey(specIndex, mode)
+    local class
+    if GSI_ClassicData and GSI_ClassicData.GetPlayerClass then
+        class = GSI_ClassicData:GetPlayerClass()
+    elseif UnitClass then
+        class = select(2, UnitClass("player"))
+    end
+    class = class or "UNKNOWN"
+
+    specIndex = tonumber(specIndex) or 1
+    return string.format("%s-%d:%s", class, specIndex, mode or "ST")
+end
+
+function GSI_Config:GetGearSlotLockMode(slotID, specIndex, mode)
+    local db = GearSetImproverDB
+    if not db then return nil end
+
+    local allLocks = db.lockedGearSlots
+    if allLocks and (allLocks[slotID] or allLocks[tostring(slotID)]) then
+        return "all"
+    end
+
+    local key = GearSlotLockBuildKey(specIndex, mode)
+    local buildLocks = db.lockedGearSlotsByBuild
+    local locksForBuild = buildLocks and buildLocks[key]
+    if locksForBuild and (locksForBuild[slotID] or locksForBuild[tostring(slotID)]) then
+        return "build"
+    end
+end
+
+function GSI_Config:SetGearSlotLockMode(slotID, lockMode, specIndex, mode)
+    if not GearSetImproverDB then GearSetImproverDB = {} end
+    local db = GearSetImproverDB
+    local key = GearSlotLockBuildKey(specIndex, mode)
+    db.lockedGearSlots = db.lockedGearSlots or {}
+    db.lockedGearSlotsByBuild = db.lockedGearSlotsByBuild or {}
+
+    if lockMode == "all" then
+        db.lockedGearSlots[slotID] = true
+    else
+        db.lockedGearSlots[slotID] = nil
+    end
+
+    local locksForBuild = db.lockedGearSlotsByBuild[key]
+    if lockMode == "build" then
+        if not locksForBuild then
+            locksForBuild = {}
+            db.lockedGearSlotsByBuild[key] = locksForBuild
+        end
+        locksForBuild[slotID] = true
+    elseif locksForBuild then
+        locksForBuild[slotID] = nil
+        if not next(locksForBuild) then
+            db.lockedGearSlotsByBuild[key] = nil
+        end
+    end
+end
+
 -- Central Chat Output Helper (respects disableChatOutput setting)
 function GSI_Print(...)
     if GearSetImproverDB and (GearSetImproverDB.disableChatOutput == true or GearSetImproverDB.disableChat == true) then

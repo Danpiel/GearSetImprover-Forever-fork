@@ -1162,3 +1162,43 @@ GSI_AddTranslations("frFR", {
     ["Got it"] = "Compris",
     ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - Les nouveautés de cette version, en bref",
 })
+
+-- Added 2026-12-12
+GSI_AddTranslations("frFR", {
+    -- UI/UI_Tab_Gear.lua
+    ["Locked for current build"] = "Verrouillé pour l'équipement actuel",
+    ["Click to lock this slot for all builds."] = "Cliquez pour verrouiller cet emplacement pour tous les équipements.",
+    ["Locked for all builds"] = "Verrouillé pour tous les équipements",
+    ["Click to unlock this slot."] = "Cliquez pour déverrouiller cet emplacement.",
+    ["Free"] = "Libre",
+    ["Click to lock this slot for the current build."] = "Cliquez pour verrouiller cet emplacement pour l'équipement actuel.",
+    ["%d upgrades | +%.1f"] = "%d améliorations | +%.1f",
+    ["Optimized"] = "Optimisé",
+    ["Upgrade"] = "Amélioration",
+    ["Current hit chance: %.1f%%"] = "Chances de toucher actuelles : %.1f%%",
+    ["Hit chance is unavailable."] = "Chances de toucher indisponibles.",
+    ["Same-level target: %.1f%%"] = "Cible de même niveau : %.1f%%",
+    ["Raid boss cap: %.1f%%"] = "Cap contre les boss de raid : %.1f%%",
+    ["Same-level target reached"] = "Objectif contre une cible de même niveau atteint",
+    ["Same-level target not reached"] = "Objectif contre une cible de même niveau non atteint",
+    ["Required crit immunity: %.1f%%"] = "Immunité aux coups critiques requise : %.1f%%",
+    ["Crit immunity"] = "Immunité aux coups critiques",
+    ["Defense-based contribution to critical-hit reduction."] = "Contribution de la défense à la réduction des coups critiques.",
+    ["The outer edge is the crit immunity threshold."] = "Le bord extérieur représente le seuil d'immunité aux coups critiques.",
+    ["Hit chance"] = "Chances de toucher",
+    ["The outer edge is the raid boss hit cap."] = "Le bord extérieur représente le cap de toucher contre les boss de raid.",
+    ["Higher means more value per point; this is not your equipped stat total."] = "Une valeur plus élevée signifie que chaque point vaut davantage ; ce n'est pas le total de la caractéristique équipée.",
+    ["Available bag items"] = "Objets disponibles dans les sacs",
+    ["Loading bag items..."] = "Chargement des objets des sacs...",
+    ["No items available for this slot in your bags."] = "Aucun objet disponible dans les sacs pour cet emplacement.",
+    -- (shown from data)
+    ["Current level"] = "Niveau actuel",
+    ["Raid boss"] = "Boss de raid",
+    ["Hit targets"] = "Seuils de toucher",
+    ["Level"] = "Niveau",
+    ["Boss"] = "Boss",
+    ["Required hit: %.1f%%"] = "Score de toucher requis : %.1f%%",
+    ["Goal reached"] = "Objectif atteint",
+    ["Goal not reached"] = "Objectif non atteint",
+    ["Hit"] = "Toucher",
+})
