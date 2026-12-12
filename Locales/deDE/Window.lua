@@ -92,6 +92,12 @@ GSI_AddTranslations("deDE", {
     ["|cff00ff00New:|r Protects Clean-up buttons, the |cffffffffGSI: DE Clean|r macro, direct Spellbook/Actionbar Disenchant clicks in bags, and adds a |cffff5544! Do not disenchant|r line to item tooltips."] = "|cff00ff00Neu:|r Schützt Aufräum-Buttons, das |cffffffffGSI: DE Clean|r-Makro, direktes Entzaubern in den Taschen und zeigt |cffff5544! Nicht entzaubern|r im Item-Tooltip.",
 })
 
+-- v2.0.4 what's new
+GSI_AddTranslations("deDE", {
+    ["|cffffcc00Version 2.0.4 (Tooltip Scores From the Gear You Have Now)|r"] = "|cffffcc00Version 2.0.4 (Wertungen in Tooltips nach der Ausrüstung, die du jetzt hast)|r",
+    ["|cff00ff00Fix:|r Score lines in tooltips are worked out each time a tooltip opens, from the items you wear and the items of your saved sets as they are then. A line no longer shows a difference against gear you have already changed."] = "|cff00ff00Fix:|r Die Wertungszeilen in Tooltips werden bei jedem Öffnen neu berechnet, aus den angelegten Gegenständen und denen deiner gespeicherten Sets, so wie sie gerade sind. Eine Zeile zeigt keinen Unterschied mehr zu Ausrüstung, die du schon gewechselt hast.",
+})
+
 -- v2.0.1 what's new
 GSI_AddTranslations("deDE", {
     ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Version 2.0.1 (Die neuen Schlachtzüge in Zu beschaffen, Tier-1-Sets nach dem Hotfix, neue Simulationen)|r",

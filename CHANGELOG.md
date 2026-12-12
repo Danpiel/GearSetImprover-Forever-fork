@@ -1,3 +1,10 @@
+# GearSetImprover Forever v2.0.4
+
+### Tooltip Scores From the Gear You Have Now
+
+* **Tooltip differences are worked out each time a tooltip opens:** every score line compares the item with the items you wear and the items of your saved sets as they are at that moment. Before, finished lines were kept, and a line could show a difference against gear you had already changed.
+* **Saved sets are read where their items are now:** a set's items are looked up in your gear, your bags and the bank as last seen whenever the set is compared with, instead of being remembered from an earlier tooltip.
+
 # GearSetImprover Forever v2.0.3
 
 ### Safer Clean-up for Saved Equipment Sets

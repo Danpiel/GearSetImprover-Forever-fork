@@ -201,6 +201,12 @@ GSI_AddTranslations("ruRU", {
     ["|cff00ff00Modular:|r Split |cffffffffProfiles_v2_2|r into |cffffffffmodules/profiles/|r and extracted |cffffffffTooltipScanner|r, |cffffffffCapMath|r, |cffffffffEquipManager|r, |cffffffffSpecSets|r, and |cffffffffMacroPresets|r."] = "|cff00ff00Модули:|r |cffffffffProfiles_v2_2|r разделён на |cffffffffmodules/profiles/|r, вынесены |cffffffffTooltipScanner|r, |cffffffffCapMath|r, |cffffffffEquipManager|r, |cffffffffSpecSets|r и |cffffffffMacroPresets|r.",
 })
 
+-- v2.0.4 what's new
+GSI_AddTranslations("ruRU", {
+    ["|cffffcc00Version 2.0.4 (Tooltip Scores From the Gear You Have Now)|r"] = "|cffffcc00Версия 2.0.4 (оценки в подсказках по снаряжению, которое на вас сейчас)|r",
+    ["|cff00ff00Fix:|r Score lines in tooltips are worked out each time a tooltip opens, from the items you wear and the items of your saved sets as they are then. A line no longer shows a difference against gear you have already changed."] = "|cff00ff00Исправлено:|r строки оценок в подсказках считаются заново при каждом открытии подсказки — по надетым вещам и вещам сохранённых комплектов такими, какие они сейчас. Строка больше не показывает разницу со снаряжением, которое вы уже сменили.",
+})
+
 -- v2.0.1 what's new
 GSI_AddTranslations("ruRU", {
     ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Версия 2.0.1 (новые рейды в «Что добыть», комплекты тира 1 после хотфикса, новые симы)|r",
