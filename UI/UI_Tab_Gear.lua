@@ -515,6 +515,44 @@ local function SetBorderQuality(frame, quality)
     local T = GSI_UI.THEME
     local q = T.quality[quality or 1] or T.borderSpecular
     if frame.SetBorderColor then frame:SetBorderColor(q[1], q[2], q[3], 1.0) end
+
+    if not frame.qualityBorders then
+        frame.qualityBorders = {}
+        for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+            local border = frame:CreateTexture(nil, "OVERLAY", nil, 7)
+            border:SetColorTexture(1, 1, 1, 1)
+            frame.qualityBorders[side] = border
+        end
+    end
+
+    local thickness = math.max(2, math.floor(GSI_UI:PP(2) + 0.5))
+    local borders = frame.qualityBorders
+    borders.TOP:ClearAllPoints()
+    borders.TOP:SetPoint("TOPLEFT", frame, "TOPLEFT")
+    borders.TOP:SetPoint("TOPRIGHT", frame, "TOPRIGHT")
+    borders.TOP:SetHeight(thickness)
+    borders.BOTTOM:ClearAllPoints()
+    borders.BOTTOM:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT")
+    borders.BOTTOM:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT")
+    borders.BOTTOM:SetHeight(thickness)
+    borders.LEFT:ClearAllPoints()
+    borders.LEFT:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -thickness)
+    borders.LEFT:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, thickness)
+    borders.LEFT:SetWidth(thickness)
+    borders.RIGHT:ClearAllPoints()
+    borders.RIGHT:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -thickness)
+    borders.RIGHT:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, thickness)
+    borders.RIGHT:SetWidth(thickness)
+    for _, border in pairs(borders) do
+        border:SetVertexColor(q[1], q[2], q[3], 1)
+        border:Show()
+    end
+end
+
+local function ClearBorderQuality(frame)
+    if frame.qualityBorders then
+        for _, border in pairs(frame.qualityBorders) do border:Hide() end
+    end
 end
 
 local function ScoreText(link, slotID)
@@ -1448,10 +1486,12 @@ local function UpdateDoll(view, state)
                 btn.emptyNote = L["|cff666e80(2H Equipped)|r"]
                 btn.icon:SetTexture(GetItemIcon(state.mainHand) or btn.emptyTexture)
                 btn.icon:SetVertexColor(0.45, 0.45, 0.5, 0.6)
+                ClearBorderQuality(btn.iconFrame)
                 if btn.iconFrame.SetBorderColor then btn.iconFrame:SetBorderColor(0.2, 0.2, 0.2, 0.5) end
             else
                 btn.icon:SetTexture(btn.emptyTexture)
                 btn.icon:SetVertexColor(0.52, 0.55, 0.62, 0.85)
+                ClearBorderQuality(btn.iconFrame)
                 if btn.iconFrame.SetBorderColor then btn.iconFrame:SetBorderColor(0.2, 0.2, 0.2, 0.5) end
             end
 
@@ -1700,6 +1740,7 @@ local function UpdateRows(view, state)
         else
             row.worn.icon:SetTexture(row.emptyTexture)
             row.worn.icon:SetVertexColor(0.52, 0.55, 0.62, 0.85)
+            ClearBorderQuality(row.worn.iconFrame)
             if row.worn.iconFrame.SetBorderColor then row.worn.iconFrame:SetBorderColor(0.2, 0.2, 0.2, 0.5) end
             row.scoreText:SetText("")
             if slotID == 17 and state.isTwoHanded then
