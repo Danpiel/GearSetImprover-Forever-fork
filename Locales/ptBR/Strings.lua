@@ -1048,6 +1048,12 @@ GSI_AddTranslations("ptBR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Efeitos que ajudam a raide inteira, como reduzir a armadura do alvo ou fazê-lo sofrer mais dano de feitiços, contam na pontuação. Bônus contra um só tipo de inimigo (Mortos-vivos, Demônios, Dracônicos) nunca contam.",
 })
 
+-- v2.0.4 what's new
+GSI_AddTranslations("ptBR", {
+    ["|cffffcc00Version 2.0.4 (Tooltip Scores From the Gear You Have Now)|r"] = "|cffffcc00Versão 2.0.4 (pontuações das dicas de item pelo equipamento que você tem agora)|r",
+    ["|cff00ff00Fix:|r Score lines in tooltips are worked out each time a tooltip opens, from the items you wear and the items of your saved sets as they are then. A line no longer shows a difference against gear you have already changed."] = "|cff00ff00Correção:|r As linhas de pontuação das dicas de item são calculadas de novo cada vez que a dica abre, a partir dos itens equipados e dos itens dos seus conjuntos salvos como estão naquele momento. Uma linha não mostra mais uma diferença com um equipamento que você já trocou.",
+})
+
 -- v2.0.1 what's new
 GSI_AddTranslations("ptBR", {
     ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Versão 2.0.1 (as novas raides em A obter, conjuntos do tier 1 após o hotfix, novas simulações)|r",

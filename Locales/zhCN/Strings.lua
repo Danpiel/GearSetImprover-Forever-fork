@@ -1048,6 +1048,12 @@ GSI_AddTranslations("zhCN", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "对整个团队有帮助的效果，例如降低目标护甲或使其受到更多法术伤害，会计入评分。只对一种敌人（亡灵、恶魔、龙类）有效的加成从不计入。",
 })
 
+-- v2.0.4 what's new
+GSI_AddTranslations("zhCN", {
+    ["|cffffcc00Version 2.0.4 (Tooltip Scores From the Gear You Have Now)|r"] = "|cffffcc00版本 2.0.4（鼠标提示中的评分按你当前的装备计算）|r",
+    ["|cff00ff00Fix:|r Score lines in tooltips are worked out each time a tooltip opens, from the items you wear and the items of your saved sets as they are then. A line no longer shows a difference against gear you have already changed."] = "|cff00ff00修复：|r鼠标提示中的评分行在每次打开提示时重新计算，依据的是你当前穿戴的物品和已保存套装中物品的当前状态。评分行不再显示与已更换装备之间的差值。",
+})
+
 -- v2.0.1 what's new
 GSI_AddTranslations("zhCN", {
     ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00版本 2.0.1（待获取中的新团队副本、热修复后的T1套装、新的模拟）|r",

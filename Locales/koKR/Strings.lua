@@ -1048,6 +1048,12 @@ GSI_AddTranslations("koKR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "대상의 방어도를 낮추거나 주문 피해를 더 받게 하는 등 공격대 전체에 도움이 되는 효과는 점수에 포함됩니다. 한 종류의 적(언데드, 악마, 용족)을 상대로 한 보너스는 포함되지 않습니다.",
 })
 
+-- v2.0.4 what's new
+GSI_AddTranslations("koKR", {
+    ["|cffffcc00Version 2.0.4 (Tooltip Scores From the Gear You Have Now)|r"] = "|cffffcc00버전 2.0.4 (지금 가진 장비 기준의 툴팁 점수)|r",
+    ["|cff00ff00Fix:|r Score lines in tooltips are worked out each time a tooltip opens, from the items you wear and the items of your saved sets as they are then. A line no longer shows a difference against gear you have already changed."] = "|cff00ff00수정:|r 툴팁의 점수 줄은 툴팁을 열 때마다 착용한 아이템과 저장된 세트의 아이템을 그 시점의 상태 그대로 사용해 새로 계산됩니다. 이미 바꾼 장비와의 차이를 보여 주는 줄이 더 이상 나오지 않습니다.",
+})
+
 -- v2.0.1 what's new
 GSI_AddTranslations("koKR", {
     ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00버전 2.0.1 (획득할 장비에 새 공격대, 핫픽스 후 1단계 세트, 새 시뮬레이션)|r",
