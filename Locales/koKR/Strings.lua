@@ -1048,6 +1048,14 @@ GSI_AddTranslations("koKR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "대상의 방어도를 낮추거나 주문 피해를 더 받게 하는 등 공격대 전체에 도움이 되는 효과는 점수에 포함됩니다. 한 종류의 적(언데드, 악마, 용족)을 상대로 한 보너스는 포함되지 않습니다.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("koKR", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00버전 2.0.1 (획득할 장비에 새 공격대, 핫픽스 후 1단계 세트, 새 시뮬레이션)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00새 기능:|r 획득할 장비에 12월 9일 열린 공격대의 전리품이 그것을 떨어뜨리는 우두머리와 함께 표시되며, 투구, 어깨, 가슴, 장화 토큰으로 얻는 1단계 세트 부위도 표시됩니다.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00새 기능:|r 12월 9일 핫픽스로 바뀐 1단계 세트 효과: 공격형 세트의 두 번째 4세트 효과가 점수에 반영됩니다.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00새 기능:|r 12월 11일 wowsims로 능력치 가중치와 장신구 및 성물의 가치를 다시 시뮬레이션했습니다. 새 공격대의 장신구도 효과와 함께 반영됩니다.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("koKR", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00버전 2.0.0 (6개 탭으로 된 창, 창 안의 설정, 메모리 절감, 툴팁 수정)|r",
@@ -1132,4 +1140,25 @@ GSI_AddTranslations("koKR", {
     ["Slot"] = "칸",
     ["Score"] = "점수",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00새 기능:|r 설정 > 일반의 장비 탭 배치에서 장비 탭을 목록으로 볼 수 있습니다: 칸마다 한 줄이며, 그 줄에 장착과 잠금이 있습니다.",
+})
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("koKR", {
+    ["What's new"] = "새로운 기능",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – %s의 새로운 기능",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "창을 새로 만들었습니다: 질문마다 하나씩, 탭 6개.",
+    ["What you wear and what is better, side by side"] = "착용한 장비와 더 나은 장비를 나란히",
+    ["Settings in the window"] = "창 안의 설정",
+    ["A tab of their own, Flat or Blizzard look"] = "전용 탭, 플랫 또는 Blizzard 모양",
+    ["Gear in the bank"] = "은행의 장비",
+    ["Counted while the bank is open"] = "은행이 열려 있는 동안 계산",
+    ["Lighter"] = "더 가볍게",
+    ["3 to 4 MB at login instead of 11"] = "접속 시 11MB 대신 3~4MB",
+    ["Fairer scores"] = "더 공정한 점수",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "언데드나 용족에게만 통하는 보너스는 이제 계산하지 않음",
+    ["Honest tooltips"] = "정직한 툴팁",
+    ["No false gain on the first hover"] = "처음 마우스를 올릴 때 잘못된 이득 없음",
+    ["Full changelog"] = "전체 변경 내역",
+    ["Got it"] = "확인",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - 이번 버전의 새로운 기능 요약",
 })

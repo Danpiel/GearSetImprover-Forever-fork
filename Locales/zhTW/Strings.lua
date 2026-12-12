@@ -1048,6 +1048,14 @@ GSI_AddTranslations("zhTW", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "對整個團隊有幫助的效果，例如降低目標護甲或使其受到更多法術傷害，會計入評分。只對一種敵人（不死生物、惡魔、龍類）有效的加成從不計入。",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("zhTW", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00版本 2.0.1（待取得中的新團隊副本、熱修正後的T1套裝、新的模擬）|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00新增：|r 待取得會顯示12月9日開放的團隊副本的掉落及其掉落首領，以及頭盔、護肩、胸甲和靴子代幣可兌換的T1套裝部件。",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00新增：|r T1套裝獎勵依12月9日熱修正後的樣子計算：輸出套裝的第二個4件套獎勵計入評分。",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00新增：|r 使用12月11日的wowsims重新模擬了屬性權重以及飾品和聖物的價值。新團隊副本的飾品及其效果均已收錄。",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("zhTW", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00版本 2.0.0（六個分頁的視窗、視窗內的設定、更少記憶體、滑鼠提示修正）|r",
@@ -1132,4 +1140,25 @@ GSI_AddTranslations("zhTW", {
     ["Slot"] = "欄位",
     ["Score"] = "分數",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00新增：|r 設定 > 一般中的裝備頁版面可將裝備頁顯示為清單：每個欄位一行，行內有裝備和鎖定。",
+})
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("zhTW", {
+    ["What's new"] = "新內容",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – %s 新內容",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "視窗已重做：六個分頁，每個回答你的一個問題。",
+    ["What you wear and what is better, side by side"] = "已穿戴與更好的裝備，並排顯示",
+    ["Settings in the window"] = "視窗內的設定",
+    ["A tab of their own, Flat or Blizzard look"] = "獨立分頁，扁平或 Blizzard 外觀",
+    ["Gear in the bank"] = "銀行中的裝備",
+    ["Counted while the bank is open"] = "銀行開啟時計入",
+    ["Lighter"] = "更輕量",
+    ["3 to 4 MB at login instead of 11"] = "登入時 3 到 4 MB，而非 11 MB",
+    ["Fairer scores"] = "更公平的評分",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "只對不死族或龍類有效的加成不再計入",
+    ["Honest tooltips"] = "如實的滑鼠提示",
+    ["No false gain on the first hover"] = "第一次懸停不再顯示虛假提升",
+    ["Full changelog"] = "完整更新日誌",
+    ["Got it"] = "知道了",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - 簡要查看此版本的新內容",
 })

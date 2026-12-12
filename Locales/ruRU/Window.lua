@@ -201,6 +201,14 @@ GSI_AddTranslations("ruRU", {
     ["|cff00ff00Modular:|r Split |cffffffffProfiles_v2_2|r into |cffffffffmodules/profiles/|r and extracted |cffffffffTooltipScanner|r, |cffffffffCapMath|r, |cffffffffEquipManager|r, |cffffffffSpecSets|r, and |cffffffffMacroPresets|r."] = "|cff00ff00Модули:|r |cffffffffProfiles_v2_2|r разделён на |cffffffffmodules/profiles/|r, вынесены |cffffffffTooltipScanner|r, |cffffffffCapMath|r, |cffffffffEquipManager|r, |cffffffffSpecSets|r и |cffffffffMacroPresets|r.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("ruRU", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Версия 2.0.1 (новые рейды в «Что добыть», комплекты тира 1 после хотфикса, новые симы)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00Новое:|r «Что добыть» показывает добычу рейдов, открывшихся 9 декабря, с боссом, с которого она падает, и части комплектов тира 1, которые дают токены шлема, наплечников, нагрудника и сапог.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00Новое:|r бонусы комплектов тира 1 такие, какими их сделал хотфикс 9 декабря: второй бонус за 4 предмета у комплектов для урона входит в оценку.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00Новое:|r веса характеристик и ценность аксессуаров и реликвий заново просчитаны на wowsims от 11 декабря. Аксессуары новых рейдов известны вместе с их эффектами.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("ruRU", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Версия 2.0.0 (окно в шести вкладках, настройки в окне, меньше памяти, исправления подсказок)|r",
@@ -247,4 +255,24 @@ GSI_AddTranslations("ruRU", {
     ["|cff00ff00New:|r Disenchant Value Warning prevents disenchanting items worth less than their Vendor sell price or Auction House price, with a 1-click confirmation modal (Disenchant Anyway / Skip / Lock)."] = "|cff00ff00Новое:|r предупреждение о цене распыления защищает от распыления предметов, которые выгоднее продать торговцу или на аукционе, с окном подтверждения в 1 клик (Всё равно распылить / Пропустить / Закрепить).",
     ["|cff00ff00New:|r Integrates with |cffffffffSimple Disenchant Tooltip|r and automatically queries |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r, and |cffffffffBlackthornes_TS|r (including suffix links and Forever tooltip sell prices)."] = "|cff00ff00Новое:|r интеграция с |cffffffffSimple Disenchant Tooltip|r и автоматический опрос |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r и |cffffffffBlackthornes_TS|r (включая ссылки с суффиксами и цены продажи из подсказок Forever).",
     ["|cff00ff00New:|r Protects Clean-up buttons, the |cffffffffGSI: DE Clean|r macro, direct Spellbook/Actionbar Disenchant clicks in bags, and adds a |cffff5544! Do not disenchant|r line to item tooltips."] = "|cff00ff00Новое:|r защита кнопок очистки, макроса |cffffffffGSI: DE Clean|r, прямого распыления в сумках из книги заклинаний/панели и строка |cffff5544! Не распылять|r в подсказках предметов.",
+})
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("ruRU", {
+    ["What's new"] = "Что нового",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – что нового в %s",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "Окно переделано: шесть вкладок, по одной на каждый ваш вопрос.",
+    ["What you wear and what is better, side by side"] = "Что надето и что лучше — рядом",
+    ["Settings in the window"] = "Настройки в окне",
+    ["A tab of their own, Flat or Blizzard look"] = "Своя вкладка, плоский вид или Blizzard",
+    ["Gear in the bank"] = "Вещи в банке",
+    ["Counted while the bank is open"] = "Учитываются, пока банк открыт",
+    ["Lighter"] = "Легче",
+    ["3 to 4 MB at login instead of 11"] = "3–4 МБ при входе вместо 11",
+    ["Fairer scores"] = "Справедливые оценки",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "Бонусы только против нежити или драконов больше не учитываются",
+    ["Honest tooltips"] = "Честные подсказки",
+    ["No false gain on the first hover"] = "Без ложной прибавки при первом наведении",
+    ["Full changelog"] = "Весь список изменений",
+    ["Got it"] = "Понятно",
 })

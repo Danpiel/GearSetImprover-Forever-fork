@@ -5,7 +5,10 @@
 // item database (MIT): phase 1 is what can be had now; the classic raids
 // Forever has not opened (Molten Core, Blackwing Lair, Zul'Gurub, both
 // Ahn'Qiraj, Naxxramas) are left out, and the loot of the raids opening on a
-// date (Onyxia's Lair, Hyjal Summit, Barrow Deeps) carries that date.
+// date (Onyxia's Lair, Hyjal Summit, The Barrow Deeps) carries that date.
+// wowsims gives most of those raids' loot no source: raid-loot.json (each
+// boss's drops, from Wowhead) adds them, and the tier pieces the bosses' tokens
+// buy.
 //   node catalog.js <wowsims checkout>/assets/database/db.json
 'use strict';
 const fs = require('fs');
@@ -19,7 +22,7 @@ const today = new Date().toISOString().slice(0, 10);
 
 const CLOSED = new Set(['Molten Core', 'Blackwing Lair', "Zul'Gurub", "Ruins of Ahn'Qiraj", "Ahn'Qiraj", "Temple of Ahn'Qiraj", 'Naxxramas']);
 // 9 December 2026 00:00 UTC
-const OPENS = { "Onyxia's Lair": 1796774400, 'Hyjal Summit': 1796774400, 'Barrow Deeps': 1796774400 };
+const OPENS = { "Onyxia's Lair": 1796774400, 'Hyjal Summit': 1796774400, 'The Barrow Deeps': 1796774400 };
 // quests that need a raid boss's loot but are handed in elsewhere: Onyxia's head (For All To See, Celebrating Good
 // Times) and Quel'Serrar's forging
 const OPENS_QUESTS = { 7491: 1796774400, 7496: 1796774400, 7509: 1796774400 };
@@ -42,6 +45,19 @@ const factionName = new Map((db.factions || []).map(f => [f.id, f.name]));
 const used = { npc: new Map(), zone: new Map(), quest: new Map(), faction: new Map() };
 const use = (kind, id, name) => { if (id && name && !used[kind].has(id)) used[kind].set(id, name); return id || 0; };
 
+// item -> the raid bosses that drop it (raid-loot.json); a boss Wowhead has no NPC for gets an id of its own below 0
+const RAID = new Map();
+let noNpc = 0;
+for (const r of JSON.parse(fs.readFileSync(path.join(__dirname, 'raid-loot.json'), 'utf8')).raids) {
+  for (const b of r.bosses) {
+    const drop = { npc: b.npc || --noNpc, name: b.name, zone: r.zone, zoneName: zoneName.get(r.zone) || r.name };
+    for (const id of [...b.items, ...(b.tier || [])]) {
+      if (!RAID.has(id)) RAID.set(id, []);
+      RAID.get(id).push(drop);
+    }
+  }
+}
+
 const q = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 const r3 = v => Math.round(v * 1000) / 1000;
 // A Lua long string, with a bracket level the text does not close
@@ -55,13 +71,14 @@ let items = '', n = 0, skipped = 0, dated = 0;
 for (const it of db.items.sort((a, b) => a.id - b.id)) {
   if (!it.type || it.phase !== 1) continue;
   const so = it.scalingOptions && it.scalingOptions['0'];
-  // sources; an item from a closed raid is out, one from a raid opening later carries the date
-  const parts = [];
+  // sources; an item from a closed raid is out (unless an open raid drops it too: then only that raid's source goes),
+  // one from a raid opening later carries the date
+  const parts = [], raid = RAID.get(it.id);
   let closed = false, opens = 0;
   for (const s of it.sources || []) {
     const k = Object.keys(s)[0], v = s[k];
     const zone = v && v.zoneId > 0 ? zoneName.get(v.zoneId) : '';
-    if (zone && CLOSED.has(zone)) closed = true;
+    if (zone && CLOSED.has(zone)) { closed = true; if (raid) continue; }
     const dated = (zone && OPENS[zone]) || (k === 'quest' && OPENS_QUESTS[v.id]);
     if (dated) opens = opens ? Math.min(opens, dated) : dated;
     if (k === 'drop') parts.push(`{"d",${use('npc', v.npcId, npcName.get(v.npcId) || v.otherName)},${use('zone', v.zoneId, zone)}}`);
@@ -71,7 +88,12 @@ for (const it of db.items.sort((a, b) => a.id - b.id)) {
     else if (k === 'rep') parts.push(`{"r",${use('faction', v.repFactionId, factionName.get(v.repFactionId))},${v.repLevel || 0},${v.factionId || 0}}`);
     else if (k === 'pvp') parts.push('{"p"}');
   }
-  if (closed && !parts.some(p => !p.startsWith('{"d"'))) { skipped++; continue; }
+  for (const d of raid || []) {
+    const p = `{"d",${use('npc', d.npc, d.name)},${use('zone', d.zone, d.zoneName)}}`;
+    if (!parts.includes(p)) parts.push(p);
+    if (OPENS[d.zoneName]) opens = opens ? Math.min(opens, OPENS[d.zoneName]) : OPENS[d.zoneName];
+  }
+  if (closed && !raid && !parts.some(p => !p.startsWith('{"d"'))) { skipped++; continue; }
   // stats for a quick first pick (the tab scores the best of them with GearSetImprover itself)
   const st = (so && so.stats) || {}, out = {};
   const add = (k, v) => { if (v) out[k] = r3((out[k] || 0) + v); };
@@ -137,4 +159,5 @@ ${items}  },
 }`)}
 `;
 fs.writeFileSync(OUT, lua);
-console.log(`Catalog.lua: ${n} items (${dated} from raids opening later), ${skipped} from closed raids left out`);
+const raidItems = [...RAID.keys()].filter(id => items.includes(`[${id}]=`)).length;
+console.log(`Catalog.lua: ${n} items (${dated} from raids opening later, ${raidItems} of raid-loot.json's ${RAID.size}), ${skipped} from closed raids left out`);

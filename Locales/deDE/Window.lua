@@ -82,6 +82,14 @@ GSI_AddTranslations("deDE", {
     ["|cff00ff00New:|r Protects Clean-up buttons, the |cffffffffGSI: DE Clean|r macro, direct Spellbook/Actionbar Disenchant clicks in bags, and adds a |cffff5544! Do not disenchant|r line to item tooltips."] = "|cff00ff00Neu:|r Schützt Aufräum-Buttons, das |cffffffffGSI: DE Clean|r-Makro, direktes Entzaubern in den Taschen und zeigt |cffff5544! Nicht entzaubern|r im Item-Tooltip.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("deDE", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Version 2.0.1 (Die neuen Schlachtzüge in Zu beschaffen, Tier-1-Sets nach dem Hotfix, neue Simulationen)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00Neu:|r Zu beschaffen zeigt die Beute der am 9. Dezember geöffneten Schlachtzüge mit dem Boss, der sie fallen lässt, und die Tier-1-Teile, die ihre Marken für Helm, Schultern, Brust und Stiefel geben.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00Neu:|r Die Setboni von Tier 1 so, wie der Hotfix vom 9. Dezember sie gemacht hat: Der zweite 4-Teile-Bonus der Schadenssets zählt in der Wertung.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00Neu:|r Stat-Gewichtungen und die Werte von Schmuckstücken und Relikten neu simuliert mit wowsims vom 11. Dezember. Die Schmuckstücke der neuen Schlachtzüge sind mit ihren Effekten bekannt.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("deDE", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Version 2.0.0 (Fenster mit sechs Reitern, Einstellungen im Fenster, weniger Speicher, Tooltip-Korrekturen)|r",
@@ -106,4 +114,24 @@ GSI_AddTranslations("deDE", {
     ["|cff00ff00New:|r Every language of the WoW Forever client; item stats no longer depend on the client language."] = "|cff00ff00Neu:|r Alle Sprachen des WoW-Forever-Clients; Gegenstandswerte hängen nicht mehr von der Sprache des Clients ab.",
     ["|cff00ff00New:|r Trinkets are scored with their Use and proc effects (wowsims sims where they exist); Feral Combat skill counts for Cat and Bear."] = "|cff00ff00Neu:|r Schmuck wird mit seinen Benutzen- und Proc-Effekten bewertet (Simulationen von wowsims, wo vorhanden); die Fertigkeit Wilder Kampf zählt für Katze und Bär.",
     ["|cff00ff00Changed:|r The Settings tab is gone: spec cards are on Macros & Sets, switches in the settings (gear in the header)."] = "|cff00ff00Geändert:|r Der Reiter Einstellungen entfällt: Die Spezialisierungskarten sind unter Makros & Sets, die Schalter in den Einstellungen (Zahnrad in der Kopfzeile).",
+})
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("deDE", {
+    ["What's new"] = "Was ist neu",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – Neu in %s",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "Das Fenster ist neu gebaut: sechs Reiter, einer für jede deiner Fragen.",
+    ["What you wear and what is better, side by side"] = "Was du trägst und was besser ist, nebeneinander",
+    ["Settings in the window"] = "Einstellungen im Fenster",
+    ["A tab of their own, Flat or Blizzard look"] = "Ein eigener Reiter, Flach oder Blizzard",
+    ["Gear in the bank"] = "Ausrüstung in der Bank",
+    ["Counted while the bank is open"] = "Gezählt, solange die Bank offen ist",
+    ["Lighter"] = "Leichter",
+    ["3 to 4 MB at login instead of 11"] = "3 bis 4 MB beim Einloggen statt 11",
+    ["Fairer scores"] = "Gerechtere Wertungen",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "Boni nur gegen Untote oder Drachkin zählen nicht mehr",
+    ["Honest tooltips"] = "Ehrliche Tooltips",
+    ["No false gain on the first hover"] = "Kein falscher Gewinn beim ersten Überfahren",
+    ["Full changelog"] = "Ganzes Changelog",
+    ["Got it"] = "Verstanden",
 })

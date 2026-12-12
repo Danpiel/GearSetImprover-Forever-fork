@@ -95,6 +95,13 @@ with a row per slot, chosen on the Settings tab and saved in
 `GearSetImproverDB.gearLayout`. Each is a frame over the tab, built when it is
 first shown; a change shows at once, without a reload.
 
+`UI_Modals` also has What's new: the changes of the version in a line each,
+with an icon. Its version (`WHATS_NEW_VERSION`) is raised and its lines are
+rewritten with each release that has news for players. It opens by itself at
+the first login with that version on the account (`GearSetImproverDB.whatsNewSeen`;
+a first install gets the quick guide instead), and from the What's new button
+above Help in the sidebar or `/gsi whatsnew`.
+
 State that outlives a session is in the SavedVariables `GearSetImproverDB`
 (settings, custom weights, per-character sets) and `GearSetImproverLog`.
 
@@ -171,7 +178,7 @@ profiles and AoE profiles without a rotation stay hand-made.
 | `Libs/LibForeverItemData-1.0/Data/Sets.lua`, `Data/Locales/Sets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips (cache filled by `fetch.js`) |
 | `Libs/LibForeverTrinketData-1.0/Data/Trinkets.lua`, `Data/Locales/Trinkets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips, `wowsims-trinkets.json`, `manual.js` |
 | `Libs/LibForeverItemData-1.0/Data/Items.lua` | `tools/forever-data/items.js` | wowsims/forever `db.json` |
-| `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json` |
+| `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json`, `raid-loot.json` (raid bosses' drops from Wowhead) |
 | `Libs/LibForeverTrinketData-1.0/Data/BiS.lua` | `tools/forever-data/bis.js` | Wowhead Best in Slot guides |
 | `Locales/<locale>/Strings.lua` (new keys) | `tools/l10n.js` | `L["..."]` in the code |
 | `tools/luacheck/wow_forever.lua` | `tools/luacheck-globals.js` | `/gsi dumpapi` in game |

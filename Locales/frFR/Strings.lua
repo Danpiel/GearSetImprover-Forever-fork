@@ -1048,6 +1048,14 @@ GSI_AddTranslations("frFR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Les effets qui aident tout le raid, comme réduire l'armure de la cible ou lui faire subir plus de dégâts des sorts, comptent dans le score. Les bonus contre un seul type d'ennemi (morts-vivants, démons, draconiens) ne comptent jamais.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("frFR", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Version 2.0.1 (les nouveaux raids dans À obtenir, ensembles de palier 1 après le correctif, nouvelles simulations)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00Nouveau :|r À obtenir montre le butin des raids ouverts le 9 décembre avec le boss qui le laisse tomber, et les pièces de palier 1 que donnent leurs jetons de heaume, d'épaulières, de plastron et de bottes.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00Nouveau :|r les bonus d'ensemble du palier 1 tels que le correctif du 9 décembre les a faits : le second bonus à 4 pièces des ensembles de dégâts compte dans le score.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00Nouveau :|r poids des stats et valeurs des bijoux et reliques simulés à nouveau avec wowsims du 11 décembre. Les bijoux des nouveaux raids sont connus avec leurs effets.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("frFR", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Version 2.0.0 (fenêtre en six onglets, paramètres dans la fenêtre, moins de mémoire, corrections des infobulles)|r",
@@ -1132,4 +1140,25 @@ GSI_AddTranslations("frFR", {
     ["Slot"] = "Emplacement",
     ["Score"] = "Score",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Nouveau :|r Disposition de l'onglet Équipement, dans Paramètres > Général, affiche Équipement sous forme de liste : une ligne par emplacement, avec Équiper et Verrouiller sur la ligne.",
+})
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("frFR", {
+    ["What's new"] = "Nouveautés",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – Nouveautés de la %s",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "La fenêtre est refaite : six onglets, un pour chacune de vos questions.",
+    ["What you wear and what is better, side by side"] = "Ce que vous portez et ce qui est mieux, côte à côte",
+    ["Settings in the window"] = "Paramètres dans la fenêtre",
+    ["A tab of their own, Flat or Blizzard look"] = "Un onglet à part, aspect Plat ou Blizzard",
+    ["Gear in the bank"] = "Équipement en banque",
+    ["Counted while the bank is open"] = "Compté tant que la banque est ouverte",
+    ["Lighter"] = "Plus léger",
+    ["3 to 4 MB at login instead of 11"] = "3 à 4 Mo à la connexion au lieu de 11",
+    ["Fairer scores"] = "Scores plus justes",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "Les bonus contre les seuls morts-vivants ou draconiens ne comptent plus",
+    ["Honest tooltips"] = "Infobulles honnêtes",
+    ["No false gain on the first hover"] = "Plus de faux gain au premier survol",
+    ["Full changelog"] = "Journal complet",
+    ["Got it"] = "Compris",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - Les nouveautés de cette version, en bref",
 })

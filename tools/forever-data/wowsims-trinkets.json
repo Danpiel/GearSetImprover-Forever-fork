@@ -25,6 +25,9 @@
   "quality": 4,
   "reqLvl": 51,
   "ilvl": 56,
+  "stats": {
+   "39": 15
+  },
   "unique": true,
   "itemEffects": [
    {
@@ -300,7 +303,8 @@
   "quality": 2,
   "ilvl": 57,
   "stats": {
-   "31": 6
+   "31": 6,
+   "39": 6
   },
   "unique": true
  },
@@ -311,7 +315,8 @@
   "ilvl": 60,
   "stats": {
    "22": 4,
-   "36": 15
+   "36": 15,
+   "39": 11
   }
  },
  {
@@ -584,13 +589,7 @@
   "id": 13209,
   "name": "Seal of the Dawn",
   "quality": 3,
-  "ilvl": 61,
-  "itemEffects": [
-   {
-    "buffId": 23930,
-    "buffName": "Seal of the Dawn (23930)"
-   }
-  ]
+  "ilvl": 61
  },
  {
   "id": 13213,
@@ -926,6 +925,26 @@
   ]
  },
  {
+  "id": 17064,
+  "name": "Shard of the Scale",
+  "quality": 4,
+  "reqLvl": 60,
+  "ilvl": 65,
+  "stats": {
+   "31": 10
+  },
+  "unique": true,
+  "itemEffects": [
+   {
+    "buffId": 1305426,
+    "buffName": "Shard of the Scale (1305424)",
+    "proc": {
+     "icdMs": 10000
+    }
+   }
+  ]
+ },
+ {
   "id": 17690,
   "name": "Frostwolf Insignia Rank 1",
   "quality": 2,
@@ -1027,7 +1046,8 @@
   "quality": 2,
   "ilvl": 60,
   "stats": {
-   "34": 5
+   "34": 5,
+   "39": 9
   },
   "unique": true
  },
@@ -1038,7 +1058,8 @@
   "ilvl": 60,
   "stats": {
    "25": 12,
-   "34": 5
+   "34": 5,
+   "39": 9
   },
   "unique": true
  },
@@ -1049,7 +1070,8 @@
   "ilvl": 60,
   "stats": {
    "25": 12,
-   "34": 8
+   "34": 8,
+   "39": 18
   },
   "unique": true
  },
@@ -1060,7 +1082,8 @@
   "ilvl": 60,
   "stats": {
    "25": 12,
-   "34": 10
+   "34": 10,
+   "39": 25
   },
   "unique": true
  },
@@ -1071,7 +1094,8 @@
   "ilvl": 60,
   "stats": {
    "25": 24,
-   "34": 10
+   "34": 10,
+   "39": 30
   },
   "unique": true
  },
@@ -1081,7 +1105,8 @@
   "quality": 2,
   "ilvl": 60,
   "stats": {
-   "34": 5
+   "34": 5,
+   "39": 9
   },
   "unique": true
  },
@@ -1092,7 +1117,8 @@
   "ilvl": 60,
   "stats": {
    "25": 12,
-   "34": 5
+   "34": 5,
+   "39": 9
   },
   "unique": true
  },
@@ -1103,7 +1129,8 @@
   "ilvl": 60,
   "stats": {
    "25": 12,
-   "34": 8
+   "34": 8,
+   "39": 18
   },
   "unique": true
  },
@@ -1114,7 +1141,8 @@
   "ilvl": 60,
   "stats": {
    "25": 12,
-   "34": 10
+   "34": 10,
+   "39": 25
   },
   "unique": true
  },
@@ -1125,7 +1153,8 @@
   "ilvl": 60,
   "stats": {
    "25": 24,
-   "34": 10
+   "34": 10,
+   "39": 30
   },
   "unique": true
  },
@@ -1219,7 +1248,8 @@
   "stats": {
    "22": 8,
    "26": 15,
-   "33": 25
+   "33": 25,
+   "39": 12
   },
   "unique": true
  },
@@ -2320,13 +2350,7 @@
   "id": 19812,
   "name": "Rune of the Dawn",
   "quality": 3,
-  "ilvl": 61,
-  "itemEffects": [
-   {
-    "buffId": 24198,
-    "buffName": "Rune of the Dawn (24198)"
-   }
-  ]
+  "ilvl": 61
  },
  {
   "id": 19948,
@@ -4046,6 +4070,29 @@
   ]
  },
  {
+  "id": 219345,
+  "name": "Infernal Lasso",
+  "quality": 3,
+  "reqLvl": 50,
+  "ilvl": 50,
+  "stats": {
+   "4": 8,
+   "5": 8
+  },
+  "itemEffects": [
+   {
+    "buffId": 443265,
+    "buffName": "Infernal Lasso (443265)",
+    "effectDurationMs": 12000,
+    "onUse": {
+     "cooldownMs": 300000,
+     "categoryId": 1141,
+     "categoryCooldownMs": 12000
+    }
+   }
+  ]
+ },
+ {
   "id": 249469,
   "name": "Frozen Heart of the Mountain",
   "quality": 3,
@@ -4639,6 +4686,9 @@
   "name": "Toy Soldier",
   "quality": 2,
   "ilvl": 58,
+  "stats": {
+   "39": 16
+  },
   "unique": true,
   "itemEffects": [
    {
@@ -5033,6 +5083,124 @@
   ]
  },
  {
+  "id": 278208,
+  "name": "Seed of Eternity",
+  "quality": 4,
+  "reqLvl": 60,
+  "ilvl": 65,
+  "stats": {
+   "2": 10,
+   "22": 10
+  },
+  "unique": true,
+  "itemEffects": [
+   {
+    "buffId": 1308118,
+    "buffName": "Seed of Eternity (1308118)",
+    "effectDurationMs": 20000,
+    "onUse": {
+     "cooldownMs": 360000,
+     "categoryCooldownMs": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": 278304,
+  "name": "Prism of Duality",
+  "quality": 4,
+  "reqLvl": 60,
+  "ilvl": 65,
+  "stats": {
+   "17": 12
+  },
+  "unique": true,
+  "itemEffects": [
+   {
+    "buffId": 1308128,
+    "buffName": "Prism of Duality (1308128)"
+   }
+  ]
+ },
+ {
+  "id": 278419,
+  "name": "Old Gloomlurker Eye",
+  "quality": 4,
+  "reqLvl": 60,
+  "ilvl": 65,
+  "stats": {
+   "35": 15
+  },
+  "unique": true,
+  "itemEffects": [
+   {
+    "buffId": 1307014,
+    "buffName": "Old Gloomlurker Eye (1307014)",
+    "effectDurationMs": 10000,
+    "onUse": {
+     "cooldownMs": 300000,
+     "categoryCooldownMs": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": 278476,
+  "name": "Bark of the Scale",
+  "quality": 4,
+  "reqLvl": 60,
+  "ilvl": 65,
+  "stats": {
+   "35": 20,
+   "39": 15
+  },
+  "unique": true,
+  "itemEffects": [
+   {
+    "buffId": 1307791,
+    "buffName": "Bark of the Scale (1307792)",
+    "proc": {
+     "icdMs": 10000
+    }
+   }
+  ]
+ },
+ {
+  "id": 278487,
+  "name": "Wild God's Favor",
+  "quality": 4,
+  "reqLvl": 60,
+  "ilvl": 65,
+  "stats": {
+   "35": 20
+  }
+ },
+ {
+  "id": 278939,
+  "name": "The Hanging Thread",
+  "quality": 4,
+  "reqLvl": 60,
+  "ilvl": 65,
+  "stats": {
+   "14": 30,
+   "15": 30,
+   "36": 20
+  },
+  "unique": true,
+  "itemEffects": [
+   {
+    "buffId": 17330,
+    "buffName": "Hanging Thread (17330)",
+    "effectDurationMs": 10000,
+    "onUse": {
+     "cooldownMs": 180000,
+     "categoryId": 2554,
+     "categoryCooldownMs": 10000
+    }
+   }
+  ]
+ },
+ {
   "id": 280032,
   "name": "Bolt's Charged Eyeball",
   "quality": 3,
@@ -5235,5 +5403,15 @@
     "buffName": "Water Breathing (11789)"
    }
   ]
+ },
+ {
+  "id": 291869,
+  "name": "Wild God's Blessing",
+  "quality": 4,
+  "reqLvl": 60,
+  "ilvl": 65,
+  "stats": {
+   "35": 20
+  }
  }
 ]

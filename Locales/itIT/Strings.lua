@@ -1048,6 +1048,14 @@ GSI_AddTranslations("itIT", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Gli effetti che aiutano tutta l'incursione, come ridurre l'armatura del bersaglio o fargli subire più danni magici, contano nel punteggio. I bonus contro un solo tipo di nemico (Non Morti, Demoni, Draconidi) non contano mai.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("itIT", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Versione 2.0.1 (le nuove incursioni in Da ottenere, set di tier 1 dopo la correzione, nuove simulazioni)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00Novità:|r Da ottenere mostra il bottino delle incursioni aperte il 9 dicembre con il boss che lo rilascia, e i pezzi di tier 1 che danno i loro gettoni di elmo, spallacci, corazza e stivali.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00Novità:|r i bonus dei set di tier 1 come li ha resi la correzione del 9 dicembre: il secondo bonus a 4 pezzi dei set da danno conta nel punteggio.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00Novità:|r pesi delle statistiche e valori di monili e reliquie simulati di nuovo con wowsims dell'11 dicembre. I monili delle nuove incursioni sono noti con i loro effetti.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("itIT", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Versione 2.0.0 (finestra in sei schede, impostazioni nella finestra, meno memoria, correzioni ai tooltip)|r",
@@ -1132,4 +1140,25 @@ GSI_AddTranslations("itIT", {
     ["Slot"] = "Slot",
     ["Score"] = "Punteggio",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Novità:|r Disposizione della scheda Equipaggiamento, in Impostazioni > Generale, mostra Equipaggiamento come elenco: una riga per slot, con Equipaggia e Blocca nella riga.",
+})
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("itIT", {
+    ["What's new"] = "Novità",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – Novità della %s",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "La finestra è rifatta: sei schede, una per ogni tua domanda.",
+    ["What you wear and what is better, side by side"] = "Ciò che indossi e ciò che è meglio, fianco a fianco",
+    ["Settings in the window"] = "Impostazioni nella finestra",
+    ["A tab of their own, Flat or Blizzard look"] = "Una scheda tutta sua, aspetto Piatto o Blizzard",
+    ["Gear in the bank"] = "Equipaggiamento in banca",
+    ["Counted while the bank is open"] = "Contato finché la banca è aperta",
+    ["Lighter"] = "Più leggero",
+    ["3 to 4 MB at login instead of 11"] = "Da 3 a 4 MB all'accesso invece di 11",
+    ["Fairer scores"] = "Punteggi più giusti",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "I bonus solo contro Non Morti o Dragoidi non contano più",
+    ["Honest tooltips"] = "Tooltip onesti",
+    ["No false gain on the first hover"] = "Nessun falso guadagno al primo passaggio del mouse",
+    ["Full changelog"] = "Registro completo",
+    ["Got it"] = "Capito",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - Le novità di questa versione, in breve",
 })

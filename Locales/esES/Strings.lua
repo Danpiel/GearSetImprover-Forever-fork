@@ -1048,6 +1048,14 @@ GSI_AddTranslations("esES", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Los efectos que ayudan a toda la banda, como reducir la armadura del objetivo o hacer que reciba más daño de hechizos, cuentan en la puntuación. Las bonificaciones contra un solo tipo de enemigo (no-muertos, demonios, dragonantes) nunca cuentan.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("esES", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Versión 2.0.1 (las nuevas bandas en Por conseguir, conjuntos de tier 1 tras la corrección, nuevas simulaciones)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00Nuevo:|r Por conseguir muestra el botín de las bandas abiertas el 9 de diciembre con el jefe que lo suelta, y las piezas de tier 1 que dan sus fichas de yelmo, hombreras, pechera y botas.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00Nuevo:|r las bonificaciones de conjunto del tier 1 tal como las dejó la corrección del 9 de diciembre: la segunda bonificación de 4 piezas de los conjuntos de daño cuenta en la puntuación.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00Nuevo:|r pesos de estadísticas y valores de abalorios y reliquias simulados de nuevo con wowsims del 11 de diciembre. Los abalorios de las nuevas bandas se conocen con sus efectos.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("esES", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Versión 2.0.0 (ventana en seis pestañas, ajustes en la ventana, menos memoria, correcciones de descripciones)|r",
@@ -1132,4 +1140,25 @@ GSI_AddTranslations("esES", {
     ["Slot"] = "Ranura",
     ["Score"] = "Puntuación",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Nuevo:|r Diseño de la pestaña Equipo, en Ajustes > General, muestra Equipo como lista: una fila por ranura, con Equipar y Bloquear en la fila.",
+})
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("esES", {
+    ["What's new"] = "Novedades",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – Novedades de la %s",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "La ventana se ha rehecho: seis pestañas, una para cada pregunta que tengas.",
+    ["What you wear and what is better, side by side"] = "Lo que llevas y lo que es mejor, lado a lado",
+    ["Settings in the window"] = "Ajustes en la ventana",
+    ["A tab of their own, Flat or Blizzard look"] = "Una pestaña propia, aspecto Plano o Blizzard",
+    ["Gear in the bank"] = "Equipo en el banco",
+    ["Counted while the bank is open"] = "Se cuenta mientras el banco está abierto",
+    ["Lighter"] = "Más ligero",
+    ["3 to 4 MB at login instead of 11"] = "De 3 a 4 MB al entrar en lugar de 11",
+    ["Fairer scores"] = "Puntuaciones más justas",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "Las bonificaciones solo contra no-muertos o dragonantes ya no cuentan",
+    ["Honest tooltips"] = "Descripciones honestas",
+    ["No false gain on the first hover"] = "Sin mejoras falsas al pasar el ratón la primera vez",
+    ["Full changelog"] = "Registro completo",
+    ["Got it"] = "Entendido",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - Las novedades de esta versión, en breve",
 })

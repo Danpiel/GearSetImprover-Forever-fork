@@ -1048,6 +1048,14 @@ GSI_AddTranslations("zhCN", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "对整个团队有帮助的效果，例如降低目标护甲或使其受到更多法术伤害，会计入评分。只对一种敌人（亡灵、恶魔、龙类）有效的加成从不计入。",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("zhCN", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00版本 2.0.1（待获取中的新团队副本、热修复后的T1套装、新的模拟）|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00新增：|r 待获取会显示12月9日开放的团队副本的掉落及其掉落首领，以及头盔、护肩、胸甲和靴子代币可兑换的T1套装部件。",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00新增：|r T1套装奖励按12月9日热修复后的样子计算：输出套装的第二个4件套奖励计入评分。",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00新增：|r 使用12月11日的wowsims重新模拟了属性权重以及饰品和圣物的价值。新团队副本的饰品及其效果均已收录。",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("zhCN", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00版本 2.0.0（六个标签页的窗口、窗口内的设置、更少内存、鼠标提示修复）|r",
@@ -1132,4 +1140,25 @@ GSI_AddTranslations("zhCN", {
     ["Slot"] = "栏位",
     ["Score"] = "评分",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00新增：|r 设置 > 常规中的装备页布局可将装备页显示为列表：每个栏位一行，行内有装备和锁定。",
+})
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("zhCN", {
+    ["What's new"] = "新内容",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – %s 新内容",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "窗口已重做：六个标签页，每个回答你的一个问题。",
+    ["What you wear and what is better, side by side"] = "已穿戴与更好的装备，并排显示",
+    ["Settings in the window"] = "窗口内的设置",
+    ["A tab of their own, Flat or Blizzard look"] = "独立标签页，扁平或 Blizzard 外观",
+    ["Gear in the bank"] = "银行中的装备",
+    ["Counted while the bank is open"] = "银行打开时计入",
+    ["Lighter"] = "更轻量",
+    ["3 to 4 MB at login instead of 11"] = "登录时 3 到 4 MB，而不是 11 MB",
+    ["Fairer scores"] = "更公平的评分",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "只对亡灵或龙类有效的加成不再计入",
+    ["Honest tooltips"] = "如实的鼠标提示",
+    ["No false gain on the first hover"] = "首次悬停不再显示虚假提升",
+    ["Full changelog"] = "完整更新日志",
+    ["Got it"] = "知道了",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - 简要查看此版本的新内容",
 })

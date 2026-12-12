@@ -637,6 +637,41 @@ local function run(locale, style)
     runTimers()
     if not (GSI_UI.mainFrame and GSI_UI.mainFrame:IsShown()) then problem("the window did not open") end
 
+    stage = label .. " what's new"
+    -- This login was a first install: it got the guide, and the news of this version count as seen.
+    -- An account that ran an older version sees them once, at its next login, and not again.
+    local db = rawget(_G, "GearSetImproverDB")
+    if type(db) ~= "table" or (db.whatsNewSeen or "") == "" then problem("a first install left What's new unseen") end
+    if GSI_UI.whatsNewFrame and GSI_UI.whatsNewFrame:IsShown() then problem("What's new opened on a first install") end
+    try("What's new after an update", function()
+        db.tutorialSeen, db.whatsNewSeen = true, "1.6.6"
+        if not GSI_UI:ShowWhatsNewOnce(2.0) then problem("What's new is not to open after an update") end
+        runTimers()
+        if not (GSI_UI.whatsNewFrame and GSI_UI.whatsNewFrame:IsShown()) then problem("What's new did not open after an update") end
+        GSI_UI.whatsNewFrame:Hide()
+        if GSI_UI:ShowWhatsNewOnce(2.0) then problem("What's new is to open a second time") end
+        runTimers()
+        if GSI_UI.whatsNewFrame:IsShown() then problem("What's new opened a second time") end
+    end)
+    try("What's new button", function()
+        local btn = GSI_UI.mainFrame.whatsNewBtn
+        if not btn then problem("the sidebar has no What's new button"); return end
+        btn:Click()
+        if not GSI_UI.whatsNewFrame:IsShown() then problem("the What's new button did not open it") end
+    end)
+    try("What's new: Full changelog and Got it", function()
+        local f = GSI_UI.whatsNewFrame
+        f.changelogBtn:Click()
+        if f:IsShown() or not (GSI_UI.changelogFrame and GSI_UI.changelogFrame:IsShown()) then
+            problem("Full changelog did not swap What's new for the Changelog window")
+        end
+        GSI_UI.changelogFrame:Hide()
+        GSI_UI:OpenWhatsNew()
+        f.okBtn:Click()
+        if f:IsShown() then problem("Got it did not close What's new") end
+    end)
+    runTimers()
+
     -- Something better in the bags for two slots, one of them locked: the Gear tab's arrows, panel and list
     local function withUpgrades()
         GSI_UI.lastScanned, GSI_UI.scanStale = true, false
@@ -806,7 +841,7 @@ local function run(locale, style)
     GSI_CompareEngine:ResetCache()
 
     stage = label .. " commands"
-    for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "changelog", "credits", "settings", "rating" }) do
+    for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "whatsnew", "changelog", "credits", "settings", "rating" }) do
         try("/gsi " .. cmd, function() GSI_UI:HandleSlashCommand(cmd) end)
         runTimers()
     end
