@@ -388,6 +388,7 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
 
     local okTotal = pcall(function()
         if not tooltip or not itemLink then return end
+        if GSI_UI and GSI_UI._gearHoverTooltip and not (IsShiftKeyDown and IsShiftKeyDown()) then return end
         if GSI_IsProcessing then return end
 
         local tipName = (tooltip.GetName and tooltip:GetName()) or ""

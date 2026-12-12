@@ -94,6 +94,9 @@ The Gear tab has two layouts: as the character window (the default) and a list
 with a row per slot, chosen on the Settings tab and saved in
 `GearSetImproverDB.gearLayout`. Each is a frame over the tab, built when it is
 first shown; a change shows at once, without a reload.
+In the character layout, each equipped item and upgrade icon has a quality-
+colored border. Clicking a slot opens its available bag items beside it; its
+lock icon cycles between unlocked, current-build, and all-build states.
 
 `UI_Modals` also has What's new: the changes of the version in a line each,
 with an icon. Its version (`WHATS_NEW_VERSION`) is raised and its lines are

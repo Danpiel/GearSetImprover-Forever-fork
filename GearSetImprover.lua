@@ -31,6 +31,7 @@ local DB_DEFAULTS = {
     ignoredItems            = {},         -- Legacy ignored items
     lockedCleanUpItems      = {},         -- Items locked/blacklisted from Clean-up
     lockedGearSlots         = {},         -- Slots locked from replacement in Best Available Gear
+    lockedGearSlotsByBuild  = {},         -- Slots locked only for one specialization and scoring mode
     tutorialSeen            = false,      -- First-time tutorial seen flag
     whatsNewSeen            = "",         -- Version whose What's new opened at login, once per account
     selectedSpec            = nil,        -- Manually selected spec (1, 2, 3, or 4)

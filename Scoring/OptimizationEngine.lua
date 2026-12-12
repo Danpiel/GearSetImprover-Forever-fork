@@ -1903,6 +1903,7 @@ function GSI_OptimizationEngine:ScanBags(overrideSpecIndex, overrideMode)
     end
 
     self.lastScanStats = { totalScanned = totalScanned, equippableFound = equippableFound, bankFound = bankFound }
+    self.lastBagCandidatesBySlot = candidatesBySlot
     return candidatesBySlot
 end
 
@@ -2005,7 +2006,12 @@ function GSI_OptimizationEngine:_OptimizeBagGear(onProgress, onComplete, overrid
     local bagCandidates = self:ScanBags(specIndex, modeVal)
     local upgrades = {}
     local usedBagItems = {}
-    local lockedSlots = (GearSetImproverDB and GearSetImproverDB.lockedGearSlots) or {}
+    local lockedSlots = {}
+    for _, slotID in ipairs(self.EQUIP_SLOTS) do
+        local lockMode = GSI_Config and GSI_Config.GetGearSlotLockMode
+            and GSI_Config:GetGearSlotLockMode(slotID, specIndex, modeVal)
+        lockedSlots[slotID] = lockMode ~= nil
+    end
 
     local function RecordBagSwap(slotID, newCand, gainDelta)
         local prevObj = bestSetup[slotID]
