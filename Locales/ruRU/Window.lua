@@ -256,3 +256,23 @@ GSI_AddTranslations("ruRU", {
     ["|cff00ff00New:|r Integrates with |cffffffffSimple Disenchant Tooltip|r and automatically queries |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r, and |cffffffffBlackthornes_TS|r (including suffix links and Forever tooltip sell prices)."] = "|cff00ff00Новое:|r интеграция с |cffffffffSimple Disenchant Tooltip|r и автоматический опрос |cffffffffTSM|r, |cffffffffAuctionizer|r, |cffffffffAuctionator|r и |cffffffffBlackthornes_TS|r (включая ссылки с суффиксами и цены продажи из подсказок Forever).",
     ["|cff00ff00New:|r Protects Clean-up buttons, the |cffffffffGSI: DE Clean|r macro, direct Spellbook/Actionbar Disenchant clicks in bags, and adds a |cffff5544! Do not disenchant|r line to item tooltips."] = "|cff00ff00Новое:|r защита кнопок очистки, макроса |cffffffffGSI: DE Clean|r, прямого распыления в сумках из книги заклинаний/панели и строка |cffff5544! Не распылять|r в подсказках предметов.",
 })
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("ruRU", {
+    ["What's new"] = "Что нового",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – что нового в %s",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "Окно переделано: шесть вкладок, по одной на каждый ваш вопрос.",
+    ["What you wear and what is better, side by side"] = "Что надето и что лучше — рядом",
+    ["Settings in the window"] = "Настройки в окне",
+    ["A tab of their own, Flat or Blizzard look"] = "Своя вкладка, плоский вид или Blizzard",
+    ["Gear in the bank"] = "Вещи в банке",
+    ["Counted while the bank is open"] = "Учитываются, пока банк открыт",
+    ["Lighter"] = "Легче",
+    ["3 to 4 MB at login instead of 11"] = "3–4 МБ при входе вместо 11",
+    ["Fairer scores"] = "Справедливые оценки",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "Бонусы только против нежити или драконов больше не учитываются",
+    ["Honest tooltips"] = "Честные подсказки",
+    ["No false gain on the first hover"] = "Без ложной прибавки при первом наведении",
+    ["Full changelog"] = "Весь список изменений",
+    ["Got it"] = "Понятно",
+})

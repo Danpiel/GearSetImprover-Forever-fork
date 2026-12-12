@@ -32,6 +32,7 @@ local DB_DEFAULTS = {
     lockedCleanUpItems      = {},         -- Items locked/blacklisted from Clean-up
     lockedGearSlots         = {},         -- Slots locked from replacement in Best Available Gear
     tutorialSeen            = false,      -- First-time tutorial seen flag
+    whatsNewSeen            = "",         -- Version whose What's new opened at login, once per account
     selectedSpec            = nil,        -- Manually selected spec (1, 2, 3, or 4)
     showMinimap             = true,       -- Show or hide Minimap button
     minimapPos              = 45,         -- Angle around Minimap (degrees)
@@ -247,6 +248,11 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
                         end
                     end)
                 end
+            end
+
+            -- What's new in this version, the first time it runs on the account
+            if GSI_UI and GSI_UI.ShowWhatsNewOnce then
+                GSI_UI:ShowWhatsNewOnce(2.0)
             end
         end)
         return

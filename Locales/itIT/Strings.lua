@@ -1141,3 +1141,24 @@ GSI_AddTranslations("itIT", {
     ["Score"] = "Punteggio",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Novità:|r Disposizione della scheda Equipaggiamento, in Impostazioni > Generale, mostra Equipaggiamento come elenco: una riga per slot, con Equipaggia e Blocca nella riga.",
 })
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("itIT", {
+    ["What's new"] = "Novità",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – Novità della %s",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "La finestra è rifatta: sei schede, una per ogni tua domanda.",
+    ["What you wear and what is better, side by side"] = "Ciò che indossi e ciò che è meglio, fianco a fianco",
+    ["Settings in the window"] = "Impostazioni nella finestra",
+    ["A tab of their own, Flat or Blizzard look"] = "Una scheda tutta sua, aspetto Piatto o Blizzard",
+    ["Gear in the bank"] = "Equipaggiamento in banca",
+    ["Counted while the bank is open"] = "Contato finché la banca è aperta",
+    ["Lighter"] = "Più leggero",
+    ["3 to 4 MB at login instead of 11"] = "Da 3 a 4 MB all'accesso invece di 11",
+    ["Fairer scores"] = "Punteggi più giusti",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "I bonus solo contro Non Morti o Dragoidi non contano più",
+    ["Honest tooltips"] = "Tooltip onesti",
+    ["No false gain on the first hover"] = "Nessun falso guadagno al primo passaggio del mouse",
+    ["Full changelog"] = "Registro completo",
+    ["Got it"] = "Capito",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - Le novità di questa versione, in breve",
+})

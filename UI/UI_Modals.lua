@@ -329,6 +329,162 @@ function GSI_UI:OpenTutorial()
 end
 
 -- ---------------------------------------------------------------
+-- WHAT'S NEW
+-- ---------------------------------------------------------------
+-- The changes of this version in a few words, one line each with an icon.
+-- It opens by itself once per account, at the first login with this version
+-- (GearSetImproverDB.whatsNewSeen keeps the version it last opened for), and
+-- from the What's new button of the sidebar or /gsi whatsnew. The Changelog
+-- window has the long version.
+local WHATS_NEW_VERSION = "2.0.0"
+
+local function WhatsNewItems()
+    return {
+        { icon = "Interface\\Icons\\INV_Chest_Plate06",
+          title = L["Gear"], text = L["What you wear and what is better, side by side"] },
+        { icon = "Interface\\Icons\\INV_Misc_Gear_01",
+          title = L["Settings in the window"], text = L["A tab of their own, Flat or Blizzard look"] },
+        { icon = "Interface\\Icons\\INV_Misc_Bag_CoreFelclothBag",
+          title = L["Gear in the bank"], text = L["Counted while the bank is open"] },
+        { icon = "Interface\\Icons\\Ability_Rogue_Sprint",
+          title = L["Lighter"], text = L["3 to 4 MB at login instead of 11"] },
+        { icon = "Interface\\Icons\\Spell_Holy_SenseUndead",
+          title = L["Fairer scores"], text = L["Bonuses against Undead or Dragonkin alone no longer count"] },
+        { icon = "Interface\\Icons\\Spell_Holy_MindVision",
+          title = L["Honest tooltips"], text = L["No false gain on the first hover"] },
+    }
+end
+
+function GSI_UI:OpenWhatsNew()
+    if not self.whatsNewFrame then
+        local f = CreateFrame("Frame", "GSI_WhatsNewFrame", UIParent, BACKDROP_TEMPLATE)
+        f:SetSize(460, 440)
+        f:SetPoint("CENTER")
+        f:SetMovable(true)
+        f:EnableMouse(true)
+        f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving)
+        f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        f:SetFrameStrata("FULLSCREEN_DIALOG")
+        f:SetFrameLevel(500)
+        SkinFrame(f, "dialog")
+        if GSI_UI.AddSoftShadow then GSI_UI:AddSoftShadow(f, 14) end
+        f:HookScript("OnShow", function(selfF)
+            if GSI_UI.PopIn then GSI_UI:PopIn(selfF, { duration = 0.16, startScale = 0.96 }) end
+        end)
+
+        local topAccent = f:CreateTexture(nil, "OVERLAY")
+        topAccent:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -1)
+        topAccent:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -1)
+        topAccent:SetHeight(2)
+        local cr, cg, cb = GSI_UI:GetClassColor()
+        if topAccent.SetColorTexture then
+            topAccent:SetColorTexture(cr, cg, cb, 1)
+        else
+            topAccent:SetTexture("Interface\\Buttons\\WHITE8x8")
+            topAccent:SetVertexColor(cr, cg, cb, 1)
+        end
+
+        local closeBtn = CreateFrame("Button", nil, f, BACKDROP_TEMPLATE)
+        closeBtn:SetSize(22, 22)
+        closeBtn:SetPoint("TOPRIGHT", -8, -8)
+        closeBtn:SetText("X")
+        SkinButton(closeBtn, true)
+        closeBtn:SetScript("OnClick", function() f:Hide() end)
+
+        f.title = GSI_UI:CreateText(f, "TITLE",
+            string.format(L["|cffffcc00GearSetImprover Forever|r – What's new in %s"], WHATS_NEW_VERSION))
+        f.title:SetPoint("TOPLEFT", 16, -16)
+        f.title:SetPoint("RIGHT", closeBtn, "LEFT", -8, 0)
+        if f.title.SetWordWrap then f.title:SetWordWrap(false) end
+
+        f.subtitle = GSI_UI:CreateText(f, "BODY", L["The window is rebuilt: six tabs, one for each question you have."])
+        f.subtitle:SetPoint("TOPLEFT", 16, -44)
+        f.subtitle:SetPoint("RIGHT", f, "RIGHT", -16, 0)
+        f.subtitle:SetJustifyH("LEFT")
+        if f.subtitle.SetWordWrap then f.subtitle:SetWordWrap(true) end
+
+        -- One row per change: the icon, a name of a word or two, and a line under it
+        local y = -84
+        for _, item in ipairs(WhatsNewItems()) do
+            local row = CreateFrame("Frame", nil, f)
+            row:SetPoint("TOPLEFT", f, "TOPLEFT", 16, y)
+            row:SetPoint("RIGHT", f, "RIGHT", -16, 0)
+            row:SetHeight(44)
+
+            local icon = row:CreateTexture(nil, "ARTWORK")
+            icon:SetSize(36, 36)
+            icon:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -2)
+            icon:SetTexture(item.icon)
+            if GSI_UI.SkinItemIcon then GSI_UI:SkinItemIcon(icon, row) end
+
+            local title = GSI_UI:CreateText(row, "CARD_TITLE", item.title)
+            title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 12, -1)
+            title:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+            title:SetJustifyH("LEFT")
+            if title.SetWordWrap then title:SetWordWrap(false) end
+
+            local text = GSI_UI:CreateText(row, "BODY", item.text)
+            text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
+            text:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+            text:SetJustifyH("LEFT")
+            text:SetJustifyV("TOP")
+            if text.SetWordWrap then text:SetWordWrap(true) end
+
+            y = y - 50
+        end
+
+        local changelogBtn = CreateFrame("Button", nil, f, BACKDROP_TEMPLATE)
+        changelogBtn:SetSize(150, 24)
+        changelogBtn:SetPoint("BOTTOMLEFT", 16, 14)
+        changelogBtn:SetText(L["Full changelog"])
+        SkinButton(changelogBtn, L["Full changelog"], "SECONDARY")
+        changelogBtn:SetScript("OnClick", function()
+            f:Hide()
+            GSI_UI:OpenChangelog()
+        end)
+        f.changelogBtn = changelogBtn
+
+        local okBtn = CreateFrame("Button", nil, f, BACKDROP_TEMPLATE)
+        okBtn:SetSize(110, 24)
+        okBtn:SetPoint("BOTTOMRIGHT", -16, 14)
+        okBtn:SetText(L["Got it"])
+        SkinButton(okBtn, L["Got it"], "PRIMARY")
+        okBtn:SetScript("OnClick", function() f:Hide() end)
+        f.okBtn = okBtn
+
+        if self.RegisterModalForEscape then
+            self:RegisterModalForEscape(f)
+        end
+        self.whatsNewFrame = f
+    end
+    self.whatsNewFrame:Show()
+end
+
+-- At login: opens What's new the first time this version runs on the account,
+-- after delay seconds. A first install gets the quick guide instead, and this
+-- version's news count as seen. Returns whether it will open.
+function GSI_UI:ShowWhatsNewOnce(delay)
+    local db = GearSetImproverDB
+    if type(db) ~= "table" or db.whatsNewSeen == WHATS_NEW_VERSION then return false end
+    if not db.tutorialSeen then
+        db.whatsNewSeen = WHATS_NEW_VERSION
+        return false
+    end
+    local function open()
+        if db.whatsNewSeen == WHATS_NEW_VERSION then return end
+        db.whatsNewSeen = WHATS_NEW_VERSION
+        GSI_UI:OpenWhatsNew()
+    end
+    if delay and C_Timer and C_Timer.After then
+        C_Timer.After(delay, open)
+    else
+        open()
+    end
+    return true
+end
+
+-- ---------------------------------------------------------------
 -- CHANGELOG WINDOW
 -- ---------------------------------------------------------------
 function GSI_UI:OpenChangelog()

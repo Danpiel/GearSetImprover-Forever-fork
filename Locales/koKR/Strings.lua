@@ -1141,3 +1141,24 @@ GSI_AddTranslations("koKR", {
     ["Score"] = "점수",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00새 기능:|r 설정 > 일반의 장비 탭 배치에서 장비 탭을 목록으로 볼 수 있습니다: 칸마다 한 줄이며, 그 줄에 장착과 잠금이 있습니다.",
 })
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("koKR", {
+    ["What's new"] = "새로운 기능",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – %s의 새로운 기능",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "창을 새로 만들었습니다: 질문마다 하나씩, 탭 6개.",
+    ["What you wear and what is better, side by side"] = "착용한 장비와 더 나은 장비를 나란히",
+    ["Settings in the window"] = "창 안의 설정",
+    ["A tab of their own, Flat or Blizzard look"] = "전용 탭, 플랫 또는 Blizzard 모양",
+    ["Gear in the bank"] = "은행의 장비",
+    ["Counted while the bank is open"] = "은행이 열려 있는 동안 계산",
+    ["Lighter"] = "더 가볍게",
+    ["3 to 4 MB at login instead of 11"] = "접속 시 11MB 대신 3~4MB",
+    ["Fairer scores"] = "더 공정한 점수",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "언데드나 용족에게만 통하는 보너스는 이제 계산하지 않음",
+    ["Honest tooltips"] = "정직한 툴팁",
+    ["No false gain on the first hover"] = "처음 마우스를 올릴 때 잘못된 이득 없음",
+    ["Full changelog"] = "전체 변경 내역",
+    ["Got it"] = "확인",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - 이번 버전의 새로운 기능 요약",
+})

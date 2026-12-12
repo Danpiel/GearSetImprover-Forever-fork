@@ -1141,3 +1141,24 @@ GSI_AddTranslations("frFR", {
     ["Score"] = "Score",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Nouveau :|r Disposition de l'onglet Équipement, dans Paramètres > Général, affiche Équipement sous forme de liste : une ligne par emplacement, avec Équiper et Verrouiller sur la ligne.",
 })
+
+-- What's new window (UI/UI_Modals.lua) and /gsi whatsnew
+GSI_AddTranslations("frFR", {
+    ["What's new"] = "Nouveautés",
+    ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – Nouveautés de la %s",
+    ["The window is rebuilt: six tabs, one for each question you have."] = "La fenêtre est refaite : six onglets, un pour chacune de vos questions.",
+    ["What you wear and what is better, side by side"] = "Ce que vous portez et ce qui est mieux, côte à côte",
+    ["Settings in the window"] = "Paramètres dans la fenêtre",
+    ["A tab of their own, Flat or Blizzard look"] = "Un onglet à part, aspect Plat ou Blizzard",
+    ["Gear in the bank"] = "Équipement en banque",
+    ["Counted while the bank is open"] = "Compté tant que la banque est ouverte",
+    ["Lighter"] = "Plus léger",
+    ["3 to 4 MB at login instead of 11"] = "3 à 4 Mo à la connexion au lieu de 11",
+    ["Fairer scores"] = "Scores plus justes",
+    ["Bonuses against Undead or Dragonkin alone no longer count"] = "Les bonus contre les seuls morts-vivants ou draconiens ne comptent plus",
+    ["Honest tooltips"] = "Infobulles honnêtes",
+    ["No false gain on the first hover"] = "Plus de faux gain au premier survol",
+    ["Full changelog"] = "Journal complet",
+    ["Got it"] = "Compris",
+    ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - Les nouveautés de cette version, en bref",
+})

@@ -631,6 +631,7 @@ local function GetActiveModalFrame()
     if _G.GSI_ImportProfileChoiceDialog and _G.GSI_ImportProfileChoiceDialog:IsShown() then return _G.GSI_ImportProfileChoiceDialog end
     if GSI_UI.creditsFrame and GSI_UI.creditsFrame:IsShown() then return GSI_UI.creditsFrame end
     if GSI_UI.tutorialFrame and GSI_UI.tutorialFrame:IsShown() then return GSI_UI.tutorialFrame end
+    if GSI_UI.whatsNewFrame and GSI_UI.whatsNewFrame:IsShown() then return GSI_UI.whatsNewFrame end
     if GSI_UI.changelogFrame and GSI_UI.changelogFrame:IsShown() then return GSI_UI.changelogFrame end
     if _G.GSI_LogExportFrame and _G.GSI_LogExportFrame:IsShown() then return _G.GSI_LogExportFrame end
     return nil
@@ -1067,6 +1068,11 @@ function GSI_UI:HandleSlashCommand(msg)
         return
     end
 
+    if cmd == "whatsnew" or cmd == "news" then
+        self:OpenWhatsNew()
+        return
+    end
+
     if cmd == "credits" or cmd == "danksagung" then
         self:OpenCreditsModal()
         return
@@ -1464,6 +1470,21 @@ end
 function GSI_UI:Initialize()
     -- The saved window style, before anything is shown (UI_Style.lua)
     if self.ApplyStyle then pcall(self.ApplyStyle, self) end
+
+    -- What's new, above Help at the bottom of the sidebar: the changes of this version (UI_Modals.lua).
+    -- Made here, in the saved style, rather than with the sidebar while the files load
+    if mainFrame.helpBtn and not mainFrame.whatsNewBtn then
+        local whatsNewBtn = CreateFrame("Button", nil, mainFrame.sidebar, BACKDROP_TEMPLATE)
+        whatsNewBtn:SetSize(168, 28)
+        whatsNewBtn:SetPoint("BOTTOM", mainFrame.helpBtn, "TOP", 0, 6)
+        whatsNewBtn:SetFrameLevel(108)
+        whatsNewBtn:SetText(L["What's new"])
+        SkinButton(whatsNewBtn, L["What's new"], "SECONDARY")
+        whatsNewBtn:SetScript("OnClick", function()
+            if GSI_UI.OpenWhatsNew then GSI_UI:OpenWhatsNew() end
+        end)
+        mainFrame.whatsNewBtn = whatsNewBtn
+    end
 
     SLASH_GEARSETIMPROVER1 = "/gsi"
     SLASH_GEARSETIMPROVER2 = "/gearsetimprover"
