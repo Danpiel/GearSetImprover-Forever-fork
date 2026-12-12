@@ -275,10 +275,41 @@ local function IndexBagLinksByID()
     return byID
 end
 
-local function BuildSetSetup(setID)
+function GSI_CompareEngine:GetEquipmentSetItems(setID)
     local CE = C_EquipmentSet
+    if not (CE and CE.GetItemIDs) then return nil end
     local okIds, ids = pcall(CE.GetItemIDs, setID)
     if not okIds or type(ids) ~= "table" then return nil end
+    if CE.GetItemLocations then
+        local ok, locations = pcall(CE.GetItemLocations, setID)
+        if ok and type(locations) == "table" then return ids, locations end
+    end
+    return ids, {}
+end
+
+-- Random suffixes share an item ID. The equipment manager tracks their locations.
+function GSI_CompareEngine:GetEquipmentSetItemLink(location, itemID)
+    if type(location) ~= "number" or location <= 1 or not EquipmentManager_GetLocationData then return end
+    local data = EquipmentManager_GetLocationData(location)
+    if not (data and (data.isPlayer or data.isBank) and data.slot) then return end
+    local ok, link, bag
+    if data.isBags then
+        local getLink = (C_Container and C_Container.GetContainerItemLink) or GetContainerItemLink
+        bag = data.bag
+        if not getLink or bag == nil then return end
+        ok, link = pcall(getLink, bag, data.slot)
+    elseif GetInventoryItemLink then
+        ok, link = pcall(GetInventoryItemLink, "player", data.slot)
+    end
+    if ok and link and tonumber(link:match("item:(%d+)")) == itemID then
+        return link, bag, data.slot
+    end
+end
+
+local function BuildSetSetup(setID)
+    local CE = C_EquipmentSet
+    local ids, locations = GSI_CompareEngine:GetEquipmentSetItems(setID)
+    if not ids then return nil end
     local ignored = {}
     if CE.GetIgnoredSlots then
         local okIg, ig = pcall(CE.GetIgnoredSlots, setID)
@@ -304,7 +335,8 @@ local function BuildSetSetup(setID)
         if ignored[slotID] then
             link = worn[slotID]
         elseif type(id) == "number" and id > 1 then
-            if GetInventoryItemID and GetInventoryItemID("player", slotID) == id then
+            link = GSI_CompareEngine:GetEquipmentSetItemLink(locations[slotID], id)
+            if not link and GetInventoryItemID and GetInventoryItemID("player", slotID) == id then
                 link = worn[slotID]
             end
             link = link or wornByID[id]
@@ -515,7 +547,8 @@ end
 -- baseComplete. baseComplete is false when the gear compared with (the worn gear's score worked out here, or
 -- currentSetupObjs scored without a baseFullScore) holds an item the client has no data for yet: that slot
 -- counts as empty, so finalDelta is too high. A caller that passes baseFullScore knows itself whether it was.
-function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, overrideSpecIndex, overrideMode)
+-- anyArmorType permits lighter armor when Clean-up's separate filter includes it.
+function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, overrideSpecIndex, overrideMode, anyArmorType)
     if not itemLink or itemLink == "" then
         return nil, nil, nil, nil, nil
     end
@@ -528,7 +561,7 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
     end
 
     if GSI_OptimizationEngine and GSI_OptimizationEngine.IsItemUsableForPlayer then
-        if not GSI_OptimizationEngine:IsItemUsableForPlayer(itemLink, nil, nil, true) then
+        if not GSI_OptimizationEngine:IsItemUsableForPlayer(itemLink, nil, nil, true, nil, anyArmorType) then
             return nil, nil, nil, nil, nil
         end
     end

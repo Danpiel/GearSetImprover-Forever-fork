@@ -9,7 +9,7 @@
 > - Spec: follows the talent tree with the most points by default (on Forever the three trees are trait groups of one talent tree); the header dropdown has an **Auto** entry, `/gsi spec auto` returns to it. Feral druids pick Cat or Bear once.
 > - On a spec or talent change, open item tooltips, upgrade toasts and the Best in Bag list are scored again with the new weights; the "Upgrade(s) found" chat line is printed once per scan instead of on every talent event.
 > - Equipment Sets per spec: by default the sets GSI saved for the spec ("Cat ST", "Resto AoE", ...; on a Russian client "Кошка", "Исцеление АоЕ"), or one or more sets added on the spec cards of the Macros & Sets tab. Put on when the spec changes; with several sets a window asks which one. `/gsi set` does it by hand.
-> - In tooltips every spec of the class gets one line per set it has ("vs <set>"), ticked in Tooltip Orientations or not; a set GSI saved for a mode is scored with that mode's weights. The active spec keeps its lines against the gear worn and adds its sets that are not on (Settings, on by default).
+> - Item tooltips compare with each spec's saved sets, including the active spec. Each set uses its assigned weights, or the spec's tooltip modes when the set leaves the weights as they are. Set comparisons are enabled by default in Settings.
 > - Dual spec: the "GSI Dual Spec" macro (`/gsi toggle`) switches to the other talent group and, once it is active, puts on the gear of the spec it plays; its icon is the spec it switches to. `/gsi go <spec> [mode]` goes to a given spec's group (Auto from the group builds, or chosen in Settings).
 > - Login error "Module TooltipHook error: bad argument #2" fixed.
 > - `/gsi dump` writes item/tooltip/spec diagnostics to SavedVariables.
@@ -51,7 +51,7 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
   - When unchecked, resistances are grayed out with **0.0** weight, so they won't interfere with your normal DPS or Tank gear.
 
 * **Bag Clean-up (Aussortieren):**
-  Finds obsolete gear sitting in your bags that is strictly worse than what you currently have equipped.
+  Finds obsolete gear in your bags using the active and alternate specs and any linked equipment sets. The configured score threshold applies to each comparison.
   - **Does NOT vendor gray trash loot** (this is an equipment evaluator, not a junk seller).
   - Items saved in any Blizzard Equipment Set are completely protected.
   - Profession tools that are weapons (Mining Pick, Blacksmith Hammer, Skinning Knife, Arclight Spanner, Pip's Skinner), fishing poles and quest items are never listed.

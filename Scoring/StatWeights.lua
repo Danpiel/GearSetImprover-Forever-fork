@@ -386,6 +386,9 @@ local function RefreshAfterSpecChange()
         if GSI_UI.ScheduleDualSpecIconRefresh then pcall(GSI_UI.ScheduleDualSpecIconRefresh, GSI_UI) end
         local mf = GSI_UI.mainFrame
         if mf and mf:IsShown() and GSI_UI.RefreshPanel then pcall(GSI_UI.RefreshPanel, GSI_UI, true) end
+        if MerchantFrame and MerchantFrame:IsShown() and GSI_UI.UpdateMerchantPanel then
+            pcall(GSI_UI.UpdateMerchantPanel, GSI_UI)
+        end
     end
 end
 
