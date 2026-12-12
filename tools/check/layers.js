@@ -18,7 +18,7 @@ const KNOWN = {
   'Core/Logger.lua': ['GSI_UI'],
   'Weights/Overrides.lua': ['GSI_StatWeights'],
   'Weights/Profiles_Core.lua': ['GSI_StatWeights'],
-  'Scoring/CompareEngine.lua': ['GSI_ItemOverlay', 'GSI_TooltipHook'],
+  'Scoring/CompareEngine.lua': ['GSI_ItemOverlay'],
   'Scoring/OptimizationEngine.lua': ['GSI_TooltipHook', 'GSI_UI'],
   'Scoring/StatWeights.lua': ['GSI_TooltipHook', 'GSI_UI', 'GSI_UpgradeToast'],
 };

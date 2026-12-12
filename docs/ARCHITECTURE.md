@@ -64,7 +64,8 @@ weights laid over the hand-made ones at load), `RaceBonus` (racials),
 
 **Scoring**: `StatWeights` (the weights in force: profile, custom values,
 race, talents), `TooltipScanner` (stats from tooltips in any client language),
-`TooltipCache`, `CapMath` (hit and expertise caps and tiers), `EnchantBonus`,
+`TooltipCache` (the scores' revision: the number the score caches follow; no
+tooltip line is kept), `CapMath` (hit and expertise caps and tiers), `EnchantBonus`,
 `SocketBonus`, `SetBonus`, `ItemScore` (one item's score),
 `OptimizationEngine` (the best set across slots), `CompareEngine` (an item
 against what is worn).

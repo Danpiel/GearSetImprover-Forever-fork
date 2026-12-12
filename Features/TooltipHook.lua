@@ -3,12 +3,14 @@
 -- Appends GSI Scores, comparison deltas, talent hints, overrides,
 -- and set progression lines to item tooltips.
 -- ============================================================
+-- The lines are worked out every time a tooltip is drawn, from the items
+-- worn and the items of the saved sets as they are now; no finished line or
+-- difference is kept from one tooltip to the next.
 
 -- WoW Forever has only C_Spell.IsCurrentSpell; older clients the global
 local IsCurrentSpell = (C_Spell and C_Spell.IsCurrentSpell) or IsCurrentSpell
 
 GSI_TooltipHook = {
-    _revision = 1,
     _initialized = false,
     _hooksInstalled = false,
 }
@@ -31,172 +33,11 @@ local SKIP_TOOLTIPS = {
     GSI_OptScanTooltip = true,
 }
 
--- Static key tables for zero-allocation cacheKey construction
-local KNOWN_PROFILE_KEYS = {
-    "1:ST", "1:AOE", "1:Survival", "1:Threat",
-    "2:ST", "2:AOE", "2:Survival", "2:Threat",
-    "3:ST", "3:AOE", "3:Survival", "3:Threat",
-    "4:ST", "4:AOE", "4:Survival", "4:Threat",
-}
-
-local SPELL_SCHOOL_KEYS = {
-    "ArcaneSpellPower",
-    "FireSpellPower",
-    "FrostSpellPower",
-    "ShadowSpellPower",
-    "NatureSpellPower",
-    "HolySpellPower",
-}
-
-local CLASS_SPEC_KEYS = {
-    WARRIOR = { "WARRIOR-1", "WARRIOR-2", "WARRIOR-3", "WARRIOR-4" },
-    PALADIN = { "PALADIN-1", "PALADIN-2", "PALADIN-3", "PALADIN-4" },
-    HUNTER  = { "HUNTER-1",  "HUNTER-2",  "HUNTER-3",  "HUNTER-4"  },
-    ROGUE   = { "ROGUE-1",   "ROGUE-2",   "ROGUE-3",   "ROGUE-4"   },
-    PRIEST  = { "PRIEST-1",  "PRIEST-2",  "PRIEST-3",  "PRIEST-4"  },
-    SHAMAN  = { "SHAMAN-1",  "SHAMAN-2",  "SHAMAN-3",  "SHAMAN-4"  },
-    MAGE    = { "MAGE-1",    "MAGE-2",    "MAGE-3",    "MAGE-4"    },
-    WARLOCK = { "WARLOCK-1", "WARLOCK-2", "WARLOCK-3", "WARLOCK-4" },
-    DRUID   = { "DRUID-1",   "DRUID-2",   "DRUID-3",   "DRUID-4"   },
-}
-
 local function GetResolvedPlayerClass()
     if GSI_ClassicData and GSI_ClassicData.GetPlayerClass then
         return GSI_ClassicData:GetPlayerClass()
     end
     return select(2, UnitClass("player")) or "WARRIOR"
-end
-
-local function BuildCacheKey(isShoppingTip, itemLink, playerClass, activeSpecIndex, specKey, db)
-    local activeWeightMode = (db and db.weightMode) or (GSI_Config and GSI_Config.WeightMode) or "ST"
-    local activeTankMode = (db and db.tankMode) or (GSI_Config and GSI_Config.TankMode) or "Survival"
-
-    local ignoreEnchants = db and db.ignoreEnchants
-    if ignoreEnchants == nil then
-        ignoreEnchants = (not GSI_Config) or (GSI_Config.IgnoreEnchants ~= false)
-    end
-    local debugFlag = (db and db.debug == true)
-    local canDW = (GSI_ClassicData and GSI_ClassicData.CanDualWield and GSI_ClassicData:CanDualWield()) == true
-
-    local flags = (isShoppingTip and 1 or 0)
-        + (ignoreEnchants and 2 or 0)
-        + (debugFlag and 4 or 0)
-        + (canDW and 8 or 0)
-
-    local incSit = db and db.includeSituational
-    local sitTag
-    if incSit == true then
-        sitTag = "T"
-    elseif incSit == false then
-        sitTag = "F"
-    else
-        sitTag = "N:" .. tostring((db and db.contentMode) or "DUNGEON")
-    end
-
-    local reqResists = db and db.requiredResists
-    local resMask = 0
-    if reqResists then
-        if reqResists.Fire   then resMask = resMask + 1 end
-        if reqResists.Nature then resMask = resMask + 2 end
-        if reqResists.Frost  then resMask = resMask + 4 end
-        if reqResists.Shadow then resMask = resMask + 8 end
-        if reqResists.Arcane then resMask = resMask + 16 end
-    end
-    local resWeight = (db and db.resistPriorityWeight) or 5
-
-    -- Trit-encoded spell school flags for current spec (0=nil, 1=true, 2=false)
-    local schMask = 0
-    local esDB = db and db.enabledSpellSchools
-    local enabledSchools = esDB and (
-        esDB[specKey .. ":" .. activeWeightMode]
-        or esDB[specKey .. ":" .. activeTankMode]
-        or esDB[specKey]
-    )
-    if enabledSchools then
-        local mult = 1
-        for i = 1, 6 do
-            local v = enabledSchools[SPELL_SCHOOL_KEYS[i]]
-            local digit = (v == true and 1) or (v == false and 2) or 0
-            schMask = schMask + (digit * mult)
-            mult = mult * 3
-        end
-    end
-
-    -- Bitmask for configured tooltipProfiles / legacy tooltipSpecs
-    local tpMask = 0
-    local cfgProfiles = db and db.tooltipProfiles and db.tooltipProfiles[playerClass]
-    local cfgSpecs = db and db.tooltipSpecs and db.tooltipSpecs[playerClass]
-    if cfgProfiles and type(cfgProfiles) == "table" then
-        local bitVal = 1
-        for i = 1, 16 do
-            if cfgProfiles[KNOWN_PROFILE_KEYS[i]] then
-                tpMask = tpMask + bitVal
-            end
-            bitVal = bitVal * 2
-        end
-    elseif cfgSpecs and type(cfgSpecs) == "table" then
-        local bitVal = 1
-        for i = 1, 4 do
-            if cfgSpecs[i] then
-                tpMask = tpMask + bitVal
-            end
-            bitVal = bitVal * 2
-        end
-        tpMask = -tpMask - 1
-    end
-
-    -- Active profile names across all specs of player's class (covers mode-scoped & multi-profile tooltips)
-    local profSig = "-"
-    local ap = db and db.activeProfile
-    if ap then
-        local function ResolveProfileSig(sk)
-            local v = ap[sk .. ":" .. activeWeightMode]
-            if v == nil then v = ap[sk .. ":" .. activeTankMode] end
-            if v == nil then v = ap[sk] end
-            if v == false then return "0" end
-            return (type(v) == "string" and v) or ""
-        end
-        local specKeys = CLASS_SPEC_KEYS[playerClass]
-        if specKeys then
-            local p1 = ResolveProfileSig(specKeys[1])
-            local p2 = ResolveProfileSig(specKeys[2])
-            local p3 = ResolveProfileSig(specKeys[3])
-            local p4 = ResolveProfileSig(specKeys[4])
-            if p1 ~= "" or p2 ~= "" or p3 ~= "" or p4 ~= "" then
-                profSig = p1 .. "/" .. p2 .. "/" .. p3 .. "/" .. p4
-            end
-        else
-            local pSingle = ResolveProfileSig(specKey)
-            if pSingle ~= "" then
-                profSig = pSingle
-            end
-        end
-    end
-
-    local cacheRev = (GSI_TooltipCache and (GSI_TooltipCache.GetRevision and GSI_TooltipCache:GetRevision() or GSI_TooltipCache.revision)) or 0
-    local hookRev = GSI_TooltipHook._revision or 1
-    local playerLevel = (UnitLevel and UnitLevel("player")) or 60
-    -- Set comparisons depend on the option and the spec's linked sets.
-    local setSig = (GSI_UI and GSI_UI.GetSpecSetSignature and GSI_UI:GetSpecSetSignature()) or ""
-
-    return string.format(
-        "%d|%s|%s|%s|%s|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s",
-        flags,
-        setSig,
-        tostring(specKey),
-        tostring(activeWeightMode),
-        tostring(activeTankMode),
-        tostring(profSig),
-        sitTag,
-        resMask,
-        tostring(resWeight),
-        schMask,
-        tpMask,
-        playerLevel,
-        cacheRev,
-        hookRev,
-        tostring(itemLink)
-    )
 end
 
 -- Checks talent rank using both English and German patterns so hints work on EN & DE clients
@@ -383,9 +224,6 @@ local function AppendDisenchantWarningToTooltip(tooltip, itemLink, bagID, slotID
 end
 
 local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquippedSlot)
-    local cachedLines = nil
-    local shouldCache = true
-
     local okTotal = pcall(function()
         if not tooltip or not itemLink then return end
         if GSI_UI and GSI_UI._gearHoverTooltip and not (IsShiftKeyDown and IsShiftKeyDown()) then return end
@@ -420,34 +258,9 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
 
         local playerClass = GetResolvedPlayerClass()
         local activeSpecIndex = (GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex()) or 1
-        local specKey = (GSI_StatWeights and GSI_StatWeights.GetSpecKey and GSI_StatWeights:GetSpecKey())
-            or (playerClass .. "-" .. tostring(activeSpecIndex))
 
         if GSI_SetBonus and GSI_SetBonus.EnsureEquippedSetsUpdated then
             GSI_SetBonus:EnsureEquippedSetsUpdated()
-        end
-
-        local cacheKey = BuildCacheKey(isShoppingTip, itemLink, playerClass, activeSpecIndex, specKey, db)
-
-        -- LRU Cache Lookup (Zero-Allocation Fast Path)
-        if GSI_TooltipCache and GSI_TooltipCache.Get then
-            local hitLines = GSI_TooltipCache:Get(cacheKey)
-            if hitLines then
-                if #hitLines == 0 then
-                    return -- Known non-equippable or ignored item
-                end
-                for i = 1, #hitLines do
-                    local l = hitLines[i]
-                    if l.blank then
-                        AddBlankLine(tooltip)
-                    else
-                        AddOwnLine(tooltip, l.text, l.r, l.g, l.b, l.wrap, l.bold, l.right)
-                    end
-                end
-                tooltip:Show()
-                AppendDisenchantWarningToTooltip(tooltip, itemLink, bagID, slotID, isEquippedSlot, isShoppingTip)
-                return
-            end
         end
 
         -- Verify item is equippable
@@ -455,32 +268,18 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
         if isEquip == nil then
             isEquip = (_G.IsEquippableItem and _G.IsEquippableItem(itemLink))
         end
-        if isEquip == false then
-            if GSI_TooltipCache and GSI_TooltipCache.Set then
-                local emptyLines = GSI_TooltipCache:AcquireLinesContainer()
-                GSI_TooltipCache:Set(cacheKey, emptyLines)
-            end
-            return
-        end
+        if isEquip == false then return end
 
         local equipLoc = select(9, GetItemInfo(itemLink))
         if not equipLoc or equipLoc == "" or type(equipLoc) ~= "string" then
             equipLoc = select(4, (C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant)(itemLink))
         end
         if not equipLoc or type(equipLoc) ~= "string" or equipLoc == "" or equipLoc == "INVTYPE_NON_EQUIP" then
-            if GSI_TooltipCache and GSI_TooltipCache.Set then
-                local emptyLines = GSI_TooltipCache:AcquireLinesContainer()
-                GSI_TooltipCache:Set(cacheKey, emptyLines)
-            end
             return
         end
 
         -- Must map to a valid GSI equipment slot
         if not GSI_ClassicData or not GSI_ClassicData.EquipLocToSlot or not GSI_ClassicData.EquipLocToSlot[equipLoc] then
-            if GSI_TooltipCache and GSI_TooltipCache.Set then
-                local emptyLines = GSI_TooltipCache:AcquireLinesContainer()
-                GSI_TooltipCache:Set(cacheKey, emptyLines)
-            end
             return
         end
 
@@ -545,27 +344,12 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
             end
         end
 
-        if GSI_TooltipCache and GSI_TooltipCache.AcquireLinesContainer then
-            cachedLines = GSI_TooltipCache:AcquireLinesContainer()
-        end
-
         local function AddTipLine(text, r, g, b, wrap, bold, right)
             AddOwnLine(tooltip, text, r, g, b, wrap, bold, right)
-            if cachedLines and GSI_TooltipCache and GSI_TooltipCache.AcquireLine then
-                local l = GSI_TooltipCache:AcquireLine(text, r, g, b, wrap)
-                l.bold = bold and true or nil
-                l.right = right
-                cachedLines[#cachedLines + 1] = l
-            end
         end
 
         local function AddTipBlank()
             AddBlankLine(tooltip)
-            if cachedLines and GSI_TooltipCache and GSI_TooltipCache.AcquireLine then
-                local l = GSI_TooltipCache:AcquireLine(" ", nil, nil, nil, nil)
-                l.blank = true
-                cachedLines[#cachedLines + 1] = l
-            end
         end
 
         -- Show saved sets for every spec, including the active one. Sets that
@@ -624,7 +408,6 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
         end
 
         local addedAnyScore = false
-        local itemLoading = false
         local canDW = (GSI_ClassicData.CanDualWield and GSI_ClassicData:CanDualWield()) == true
         local itemStats = nil
         local statsFetched = false
@@ -648,7 +431,7 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
 
             GSI_IsProcessing = true
             local setComplete = true
-            local ok, _, _, newScore, delta, isBetter, targetSlotID, isLevelTooHigh, minLevel, baseComplete = pcall(function()
+            local ok, _, _, newScore, delta, _, targetSlotID, isLevelTooHigh, minLevel, baseComplete = pcall(function()
                 local setSetup, setBase = nil, nil
                 if vsSetName then
                     local complete
@@ -665,11 +448,8 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
             -- for that slot would look like an upgrade by its whole score. The line shows the item's own score
             -- and "(...)" for the difference; ItemData.lua draws open tooltips anew once the data arrives.
             local basePending = ok and (not setComplete or baseComplete == false)
-            if basePending then shouldCache = false end
 
-            if not ok then
-                shouldCache = false
-            elseif newScore ~= nil then
+            if ok and newScore ~= nil then
                 addedAnyScore = true
 
                 local color = COLOR_VALUE
@@ -766,10 +546,6 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                         end
                     end
                 end
-            elseif isBetter == nil then
-                -- Item info is still loading asynchronously from server; do not cache incomplete result
-                itemLoading = true
-                shouldCache = false
             end
         end
 
@@ -884,20 +660,6 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
             end
         end
 
-        -- Some item scored here (the gear worn, a set, this one) has not loaded yet: the lines are drawn anew next
-        -- time rather than kept with a wrong comparison (ItemData.lua)
-        if GSI_ItemData and GSI_ItemData.HasPending and GSI_ItemData:HasPending() then shouldCache = false end
-
-        if cachedLines and GSI_TooltipCache then
-            if shouldCache and not itemLoading and GSI_TooltipCache.Set then
-                GSI_TooltipCache:Set(cacheKey, cachedLines)
-                cachedLines = nil
-            elseif GSI_TooltipCache.ReleaseLinesContainer then
-                GSI_TooltipCache:ReleaseLinesContainer(cachedLines)
-                cachedLines = nil
-            end
-        end
-
         if addedAnyScore then
             tooltip:Show()
         end
@@ -906,20 +668,14 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
 
     if not okTotal then
         GSI_IsProcessing = false
-        if cachedLines and GSI_TooltipCache and GSI_TooltipCache.ReleaseLinesContainer then
-            GSI_TooltipCache:ReleaseLinesContainer(cachedLines)
-        end
     end
 end
 
+-- Scores made before (the optimizer's, the gear worn with its score) start
+-- over: they follow GSI_TooltipCache's revision (TooltipCache.lua)
 function GSI_TooltipHook:ResetCache()
-    self._revision = (self._revision or 1) + 1
-    if GSI_TooltipCache then
-        if GSI_TooltipCache.ResetCache then
-            GSI_TooltipCache:ResetCache()
-        elseif GSI_TooltipCache.Invalidate then
-            GSI_TooltipCache:Invalidate()
-        end
+    if GSI_TooltipCache and GSI_TooltipCache.Invalidate then
+        GSI_TooltipCache:Invalidate()
     end
 end
 
@@ -1043,7 +799,7 @@ function GSI_TooltipHook:Initialize()
     HookTip(ItemRefShoppingTooltip1)
     HookTip(ItemRefShoppingTooltip2)
 
-    -- Keep tooltip cache synchronized with equipment, talent, level, and profile changes
+    -- Scores start over on equipment, talent, level, set and profile changes
     if not self._hooksInstalled then
         self._hooksInstalled = true
 
