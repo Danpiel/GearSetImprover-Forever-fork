@@ -1048,6 +1048,14 @@ GSI_AddTranslations("frFR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Les effets qui aident tout le raid, comme réduire l'armure de la cible ou lui faire subir plus de dégâts des sorts, comptent dans le score. Les bonus contre un seul type d'ennemi (morts-vivants, démons, draconiens) ne comptent jamais.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("frFR", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Version 2.0.1 (les nouveaux raids dans À obtenir, ensembles de palier 1 après le correctif, nouvelles simulations)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00Nouveau :|r À obtenir montre le butin des raids ouverts le 9 décembre avec le boss qui le laisse tomber, et les pièces de palier 1 que donnent leurs jetons de heaume, d'épaulières, de plastron et de bottes.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00Nouveau :|r les bonus d'ensemble du palier 1 tels que le correctif du 9 décembre les a faits : le second bonus à 4 pièces des ensembles de dégâts compte dans le score.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00Nouveau :|r poids des stats et valeurs des bijoux et reliques simulés à nouveau avec wowsims du 11 décembre. Les bijoux des nouveaux raids sont connus avec leurs effets.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("frFR", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Version 2.0.0 (fenêtre en six onglets, paramètres dans la fenêtre, moins de mémoire, corrections des infobulles)|r",
