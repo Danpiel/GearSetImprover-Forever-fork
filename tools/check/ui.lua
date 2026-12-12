@@ -827,6 +827,41 @@ local function run(locale, style)
     bagItems = {}
     GSI_CompareEngine:ResetCache()
 
+    -- The score lines are made from the items worn when the tooltip is drawn: a chest from the bags shows a
+    -- loss against the stronger one worn, and once that very chest is worn, the next tooltip shows no
+    -- difference, though no event told the addon of the swap
+    stage = label .. " tooltip"
+    local wornLink, wornID = GetInventoryItemLink, GetInventoryItemID
+    try("tooltip lines follow the gear worn now", function()
+        local lines = {}
+        local tip = {
+            NumLines = function() return #lines end,
+            AddLine = function(_, text) lines[#lines + 1] = tostring(text) end,
+            AddDoubleLine = function(_, left, right) lines[#lines + 1] = tostring(left) .. "  " .. tostring(right) end,
+            Show = function() end,
+        }
+        local hovered = fakeLink(20005)
+        local function draw()
+            for i = #lines, 1, -1 do lines[i] = nil end
+            GSI_TooltipHook.AppendScoreToTooltip(tip, hovered)
+            return table.concat(lines, "\n")
+        end
+        local before = draw()
+        assert(before:find("(-", 1, true), "a weaker chest than the one worn should show a loss:\n" .. before)
+        GetInventoryItemLink = function(unit, slot)
+            if slot == 5 then return hovered end
+            return wornLink(unit, slot)
+        end
+        GetInventoryItemID = function(unit, slot)
+            if slot == 5 then return 20005 end
+            return wornID(unit, slot)
+        end
+        local after = draw()
+        assert(after:find("(+0.0)", 1, true), "the chest worn compared with itself should show no difference:\n" .. after)
+    end)
+    GetInventoryItemLink, GetInventoryItemID = wornLink, wornID
+    GSI_CompareEngine:ResetCache()
+
     stage = label .. " commands"
     for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "whatsnew", "changelog", "credits", "settings", "rating" }) do
         try("/gsi " .. cmd, function() GSI_UI:HandleSlashCommand(cmd) end)

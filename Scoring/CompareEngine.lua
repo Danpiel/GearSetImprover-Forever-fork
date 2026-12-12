@@ -19,8 +19,10 @@ local DEFAULT_EQUIP_SLOTS = {
 
 GSI_CompareEngine = {}
 
--- Tooltip-hover snapshot caches (invalidated automatically on equipment,
--- OptimizationEngine cache version, or GSI_TooltipCache revision changes)
+-- The gear worn and its score, kept between comparisons: every comparison
+-- checks the links worn against it first and makes it anew when one differs,
+-- or when the optimizer's cache or GSI_TooltipCache's revision moved (weights,
+-- talents, sets, item data)
 local cachedSetup = nil
 local cachedSlotLinks = {}
 local cachedBaseScores = {}
@@ -79,7 +81,6 @@ function GSI_CompareEngine:ResetCache()
     end
     cachedOptVersion = -1
     cachedTooltipRev = -1
-    if self._ClearSetSetups then self._ClearSetSetups() end
     -- which hand items are usable can change with level, skills and settings: sorted again when asked
     if self._ClearHandPool then self._ClearHandPool() end
 end
@@ -160,13 +161,10 @@ end
 -- Slots the set ignores keep the worn item. Each set item is looked up by its
 -- item ID: worn first, then the bags, then the bank as last seen, else its
 -- plain link.
--- Kept until the tooltip cache revision or the optimizer cache changes
--- (gear swaps, talents, EQUIPMENT_SETS_CHANGED reset the tooltip cache).
+-- Made anew for every comparison, so it holds the set's items where they
+-- are now; only the bank's links are remembered (below), as the bank cannot
+-- be read while it is closed.
 -- ------------------------------------------------------------
-local setSetups = {} -- [setName] = { rev = , opt = , setup = , bases = {} }
-GSI_CompareEngine._ClearSetSetups = function()
-    for k in pairs(setSetups) do setSetups[k] = nil end
-end
 
 -- ------------------------------------------------------------
 -- The bank's gear as last seen. While the bank is closed a set item kept
@@ -232,11 +230,6 @@ local function ScanBank()
     end
     if same then return end
     all[key] = byID
-    -- set setups and tooltip lines made with the old bank
-    GSI_CompareEngine._ClearSetSetups()
-    if GSI_TooltipHook then
-        GSI_TooltipHook._revision = (GSI_TooltipHook._revision or 1) + 1
-    end
 end
 
 if CreateFrame then
@@ -365,25 +358,13 @@ function GSI_CompareEngine:GetSetSetup(setName, specIndex, overrideMode)
     end
     local setID = C_EquipmentSet.GetEquipmentSetID(setName)
     if not setID then return nil end
-    local rev = (GSI_TooltipCache and GSI_TooltipCache.revision) or 0
-    local opt = (GSI_OptimizationEngine and GSI_OptimizationEngine._cacheVersion) or 0
-    local entry = setSetups[setName]
-    if not entry or entry.rev ~= rev or entry.opt ~= opt then
-        local setup = BuildSetSetup(setID)
-        if not setup then return nil end
-        entry = { rev = rev, opt = opt, setup = setup, bases = {} }
-        setSetups[setName] = entry
-    end
+    local setup = BuildSetSetup(setID)
+    if not setup then return nil end
     local effectiveMode = ResolveEffectiveMode(GetPlayerClassKey(), specIndex, overrideMode)
-    local baseKey = tostring(specIndex) .. ":" .. tostring(effectiveMode)
-    -- Like the gear worn: a set item without data yet (in the bank, not seen this session) leaves the score
-    -- incomplete, which is not kept (ItemData.lua asks the client for it and resets the caches when it arrives)
-    local base, complete = entry.bases[baseKey], true
-    if base == nil then
-        base, complete = EvaluateSetupFull(entry.setup, specIndex, effectiveMode)
-        if complete then entry.bases[baseKey] = base end
-    end
-    return entry.setup, base, complete
+    -- complete is false while a set item has no data yet (in the bank, not seen this session): ItemData.lua
+    -- asks the client for it and draws open tooltips anew when it arrives
+    local base, complete = EvaluateSetupFull(setup, specIndex, effectiveMode)
+    return setup, base, complete
 end
 
 -- ------------------------------------------------------------
@@ -393,8 +374,7 @@ end
 -- so the other one gets the best main hand or off-hand the player has (worn
 -- or in the bags), as the two-hander is compared with both hands it frees.
 -- The hand items are looked at again at most once a frame and after the bags
--- change; when they changed, tooltip lines and bag ratings made with the old
--- ones are dropped.
+-- change; when they changed, bag ratings made with the old ones are dropped.
 -- ------------------------------------------------------------
 local HAND_LOCS = {
     INVTYPE_WEAPON = true, INVTYPE_WEAPONMAINHAND = true,
@@ -452,9 +432,6 @@ local function ScanHandItems()
 end
 
 local function ResetHandDependents()
-    if GSI_TooltipHook then
-        GSI_TooltipHook._revision = (GSI_TooltipHook._revision or 1) + 1
-    end
     if GSI_ItemOverlay and GSI_ItemOverlay.ClearCache then
         pcall(GSI_ItemOverlay.ClearCache, GSI_ItemOverlay)
     end
