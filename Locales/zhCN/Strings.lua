@@ -479,7 +479,7 @@ GSI_AddTranslations("zhCN", {
     ["%s (active)"] = "%s（当前）",
     ["Click: Auto, Group 1, Group 2. Auto takes the only group whose most-used tree is this spec's; choose the group when both use the same tree (a Cat and a Bear build)."] = "点击：自动、第1组、第2组。“自动”会选择主要天赋树为此专精的唯一天赋组；当两个天赋组使用同一天赋树时（例如猎豹和熊的配置）请手动选择。",
     ["Used by /gsi go <spec>. The 'GSI Dual Spec' macro (/gsi toggle) just switches to the other group and puts on the gear of the spec it plays."] = "由 /gsi go <spec> 使用。“GSI Dual Spec”宏（/gsi toggle）只会切换到另一个天赋组，并穿上其所用专精的装备。",
-    ["A tooltip line scored with these weights against the gear you wear. A spec you are not playing that has sets compares with its sets instead."] = "按这些权重评分、与你所穿装备比较的鼠标提示行。你未使用且拥有方案的专精，则改为与其方案比较。",
+    ["Show this mode in item tooltips. With set comparisons enabled, the tooltip uses a matching saved set when available."] = "在物品鼠标提示中显示此模式。启用方案比较时，如有匹配的已保存方案，鼠标提示会使用该方案。",
     ["+ Add set"] = "+ 添加方案",
     ["Add an Equipment Set to this spec"] = "为此专精添加一个装备方案",
     ["With several sets, switching to the spec asks which one to put on. A set's weights button says which weights it turns on."] = "有多个方案时，切换到该专精会询问穿哪一个。方案的权重按钮会说明它启用哪些权重。",

@@ -479,7 +479,7 @@ GSI_AddTranslations("esES", {
     ["%s (active)"] = "%s (activo)",
     ["Click: Auto, Group 1, Group 2. Auto takes the only group whose most-used tree is this spec's; choose the group when both use the same tree (a Cat and a Bear build)."] = "Clic: Auto, Grupo 1, Grupo 2. Auto toma el único grupo cuyo árbol más usado es el de esta especialización; elige el grupo cuando ambos usen el mismo árbol (una build de Gato y otra de Oso).",
     ["Used by /gsi go <spec>. The 'GSI Dual Spec' macro (/gsi toggle) just switches to the other group and puts on the gear of the spec it plays."] = "Lo usa /gsi go <spec>. La macro 'GSI Dual Spec' (/gsi toggle) solo cambia al otro grupo y equipa el equipo de la especialización que juega.",
-    ["A tooltip line scored with these weights against the gear you wear. A spec you are not playing that has sets compares with its sets instead."] = "Una línea de descripción puntuada con estos pesos frente al equipo que llevas puesto. Una especialización que no juegas y que tiene conjuntos se compara con sus conjuntos.",
+    ["Show this mode in item tooltips. With set comparisons enabled, the tooltip uses a matching saved set when available."] = "Muestra este modo en las descripciones emergentes de los objetos. Con la comparación con conjuntos activada, la descripción usa un conjunto guardado que coincida, si lo hay.",
     ["+ Add set"] = "+ Añadir conjunto",
     ["Add an Equipment Set to this spec"] = "Añadir un conjunto de equipo a esta especialización",
     ["With several sets, switching to the spec asks which one to put on. A set's weights button says which weights it turns on."] = "Con varios conjuntos, al cambiar a la especialización se pregunta cuál equipar. El botón de pesos de un conjunto indica qué pesos activa.",
