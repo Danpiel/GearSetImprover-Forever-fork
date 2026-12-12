@@ -1,3 +1,12 @@
+# GearSetImprover Forever v2.0.3
+
+### Safer Clean-up for Saved Equipment Sets
+
+* **Clean-up respects your gear profiles:** items are compared against relevant active and alternate specializations and saved equipment sets, so useful off-spec gear is less likely to be offered for sale or disenchanting.
+* **Saved set items are matched precisely:** random-suffix variants sharing a base item ID are distinguished when their location is available. If it cannot be resolved, protection falls back conservatively to the shared item ID.
+* **Current item checks before action:** Clean-up rechecks an item before selling or disenchanting it, avoiding actions on stale bag-slot results.
+* **Set comparisons in tooltips:** named saved-set comparisons are shown for the active specialization as well.
+
 # GearSetImprover Forever v2.0.2
 
 ### A More Useful Gear Tab
