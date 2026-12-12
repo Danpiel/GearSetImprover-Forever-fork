@@ -88,35 +88,40 @@ The client runs every TOC file at login and keeps the result in memory.
 16. A release is a tag `v<version>` on `main` with the same version in
     `GearSetImprover.toc` and a section `# GearSetImprover Forever v<version>`
     at the top of `CHANGELOG.md`. Do not tag or publish unless asked.
+17. **At most one release a day.** Changes merged after the day's release
+    (the date of the newest `v*` tag) wait for the next day and go out
+    together in one version; do not cut a second version the same day for
+    them. If asked for one anyway, say that today's release is already out
+    and tag only when the user confirms.
 
 ## Text
 
-17. Player-facing text is wrapped: `L["English text"]`, the key a plain
+18. Player-facing text is wrapped: `L["English text"]`, the key a plain
     double-quoted literal. After adding texts run
     `node tools/l10n.js update <locale>` for the languages you translate and
     `node tools/l10n.js check <locale>` (`Locales/README.md`).
-18. Comments and documentation are in English and say what the code does and
+19. Comments and documentation are in English and say what the code does and
     why, not what changed.
 
 ## Files
 
-19. **LF line endings, UTF-8 without BOM, in every file.** The check fails on
+20. **LF line endings, UTF-8 without BOM, in every file.** The check fails on
     CR. On Windows do not write files with tools that emit CRLF.
-20. Lua 5.1 only: no `goto`, no `//`, no `\z`, no bitwise operators (the
+21. Lua 5.1 only: no `goto`, no `//`, no `\z`, no bitwise operators (the
     client has the `bit` library); `loadstring`, not `load` with a string.
 
 ## Git
 
-21. Work on a branch off `main` and open a pull request to `main`; do not push
+22. Work on a branch off `main` and open a pull request to `main`; do not push
     to `main`. Names: `feat/...`, `fix/...`, `refactor/...`, `docs/...`,
     `data/weights-YYYY-MM-DD` for weights.
-22. **A checkout the game loads from is not a workbench.** The client may read
+23. **A checkout the game loads from is not a workbench.** The client may read
     the addon through a link to a working copy. Do not switch that copy's
     branch or leave it half-edited; do longer work in a separate
     `git worktree`.
-23. One concern per pull request. Weights data, a refactoring and a feature do
+24. One concern per pull request. Weights data, a refactoring and a feature do
     not share one.
-24. Do not commit build output (`dist/`), caches (`tools/forever-data/cache/`),
+25. Do not commit build output (`dist/`), caches (`tools/forever-data/cache/`),
     a wowsims checkout or sim output; `.gitignore` lists them.
 
 ## What the checks do not cover
