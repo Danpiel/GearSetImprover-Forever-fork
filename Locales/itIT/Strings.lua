@@ -1162,3 +1162,43 @@ GSI_AddTranslations("itIT", {
     ["Got it"] = "Capito",
     ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - Le novità di questa versione, in breve",
 })
+
+-- Added 2026-12-12
+GSI_AddTranslations("itIT", {
+    -- UI/UI_Tab_Gear.lua
+    ["Locked for current build"] = "Bloccato per l'equipaggiamento attuale",
+    ["Click to lock this slot for all builds."] = "Clicca per bloccare questo slot per tutti gli equipaggiamenti.",
+    ["Locked for all builds"] = "Bloccato per tutti gli equipaggiamenti",
+    ["Click to unlock this slot."] = "Clicca per sbloccare questo slot.",
+    ["Free"] = "Libero",
+    ["Click to lock this slot for the current build."] = "Clicca per bloccare questo slot per l'equipaggiamento attuale.",
+    ["%d upgrades | +%.1f"] = "%d miglioramenti | +%.1f",
+    ["Optimized"] = "Ottimizzato",
+    ["Upgrade"] = "Miglioramento",
+    ["Current hit chance: %.1f%%"] = "Probabilità di colpire attuale: %.1f%%",
+    ["Hit chance is unavailable."] = "Probabilità di colpire non disponibile.",
+    ["Same-level target: %.1f%%"] = "Bersaglio dello stesso livello: %.1f%%",
+    ["Raid boss cap: %.1f%%"] = "Limite contro i boss delle incursioni: %.1f%%",
+    ["Same-level target reached"] = "Obiettivo contro bersagli dello stesso livello raggiunto",
+    ["Same-level target not reached"] = "Obiettivo contro bersagli dello stesso livello non raggiunto",
+    ["Required crit immunity: %.1f%%"] = "Immunità ai critici richiesta: %.1f%%",
+    ["Crit immunity"] = "Immunità ai critici",
+    ["Defense-based contribution to critical-hit reduction."] = "Contributo della difesa alla riduzione dei colpi critici.",
+    ["The outer edge is the crit immunity threshold."] = "Il bordo esterno indica la soglia di immunità ai critici.",
+    ["Hit chance"] = "Probabilità di colpire",
+    ["The outer edge is the raid boss hit cap."] = "Il bordo esterno indica il limite di colpi contro i boss delle incursioni.",
+    ["Higher means more value per point; this is not your equipped stat total."] = "Un valore più alto indica un maggior valore per punto; non è il totale della statistica equipaggiata.",
+    ["Available bag items"] = "Oggetti disponibili nelle borse",
+    ["Loading bag items..."] = "Caricamento degli oggetti nelle borse...",
+    ["No items available for this slot in your bags."] = "Nessun oggetto disponibile nelle borse per questo slot.",
+    -- (shown from data)
+    ["Current level"] = "Livello attuale",
+    ["Raid boss"] = "Boss dell'incursione",
+    ["Hit targets"] = "Obiettivi di precisione",
+    ["Level"] = "Livello",
+    ["Boss"] = "Boss",
+    ["Required hit: %.1f%%"] = "Precisione richiesta: %.1f%%",
+    ["Goal reached"] = "Obiettivo raggiunto",
+    ["Goal not reached"] = "Obiettivo non raggiunto",
+    ["Hit"] = "Precisione",
+})

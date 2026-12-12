@@ -4,6 +4,32 @@
 
 -- Texts
 GSI_AddTranslations("deDE", {
+    -- Gear tab radar
+    ["Crit immunity"] = "Kritimmunität",
+    ["Hit chance"] = "Trefferchance",
+    ["Current level"] = "Aktuelles Level",
+    ["Raid boss"] = "Schlachtzugsboss",
+    ["Hit targets"] = "Trefferziele",
+    ["Level"] = "Level",
+    ["Boss"] = "Boss",
+    ["Current hit chance: %.1f%%"] = "Aktuelle Trefferchance: %.1f%%",
+    ["Required hit: %.1f%%"] = "Benötigte Trefferchance: %.1f%%",
+    ["Same-level target: %.1f%%"] = "Ziel für gleiche Stufe: %.1f%%",
+    ["Raid boss cap: %.1f%%"] = "Schlachtzugsboss-Cap: %.1f%%",
+    ["Required crit immunity: %.1f%%"] = "Benötigte Kritimmunität: %.1f%%",
+    ["Same-level target reached"] = "Trefferziel für gleiche Stufe erreicht",
+    ["Same-level target not reached"] = "Trefferziel für gleiche Stufe nicht erreicht",
+    ["The outer edge is the crit immunity threshold."] = "Der äußere Rand markiert den Wert für Kritimmunität.",
+    ["The outer edge is the raid boss hit cap."] = "Der äußere Rand markiert das Treffer-Cap für Schlachtzugsbosse.",
+    ["%d upgrades | +%.1f"] = "%d Verbesserungen | +%.1f",
+    ["Optimized"] = "Optimiert",
+    ["Hit chance is unavailable."] = "Trefferchance nicht verfügbar.",
+    ["Goal reached"] = "Ziel erreicht",
+    ["Goal not reached"] = "Ziel nicht erreicht",
+    ["Defense-based contribution to critical-hit reduction."] = "Verteidigungsbasierter Beitrag zur Verringerung kritischer Treffer.",
+    ["Higher means more value per point; this is not your equipped stat total."] = "Höher bedeutet mehr Wert pro Punkt; dies entspricht nicht deinen ausgerüsteten Gesamtwerten.",
+    ["Hit"] = "Treffer",
+
     -- UI/UI_Tab_Settings.lua
     ["Ignore item level requirements"] = "Stufenanforderungen von Gegenständen ignorieren",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Gegenstände über deiner Stufe gelten als verwendbar: „Beste Ausrüstung“ und ihre Anlegen-Schaltflächen bieten sie an, und Upgrade-Hinweise zeigen sie, egal wie weit sie über deiner Stufe liegen. Das Spiel entscheidet, ob ein Gegenstand angelegt werden kann; wird er abgelehnt, geht er zurück in die Tasche. Tooltips und Aufräumen vergleichen sie immer.",

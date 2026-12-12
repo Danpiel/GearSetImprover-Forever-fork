@@ -1162,3 +1162,43 @@ GSI_AddTranslations("zhCN", {
     ["Got it"] = "知道了",
     ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - 简要查看此版本的新内容",
 })
+
+-- Added 2026-12-12
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Tab_Gear.lua
+    ["Locked for current build"] = "当前配装已锁定",
+    ["Click to lock this slot for all builds."] = "点击可在所有配装中锁定此栏位。",
+    ["Locked for all builds"] = "所有配装均已锁定",
+    ["Click to unlock this slot."] = "点击可解锁此栏位。",
+    ["Free"] = "未锁定",
+    ["Click to lock this slot for the current build."] = "点击可在当前配装中锁定此栏位。",
+    ["%d upgrades | +%.1f"] = "%d 个升级 | +%.1f",
+    ["Optimized"] = "已优化",
+    ["Upgrade"] = "升级",
+    ["Current hit chance: %.1f%%"] = "当前命中率：%.1f%%",
+    ["Hit chance is unavailable."] = "命中率不可用。",
+    ["Same-level target: %.1f%%"] = "同等级目标：%.1f%%",
+    ["Raid boss cap: %.1f%%"] = "团队首领命中上限：%.1f%%",
+    ["Same-level target reached"] = "已达到同等级目标命中值",
+    ["Same-level target not reached"] = "未达到同等级目标命中值",
+    ["Required crit immunity: %.1f%%"] = "所需免暴值：%.1f%%",
+    ["Crit immunity"] = "免暴",
+    ["Defense-based contribution to critical-hit reduction."] = "防御技能对降低受到暴击几率的贡献。",
+    ["The outer edge is the crit immunity threshold."] = "最外圈表示免暴阈值。",
+    ["Hit chance"] = "命中率",
+    ["The outer edge is the raid boss hit cap."] = "最外圈表示对团队首领的命中上限。",
+    ["Higher means more value per point; this is not your equipped stat total."] = "数值越高表示每点属性收益越高；这不是已装备属性的总值。",
+    ["Available bag items"] = "背包中的可用物品",
+    ["Loading bag items..."] = "正在加载背包物品……",
+    ["No items available for this slot in your bags."] = "背包中没有可用于此栏位的物品。",
+    -- (shown from data)
+    ["Current level"] = "当前等级",
+    ["Raid boss"] = "团队首领",
+    ["Hit targets"] = "命中目标",
+    ["Level"] = "等级",
+    ["Boss"] = "首领",
+    ["Required hit: %.1f%%"] = "所需命中率：%.1f%%",
+    ["Goal reached"] = "已达成目标",
+    ["Goal not reached"] = "未达成目标",
+    ["Hit"] = "命中",
+})

@@ -906,6 +906,9 @@ mainFrame:HookScript("OnShow", function()
     pcall(function() GSI_UI:UpdateSpecButton() end)
     pcall(function() GSI_UI:UpdateModeUI() end)
     pcall(function() GSI_UI:RefreshPanel() end)
+    if GSI_UI.activeTab == "GEAR" and GSI_UI.AnimateGearRadar then
+        pcall(function() GSI_UI:AnimateGearRadar(mainFrame.tabFrames.GEAR) end)
+    end
 
     -- Automatic optimization check on open
     if GSI_UI.ScheduleOptimization then
@@ -966,7 +969,11 @@ function GSI_UI:RefreshPanel(forceUpdate)
         frame:SetAlpha(1.0)
     end
 
-    if active == "GEAR" then pcall(function() self:UpdateGear(frame) end)
+    if active == "GEAR" then
+        pcall(function() self:UpdateGear(frame) end)
+        if switchedTab and self.AnimateGearRadar then
+            pcall(function() self:AnimateGearRadar(frame) end)
+        end
     elseif active == "RECS" then pcall(function() self:UpdateRecommendations(frame, true) end)
     elseif active == "WEIGHTS" then pcall(function() self:UpdateWeights(frame) end)
     elseif active == "MACROS" then pcall(function() self:UpdateMacros(frame) end)
@@ -1470,21 +1477,6 @@ end
 function GSI_UI:Initialize()
     -- The saved window style, before anything is shown (UI_Style.lua)
     if self.ApplyStyle then pcall(self.ApplyStyle, self) end
-
-    -- What's new, above Help at the bottom of the sidebar: the changes of this version (UI_Modals.lua).
-    -- Made here, in the saved style, rather than with the sidebar while the files load
-    if mainFrame.helpBtn and not mainFrame.whatsNewBtn then
-        local whatsNewBtn = CreateFrame("Button", nil, mainFrame.sidebar, BACKDROP_TEMPLATE)
-        whatsNewBtn:SetSize(168, 28)
-        whatsNewBtn:SetPoint("BOTTOM", mainFrame.helpBtn, "TOP", 0, 6)
-        whatsNewBtn:SetFrameLevel(108)
-        whatsNewBtn:SetText(L["What's new"])
-        SkinButton(whatsNewBtn, L["What's new"], "SECONDARY")
-        whatsNewBtn:SetScript("OnClick", function()
-            if GSI_UI.OpenWhatsNew then GSI_UI:OpenWhatsNew() end
-        end)
-        mainFrame.whatsNewBtn = whatsNewBtn
-    end
 
     SLASH_GEARSETIMPROVER1 = "/gsi"
     SLASH_GEARSETIMPROVER2 = "/gearsetimprover"

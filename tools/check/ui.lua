@@ -651,12 +651,7 @@ local function run(locale, style)
         runTimers()
         if GSI_UI.whatsNewFrame:IsShown() then problem("What's new opened a second time") end
     end)
-    try("What's new button", function()
-        local btn = GSI_UI.mainFrame.whatsNewBtn
-        if not btn then problem("the sidebar has no What's new button"); return end
-        btn:Click()
-        if not GSI_UI.whatsNewFrame:IsShown() then problem("the What's new button did not open it") end
-    end)
+    if GSI_UI.mainFrame.whatsNewBtn then problem("What's new is still in the sidebar") end
     try("What's new: Full changelog and Got it", function()
         local f = GSI_UI.whatsNewFrame
         f.changelogBtn:Click()
@@ -699,24 +694,16 @@ local function run(locale, style)
                 if tab.id == "GEAR" then
                     withUpgrades()
                     try(tab.update .. " with upgrades", function() GSI_UI[tab.update](GSI_UI, frame) end)
-                    -- The doll marks the two slots, the panel shows the bigger gain, the list holds both
+                    -- The slot icons show inline upgrades and preserve each slot's lock state.
                     try("the doll with upgrades", function()
                         local doll = frame.views.doll
-                        local slots, list = doll.slots, doll.listCard
+                        local slots = doll.slots
                         if not doll:IsShown() or frame.views.list then problem("the tab does not open in the character window layout") end
-                        if not (slots[1].arrow:IsShown() and slots[11].arrow:IsShown()) then problem("a slot with something better has no arrow") end
-                        if slots[2].arrow:IsShown() then problem("a slot with nothing better has an arrow") end
-                        if doll.pickedSlot ~= 1 then problem("the slot with the biggest gain is not the one picked") end
-                        if not doll.slotCard.equipBtn:IsShown() then problem("the slot picked has no Equip button") end
-                        if not (list.rows[1]:IsShown() and list.rows[2]:IsShown()) or list.rows[3]:IsShown() then
-                            problem("the list does not hold exactly the two better items")
-                        end
-                        slots[11]:Click()
-                        if doll.pickedSlot ~= 11 or doll.slotCard.equipBtn:IsEnabled() then
-                            problem("the locked slot, picked, does not show a disabled Equip button")
-                        end
-                        slots[4]:Click()
-                        if doll.pickedSlot ~= 11 then problem("the shirt could be picked") end
+                        if not (slots[1].upgradeButton:IsShown() and slots[11].upgradeButton:IsShown()) then problem("a slot with something better has no upgrade icon") end
+                        if slots[2].upgradeButton:IsShown() then problem("a slot with nothing better has an upgrade icon") end
+                        if slots[1].upgradeRow.upgrade ~= GSI_UI.lastUpgrades[1] then problem("the first slot does not show its suggested item") end
+                        if slots[11].upgradeButton:IsEnabled() then problem("the locked slot's suggested item can be equipped") end
+                        if doll.slotCard then problem("the removed slot detail card is still present") end
                     end)
                     -- The same scan in the list layout (Settings > General): a row per slot, Equip in
                     -- the rows with something better, disabled in the locked one; its buttons are

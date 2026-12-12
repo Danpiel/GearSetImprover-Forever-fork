@@ -1162,3 +1162,43 @@ GSI_AddTranslations("koKR", {
     ["Got it"] = "확인",
     ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - 이번 버전의 새로운 기능 요약",
 })
+
+-- Added 2026-12-12
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Gear.lua
+    ["Locked for current build"] = "현재 빌드 잠금",
+    ["Click to lock this slot for all builds."] = "클릭하여 이 슬롯을 모든 빌드에서 잠급니다.",
+    ["Locked for all builds"] = "모든 빌드에서 잠금",
+    ["Click to unlock this slot."] = "클릭하여 이 슬롯의 잠금을 해제합니다.",
+    ["Free"] = "잠금 해제",
+    ["Click to lock this slot for the current build."] = "클릭하여 이 슬롯을 현재 빌드에서 잠급니다.",
+    ["%d upgrades | +%.1f"] = "업그레이드 %d개 | +%.1f",
+    ["Optimized"] = "최적화됨",
+    ["Upgrade"] = "업그레이드",
+    ["Current hit chance: %.1f%%"] = "현재 적중률: %.1f%%",
+    ["Hit chance is unavailable."] = "적중률을 사용할 수 없습니다.",
+    ["Same-level target: %.1f%%"] = "동일 레벨 대상: %.1f%%",
+    ["Raid boss cap: %.1f%%"] = "레이드 우두머리 적중 상한: %.1f%%",
+    ["Same-level target reached"] = "동일 레벨 대상 적중 목표 달성",
+    ["Same-level target not reached"] = "동일 레벨 대상 적중 목표 미달성",
+    ["Required crit immunity: %.1f%%"] = "필요한 치명타 면역: %.1f%%",
+    ["Crit immunity"] = "치명타 면역",
+    ["Defense-based contribution to critical-hit reduction."] = "방어 숙련도가 치명타 피격률 감소에 기여하는 값입니다.",
+    ["The outer edge is the crit immunity threshold."] = "바깥쪽 경계는 치명타 면역 기준입니다.",
+    ["Hit chance"] = "적중률",
+    ["The outer edge is the raid boss hit cap."] = "바깥쪽 경계는 레이드 우두머리 적중 상한입니다.",
+    ["Higher means more value per point; this is not your equipped stat total."] = "값이 높을수록 포인트당 가치가 높으며, 장착한 능력치 총합은 아닙니다.",
+    ["Available bag items"] = "가방에서 사용 가능한 아이템",
+    ["Loading bag items..."] = "가방 아이템 불러오는 중...",
+    ["No items available for this slot in your bags."] = "가방에 이 슬롯에 사용할 수 있는 아이템이 없습니다.",
+    -- (shown from data)
+    ["Current level"] = "현재 레벨",
+    ["Raid boss"] = "레이드 우두머리",
+    ["Hit targets"] = "적중 목표",
+    ["Level"] = "레벨",
+    ["Boss"] = "우두머리",
+    ["Required hit: %.1f%%"] = "필요 적중률: %.1f%%",
+    ["Goal reached"] = "목표 달성",
+    ["Goal not reached"] = "목표 미달성",
+    ["Hit"] = "적중",
+})

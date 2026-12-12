@@ -1,3 +1,13 @@
+# GearSetImprover Forever v2.0.2
+
+### A More Useful Gear Tab
+
+* **A live stat radar replaces the character model:** its fill animates when Gear opens and when the active specialization changes. Hit chance and critical immunity show their current values, with targets and details in their tooltips.
+* **Slot locks have three scopes:** unlocked, locked for this build, and locked for every build. Upgrade suggestions appear beside their equipped slots, and item-quality borders are clearer.
+* **A cleaner window:** the redundant right sidebar and its What's New button are gone. The `/gsi whatsnew` command remains available.
+* **Credits modal fixed:** corrected the `SetWordWrap` calls that caused a Lua error.
+* **Translations updated** for all nine supported locales.
+
 # GearSetImprover Forever v2.0.1
 
 ### The New Raids in Gear to Get, Hotfixed Tier Sets & New Sims
@@ -867,4 +877,3 @@ il silently without raising a Lua error in pcall(). Previously, if ok and not Cu
 - **Item Effect Overrides**: Proc and on-use ratings (overrides.json) factored into item scores.
 - **Animated Upgrade Toast Alerts**: Real-time on-screen toast popup with pulsing/blinking glow when looting gear upgrades. Right-click to equip immediately, left-click to dismiss, 60s auto-dismiss timer, and full Blizzard options panel configuration.
 - **Full English Localization**: 100% fluent English interface, options, tooltips, and documentation.
-

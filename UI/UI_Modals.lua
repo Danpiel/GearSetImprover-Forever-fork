@@ -93,7 +93,7 @@ function GSI_UI:OpenCreditsModal()
         local t1 = GSI_UI:CreateText(card1, "CARD_TITLE", L["|cffffcc00Community Supporters & Special Thanks|r"])
         t1:SetPoint("TOPLEFT", 4, -6)
         t1:SetPoint("RIGHT", card1, "RIGHT", -4, 0)
-        if t1.SetWordWrap then t1.SetWordWrap(false) end
+        if t1.SetWordWrap then t1:SetWordWrap(false) end
 
         local d1 = GSI_UI:CreateText(card1, "BODY", "")
         d1:SetPoint("TOPLEFT", 4, -28)
@@ -118,14 +118,14 @@ function GSI_UI:OpenCreditsModal()
         local t2 = GSI_UI:CreateText(card2, "CARD_TITLE", L["|cffffcc00Stat Theory & Calculations|r"])
         t2:SetPoint("TOPLEFT", 4, -6)
         t2:SetPoint("RIGHT", card2, "RIGHT", -4, 0)
-        if t2.SetWordWrap then t2.SetWordWrap(false) end
+        if t2.SetWordWrap then t2:SetWordWrap(false) end
 
         local d2 = GSI_UI:CreateText(card2, "BODY", "")
         d2:SetPoint("TOPLEFT", 4, -28)
         d2:SetPoint("BOTTOMRIGHT", -4, 8)
         d2:SetJustifyH("LEFT")
         d2:SetJustifyV("TOP")
-        if d2.SetWordWrap then d2.SetWordWrap(true) end
+        if d2.SetWordWrap then d2:SetWordWrap(true) end
         f.d2 = d2
 
         -- Section 3: Feedback
@@ -137,14 +137,14 @@ function GSI_UI:OpenCreditsModal()
         local t3 = GSI_UI:CreateText(card3, "CARD_TITLE", L["|cffffcc00Feedback & Bug Reports|r"])
         t3:SetPoint("TOPLEFT", 4, -6)
         t3:SetPoint("RIGHT", card3, "RIGHT", -4, 0)
-        if t3.SetWordWrap then t3.SetWordWrap(false) end
+        if t3.SetWordWrap then t3:SetWordWrap(false) end
 
         local d3 = GSI_UI:CreateText(card3, "BODY", "")
         d3:SetPoint("TOPLEFT", 4, -28)
         d3:SetPoint("BOTTOMRIGHT", -4, 8)
         d3:SetJustifyH("LEFT")
         d3:SetJustifyV("TOP")
-        if d3.SetWordWrap then d3.SetWordWrap(true) end
+        if d3.SetWordWrap then d3:SetWordWrap(true) end
         f.d3 = d3
 
         local closeBtn = CreateFrame("Button", nil, f, BACKDROP_TEMPLATE)
