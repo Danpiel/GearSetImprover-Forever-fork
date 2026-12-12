@@ -479,7 +479,7 @@ GSI_AddTranslations("koKR", {
     ["%s (active)"] = "%s (활성)",
     ["Click: Auto, Group 1, Group 2. Auto takes the only group whose most-used tree is this spec's; choose the group when both use the same tree (a Cat and a Bear build)."] = "클릭: 자동, 그룹 1, 그룹 2. 자동은 가장 많이 쓴 특성 계열이 이 전문화인 유일한 그룹을 선택하며, 두 그룹이 같은 계열을 쓰면(표범 빌드와 곰 빌드) 그룹을 직접 선택하세요.",
     ["Used by /gsi go <spec>. The 'GSI Dual Spec' macro (/gsi toggle) just switches to the other group and puts on the gear of the spec it plays."] = "/gsi go <spec>에서 사용됩니다. 'GSI Dual Spec' 매크로(/gsi toggle)는 다른 그룹으로 전환하고 그 그룹이 하는 전문화의 장비를 장착할 뿐입니다.",
-    ["A tooltip line scored with these weights against the gear you wear. A spec you are not playing that has sets compares with its sets instead."] = "이 가중치로 계산한 점수를 착용 중인 장비와 비교하는 툴팁 줄입니다. 세트가 있는 비활성 전문화는 대신 해당 세트와 비교합니다.",
+    ["Show this mode in item tooltips. With set comparisons enabled, the tooltip uses a matching saved set when available."] = "이 모드를 아이템 툴팁에 표시합니다. 세트 비교가 켜져 있으면 툴팁은 해당하는 저장된 세트가 있을 때 그 세트를 사용합니다.",
     ["+ Add set"] = "+ 세트 추가",
     ["Add an Equipment Set to this spec"] = "이 전문화에 장비 세트 추가",
     ["With several sets, switching to the spec asks which one to put on. A set's weights button says which weights it turns on."] = "세트가 여러 개면 전문화를 전환할 때 어느 것을 장착할지 묻습니다. 세트의 가중치 버튼은 해당 세트가 적용하는 가중치를 알려줍니다.",
