@@ -1048,6 +1048,14 @@ GSI_AddTranslations("esES", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Los efectos que ayudan a toda la banda, como reducir la armadura del objetivo o hacer que reciba más daño de hechizos, cuentan en la puntuación. Las bonificaciones contra un solo tipo de enemigo (no-muertos, demonios, dragonantes) nunca cuentan.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("esES", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Versión 2.0.1 (las nuevas bandas en Por conseguir, conjuntos de tier 1 tras la corrección, nuevas simulaciones)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00Nuevo:|r Por conseguir muestra el botín de las bandas abiertas el 9 de diciembre con el jefe que lo suelta, y las piezas de tier 1 que dan sus fichas de yelmo, hombreras, pechera y botas.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00Nuevo:|r las bonificaciones de conjunto del tier 1 tal como las dejó la corrección del 9 de diciembre: la segunda bonificación de 4 piezas de los conjuntos de daño cuenta en la puntuación.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00Nuevo:|r pesos de estadísticas y valores de abalorios y reliquias simulados de nuevo con wowsims del 11 de diciembre. Los abalorios de las nuevas bandas se conocen con sus efectos.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("esES", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Versión 2.0.0 (ventana en seis pestañas, ajustes en la ventana, menos memoria, correcciones de descripciones)|r",

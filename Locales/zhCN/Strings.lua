@@ -1048,6 +1048,14 @@ GSI_AddTranslations("zhCN", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "对整个团队有帮助的效果，例如降低目标护甲或使其受到更多法术伤害，会计入评分。只对一种敌人（亡灵、恶魔、龙类）有效的加成从不计入。",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("zhCN", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00版本 2.0.1（待获取中的新团队副本、热修复后的T1套装、新的模拟）|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00新增：|r 待获取会显示12月9日开放的团队副本的掉落及其掉落首领，以及头盔、护肩、胸甲和靴子代币可兑换的T1套装部件。",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00新增：|r T1套装奖励按12月9日热修复后的样子计算：输出套装的第二个4件套奖励计入评分。",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00新增：|r 使用12月11日的wowsims重新模拟了属性权重以及饰品和圣物的价值。新团队副本的饰品及其效果均已收录。",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("zhCN", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00版本 2.0.0（六个标签页的窗口、窗口内的设置、更少内存、鼠标提示修复）|r",

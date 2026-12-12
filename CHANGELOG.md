@@ -1,3 +1,15 @@
+# GearSetImprover Forever v2.0.1
+
+### The New Raids in Gear to Get, Hotfixed Tier Sets & New Sims
+
+* **Gear to get knows the new raids:** the loot of Onyxia's Lair, Hyjal Summit and The Barrow Deeps shows with the boss that drops it, 200 items in all, and so do the tier 1 pieces the tokens buy: helms from Onyxia, pauldrons from Kathris the Haunted, chestguards from The Wild King, boots from Tracker Stillwind. Before, most of that loot was missing or said "World drop".
+* **Tier 1 set bonuses after the 9 December hotfix:** the damage sets' second 4-piece bonus (+14 spell power or +24 attack power) counts in scores, and the changed 3- and 5-piece bonuses read as the game now shows them.
+* **Stat weights simmed again** with wowsims of 11 December, all 41 simmed profiles. Most move by less than 1%. Protection Paladin threat, Enhancement (wowsims' new default build) and the mages move most.
+* **Trinket and relic values simmed again.** Arcanite Dragonling now counts, Cannonball Runner counts for melee damage specs. The trinkets of the new raids are known with their effects, 270 trinkets in all.
+* **Item data** for 4407 items, the new raids' gear included.
+
+---
+
 # GearSetImprover Forever v2.0.0
 
 ### A Window in Six Tabs, Settings Inside It, a Lighter Load & No False Gains in Tooltips

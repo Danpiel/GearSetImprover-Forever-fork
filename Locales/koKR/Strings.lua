@@ -1048,6 +1048,14 @@ GSI_AddTranslations("koKR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "대상의 방어도를 낮추거나 주문 피해를 더 받게 하는 등 공격대 전체에 도움이 되는 효과는 점수에 포함됩니다. 한 종류의 적(언데드, 악마, 용족)을 상대로 한 보너스는 포함되지 않습니다.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("koKR", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00버전 2.0.1 (획득할 장비에 새 공격대, 핫픽스 후 1단계 세트, 새 시뮬레이션)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00새 기능:|r 획득할 장비에 12월 9일 열린 공격대의 전리품이 그것을 떨어뜨리는 우두머리와 함께 표시되며, 투구, 어깨, 가슴, 장화 토큰으로 얻는 1단계 세트 부위도 표시됩니다.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00새 기능:|r 12월 9일 핫픽스로 바뀐 1단계 세트 효과: 공격형 세트의 두 번째 4세트 효과가 점수에 반영됩니다.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00새 기능:|r 12월 11일 wowsims로 능력치 가중치와 장신구 및 성물의 가치를 다시 시뮬레이션했습니다. 새 공격대의 장신구도 효과와 함께 반영됩니다.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("koKR", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00버전 2.0.0 (6개 탭으로 된 창, 창 안의 설정, 메모리 절감, 툴팁 수정)|r",

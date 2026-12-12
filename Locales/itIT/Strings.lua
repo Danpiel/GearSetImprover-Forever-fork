@@ -1048,6 +1048,14 @@ GSI_AddTranslations("itIT", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Gli effetti che aiutano tutta l'incursione, come ridurre l'armatura del bersaglio o fargli subire più danni magici, contano nel punteggio. I bonus contro un solo tipo di nemico (Non Morti, Demoni, Draconidi) non contano mai.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("itIT", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Versione 2.0.1 (le nuove incursioni in Da ottenere, set di tier 1 dopo la correzione, nuove simulazioni)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00Novità:|r Da ottenere mostra il bottino delle incursioni aperte il 9 dicembre con il boss che lo rilascia, e i pezzi di tier 1 che danno i loro gettoni di elmo, spallacci, corazza e stivali.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00Novità:|r i bonus dei set di tier 1 come li ha resi la correzione del 9 dicembre: il secondo bonus a 4 pezzi dei set da danno conta nel punteggio.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00Novità:|r pesi delle statistiche e valori di monili e reliquie simulati di nuovo con wowsims dell'11 dicembre. I monili delle nuove incursioni sono noti con i loro effetti.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("itIT", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Versione 2.0.0 (finestra in sei schede, impostazioni nella finestra, meno memoria, correzioni ai tooltip)|r",

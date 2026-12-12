@@ -82,6 +82,14 @@ GSI_AddTranslations("deDE", {
     ["|cff00ff00New:|r Protects Clean-up buttons, the |cffffffffGSI: DE Clean|r macro, direct Spellbook/Actionbar Disenchant clicks in bags, and adds a |cffff5544! Do not disenchant|r line to item tooltips."] = "|cff00ff00Neu:|r Schützt Aufräum-Buttons, das |cffffffffGSI: DE Clean|r-Makro, direktes Entzaubern in den Taschen und zeigt |cffff5544! Nicht entzaubern|r im Item-Tooltip.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("deDE", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Version 2.0.1 (Die neuen Schlachtzüge in Zu beschaffen, Tier-1-Sets nach dem Hotfix, neue Simulationen)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00Neu:|r Zu beschaffen zeigt die Beute der am 9. Dezember geöffneten Schlachtzüge mit dem Boss, der sie fallen lässt, und die Tier-1-Teile, die ihre Marken für Helm, Schultern, Brust und Stiefel geben.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00Neu:|r Die Setboni von Tier 1 so, wie der Hotfix vom 9. Dezember sie gemacht hat: Der zweite 4-Teile-Bonus der Schadenssets zählt in der Wertung.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00Neu:|r Stat-Gewichtungen und die Werte von Schmuckstücken und Relikten neu simuliert mit wowsims vom 11. Dezember. Die Schmuckstücke der neuen Schlachtzüge sind mit ihren Effekten bekannt.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("deDE", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Version 2.0.0 (Fenster mit sechs Reitern, Einstellungen im Fenster, weniger Speicher, Tooltip-Korrekturen)|r",

@@ -1048,6 +1048,14 @@ GSI_AddTranslations("ptBR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Efeitos que ajudam a raide inteira, como reduzir a armadura do alvo ou fazê-lo sofrer mais dano de feitiços, contam na pontuação. Bônus contra um só tipo de inimigo (Mortos-vivos, Demônios, Dracônicos) nunca contam.",
 })
 
+-- v2.0.1 what's new
+GSI_AddTranslations("ptBR", {
+    ["|cffffcc00Version 2.0.1 (The New Raids in Gear to Get, Hotfixed Tier Sets, New Sims)|r"] = "|cffffcc00Versão 2.0.1 (as novas raides em A obter, conjuntos do tier 1 após o hotfix, novas simulações)|r",
+    ["|cff00ff00New:|r Gear to get shows the loot of the raids that opened on 9 December with the boss that drops it, and the tier pieces their Helm, Pauldrons, Chestguard and Boots tokens buy."] = "|cff00ff00Novo:|r A obter mostra o saque das raides abertas em 9 de dezembro com o chefe que o derruba, e as peças do tier 1 que suas fichas de elmo, ombreiras, peitoral e botas dão.",
+    ["|cff00ff00New:|r Tier 1 set bonuses as the 9 December hotfix made them: the second 4-piece bonus of the damage sets counts in scores."] = "|cff00ff00Novo:|r os bônus de conjunto do tier 1 como o hotfix de 9 de dezembro os deixou: o segundo bônus de 4 peças dos conjuntos de dano conta na pontuação.",
+    ["|cff00ff00New:|r Stat weights and the values of trinkets and relics simmed again with wowsims of 11 December. The new raids' trinkets are known with their effects."] = "|cff00ff00Novo:|r pesos de atributos e valores de berloques e relíquias simulados de novo com o wowsims de 11 de dezembro. Os berloques das novas raides são conhecidos com seus efeitos.",
+})
+
 -- v2.0.0 what's new
 GSI_AddTranslations("ptBR", {
     ["|cffffcc00Version 2.0.0 (Window in Six Tabs, Settings in the Window, Less Memory, Tooltip Fixes)|r"] = "|cffffcc00Versão 2.0.0 (janela em seis abas, configurações na janela, menos memória, correções nas dicas)|r",
