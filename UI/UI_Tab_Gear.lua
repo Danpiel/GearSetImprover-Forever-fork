@@ -525,7 +525,7 @@ local function SetBorderQuality(frame, quality)
         end
     end
 
-    local thickness = math.max(2, math.floor(GSI_UI:PP(2) + 0.5))
+    local thickness = math.max(1, math.floor(GSI_UI:PP(1) + 0.5))
     local borders = frame.qualityBorders
     borders.TOP:ClearAllPoints()
     borders.TOP:SetPoint("TOPLEFT", frame, "TOPLEFT")
