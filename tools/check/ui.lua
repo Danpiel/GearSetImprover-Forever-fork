@@ -722,6 +722,90 @@ local function run(locale, style)
                         if not rows[11].equipBtn:IsShown() or rows[11].equipBtn:IsEnabled() then problem("the locked row does not show a disabled Equip button") end
                         if rows[2].equipBtn:IsShown() then problem("a row with nothing better has an Equip button") end
                         if not list.equipAllBtn:IsShown() then problem("the list layout has no Equip All") end
+                        if not rows[1].lock:IsObjectType("Button") then problem("the list row does not use a clickable slot-lock button") end
+                        local oldMouseButtonDown = _G.IsMouseButtonDown
+                        local function clickCell(cell)
+                            _G.IsMouseButtonDown = function(button) return button == "LeftButton" end
+                            fire(cell, "OnMouseDown", "LeftButton")
+                            fire(list.bagDropdown, "OnUpdate", 0)
+                            _G.IsMouseButtonDown = function() return false end
+                            cell:Click()
+                            fire(list.bagDropdown, "OnUpdate", 0)
+                            _G.IsMouseButtonDown = oldMouseButtonDown
+                        end
+                        clickCell(rows[1].worn)
+                        if not (list.bagDropdown:IsShown() and list.pickedSlot == 1) then problem("clicking a worn item does not open its slot dropdown") end
+                        clickCell(rows[1].worn)
+                        if list.bagDropdown:IsShown() or list.pickedSlot ~= nil then problem("clicking the same worn item does not close its dropdown") end
+                        clickCell(rows[1].up)
+                        if not (list.bagDropdown:IsShown() and list.pickedSlot == 1) then problem("clicking an upgrade item does not open its slot dropdown") end
+                        clickCell(rows[11].worn)
+                        if not (list.bagDropdown:IsShown() and list.pickedSlot == 11) then problem("clicking a different row does not switch the open dropdown") end
+                        clickCell(rows[11].worn)
+                        if list.bagDropdown:IsShown() or list.pickedSlot ~= nil then problem("clicking the selected row does not close its dropdown") end
+                        clickCell(rows[1].worn)
+                        _G.IsMouseButtonDown = function(button) return button == "LeftButton" end
+                        fire(list.bagDropdown, "OnUpdate", 0)
+                        _G.IsMouseButtonDown = function() return false end
+                        fire(list.bagDropdown, "OnUpdate", 0)
+                        _G.IsMouseButtonDown = oldMouseButtonDown
+                        if list.bagDropdown:IsShown() or list.pickedSlot ~= nil then problem("clicking outside does not close the dropdown") end
+                        local specIndex = GSI_StatWeights:GetActiveSpecIndex()
+                        local class = GSI_ClassicData:GetPlayerClass()
+                        local mode = GSI_StatWeights:ResolveActiveMode(class, specIndex)
+                        local lockedItem, otherItem = fakeLink(30001), fakeLink(30002)
+                        GSI_Config:SetGearSlotLockMode(99, "build", specIndex, mode, lockedItem)
+                        if GSI_Config:GetGearSlotLockMode(99, specIndex, mode, lockedItem) ~= "build" then
+                            problem("a build lock does not stay attached to its item")
+                        end
+                        if GSI_Config:GetGearSlotLockMode(99, specIndex, mode, otherItem) ~= nil then
+                            problem("a different item inherits the build lock")
+                        end
+                        local targetKey, targetMode = GSI_Config:GetGearSlotLockTarget(99, specIndex, mode)
+                        if targetKey ~= lockedItem:match("|H(item:[^|]+)|h") or targetMode ~= "build"
+                            or not GSI_Config:IsGearSlotLockTarget(99, specIndex, mode, lockedItem)
+                            or GSI_Config:IsGearSlotLockTarget(99, specIndex, mode, otherItem) then
+                            problem("the pinned item is not retained when another item is worn")
+                        end
+                        if GSI_Config:GetGearSlotLockTarget(99, specIndex + 1, mode) ~= nil then
+                            problem("a build pin leaks into another specialization")
+                        end
+                        if GSI_Config:GetGearSlotLockTarget(99, specIndex, mode) ~= targetKey then
+                            problem("switching back to the specialization loses its pinned item")
+                        end
+                        GSI_Config:SetGearSlotLockMode(99, "all", specIndex, mode, targetKey)
+                        if GSI_Config:GetGearSlotLockMode(99, specIndex, mode, otherItem) ~= nil then
+                            problem("a different item inherits the all-build lock")
+                        end
+                        local allTarget, allMode = GSI_Config:GetGearSlotLockTarget(99, specIndex, mode)
+                        if allTarget ~= targetKey or allMode ~= "all" then
+                            problem("the all-build lock target is not retained")
+                        end
+                        GSI_Config:SetGearSlotLockMode(99, nil, specIndex, mode)
+                        local db = GearSetImproverDB
+                        GSI_Config:SetGearSlotLockMode(99, "build", specIndex, mode, lockedItem)
+                        local buildLocks
+                        for _, locks in pairs(db.lockedGearSlotsByBuild) do
+                            if locks[99] ~= nil then buildLocks = locks end
+                        end
+                        if buildLocks then
+                            buildLocks[99] = true
+                            buildLocks["99"] = true
+                            if GSI_Config:GetGearSlotLockMode(99, specIndex, mode, lockedItem) ~= nil
+                                or buildLocks[99] ~= nil or buildLocks["99"] ~= nil then
+                                problem("an old slot-only build lock was not cleared safely")
+                            end
+                        else
+                            problem("the test could not find the stored build lock")
+                        end
+                        GSI_Config:SetGearSlotLockMode(99, nil, specIndex, mode)
+                        db.lockedGearSlots[99] = true
+                        db.lockedGearSlots["99"] = true
+                        if GSI_Config:GetGearSlotLockMode(99, specIndex, mode, lockedItem) ~= nil
+                            or db.lockedGearSlots[99] ~= nil or db.lockedGearSlots["99"] ~= nil then
+                            problem("an old slot-only all-build lock was not cleared safely")
+                        end
+                        GSI_Config:SetGearSlotLockMode(99, nil, specIndex, mode)
                     end)
                     clickNew(before, "tab " .. tab.id .. ", list layout")
                     runTimers()
@@ -762,6 +846,36 @@ local function run(locale, style)
             runTimers()
         end
     end
+
+    stage = label .. " spec-pinned gear recommendation"
+    local originalInventoryLink = GetInventoryItemLink
+    local originalBags = bagItems
+    local pinSpec = GSI_StatWeights:GetActiveSpecIndex()
+    local pinClass = GSI_ClassicData:GetPlayerClass()
+    local pinMode = GSI_StatWeights:ResolveActiveMode(pinClass, pinSpec)
+    local pinnedItem = fakeLink(20001)
+    local pinResult
+    try("the locked item is suggested again after changing gear", function()
+        bagItems = { pinnedItem }
+        GetInventoryItemLink = function(unit, slot)
+            if slot == 1 then return fakeLink(10001) end
+            return originalInventoryLink(unit, slot)
+        end
+        GSI_Config:SetGearSlotLockMode(1, "build", pinSpec, pinMode, pinnedItem)
+        GSI_OptimizationEngine:ResetCache()
+        GSI_OptimizationEngine:OptimizeBagGearAsync(nil, function(_, _, upgrades)
+            pinResult = upgrades and upgrades[1]
+        end, pinSpec, pinMode)
+        runTimers()
+        if not (pinResult and pinResult.itemLink == pinnedItem and pinResult.isLocked and pinResult.isPinnedTarget
+            and pinResult.delta < 0) then
+            problem("the lower-scoring pinned item is not suggested after the worn item changes")
+        end
+    end)
+    GetInventoryItemLink = originalInventoryLink
+    bagItems = originalBags
+    GSI_Config:SetGearSlotLockMode(1, nil, pinSpec, pinMode)
+    GSI_OptimizationEngine:ResetCache()
 
     -- Old gear in the bags. The tabs above saw empty ones, so the rows of the Clean-up list were never
     -- built. Here the backpack holds gear of each kind the list knows (worse than what is worn, lighter

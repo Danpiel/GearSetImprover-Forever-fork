@@ -1,3 +1,11 @@
+# GearSetImprover Forever v2.1.0
+
+### Reliable Item Locks and Gear List
+
+* **Locks stay with the item:** build-specific and all-build locks are tied to the exact item in a slot. Switching specializations restores the pinned item for that build, even when it scores lower than the currently equipped item.
+* **The gear list is interactive:** click a worn or suggested item to open its slot picker, and click the same item again to close it. Clicking another slot switches the picker; clicking outside closes it.
+* **Lock controls match the character view:** the gear list uses the same three-state lock button, and equipping a different item no longer transfers a lock to that replacement.
+
 # GearSetImprover Forever v2.0.4
 
 ### Tooltip Scores From the Gear You Have Now

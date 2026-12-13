@@ -802,7 +802,7 @@ function GSI_UI:EquipBestInBag(targetSpec, targetMode, onDone, targetPreset)
         local lockedCount = 0
         for sID, u in pairs(upgrades or {}) do
             local lockMode = GSI_Config and GSI_Config.GetGearSlotLockMode
-                and GSI_Config:GetGearSlotLockMode(sID, specIndex, modeVal)
+                and GSI_Config:GetGearSlotLockMode(sID, specIndex, modeVal, u.oldLink)
             local isLocked = u.isLocked or lockMode ~= nil
             if isLocked then
                 lockedCount = lockedCount + 1
