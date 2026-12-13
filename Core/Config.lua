@@ -90,34 +90,96 @@ local function GearSlotLockBuildKey(specIndex, mode)
     return string.format("%s-%d:%s", class, specIndex, mode or "ST")
 end
 
-function GSI_Config:GetGearSlotLockMode(slotID, specIndex, mode)
+local function GearSlotLockItemKey(itemLink)
+    if type(itemLink) ~= "string" then return nil end
+    return itemLink:match("|H(item:[^|]+)|h") or itemLink:match("(item:[^|]+)") or itemLink
+end
+
+local function GearSlotLockMatches(locks, slotID, itemLink)
+    if not locks then return false end
+    local target = locks[slotID]
+    if target == nil then target = locks[tostring(slotID)] end
+    if target == nil then return false end
+
+    if target == true then
+        -- The old format only recorded a slot, so never guess which item it meant.
+        locks[slotID] = nil
+        locks[tostring(slotID)] = nil
+        return false
+    end
+
+    local current = GearSlotLockItemKey(itemLink)
+    if target == false then
+        return current == nil
+    end
+    return type(target) == "string" and current == target
+end
+
+local function GearSlotLockTarget(locks, slotID)
+    if not locks then return nil end
+    local target = locks[slotID]
+    if target == nil then target = locks[tostring(slotID)] end
+    if target == true then
+        -- The old format only recorded a slot, so never guess which item it meant.
+        locks[slotID] = nil
+        locks[tostring(slotID)] = nil
+        return nil
+    end
+    return target
+end
+
+function GSI_Config:GetGearSlotLockMode(slotID, specIndex, mode, itemLink)
     local db = GearSetImproverDB
     if not db then return nil end
 
-    local allLocks = db.lockedGearSlots
-    if allLocks and (allLocks[slotID] or allLocks[tostring(slotID)]) then
+    if GearSlotLockMatches(db.lockedGearSlots, slotID, itemLink) then
         return "all"
     end
 
     local key = GearSlotLockBuildKey(specIndex, mode)
     local buildLocks = db.lockedGearSlotsByBuild
     local locksForBuild = buildLocks and buildLocks[key]
-    if locksForBuild and (locksForBuild[slotID] or locksForBuild[tostring(slotID)]) then
+    if GearSlotLockMatches(locksForBuild, slotID, itemLink) then
         return "build"
     end
 end
 
-function GSI_Config:SetGearSlotLockMode(slotID, lockMode, specIndex, mode)
+function GSI_Config:GetGearSlotLockTarget(slotID, specIndex, mode)
+    local db = GearSetImproverDB
+    if not db then return nil end
+
+    local target = GearSlotLockTarget(db.lockedGearSlots, slotID)
+    if target ~= nil then return target, "all" end
+
+    local key = GearSlotLockBuildKey(specIndex, mode)
+    local buildLocks = db.lockedGearSlotsByBuild
+    target = GearSlotLockTarget(buildLocks and buildLocks[key], slotID)
+    if target ~= nil then return target, "build" end
+    return nil
+end
+
+function GSI_Config:IsGearSlotLockTarget(slotID, specIndex, mode, itemLink)
+    local target = self:GetGearSlotLockTarget(slotID, specIndex, mode)
+    if target == nil then return false end
+    local current = GearSlotLockItemKey(itemLink)
+    if target == false then return current == nil end
+    return type(target) == "string" and current == target
+end
+
+function GSI_Config:SetGearSlotLockMode(slotID, lockMode, specIndex, mode, itemLink)
     if not GearSetImproverDB then GearSetImproverDB = {} end
     local db = GearSetImproverDB
     local key = GearSlotLockBuildKey(specIndex, mode)
     db.lockedGearSlots = db.lockedGearSlots or {}
     db.lockedGearSlotsByBuild = db.lockedGearSlotsByBuild or {}
+    local itemKey = GearSlotLockItemKey(itemLink) or false
 
     if lockMode == "all" then
-        db.lockedGearSlots[slotID] = true
+        db.lockedGearSlots[slotID] = itemKey
+        db.lockedGearSlots[tostring(slotID)] = nil
     else
         db.lockedGearSlots[slotID] = nil
+        db.lockedGearSlots[tostring(slotID)] = nil
     end
 
     local locksForBuild = db.lockedGearSlotsByBuild[key]
@@ -126,9 +188,11 @@ function GSI_Config:SetGearSlotLockMode(slotID, lockMode, specIndex, mode)
             locksForBuild = {}
             db.lockedGearSlotsByBuild[key] = locksForBuild
         end
-        locksForBuild[slotID] = true
+        locksForBuild[slotID] = itemKey
+        locksForBuild[tostring(slotID)] = nil
     elseif locksForBuild then
         locksForBuild[slotID] = nil
+        locksForBuild[tostring(slotID)] = nil
         if not next(locksForBuild) then
             db.lockedGearSlotsByBuild[key] = nil
         end

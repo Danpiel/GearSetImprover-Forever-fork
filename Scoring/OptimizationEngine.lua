@@ -2007,10 +2007,26 @@ function GSI_OptimizationEngine:_OptimizeBagGear(onProgress, onComplete, overrid
     local upgrades = {}
     local usedBagItems = {}
     local lockedSlots = {}
+    local pinnedLockTargets = {}
     for _, slotID in ipairs(self.EQUIP_SLOTS) do
         local lockMode = GSI_Config and GSI_Config.GetGearSlotLockMode
-            and GSI_Config:GetGearSlotLockMode(slotID, specIndex, modeVal)
-        lockedSlots[slotID] = lockMode ~= nil
+            and GSI_Config:GetGearSlotLockMode(
+                slotID,
+                specIndex,
+                modeVal,
+                currentSetup[slotID] and currentSetup[slotID].link
+            )
+        local lockTarget = GSI_Config and GSI_Config.GetGearSlotLockTarget
+            and GSI_Config:GetGearSlotLockTarget(slotID, specIndex, modeVal)
+        local targetEquipped = lockTarget ~= nil and GSI_Config.IsGearSlotLockTarget
+            and GSI_Config:IsGearSlotLockTarget(
+                slotID,
+                specIndex,
+                modeVal,
+                currentSetup[slotID] and currentSetup[slotID].link
+            )
+        pinnedLockTargets[slotID] = lockTarget ~= nil and not targetEquipped
+        lockedSlots[slotID] = lockMode ~= nil or pinnedLockTargets[slotID]
     end
 
     local function RecordBagSwap(slotID, newCand, gainDelta)
@@ -2454,12 +2470,16 @@ function GSI_OptimizationEngine:_OptimizeBagGear(onProgress, onComplete, overrid
         if lockedSlots[slotID] and not upgrades[slotID] then
             local candidates = bagCandidates[slotID] or {}
             local bestLockedCand = nil
-            local bestLockedScore = bestScore
+            local isPinnedTarget = pinnedLockTargets[slotID]
+            local bestLockedScore = isPinnedTarget and -math.huge or bestScore
             local isOHLocked = lockedSlots[INVSLOT_OFFHAND]
 
             for _, cand in ipairs(candidates) do
                 local sKey = cand.sourceID or (cand.bag .. ":" .. cand.slot)
-                if sKey and not usedBagItems[sKey] then
+                local matchesPinnedTarget = not pinnedLockTargets[slotID]
+                    or (GSI_Config and GSI_Config.IsGearSlotLockTarget
+                        and GSI_Config:IsGearSlotLockTarget(slotID, specIndex, modeVal, cand.link))
+                if matchesPinnedTarget and sKey and not usedBagItems[sKey] then
                     local blocked2H = (slotID == INVSLOT_MAINHAND and cand.equipLoc == "INVTYPE_2HWEAPON" and (isOHLocked or IsShieldTankSpec(GetPlayerClassKey(), specIndex)))
                     if not blocked2H and not self:HasUniqueConflict(cand.link, finalTestSetup, slotID, cand.equipLoc) then
                         local prevObj = finalTestSetup[slotID]
@@ -2472,7 +2492,7 @@ function GSI_OptimizationEngine:_OptimizeBagGear(onProgress, onComplete, overrid
                         OptStep()
                         finalTestSetup[slotID] = prevObj
                         finalTestSetup[INVSLOT_OFFHAND] = prevOH
-                        if newScore > bestLockedScore + 0.01 then
+                        if isPinnedTarget or newScore > bestLockedScore + 0.01 then
                             bestLockedScore = newScore
                             bestLockedCand = cand
                         end
@@ -2491,6 +2511,7 @@ function GSI_OptimizationEngine:_OptimizeBagGear(onProgress, onComplete, overrid
                     delta    = math.floor((bestLockedScore - bestScore) * 100 + 0.5) / 100,
                     oldLink  = currentSetup[slotID] and currentSetup[slotID].link,
                     isLocked = true,
+                    isPinnedTarget = isPinnedTarget,
                 }
             end
         end
@@ -2504,7 +2525,7 @@ function GSI_OptimizationEngine:_OptimizeBagGear(onProgress, onComplete, overrid
         if up and up.delta then
             up.delta = math.floor(up.delta * 100 + 0.5) / 100
         end
-        if up and up.delta and up.delta <= 0 then
+        if up and up.delta and up.delta <= 0 and not up.isPinnedTarget then
             upgrades[slotID] = nil
         end
     end
