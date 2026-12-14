@@ -8,8 +8,9 @@ allow_defined_top = true
 allow_defined = true
 -- WoW tables addons add entries to
 globals = { "StaticPopupDialogs", "SlashCmdList", "UISpecialFrames" }
--- Weight tables keep later values on purpose (upstream data)
-files["Weights/Profiles_*.lua"] = { ignore = { "314" } }
+-- A key set twice in one table (W314) stays an error everywhere, the weight profiles included: the later
+-- value wins silently. Two names of one stat in a profile (HASTE and SPELL_HASTE) are caught by
+-- tools/check/load.lua.
 
 -- Globals of other addons and libraries GSI talks to
 stds.addons = { read_globals = {

@@ -11,7 +11,8 @@
 --     text until something reads lib.Catalog, then becomes tables;
 --   * only English and the client's language are in memory (and its fallback: esES for esMX);
 --   * every simmed profile (Weights\Profiles_Sim.lua) is a profile the addon has and was applied to it,
---     every spec and mode maps to a profile, and every weight is a number that is not negative.
+--     every spec and mode maps to a profile, and every weight is a number that is not negative;
+--   * no hand-made profile sets one stat under two names (HASTE and SPELL_HASTE).
 -- It also prints what the data keeps in memory, so a change that loads more shows up in review.
 
 local TOC = "GearSetImprover.toc"
@@ -73,6 +74,28 @@ local function finite(v)
     return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge
 end
 
+-- A hand-made profile that sets one stat under two of its names (HASTE and SPELL_HASTE both read Haste):
+-- which value the addon takes then depends on the order pairs() visits them. Checked on the hand-made
+-- profiles, before Profiles_Sim.lua puts the simmed weights over them. A key written twice in one table
+-- is luacheck's W314 (.luacheckrc).
+local function checkStatNames(locale, cfg)
+    local profiles = cfg and cfg.Profiles_v2_2
+    if type(profiles) ~= "table" or not cfg.NormalizeProfileWeights then return end
+    for id, p in pairs(profiles) do
+        local seen = {}
+        for raw in pairs(type(p.weights) == "table" and p.weights or {}) do
+            local stat = next(cfg:NormalizeProfileWeights({ [raw] = 0 }))
+            if seen[stat] then
+                local a, b = seen[stat], raw
+                if b < a then a, b = b, a end
+                fail(locale, "profile " .. id .. " sets " .. stat .. " twice: " .. a .. " and " .. b)
+            else
+                seen[stat] = raw
+            end
+        end
+    end
+end
+
 local function check(locale)
     -- a fresh client
     for _, g in ipairs({ "LibStub", "GSI_Config", "GSI_L", "GSI_LOCALE", "GSI_SET_NAMES", "GSI_AddTranslations", "GSI_AddSetNames" }) do
@@ -83,6 +106,7 @@ local function check(locale)
     local before = memory()
     local loaded, texts = 0, 0
     for _, path in ipairs(tocFiles(locale)) do
+        if path == "Weights/Profiles_Sim.lua" then checkStatNames(locale, GSI_Config) end
         if isData(path) then
             local chunk, err = loadfile(path)
             if not chunk then
