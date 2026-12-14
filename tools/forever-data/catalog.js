@@ -4,28 +4,46 @@
 // comes from, for GearSetImprover's Recommendations tab. From wowsims/forever's
 // item database (MIT): phase 1 is what can be had now; the classic raids
 // Forever has not opened (Molten Core, Blackwing Lair, Zul'Gurub, both
-// Ahn'Qiraj, Naxxramas) are left out, and the loot of the raids opening on a
-// date (Onyxia's Lair, Hyjal Summit, The Barrow Deeps) carries that date.
-// wowsims gives most of those raids' loot no source: raid-loot.json (each
-// boss's drops, from Wowhead) adds them, and the tier pieces the bosses' tokens
-// buy.
-//   node catalog.js <wowsims checkout>/assets/database/db.json
+// Ahn'Qiraj, Naxxramas) are left out, and the loot of a raid opening on a
+// date (OPENS) carries that date.
+// Which boss of an open raid drops what comes from LibForeverLoot's dataset
+// (https://github.com/Danpiel/LibForeverLoot, MIT; built from the game's
+// tables, EG Link's drops, CC BY 4.0, and AllTheThings, MIT): inside the raids
+// it lists, its bosses replace wowsims's drop sources, and a boss's tier
+// tokens add the tier pieces they buy.
+//   node catalog.js <wowsims checkout>/assets/database/db.json <LibForeverLoot>/dataset/forever-loot.json
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const OUT = path.join(__dirname, '..', '..', 'Libs', 'LibForeverItemData-1.0', 'Data', 'Catalog.lua');
-const src = process.argv[2];
-if (!src) { console.error('usage: node catalog.js <wowsims>/assets/database/db.json'); process.exit(2); }
+const [src, lootSrc] = process.argv.slice(2);
+if (!src || !lootSrc) {
+  console.error('usage: node catalog.js <wowsims>/assets/database/db.json <LibForeverLoot>/dataset/forever-loot.json');
+  process.exit(2);
+}
 const db = JSON.parse(fs.readFileSync(src, 'utf8'));
+const loot = JSON.parse(fs.readFileSync(lootSrc, 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 
 const CLOSED = new Set(['Molten Core', 'Blackwing Lair', "Zul'Gurub", "Ruins of Ahn'Qiraj", "Ahn'Qiraj", "Temple of Ahn'Qiraj", 'Naxxramas']);
-// 9 December 2026 00:00 UTC
-const OPENS = { "Onyxia's Lair": 1796774400, 'Hyjal Summit': 1796774400, 'The Barrow Deeps': 1796774400 };
-// quests that need a raid boss's loot but are handed in elsewhere: Onyxia's head (For All To See, Celebrating Good
-// Times) and Quel'Serrar's forging
-const OPENS_QUESTS = { 7491: 1796774400, 7496: 1796774400, 7509: 1796774400 };
+// raids that open on a date, by zone name: { [name] = Unix time }. None now: Onyxia's Lair, Hyjal Summit and
+// The Barrow Deeps opened on 9 December 2026.
+const OPENS = {};
+// quests that need a dated raid's loot but are handed in elsewhere: { [quest ID] = Unix time }
+const OPENS_QUESTS = {};
+
+// Forever's tier 1 tokens: wowsims ItemType of the piece they buy (1 head, 3 shoulder, 5 chest, 10 feet) and the
+// classes that share them (wowsims Class: 1 warrior, 2 paladin, 3 hunter, 4 rogue, 5 priest, 7 shaman, 8 mage,
+// 9 warlock, 11 druid). A token buys its slot's piece of each tier set of those classes, at the tokens' item level.
+const HARBINGER = [1, 7, 9], SENTINEL = [2, 4, 5], WARDEN = [3, 8, 11];
+const TOKENS = {
+  279031: [1, WARDEN], 279032: [1, SENTINEL], 279033: [1, HARBINGER], // Corrupted Helm of the ...
+  279028: [3, WARDEN], 279029: [3, SENTINEL], 279030: [3, HARBINGER], // Corrupted Pauldrons of the ...
+  279024: [5, WARDEN], 279025: [5, SENTINEL], 279026: [5, HARBINGER], // Corrupted Chestguard of the ...
+  279040: [10, WARDEN], 279041: [10, SENTINEL], 279042: [10, HARBINGER], // Corrupted Boots of the ...
+};
+const TIER_SETS = [2098, 2115], TOKEN_LEVEL = 65;
 
 // wowsims Stat index -> [GearSetImprover stat key, rating per percent]
 const STATS = {
@@ -45,18 +63,41 @@ const factionName = new Map((db.factions || []).map(f => [f.id, f.name]));
 const used = { npc: new Map(), zone: new Map(), quest: new Map(), faction: new Map() };
 const use = (kind, id, name) => { if (id && name && !used[kind].has(id)) used[kind].set(id, name); return id || 0; };
 
-// item -> the raid bosses that drop it (raid-loot.json); a boss Wowhead has no NPC for gets an id of its own below 0
-const RAID = new Map();
-let noNpc = 0;
-for (const r of JSON.parse(fs.readFileSync(path.join(__dirname, 'raid-loot.json'), 'utf8')).raids) {
-  for (const b of r.bosses) {
-    const drop = { npc: b.npc || --noNpc, name: b.name, zone: r.zone, zoneName: zoneName.get(r.zone) || r.name };
-    for (const id of [...b.items, ...(b.tier || [])]) {
+// the tier pieces each token buys
+const tierPieces = id => {
+  const [type, classes] = TOKENS[id];
+  return db.items.filter(it => it.type === type && it.setId >= TIER_SETS[0] && it.setId <= TIER_SETS[1] &&
+    it.scalingOptions && it.scalingOptions['0'] && it.scalingOptions['0'].ilvl === TOKEN_LEVEL &&
+    (it.classAllowlist || []).some(c => classes.includes(c))).map(it => it.id);
+};
+
+// item -> the open raids' bosses that drop it (LibForeverLoot). A raid is wowsims's zone of the same name. A boss is
+// its first creature, or an id of its own below 0 when it has none; the bosses' shared loot and the trash's are
+// left out, as the closed raids are.
+const RAID = new Map(), LOOT_ZONES = new Set();
+const zoneByName = new Map(db.zones.map(z => [z.name, z.id]));
+let noNpc = 0, raids = 0, tokens = 0;
+for (const inst of loot.instances) {
+  if (inst.kind !== 'raid' || CLOSED.has(inst.name)) continue;
+  const zone = zoneByName.get(inst.name);
+  if (!zone) { console.error(`LibForeverLoot's ${inst.name} has no zone in wowsims's database`); process.exit(1); }
+  LOOT_ZONES.add(zone);
+  raids++;
+  for (const b of inst.bosses) {
+    if (!['boss', 'rare', 'chest'].includes(b.kind) || !(b.loot || []).length) continue;
+    const drop = { npc: (b.creatures && b.creatures[0]) || --noNpc, name: b.name, zone, zoneName: inst.name };
+    const ids = [];
+    for (const [id] of b.loot) {
+      ids.push(id);
+      if (TOKENS[id]) { ids.push(...tierPieces(id)); tokens++; }
+    }
+    for (const id of ids) {
       if (!RAID.has(id)) RAID.set(id, []);
-      RAID.get(id).push(drop);
+      if (!RAID.get(id).includes(drop)) RAID.get(id).push(drop);
     }
   }
 }
+if (tokens !== Object.keys(TOKENS).length) console.warn(`LibForeverLoot has ${tokens} of the ${Object.keys(TOKENS).length} tier tokens`);
 
 const q = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -79,6 +120,8 @@ for (const it of db.items.sort((a, b) => a.id - b.id)) {
     const k = Object.keys(s)[0], v = s[k];
     const zone = v && v.zoneId > 0 ? zoneName.get(v.zoneId) : '';
     if (zone && CLOSED.has(zone)) { closed = true; if (raid) continue; }
+    // in a raid LibForeverLoot lists, its bosses are the item's drops there
+    if (k === 'drop' && raid && LOOT_ZONES.has(v.zoneId)) continue;
     const dated = (zone && OPENS[zone]) || (k === 'quest' && OPENS_QUESTS[v.id]);
     if (dated) opens = opens ? Math.min(opens, dated) : dated;
     if (k === 'drop') parts.push(`{"d",${use('npc', v.npcId, npcName.get(v.npcId) || v.otherName)},${use('zone', v.zoneId, zone)}}`);
@@ -132,7 +175,9 @@ for (const it of db.items.sort((a, b) => a.id - b.id)) {
 const names = kind => [...used[kind].entries()].sort((a, b) => a[0] - b[0]).map(([id, nm]) => `[${id}]=${q(nm)}`).join(',');
 const lua = `-- LibForeverItemData-1.0: the gear that can be had in WoW Forever
 -- Generated by tools/forever-data/catalog.js from wowsims/forever's item
--- database (MIT) on ${today}. Do not edit by hand.
+-- database (MIT) and, for the open raids' bosses, LibForeverLoot's dataset
+-- (MIT; from the game's tables, EG Link's drops by Efficient Games, CC BY 4.0,
+-- and AllTheThings, MIT), build ${loot.build}, on ${today}. Do not edit by hand.
 -- items[itemID] = { t = wowsims ItemType (1 head ... 12 trinket, 13 weapon,
 --   14 ranged), q = quality, r = required level, l = item level, h = hand type
 --   (1 main, 2 one, 3 off, 4 two hand), w / rw = weapon / ranged type, a = armor
@@ -160,4 +205,4 @@ ${items}  },
 `;
 fs.writeFileSync(OUT, lua);
 const raidItems = [...RAID.keys()].filter(id => items.includes(`[${id}]=`)).length;
-console.log(`Catalog.lua: ${n} items (${dated} from raids opening later, ${raidItems} of raid-loot.json's ${RAID.size}), ${skipped} from closed raids left out`);
+console.log(`Catalog.lua: ${n} items (${dated} from raids opening later, ${raidItems} of the ${RAID.size} items ${raids} open raids drop in LibForeverLoot), ${skipped} from closed raids left out`);
