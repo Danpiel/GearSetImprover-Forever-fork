@@ -193,7 +193,6 @@ GSI_AddTranslations("zhTW", {
     ["  |cffffaa00Note: INT assumes 'Arcane Blast' talent|r"] = "  |cffffaa00注意:智力假設已學會「秘法衝擊」天賦|r",
     ["  |cffffaa00Note: INT assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00注意:智力假設已學會「秘法之怒」天賦|r",
     ["  |cffffaa00Note: Mana assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00注意:法力假設已學會「秘法之怒」天賦|r",
-    ["  |cffffaa00Note: INT assumes 'Natural Instinct' talent|r"] = "  |cffffaa00注意:智力假設已學會「自然本能」天賦|r",
     ["Spec %s"] = "專精 %s",
     ["|cffffaa00[Situational: +%.1f]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[情境:+%.1f]|r |cffaaaaaa(%s:%s)|r",
     ["|cffffaa00[Situational]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[情境]|r |cffaaaaaa(%s:%s)|r",

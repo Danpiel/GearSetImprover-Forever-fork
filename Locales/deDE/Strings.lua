@@ -54,7 +54,6 @@ GSI_AddTranslations("deDE", {
     ["  |cffffaa00Note: INT assumes 'Arcane Blast' talent|r"] = "  |cffffaa00Hinweis: INT setzt das Talent 'Arkaner Schlag' voraus|r",
     ["  |cffffaa00Note: INT assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00Hinweis: INT setzt das Talent 'Arkaner Zorn' voraus|r",
     ["  |cffffaa00Note: Mana assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00Hinweis: Mana setzt das Talent 'Arkaner Zorn' voraus|r",
-    ["  |cffffaa00Note: INT assumes 'Natural Instinct' talent|r"] = "  |cffffaa00Hinweis: INT setzt das Talent 'Naturinstinkt' voraus|r",
     ["|cffffaa00[Situational: +%.1f]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[Situationsabhängig: +%.1f]|r |cffaaaaaa(%s: %s)|r",
     ["|cffffaa00[Situational]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[Situationsabhängig]|r |cffaaaaaa(%s: %s)|r",
     ["|cffff8800Set: %s (%d/%d Limit Reached)|r"] = "|cffff8800Set: %s (%d/%d Limit erreicht)|r",

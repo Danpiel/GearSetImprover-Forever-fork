@@ -540,10 +540,6 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                         elseif hasMana and not hasAW then
                             AddHintOnce("MAGE_AW_MANA", L["  |cffffaa00Note: Mana assumes 'Arcane Wrath' talent|r"])
                         end
-                    elseif playerClass == "DRUID" and specIdx == 4 and hasInt then
-                        if not HasTalentRank("natural instinct", "natürlicher instinkt") then
-                            AddHintOnce("DRUID_NI", L["  |cffffaa00Note: INT assumes 'Natural Instinct' talent|r"])
-                        end
                     end
                 end
             end

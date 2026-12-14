@@ -144,11 +144,6 @@ local TALENT_DEFINITIONS = {
         patterns = { "dark inspiration", "dunkle inspiration" },
         tab = 3, tier = 4, col = 1,
     },
-    NATURAL_INSTINCT = {
-        class = "DRUID", node = 104950, spell = 1223242, max = 2,
-        patterns = { "natural instinct", "natürlicher instinkt" },
-        tab = 2, tier = 5, col = 4,
-    },
     DREAMSTATE = {
         class = "DRUID", node = 104936, spell = nil, excludeSpell = 16896, max = 5,
         patterns = { "dreamstate", "traumzustand" },
@@ -663,20 +658,6 @@ function GSI_TalentIntegration:GetDruidBalanceSpiritWeight(explicitConfigID)
     if rankDS == nil then return nil end
     local r = math_min(5, math_max(0, rankDS))
     return math_floor((0.22 + r * 0.02) * 100 + 0.5) / 100
-end
-
--- Druid Natural Instinct (Feral Row 5 Col 4, 2 ranks)
-function GSI_TalentIntegration:GetDruidRestoIntBonus(explicitConfigID)
-    local rankNI = self:GetTalentRankByDef(TALENT_DEFINITIONS.NATURAL_INSTINCT, explicitConfigID)
-    if not rankNI or rankNI <= 0 then return 0 end
-    if rankNI == 1 then return 0.12 end
-    return 0.25
-end
-
-function GSI_TalentIntegration:GetDruidNaturalInstinctFeralCritMod(explicitConfigID)
-    local rankNI = self:GetTalentRankByDef(TALENT_DEFINITIONS.NATURAL_INSTINCT, explicitConfigID)
-    if not rankNI or rankNI <= 0 then return 1.0 end
-    return 1.0 + (math_min(2, rankNI) * 0.04)
 end
 
 -- Rogue Weapon Expertise (Combat Row 4 Col 3, 2 ranks)
