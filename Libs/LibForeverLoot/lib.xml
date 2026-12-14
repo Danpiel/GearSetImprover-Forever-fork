@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- LibForeverLoot-1.0: include this file from an addon that embeds it (LibStub first). -->
+	<Script file="LibForeverLoot.lua"/>
+	<Script file="Data\Instances.lua"/>
+	<Script file="Data\Names.lua"/>
+	<Script file="Loaded.lua"/>
+</Ui>

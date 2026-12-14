@@ -1208,3 +1208,10 @@ GSI_AddTranslations("koKR", {
     ["Goal not reached"] = "목표 미달성",
     ["Hit"] = "적중",
 })
+
+-- Added 2026-12-14
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Several bosses"] = "여러 우두머리",
+    ["Trash mobs"] = "일반 몬스터",
+})

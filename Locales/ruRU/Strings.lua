@@ -313,3 +313,10 @@ GSI_AddTranslations("ruRU", {
     ["Loading bag items..."] = "Загрузка предметов из сумок...",
     ["No items available for this slot in your bags."] = "В сумках нет предметов для этого слота.",
 })
+
+-- Added 2026-12-14
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Recs.lua
+    ["Several bosses"] = "Несколько боссов",
+    ["Trash mobs"] = "Рядовые противники",
+})

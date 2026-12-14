@@ -95,6 +95,7 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
 
 * Special thanks to **stroke1611** ([https://www.twitch.tv/stroke1611](https://www.twitch.tv/stroke1611)) and **followpawl** ([https://www.twitch.tv/followpawl](https://www.twitch.tv/followpawl)) for testing, community feedback, and support!
 * Thanks to the entire WoW Forever theorycrafting and testing community.
+* Where gear drops and how often, in **Gear to get**, comes from [LibForeverLoot](https://github.com/Danpiel/LibForeverLoot) (MIT): built from the game's own tables, data from **EG Link** by Efficient Games ([https://efficient.games](https://efficient.games), CC BY 4.0) and **AllTheThings** (MIT). Its `NOTICE.md` ships with the addon in `Libs/LibForeverLoot`.
 
 ---
 

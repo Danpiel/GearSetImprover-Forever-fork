@@ -1208,3 +1208,10 @@ GSI_AddTranslations("frFR", {
     ["Goal not reached"] = "Objectif non atteint",
     ["Hit"] = "Toucher",
 })
+
+-- Added 2026-12-14
+GSI_AddTranslations("frFR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Several bosses"] = "Plusieurs boss",
+    ["Trash mobs"] = "Monstres ordinaires",
+})

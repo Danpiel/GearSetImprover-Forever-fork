@@ -9,6 +9,9 @@
 -- catalog's stats times the spec's weights picks the best candidates of the
 -- slot; those are then scored with GSI itself (GSI_CompareEngine, against what
 -- you wear) as the client loads their data, a few per frame.
+-- Where an item drops (the boss, the dungeon or raid, and how often players saw
+-- it drop) comes from LibForeverLoot where that library knows the item; the
+-- catalog's drops stay for the items it does not know (ItemSources).
 -- ============================================================
 
 GSI_UI = GSI_UI or {}
@@ -55,6 +58,8 @@ local PROFESSIONS = { [1] = L["Alchemy"], [2] = L["Blacksmithing"], [3] = L["Enc
     [8] = L["Leatherworking"], [9] = L["Mining"], [10] = L["Skinning"], [11] = L["Tailoring"] }
 
 local function LFID() return LibStub and LibStub("LibForeverItemData-1.0", true) end
+-- The newest copy of LibForeverLoot any addon loaded (GSI embeds one: Libs\LibForeverLoot)
+local function LFL() return LibStub and LibStub("LibForeverLoot-1.0", true) end
 
 local function State()
     if not GearSetImproverDB then GearSetImproverDB = {} end
@@ -141,10 +146,28 @@ local function Join(a, b)
     return a or b or ""
 end
 
+-- How often players saw an item drop, as a line ends: " (40%)", " (12.5%)"; nothing where nobody has seen it drop
+local function ChanceText(chance)
+    if not chance then return "" end
+    if chance < 0.05 then return " (<0.1%)" end
+    return " (" .. (string.format("%.1f", chance):gsub("%.0$", "")) .. "%)"
+end
+
+-- A drop LibForeverLoot knows as a line: "Drop: Taragaman the Hungerer — Ragefire Chasm (40%)". Its shared record
+-- (loot several of the instance's bosses drop) and its trash record (what only the other creatures drop) are named
+-- here: the library calls them "Shared" and "Trash" in English.
+local function LootText(lfl, s)
+    local kind = s.boss.kind
+    local who = (kind == "shared" and L["Several bosses"]) or (kind == "trash" and L["Trash mobs"]) or lfl:GetBossName(s.boss)
+    local where = s.instance and lfl:GetInstanceName(s.instance)
+    return L["Drop"] .. ": " .. Join(who, where) .. ChanceText(s.chance)
+end
+
 -- One source as a line: "Drop: Emperor Dagran Thaurissan — Blackrock Depths"
-local function SourceText(cat, s)
+local function SourceText(cat, s, lfl)
     local k = s[1]
     if k == "d" then
+        if s.boss and lfl then return LootText(lfl, s) end
         return L["Drop"] .. ": " .. Join(cat.npc[s[2]], ZoneName(cat, s[3]))
     elseif k == "q" then
         return L["Quest"] .. ": " .. Join(QuestName(cat, s[2]), ZoneName(cat, s[3]))
@@ -170,11 +193,56 @@ local function PlayerFaction()
     return (f == "Alliance" and 1) or (f == "Horde" and 2) or 0
 end
 
--- The item's sources the character can use (the other faction's vendors and quests left out)
-local function OwnSources(e, side)
-    if not e.src then return nil end
+-- Where an item drops by LibForeverLoot, the likeliest first, as sources of the kind "d" with the library's boss and
+-- instance records and the chance (percent, nil where nobody has seen it drop); nil when it knows no drop of the item
+local function LootDrops(lfl, id)
+    if not (lfl and lfl.GetItemSources) then return nil end
+    local ok, list = pcall(lfl.GetItemSources, lfl, id)
+    if not ok or type(list) ~= "table" or #list == 0 then return nil end
     local out = {}
-    for _, s in ipairs(e.src) do
+    for i, s in ipairs(list) do
+        out[i] = { "d", boss = s.boss, instance = s.instance, chance = s.chance }
+    end
+    return out
+end
+
+-- A catalog drop from a creature LibForeverLoot lists as a boss with no loot yet: the library has nothing to put in
+-- its place (a boss whose loot it keeps in the instance's shared record has its loot there)
+local function NoLootYet(lfl, npc)
+    local boss = lfl.GetBossByCreature and lfl:GetBossByCreature(npc)
+    return boss and boss.loot and #boss.loot == 0 and not boss.inShared
+end
+
+-- An item's sources: the catalog's, with its drops replaced by LibForeverLoot's when the library knows the item.
+-- The library's drops (bosses, rares, chests, the loot several bosses share, the trash's) take the place of the
+-- catalog's first drop, or come after the catalog's other sources when it has none (a quest reward stays first). A
+-- catalog drop stays only where the library has no loot of that boss yet.
+local function ItemSources(e, id, lfl)
+    local drops = LootDrops(lfl, id)
+    if not drops then return e.src end
+    local out, placed = {}, false
+    for _, s in ipairs(e.src or {}) do
+        if s[1] == "d" then
+            if not placed then
+                for _, d in ipairs(drops) do out[#out + 1] = d end
+                placed = true
+            end
+            if NoLootYet(lfl, s[2]) then out[#out + 1] = s end
+        else
+            out[#out + 1] = s
+        end
+    end
+    if not placed then
+        for _, d in ipairs(drops) do out[#out + 1] = d end
+    end
+    return out
+end
+
+-- The item's sources the character can use (the other faction's vendors and quests left out)
+local function OwnSources(all, side)
+    if not all then return nil end
+    local out = {}
+    for _, s in ipairs(all) do
         local sSide = (s[1] == "q" or s[1] == "v") and s[4] or (s[1] == "r" and s[4]) or 0
         if not sSide or sSide == 0 or side == 0 or sSide == side then out[#out + 1] = s end
     end
@@ -206,6 +274,7 @@ local function Collect(slot, st)
     local dual = slot.dualWield and GSI_ClassicData and GSI_ClassicData.CanDualWield and GSI_ClassicData:CanDualWield()
     local hide = st.hideKinds
     local _, allKinds = ShownKinds(st)
+    local lfl = LFL()
     local list, total = {}, 0
     for id, e in pairs(cat.items) do
         local fits = slot.types[e.t] and (not slot.hands or slot.hands[e.h or 0] or (dual and e.h == 2))
@@ -216,16 +285,17 @@ local function Collect(slot, st)
                 for _, c in ipairs(e.c) do if c == classID then classOK = true end end
             end
             if classOK then
-                local src = OwnSources(e, side)
+                local all = ItemSources(e, id, lfl)
+                local src = OwnSources(all, side)
                 -- shown when any of its sources is of a ticked kind
-                local kindOK = allKinds or (not hide.world and not (e.src and #e.src > 0))
+                local kindOK = allKinds or (not hide.world and not (all and #all > 0))
                 if not kindOK and src then
                     for _, s in ipairs(src) do
                         if not hide[s[1]] then kindOK = true; break end
                     end
                 end
                 -- every source of it belongs to the other faction: not for this character
-                if kindOK and not (e.src and #e.src > 0 and src and #src == 0) then
+                if kindOK and not (all and #all > 0 and src and #src == 0) then
                     local usable = true
                     if GSI_OptimizationEngine and GSI_OptimizationEngine.IsItemUsableForPlayer then
                         -- armor, weapon and shield rules only: the tooltip check runs in the GSI comparison, a few
@@ -700,6 +770,7 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         for _, r in ipairs(parent.rows) do r:Hide() end
         return
     end
+    local lfl = LFL()
 
     if recollect or not parent.candidates or parent.candidateSlot ~= slot.id then
         parent.candidates, parent.total = Collect(slot, st)
@@ -768,7 +839,7 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
         -- sources: the first one on the row, all of them in the tooltip
         local lines = {}
-        for _, s in ipairs(c.src or {}) do lines[#lines + 1] = SourceText(cat, s) end
+        for _, s in ipairs(c.src or {}) do lines[#lines + 1] = SourceText(cat, s, lfl) end
         if #lines == 0 then lines[1] = L["World drop or unknown source"] end
         r.sources = lines
         r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))

@@ -1208,3 +1208,10 @@ GSI_AddTranslations("itIT", {
     ["Goal not reached"] = "Obiettivo non raggiunto",
     ["Hit"] = "Precisione",
 })
+
+-- Added 2026-12-14
+GSI_AddTranslations("itIT", {
+    -- UI/UI_Tab_Recs.lua
+    ["Several bosses"] = "Diversi boss",
+    ["Trash mobs"] = "Nemici comuni",
+})

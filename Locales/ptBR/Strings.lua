@@ -1208,3 +1208,10 @@ GSI_AddTranslations("ptBR", {
     ["Goal not reached"] = "Meta não alcançada",
     ["Hit"] = "Acerto",
 })
+
+-- Added 2026-12-14
+GSI_AddTranslations("ptBR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Several bosses"] = "Vários chefes",
+    ["Trash mobs"] = "Inimigos comuns",
+})
