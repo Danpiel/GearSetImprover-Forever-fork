@@ -2,17 +2,7 @@
 -- GearSetImprover - Profiles_Cloth.lua (Priest, Mage, Warlock) (WoW Forever 1.60.1)
 -- ============================================================
 
-GSI_Config = GSI_Config or {}
-GSI_Config.Profiles_v2_2 = GSI_Config.Profiles_v2_2 or {}
-
-local P = GSI_Config.Profiles_v2_2
-local function RegisterProfiles(tbl)
-    for k, v in pairs(tbl) do
-        P[k] = v
-    end
-end
-
-RegisterProfiles({
+GSI_Config:RegisterProfiles({
     ["priester_disziplin"] = {
         id = "priester_disziplin",
         name = "Disziplin",
@@ -454,7 +444,6 @@ RegisterProfiles({
             ["STA"] = 1.00,
             ["AGI"] = 0.95,
             ["DODGE"] = 13.50,
-            ["DEFENSE"] = 1.55,
             ["ARMOR"] = 0.18,
             ["HIT"] = 8.00,
             ["AVOID_RED"] = 8.00,
@@ -482,9 +471,8 @@ RegisterProfiles({
         caps = {
             ["DEFENSE"] = {
                 ["stat"] = "DEFENSE",
+                -- weights below and past the cap: from the avoidance weights (Profiles_Core.lua)
                 ["cap_total_pct"] = 440,
-                ["above_w"] = 0.85,
-                tiers = {},
                 ["note"] = "440 Defense für Crit-Immunität.",
             },
             ["HIT"] = {
@@ -526,7 +514,6 @@ RegisterProfiles({
             ["AP"] = 0.45,
             ["FERAL_AP"] = 0.45,
             ["STA"] = 0.55,
-            ["DEFENSE"] = 0.65,
             ["DODGE"] = 7.50,
             ["ARMOR"] = 0.09,
             ["HIT"] = 14.00,
@@ -553,9 +540,8 @@ RegisterProfiles({
         caps = {
             ["DEFENSE"] = {
                 ["stat"] = "DEFENSE",
+                -- weights below and past the cap: from the avoidance weights (Profiles_Core.lua)
                 ["cap_total_pct"] = 440,
-                ["above_w"] = 0.20,
-                tiers = {},
                 ["note"] = "440 Defense für Crit-Immunität.",
             },
             ["HIT"] = {
