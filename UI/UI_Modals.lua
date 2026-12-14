@@ -566,6 +566,15 @@ function GSI_UI:OpenChangelog()
     end
 
     local logText = table.concat({
+        L["|cffffcc00Version 2.1.1 (The Open Raids' Loot, New Sims, Simmed Healers)|r"],
+        "--------------------------------------------------",
+        L["|cff00ff00New:|r Gear to get treats Onyxia's Lair, Hyjal Summit and The Barrow Deeps as open: no item waits for an opening date any more. Their loot comes from LibForeverLoot, with 38 more epics under the boss that drops them, the last bosses of Hyjal Summit among them."],
+        L["|cff00ff00New:|r Stat weights simmed again with wowsims of 14 December. Warriors, mages and hunters are simmed in the raid sets wowsims gives them, the other specs in their pre-raid sets."],
+        L["|cff00ff00New:|r Healers' stat weights are simmed now instead of hand-made: Restoration druid and shaman, Holy paladin, Holy and Discipline priest, healing a raid for 4 minutes on the mana they have. Haste is worth little to a Restoration druid: it does not speed up heals over time."],
+        L["|cff00ff00New:|r The values of trinkets and relics simmed again with wowsims of 14 December. Prism of Duality has a value now."],
+        L["|cff00ff00Changed:|r Defense is worth to a tank what it avoids: past 440, where raid bosses no longer crit, the miss, dodge, parry and block it adds, at the spec's own weights for them; below 440 twice that. Up to 440 a point of defense now counts about as much as 3.6 stamina for a Protection warrior or paladin and 2.2 for a bear."],
+        L["|cff00ff00Changed:|r Druids: no current build takes Natural Instinct, so Restoration's intellect and Feral's crit no longer count it, and the tooltip note about it is gone."],
+        "",
         L["|cffffcc00Version 2.0.4 (Tooltip Scores From the Gear You Have Now)|r"],
         "--------------------------------------------------",
         L["|cff00ff00Fix:|r Score lines in tooltips are worked out each time a tooltip opens, from the items you wear and the items of your saved sets as they are then. A line no longer shows a difference against gear you have already changed."],

@@ -1048,6 +1048,17 @@ GSI_AddTranslations("koKR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "대상의 방어도를 낮추거나 주문 피해를 더 받게 하는 등 공격대 전체에 도움이 되는 효과는 점수에 포함됩니다. 한 종류의 적(언데드, 악마, 용족)을 상대로 한 보너스는 포함되지 않습니다.",
 })
 
+-- v2.1.1 what's new
+GSI_AddTranslations("koKR", {
+    ["|cffffcc00Version 2.1.1 (The Open Raids' Loot, New Sims, Simmed Healers)|r"] = "|cffffcc00버전 2.1.1 (열린 공격대의 전리품, 새 시뮬레이션, 치유사 시뮬레이션)|r",
+    ["|cff00ff00New:|r Gear to get treats Onyxia's Lair, Hyjal Summit and The Barrow Deeps as open: no item waits for an opening date any more. Their loot comes from LibForeverLoot, with 38 more epics under the boss that drops them, the last bosses of Hyjal Summit among them."] = "|cff00ff00새 기능:|r 획득할 장비가 오닉시아의 둥지, 하이잘 정상, 지하굴을 열린 공격대로 취급합니다. 이제 개방일을 기다리는 아이템은 없습니다. 전리품은 LibForeverLoot에서 가져오며, 하이잘 정상의 마지막 우두머리들의 것을 포함해 영웅 아이템 38개가 더 그것을 떨어뜨리는 우두머리와 함께 표시됩니다.",
+    ["|cff00ff00New:|r Stat weights simmed again with wowsims of 14 December. Warriors, mages and hunters are simmed in the raid sets wowsims gives them, the other specs in their pre-raid sets."] = "|cff00ff00새 기능:|r 12월 14일 wowsims로 능력치 가중치를 다시 시뮬레이션했습니다. 전사, 마법사, 사냥꾼은 wowsims가 제공하는 공격대 세트로, 다른 전문화는 공격대 이전 세트로 시뮬레이션합니다.",
+    ["|cff00ff00New:|r Healers' stat weights are simmed now instead of hand-made: Restoration druid and shaman, Holy paladin, Holy and Discipline priest, healing a raid for 4 minutes on the mana they have. Haste is worth little to a Restoration druid: it does not speed up heals over time."] = "|cff00ff00새 기능:|r 치유사의 능력치 가중치를 이제 직접 정하지 않고 시뮬레이션합니다: 회복 드루이드와 복원 주술사, 신성 성기사, 신성 및 수양 사제가 가진 마나로 4분 동안 공격대를 치유합니다. 가속은 지속 치유를 빠르게 하지 않으므로 회복 드루이드에게는 가치가 낮습니다.",
+    ["|cff00ff00New:|r The values of trinkets and relics simmed again with wowsims of 14 December. Prism of Duality has a value now."] = "|cff00ff00새 기능:|r 12월 14일 wowsims로 장신구와 성물의 가치를 다시 시뮬레이션했습니다. 이제 Prism of Duality에도 가치가 있습니다.",
+    ["|cff00ff00Changed:|r Defense is worth to a tank what it avoids: past 440, where raid bosses no longer crit, the miss, dodge, parry and block it adds, at the spec's own weights for them; below 440 twice that. Up to 440 a point of defense now counts about as much as 3.6 stamina for a Protection warrior or paladin and 2.2 for a bear."] = "|cff00ff00변경:|r 방어 숙련도는 탱커에게 막아 주는 만큼의 가치가 있습니다: 공격대 우두머리가 더 이상 치명타를 넣지 못하는 440 이상에서는 더해지는 빗맞힘, 회피, 무기 막기, 방패 막기를 전문화 자체의 가중치로 계산하고, 440 미만에서는 그 두 배입니다. 이제 440까지 방어 숙련도 1점은 방어 전사나 보호 성기사에게 체력 약 3.6, 곰에게 약 2.2만큼입니다.",
+    ["|cff00ff00Changed:|r Druids: no current build takes Natural Instinct, so Restoration's intellect and Feral's crit no longer count it, and the tooltip note about it is gone."] = "|cff00ff00변경:|r 드루이드: 현재 어떤 빌드도 Natural Instinct를 선택하지 않으므로 회복의 지능과 야성의 치명타에 더 이상 반영하지 않으며, 이에 대한 툴팁 안내도 사라졌습니다.",
+})
+
 -- v2.0.4 what's new
 GSI_AddTranslations("koKR", {
     ["|cffffcc00Version 2.0.4 (Tooltip Scores From the Gear You Have Now)|r"] = "|cffffcc00버전 2.0.4 (지금 가진 장비 기준의 툴팁 점수)|r",
