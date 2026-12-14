@@ -2,17 +2,7 @@
 -- GearSetImprover - Profiles_Leather.lua (Rogue, Druid) (WoW Forever 1.60.1)
 -- ============================================================
 
-GSI_Config = GSI_Config or {}
-GSI_Config.Profiles_v2_2 = GSI_Config.Profiles_v2_2 or {}
-
-local P = GSI_Config.Profiles_v2_2
-local function RegisterProfiles(tbl)
-    for k, v in pairs(tbl) do
-        P[k] = v
-    end
-end
-
-RegisterProfiles({
+GSI_Config:RegisterProfiles({
     ["schurke_kampf"] = {
         id = "schurke_kampf",
         name = "Kampf",

@@ -57,7 +57,8 @@ an item's data yet), `Config` (defaults, constants, shared helpers),
 talents through `C_Traits` / `C_ClassTalents`).
 
 **Weights**: `Profiles_Core` (which profile a spec and mode use, profile
-lookup, `ApplySimWeights`), `Profiles_Plate` / `Mail` / `Leather` / `Cloth` (the
+lookup and registration, the tanks' defense weights derived from their avoidance
+weights, `ApplySimWeights`), `Profiles_Plate` / `Mail` / `Leather` / `Cloth` (the
 hand-made profile of every spec and mode), `Profiles_Sim` (generated: simmed
 weights laid over the hand-made ones at load), `RaceBonus` (racials),
 `Overrides` (hand-made values of procs and special effects, by item ID).
