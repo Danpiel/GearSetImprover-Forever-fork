@@ -1047,6 +1047,17 @@ GSI_AddTranslations("zhTW", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "對整個團隊有幫助的效果，例如降低目標護甲或使其受到更多法術傷害，會計入評分。只對一種敵人（不死生物、惡魔、龍類）有效的加成從不計入。",
 })
 
+-- v2.1.1 what's new
+GSI_AddTranslations("zhTW", {
+    ["|cffffcc00Version 2.1.1 (The Open Raids' Loot, New Sims, Simmed Healers)|r"] = "|cffffcc00版本 2.1.1（已開放團隊副本的掉落，新的模擬，治療模擬）|r",
+    ["|cff00ff00New:|r Gear to get treats Onyxia's Lair, Hyjal Summit and The Barrow Deeps as open: no item waits for an opening date any more. Their loot comes from LibForeverLoot, with 38 more epics under the boss that drops them, the last bosses of Hyjal Summit among them."] = "|cff00ff00新增：|r 待取得將奧妮克希亞的巢穴、海加爾山之巔和地深獸穴視為已開放：不再有物品等待開放日期。它們的掉落來自LibForeverLoot，又有38件史詩物品顯示了掉落首領，其中包括海加爾山之巔最後幾位首領的掉落。",
+    ["|cff00ff00New:|r Stat weights simmed again with wowsims of 14 December. Warriors, mages and hunters are simmed in the raid sets wowsims gives them, the other specs in their pre-raid sets."] = "|cff00ff00新增：|r 使用12月14日的wowsims重新模擬了屬性權重。戰士、法師和獵人使用wowsims給出的團隊副本套裝模擬，其他專精使用團隊副本前的套裝。",
+    ["|cff00ff00New:|r Healers' stat weights are simmed now instead of hand-made: Restoration druid and shaman, Holy paladin, Holy and Discipline priest, healing a raid for 4 minutes on the mana they have. Haste is worth little to a Restoration druid: it does not speed up heals over time."] = "|cff00ff00新增：|r 治療者的屬性權重現在透過模擬得出，不再手動設定：恢復德魯伊和恢復薩滿、神聖聖騎士、神聖和戒律牧師，以自身的法力治療團隊4分鐘。加速對恢復德魯伊價值很低：它不會加快持續治療。",
+    ["|cff00ff00New:|r The values of trinkets and relics simmed again with wowsims of 14 December. Prism of Duality has a value now."] = "|cff00ff00新增：|r 使用12月14日的wowsims重新模擬了飾品和聖物的價值。Prism of Duality 現在也有價值了。",
+    ["|cff00ff00Changed:|r Defense is worth to a tank what it avoids: past 440, where raid bosses no longer crit, the miss, dodge, parry and block it adds, at the spec's own weights for them; below 440 twice that. Up to 440 a point of defense now counts about as much as 3.6 stamina for a Protection warrior or paladin and 2.2 for a bear."] = "|cff00ff00變更：|r 防禦對坦克的價值等於它所避免的：440以上（團隊副本首領不再造成致命一擊）按專精自身的權重計算它增加的未命中、閃躲、招架和格擋；440以下為其兩倍。現在到440為止，一點防禦對防護戰士或防護聖騎士約等於3.6點耐力，對熊約等於2.2點。",
+    ["|cff00ff00Changed:|r Druids: no current build takes Natural Instinct, so Restoration's intellect and Feral's crit no longer count it, and the tooltip note about it is gone."] = "|cff00ff00變更：|r 德魯伊：目前沒有任何配置會選擇 Natural Instinct，因此恢復的智力和野性的致命一擊不再計入它，滑鼠提示中關於它的說明也已移除。",
+})
+
 -- v2.0.4 what's new
 GSI_AddTranslations("zhTW", {
     ["|cffffcc00Version 2.0.4 (Tooltip Scores From the Gear You Have Now)|r"] = "|cffffcc00版本 2.0.4（滑鼠提示中的分數依你目前的裝備計算）|r",

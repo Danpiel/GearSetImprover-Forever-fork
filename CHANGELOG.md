@@ -1,3 +1,16 @@
+# GearSetImprover Forever v2.1.1
+
+### The Open Raids' Loot, New Sims & Simmed Healers
+
+* **The open raids in Gear to get:** Onyxia's Lair, Hyjal Summit and The Barrow Deeps opened on 9 December, so their loot no longer waits for an opening date. Which boss drops what now comes from [LibForeverLoot](https://github.com/Danpiel/LibForeverLoot) (built from the game's own tables, EG Link and AllTheThings) instead of a Wowhead export. 38 more epics show the boss that drops them, among them the loot of Hyjal Summit's last bosses. Every boss is the game's own creature, and each tier token's boss lists the tier 1 pieces its tokens buy.
+* **Gear data from wowsims of 14 December:** item stats and sources come from the newest wowsims database. The new raids have drop lists of their own, Molten Core's drops are gone, and Gear to get has 22 more items.
+* **Stat weights simmed again on raid gear:** with wowsims of 14 December. Warriors (Arms, Fury, Protection), mages and hunters are simmed in the raid sets of the wowsims site; the other specs keep their pre-raid sets. Arms and Subtlety use the site's current talents.
+* **Healers simmed:** the stat weights of Restoration druid and shaman, Holy paladin and Holy and Discipline priest come from a sim now instead of being hand-made: a 4-minute fight healing a raid on the mana they have, so spirit and MP5 count for the mana it costs. Haste is worth little to a Restoration druid, since it does not speed up heals over time. The healing sims are in a fork of wowsims (Danpiel/forever) until wowsims has them.
+* **Trinket and relic values simmed again** with wowsims of 14 December. Prism of Duality has a value now.
+* **Defense for tanks:** worth what it avoids. Past 440, where raid bosses no longer crit, it counts the miss, dodge, parry and block it adds at the spec's own weights for them; below 440 twice that. Up to 440 a point of defense now counts about 3.6 stamina for a Protection warrior or paladin (was 1.45) and 2.2 for a bear (was 1.55). Defense rating read from the item API counts 1 per point, as in Forever.
+* **Natural Instinct:** no current druid build takes it, so Restoration's intellect and Feral's crit no longer count it, and the tooltip note about it is gone.
+* **Weight files:** no profile sets a stat twice any more (30 did; the value the addon read is the one kept), and the checks fail on one that does.
+
 # GearSetImprover Forever v2.1.0
 
 ### Reliable Item Locks and Gear List
