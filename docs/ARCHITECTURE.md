@@ -20,7 +20,7 @@ from it, and a release is cut from it.
 | `Features/` | What the player sees or triggers outside the main window: tooltip lines, bag and merchant overlays, toasts, minimap button, equipping, macros, spec sets, clean-up. | yes |
 | `UI/` | The main window: design system (`UI_Shared.lua`), shell, tabs (the settings are one of them), modals. | yes |
 | `Locales/` | Translations of the addon's own texts, one folder per language (`Locales/README.md`). | yes |
-| `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog), `LibForeverTrinketData-1.0` (trinkets, simmed values, BiS lists), `LibStub`. | yes, without READMEs |
+| `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog), `LibForeverTrinketData-1.0` (trinkets, simmed values, BiS lists), `LibForeverLoot` (dungeons, raids, their bosses and what each drops, with the chances players saw: a copy of a release of its own repository), `LibStub`. | yes, with their licences, without READMEs |
 | `Fonts/`, `Textures/` | Assets the code names. | yes |
 | `tools/` | Development only: checks, the weights tool, the sim tool, data generators, localization, release packer. | no |
 | `docs/` | This page. | no |
@@ -136,13 +136,18 @@ they build in memory until logout. So the load is a budget:
   line in the TOC ends in `[AllowLoadTextLocale xxXX]`: the addon's own texts
   (`Locales/<locale>/`) and the libraries' set and trinket texts
   (`Libs/*/Data/Locales/`). The libraries' main data files carry English only.
+  `LibForeverLoot` is the exception, being another repository's library: its
+  `Data/Names.lua` holds the dungeons' and bosses' names in every language and
+  keeps only the client's once it has run.
 - **The gear catalog is text until it is read.** `LibForeverItemData`'s catalog
   of all obtainable gear takes about 5 MB as tables and is used by one tab
   (Recommendations). `Data/Catalog.lua` keeps it as a string; the first read of
-  `lib.Catalog` turns it into tables.
+  `lib.Catalog` turns it into tables. `LibForeverLoot`'s bosses and their loot
+  are tables from login (about 0.3 MB); its index of the bosses by item (about
+  0.3 MB more) is built on first use, when the tab opens.
 - **Nothing in a release is unused.** The packer takes the TOC, the files it
-  loads and the assets the code names, and fails on code no TOC line loads and
-  on an asset no code names.
+  loads, the assets the code names and the licences of the libraries it loads,
+  and fails on code no TOC line loads and on an asset no code names.
 
 Data in memory after load, measured headless in Lua 5.1
 (`lua5.1 tools/check/load.lua` prints it for every language):
@@ -150,8 +155,8 @@ Data in memory after load, measured headless in Lua 5.1
 | | at login | with the Recommendations tab opened |
 |---|---|---|
 | before this layout (every language, catalog as tables) | about 11 MB | about 11 MB |
-| now, English client | 3.1 MB | 7.8 MB |
-| now, Russian client | 3.8 MB | 8.6 MB |
+| now, English client | 3.6 MB | 8.9 MB |
+| now, Russian client | 4.3 MB | 9.6 MB |
 
 When adding data: generated tables go into a library's `Data/`, texts in
 another language into its `Locales/` file with the bracket, and anything large
@@ -190,11 +195,19 @@ survival profiles and AoE profiles without a rotation stay hand-made.
 | `Libs/LibForeverItemData-1.0/Data/Items.lua` | `tools/forever-data/items.js` | wowsims/forever `db.json` |
 | `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json`; the open raids' bosses and their drops from LibForeverLoot's `dataset/forever-loot.json` (a release tag of https://github.com/Danpiel/LibForeverLoot) |
 | `Libs/LibForeverTrinketData-1.0/Data/BiS.lua` | `tools/forever-data/bis.js` | Wowhead Best in Slot guides |
+| `Libs/LibForeverLoot/` (the whole folder) | `tools/forever-data/loot.js` | a release tag of [LibForeverLoot](https://github.com/Danpiel/LibForeverLoot), whose CI rebuilds it every day from the game's tables, EG Link and AllTheThings |
 | `Locales/<locale>/Strings.lua` (new keys) | `tools/l10n.js` | `L["..."]` in the code |
 | `tools/luacheck/wow_forever.lua` | `tools/luacheck-globals.js` | `/gsi dumpapi` in game |
 
 A generated file is changed by changing its generator or its input and running
 it again.
+
+`LibForeverLoot` is a LibStub library that other addons embed too: the newest
+copy any addon loads is the one every addon reads (`## OptionalDeps` loads a
+standalone copy first). Gear to get takes where an item drops from it (the
+boss, the dungeon or raid, the chance players saw) and keeps the catalog's drops
+for the items it does not know. Its copy here is updated with a release of it,
+not by hand: `node tools/forever-data/loot.js <LibForeverLoot checkout> [tag]`.
 
 ## Checks
 
@@ -220,7 +233,9 @@ in game before a release.
 
 A tag `v*` starts `.github/workflows/release.yml`: the checks above, then
 `tools/release_curseforge.py` packs `GearSetImprover/` with the TOC, every
-file it loads (and the files the libraries' XML includes) and the assets, and
+file it loads (and the files the libraries' XML includes), the assets and the
+licences of the libraries it loads (`LICENSE`, `NOTICE.md` in their folders), and
 uploads the ZIP to CurseForge and to a GitHub release; the notes are the
 version's section of `CHANGELOG.md`. The release changes nothing in the
-repository and takes nothing from outside it: weights are the ones committed.
+repository and takes nothing from outside it: weights and the copy of
+LibForeverLoot are the ones committed.

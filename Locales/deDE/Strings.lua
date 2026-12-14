@@ -604,3 +604,10 @@ GSI_AddTranslations("deDE", {
     ["Score"] = "Wertung",
     ["|cff00ff00New:|r Gear tab layout under Settings > General shows Gear as a list instead: a row per slot, with Equip and Lock in the row."] = "|cff00ff00Neu:|r Ansicht des Reiters Ausrüstung unter Einstellungen > Allgemein zeigt Ausrüstung stattdessen als Liste: eine Zeile pro Platz, mit Anlegen und Sperren in der Zeile.",
 })
+
+-- Added 2026-12-14
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Tab_Recs.lua
+    ["Several bosses"] = "Mehrere Bosse",
+    ["Trash mobs"] = "Gewöhnliche Gegner",
+})

@@ -7,8 +7,8 @@
 -- profiles (Weights\Profiles_*.lua). The other modules need the game's API and are only syntax-checked
 -- (luac -p, luacheck). Checked for each language:
 --   * every file the TOC lists for it loads without an error;
---   * the libraries are filled (sets, item stats, trinkets, simmed values) and the gear catalog is still
---     text until something reads lib.Catalog, then becomes tables;
+--   * the libraries are filled (sets, item stats, trinkets, simmed values, the bosses' loot) and the gear
+--     catalog is still text until something reads lib.Catalog, then becomes tables;
 --   * only English and the client's language are in memory (and its fallback: esES for esMX);
 --   * every simmed profile (Weights\Profiles_Sim.lua) is a profile the addon has and was applied to it,
 --     every spec and mode maps to a profile, and every weight is a number that is not negative;
@@ -143,6 +143,27 @@ local function check(locale)
         end
     end
 
+    -- what the bosses drop (LibForeverLoot): its data loaded to the end, and the names of the client's language only
+    -- (its Data\Names.lua keeps the client's list, empty where the game has no names in it, and lets the others go;
+    -- an English client keeps none)
+    local loot = LibStub("LibForeverLoot-1.0", true)
+    if not (loot and loot.GetInstances) then
+        fail(locale, "LibForeverLoot did not register")
+    else
+        if loot.loading then fail(locale, "LibForeverLoot: its data did not finish loading (Loaded.lua)") end
+        local bosses, drops = 0, 0
+        for _, inst in ipairs(loot:GetInstances()) do
+            for _, boss in ipairs(inst.bosses or {}) do
+                bosses = bosses + 1
+                drops = drops + #(boss.loot or {}) / 2
+            end
+        end
+        if bosses == 0 or drops == 0 then fail(locale, "LibForeverLoot: no bosses or no loot") end
+        local picked = type(loot.names) == "table" and type(loot.names.lfg) == "table"
+        if locale == "enUS" and picked then fail(locale, "LibForeverLoot holds names in another language") end
+        if locale ~= "enUS" and not picked then fail(locale, "LibForeverLoot did not pick the client's language") end
+    end
+
     -- only English and the client's language (and its fallback) in memory
     local want = { enUS = true, [locale] = true }
     if FALLBACK[locale] then want[FALLBACK[locale]] = true end
@@ -169,12 +190,15 @@ local function check(locale)
     -- the catalog: text until read
     if rawget(items, "Catalog") ~= nil then fail(locale, "the gear catalog was built at load") end
     if type(rawget(items, "CatalogSource")) ~= "string" then fail(locale, "the gear catalog's text is missing") end
+    -- (and LibForeverLoot's index of the bosses by item, which Gear to get builds with the catalog)
+    if loot and loot.index ~= nil then fail(locale, "LibForeverLoot's index was built at load") end
     local withText = memory() - before
     local catalog = items.Catalog
     if type(catalog) ~= "table" or type(catalog.items) ~= "table" or not next(catalog.items) then
         fail(locale, "lib.Catalog did not build")
     end
     if rawget(items, "CatalogSource") ~= nil then fail(locale, "the catalog's text was kept after the build") end
+    if loot and loot.GetItemSources then loot:GetItemSources(0) end
     local withCatalog = memory() - before
 
     -- translations of the addon's texts

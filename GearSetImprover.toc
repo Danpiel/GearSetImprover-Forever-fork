@@ -17,13 +17,14 @@
 ## SavedVariables: GearSetImproverDB, GearSetImproverLog
 ## IconTexture: Interface\AddOns\GearSetImprover\Textures\icon.png
 ## AddonCompartmentFunc: GearSetImprover_OnAddonCompartmentClick
-## OptionalDeps: Ace3, EllesmereUI, simple-disenchant-tooltip, Blackthornes_TS, TradeSkillMaster, Auctionizer, Auctionator
+## OptionalDeps: Ace3, EllesmereUI, simple-disenchant-tooltip, Blackthornes_TS, TradeSkillMaster, Auctionizer, Auctionator, LibForeverLoot
 
 # Load order is the order below. Layout and rules: docs\ARCHITECTURE.md.
 # A language's files load only on a client of that language ([AllowLoadTextLocale ...]); esMX also
 # takes the esES texts and ptPT the ptBR ones (the fallbacks of Locales\Locales.lua and of the libraries).
 
-# Libraries: item sets, item stats and the gear catalog; trinkets and their simmed values
+# Libraries: item sets, item stats and the gear catalog; trinkets and their simmed values; what the
+# dungeons' and raids' bosses drop (LibForeverLoot: the newest copy any addon loads wins)
 Libs\LibStub\LibStub.lua
 Libs\LibForeverItemData-1.0\LibForeverItemData-1.0.xml
 Libs\LibForeverItemData-1.0\Data\Locales\Sets_deDE.lua [AllowLoadTextLocale deDE]
@@ -47,6 +48,7 @@ Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_ptBR.lua [AllowLoadTextLoca
 Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_ruRU.lua [AllowLoadTextLocale ruRU]
 Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_zhCN.lua [AllowLoadTextLocale zhCN]
 Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_zhTW.lua [AllowLoadTextLocale zhTW]
+Libs\LibForeverLoot\lib.xml
 
 # Translations of the addon's own texts
 Locales\Locales.lua

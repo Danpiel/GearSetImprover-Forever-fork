@@ -820,6 +820,34 @@ local function run(locale, style)
                     withUpgrades()
                     try(tab.update .. " with upgrades", function() GSI_UI[tab.update](GSI_UI, frame) end)
                 end
+                if tab.id == "RECS" then
+                    -- Where the items drop comes from LibForeverLoot where it knows them: the candidates carry its
+                    -- bosses, and the rows name the boss and its dungeon or raid in the client's language, with how
+                    -- often players saw the item drop
+                    runTimers()
+                    try("drops from LibForeverLoot", function()
+                        local loot = LibStub("LibForeverLoot-1.0", true)
+                        if not loot then problem("LibForeverLoot is not loaded") return end
+                        local fromLib = 0
+                        for _, c in ipairs(frame.candidates or {}) do
+                            for _, s in ipairs(c.src or {}) do
+                                if s.boss then fromLib = fromLib + 1 end
+                            end
+                        end
+                        if fromLib == 0 then problem("no candidate has a drop from LibForeverLoot") end
+                        local lines, withChance = 0, 0
+                        for _, r in ipairs(frame.rows or {}) do
+                            if r:IsShown() then
+                                for _, line in ipairs(r.sources or {}) do
+                                    lines = lines + 1
+                                    if line:find(" %(<?[%d%.]+%%%)$") then withChance = withChance + 1 end
+                                end
+                            end
+                        end
+                        if lines == 0 then problem("the list shows no item with its sources") end
+                        if withChance == 0 then problem("no row shows a drop with the chance players saw") end
+                    end)
+                end
             end
             runTimers()
             local clicked = clickNew(before, "tab " .. tab.id)

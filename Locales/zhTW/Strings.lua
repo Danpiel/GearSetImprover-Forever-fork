@@ -1218,3 +1218,10 @@ GSI_AddTranslations("zhTW", {
     ["Goal not reached"] = "尚未達成目標",
     ["Hit"] = "命中",
 })
+
+-- Added 2026-12-14
+GSI_AddTranslations("zhTW", {
+    -- UI/UI_Tab_Recs.lua
+    ["Several bosses"] = "多個首領",
+    ["Trash mobs"] = "小怪",
+})

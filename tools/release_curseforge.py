@@ -18,9 +18,12 @@ ADDON_NAME = "GearSetImprover"
 DEFAULT_PROJECT_ID = "1711424"
 DEFAULT_GAME_VERSIONS = [17053]  # WoW Forever 1.60.1
 
-# What a release holds: the TOC, every file the TOC loads (an XML's includes too), and the assets the code
-# refers to. Nothing else of the repository goes in: no tools, docs, READMEs or sim results.
+# What a release holds: the TOC, every file the TOC loads (an XML's includes too), the assets the code
+# refers to, and the licence and notice of each library in Libs whose code it loads (they travel with the
+# library: LibForeverLoot's data is built from CC BY 4.0 data and carries the credit in its NOTICE.md).
+# Nothing else of the repository goes in: no tools, docs, READMEs or sim results.
 ASSET_DIRS = ("Fonts", "Textures")
+LICENCE_FILES = ("LICENSE", "LICENSE.md", "LICENSE.txt", "NOTICE.md")
 ASSET_SUFFIXES = (".ttf", ".otf", ".tga", ".blp", ".png", ".jpg")
 CODE_SUFFIXES = (".lua", ".xml")
 # Top-level folders that are not part of the addon; code anywhere else must be loaded by the TOC
@@ -150,8 +153,10 @@ def addon_files(repo_root: Path) -> tuple[list[str], list[str]]:
     code = "\n".join((repo_root / rel).read_text(encoding="utf-8", errors="replace") for rel in loaded)
     code += (repo_root / toc).read_text(encoding="utf-8")
     assets: list[str] = []
+    licences: list[str] = []
     for rel in sorted(have - seen - {toc}):
         top = rel.split("/", 1)[0]
+        folder = rel.rsplit("/", 1)[0] + "/"
         if top in ASSET_DIRS:
             if not rel.lower().endswith(ASSET_SUFFIXES):
                 problems.append(f"{rel} is in an asset folder and is not an asset")
@@ -159,10 +164,12 @@ def addon_files(repo_root: Path) -> tuple[list[str], list[str]]:
                 problems.append(f"{rel}: no loaded file names this asset; delete it, or name it in the code")
             else:
                 assets.append(rel)
+        elif top == "Libs" and Path(rel).name in LICENCE_FILES and any(f.startswith(folder) for f in loaded):
+            licences.append(rel)
         elif rel.lower().endswith(CODE_SUFFIXES):
             problems.append(f"{rel} is not loaded by {toc}: list it there or delete it")
 
-    return [toc] + loaded + assets, problems
+    return [toc] + loaded + assets + licences, problems
 
 
 def build_zip(repo_root: Path, out_zip: Path) -> int:

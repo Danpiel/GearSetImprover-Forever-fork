@@ -82,8 +82,9 @@ The client runs every TOC file at login and keeps the result in memory.
 ## Release
 
 15. **A release packs the addon and the weights already committed, nothing
-    else.** The ZIP is the TOC, the files it loads and the assets; no tools,
-    docs, READMEs or sim results. The release workflow runs no sim, fetches no
+    else.** The ZIP is the TOC, the files it loads, the assets and the
+    licences of the libraries it loads; no tools, docs, READMEs or sim
+    results. The release workflow runs no sim, fetches no
     run and commits nothing. New weights are merged before the tag.
 16. A release is a tag `v<version>` on `main` with the same version in
     `GearSetImprover.toc` and a section `# GearSetImprover Forever v<version>`
