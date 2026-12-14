@@ -201,6 +201,12 @@ GSI_AddTranslations("ruRU", {
     ["|cff00ff00Modular:|r Split |cffffffffProfiles_v2_2|r into |cffffffffmodules/profiles/|r and extracted |cffffffffTooltipScanner|r, |cffffffffCapMath|r, |cffffffffEquipManager|r, |cffffffffSpecSets|r, and |cffffffffMacroPresets|r."] = "|cff00ff00Модули:|r |cffffffffProfiles_v2_2|r разделён на |cffffffffmodules/profiles/|r, вынесены |cffffffffTooltipScanner|r, |cffffffffCapMath|r, |cffffffffEquipManager|r, |cffffffffSpecSets|r и |cffffffffMacroPresets|r.",
 })
 
+-- v2.1.2 what's new
+GSI_AddTranslations("ruRU", {
+    ["|cffffcc00Version 2.1.2 (Where Items Drop)|r"] = "|cffffcc00Версия 2.1.2 (где падают предметы)|r",
+    ["|cff00ff00New:|r Gear to get shows where an item drops, from LibForeverLoot: the boss, the dungeon or raid in your client's language, and how often players saw it drop. Items the library does not know keep the source they had."] = "|cff00ff00Новое:|r «Что добыть» показывает, где падает предмет, по данным LibForeverLoot: босса, подземелье или рейд на языке клиента и как часто игроки видели, что он падает. Предметы, которых библиотека не знает, сохраняют прежний источник.",
+})
+
 -- v2.1.1 what's new
 GSI_AddTranslations("ruRU", {
     ["|cffffcc00Version 2.1.1 (The Open Raids' Loot, New Sims, Simmed Healers)|r"] = "|cffffcc00Версия 2.1.1 (добыча открытых рейдов, новые симы, симы лекарей)|r",

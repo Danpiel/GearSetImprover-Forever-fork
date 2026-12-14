@@ -1,3 +1,11 @@
+# GearSetImprover Forever v2.1.2
+
+### Where Items Drop
+
+* **Where items drop, in Gear to get:** an item's source now comes from [LibForeverLoot](https://github.com/Danpiel/LibForeverLoot), which the addon carries: the boss, the dungeon or raid in your client's language, and how often players saw the item drop, e.g. "Drop: Baron Rivendare — Stratholme (Service Gate) (37.5%)". Loot that several bosses share reads "Several bosses", trash loot "Trash mobs", and no chance is shown where nobody has seen the item drop. The row's tooltip lists every source. Many items that had no known source now show where they drop; items the library does not know keep the source they had.
+* **LibForeverLoot of 14 December** (v2026.12.14.4): Dire Maul's tribute run and more boss loot of Lower Blackrock Spire and Scholomance. If another addon loads a newer copy of the library, Gear to get reads that one.
+* **Credits:** the release ZIP holds the licence and notice of each library it loads.
+
 # GearSetImprover Forever v2.1.1
 
 ### The Open Raids' Loot, New Sims & Simmed Healers

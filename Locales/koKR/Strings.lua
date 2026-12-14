@@ -1047,6 +1047,12 @@ GSI_AddTranslations("koKR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "대상의 방어도를 낮추거나 주문 피해를 더 받게 하는 등 공격대 전체에 도움이 되는 효과는 점수에 포함됩니다. 한 종류의 적(언데드, 악마, 용족)을 상대로 한 보너스는 포함되지 않습니다.",
 })
 
+-- v2.1.2 what's new
+GSI_AddTranslations("koKR", {
+    ["|cffffcc00Version 2.1.2 (Where Items Drop)|r"] = "|cffffcc00버전 2.1.2 (아이템 획득처)|r",
+    ["|cff00ff00New:|r Gear to get shows where an item drops, from LibForeverLoot: the boss, the dungeon or raid in your client's language, and how often players saw it drop. Items the library does not know keep the source they had."] = "|cff00ff00새 기능:|r 획득할 장비가 LibForeverLoot를 바탕으로 아이템이 어디서 떨어지는지 보여 줍니다: 우두머리, 클라이언트 언어로 된 던전이나 공격대, 그리고 플레이어들이 그 아이템이 떨어지는 것을 얼마나 자주 보았는지. 라이브러리가 모르는 아이템은 기존 획득처를 유지합니다.",
+})
+
 -- v2.1.1 what's new
 GSI_AddTranslations("koKR", {
     ["|cffffcc00Version 2.1.1 (The Open Raids' Loot, New Sims, Simmed Healers)|r"] = "|cffffcc00버전 2.1.1 (열린 공격대의 전리품, 새 시뮬레이션, 치유사 시뮬레이션)|r",

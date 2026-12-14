@@ -566,6 +566,10 @@ function GSI_UI:OpenChangelog()
     end
 
     local logText = table.concat({
+        L["|cffffcc00Version 2.1.2 (Where Items Drop)|r"],
+        "--------------------------------------------------",
+        L["|cff00ff00New:|r Gear to get shows where an item drops, from LibForeverLoot: the boss, the dungeon or raid in your client's language, and how often players saw it drop. Items the library does not know keep the source they had."],
+        "",
         L["|cffffcc00Version 2.1.1 (The Open Raids' Loot, New Sims, Simmed Healers)|r"],
         "--------------------------------------------------",
         L["|cff00ff00New:|r Gear to get treats Onyxia's Lair, Hyjal Summit and The Barrow Deeps as open: no item waits for an opening date any more. Their loot comes from LibForeverLoot, with 38 more epics under the boss that drops them, the last bosses of Hyjal Summit among them."],

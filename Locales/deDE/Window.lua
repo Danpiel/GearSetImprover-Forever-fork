@@ -92,6 +92,12 @@ GSI_AddTranslations("deDE", {
     ["|cff00ff00New:|r Protects Clean-up buttons, the |cffffffffGSI: DE Clean|r macro, direct Spellbook/Actionbar Disenchant clicks in bags, and adds a |cffff5544! Do not disenchant|r line to item tooltips."] = "|cff00ff00Neu:|r Schützt Aufräum-Buttons, das |cffffffffGSI: DE Clean|r-Makro, direktes Entzaubern in den Taschen und zeigt |cffff5544! Nicht entzaubern|r im Item-Tooltip.",
 })
 
+-- v2.1.2 what's new
+GSI_AddTranslations("deDE", {
+    ["|cffffcc00Version 2.1.2 (Where Items Drop)|r"] = "|cffffcc00Version 2.1.2 (Wo Gegenstände fallen)|r",
+    ["|cff00ff00New:|r Gear to get shows where an item drops, from LibForeverLoot: the boss, the dungeon or raid in your client's language, and how often players saw it drop. Items the library does not know keep the source they had."] = "|cff00ff00Neu:|r Zu beschaffen zeigt, wo ein Gegenstand fällt, aus LibForeverLoot: den Boss, den Dungeon oder Schlachtzug in der Sprache deines Clients und wie oft Spieler ihn fallen sahen. Gegenstände, die die Bibliothek nicht kennt, behalten ihre bisherige Quelle.",
+})
+
 -- v2.1.1 what's new
 GSI_AddTranslations("deDE", {
     ["|cffffcc00Version 2.1.1 (The Open Raids' Loot, New Sims, Simmed Healers)|r"] = "|cffffcc00Version 2.1.1 (Die Beute der offenen Schlachtzüge, neue Sims, simulierte Heiler)|r",
