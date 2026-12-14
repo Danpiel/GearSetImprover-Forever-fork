@@ -4,7 +4,7 @@
 -- The profiles below and in Profiles_<armor>.lua are the hand-made base. Profiles_Sim.lua,
 -- generated from the wowsims/forever sim results by tools/weights/update.js, puts the simmed
 -- weights over them at load (ApplySimWeights): every damage profile, the AoE profiles that have
--- a rotation, and the tanks' threat profiles. Healer and tank survival profiles stay hand-made.
+-- a rotation, the tanks' threat profiles and the healers. Tank survival profiles stay hand-made.
 -- ============================================================
 
 GSI_Config = GSI_Config or {}

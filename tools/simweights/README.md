@@ -1,8 +1,9 @@
 # simweights: GearSetImprover's stat weights from wowsims
 
 GSI's default weights for every damage spec, the AoE profiles that have a
-rotation, and the tanks' threat profiles come from wowsims/forever, the WoW
-Forever combat simulator. This folder holds the tool that sims them
+rotation, the tanks' threat profiles and the healers come from wowsims/forever,
+the WoW Forever combat simulator (the healers from its fork with healing sims,
+below). This folder holds the tool that sims them
 (`main.go`) and what it sims (`config.json`, `templates/`, `rotations/`). Its
 result, `sim-weights.json`, goes into the addon through
 `tools/weights/update.js`, the one way simmed numbers get there
@@ -101,9 +102,44 @@ and threat sims do not measure; healing power as a third of spell power, GSI's
 rule for damage specs. A weight the sim reads below 0 goes in as 0 (the report
 lists them): Shadow's and Frost AoE's haste read slightly negative because the
 fixed rotation loses a little to shifted timings, which a player adapts to, and
-an item should not score lower for having the stat. Healer profiles, the tanks'
-survival profiles, and the AoE profiles without a rotation (Assassination,
-Subtlety, Survival) stay hand-made.
+an item should not score lower for having the stat. The tanks' survival
+profiles and the AoE profiles without a rotation (Assassination, Subtlety,
+Survival) stay hand-made, and so do the healers' stamina, armor and spell
+damage (healers keep spell damage at 0: GSI counts "damage and healing" items
+through their healing).
+
+## Healers
+
+wowsims/forever's site has no healer rotations. The fork
+[Danpiel/forever](https://github.com/Danpiel/forever), branch `healing`, which
+the guild sim bot (simbot) runs, is upstream plus healing sims for all five
+healers: Restoration Druid, Restoration Shaman, Holy Paladin and the healer
+priest's Holy and Discipline builds. Their setups are the fork's own
+(`<class>/<spec>/defaults.siml`, the priest's `builds/holy.siml` and
+`builds/disc.siml`) over simbot's healer templates.
+
+- **The sim.** A 10-man raid: the healer and 9 target dummies in two parties,
+  each heal on a random member. There is no incoming damage, so HPS counts
+  everything healed (no overheal) and a shield in full.
+- **Mana decides.** The rotations pace their mana: a heal is cast only while
+  the mana left after it stays above a line from full at the pull to empty at
+  the end of the fight (10% slack), and below the line the healer waits and
+  regenerates. Over the fight the healer spends all its mana, so what a stat
+  adds to mana (Intellect, Spirit through regeneration outside the five-second
+  rule, MP5) is worth healing, and haste only casts sooner what the mana
+  allows.
+- **4 minutes** (`"duration": 240` in the config, over the setups' 3), a
+  raid boss's length: the longer the fight, the more of the mana is
+  regeneration rather than the pool.
+- **Weights:** HPS against healing power (1.00): intellect, spirit, healing
+  power, crit and haste per 1%, MP5. The sim heals the raid, not a tank, so a
+  healer's AoE profile (`also`) takes the same weights.
+- **Race** without a healing racial (Tauren druids and shamans, Dwarf
+  paladins, Undead priests): GSI adds a Human's spirit itself.
+
+Run them with the workflow's `wowsims_repo` set to `Danpiel/forever`,
+`wowsims_ref` to `healing` (or a commit of it), and `only` to the healer
+profile ids. The fork follows upstream, so its other specs sim as upstream's.
 
 ## What the first simmed weights got wrong, and the fixes
 
@@ -136,8 +172,8 @@ checked the same way before its weights were taken, and so were the second
 | Iterations capped at 40 times the probe | 8 profiles stopped at 40,000 iterations, up to ±0.10 per point | 100 times; weapon skill, weighed on one side only, still ends at up to ±0.25 per skill point after wowsims's three top-up passes (under 3% of its weight), named in the report |
 | The spell hit check looked for a `StatSpellPower` reference, a stat wowsims does not have (its spell power is `StatSpellDamage`), so every caster's hit points carried melee hit % (up to run 47450127683) | the points left out spell-only hit, Shadow Focus (5%) and the mages' Precision (6%): Shadow's cap moved to 14%, and Shadow AoE's to 4%, below the 5% Shadow Focus alone gives, so its hit scored about 0 | spell power profiles read the best school's spell hit (run 47557181249: Shadow's cap stays 16%, Shadow AoE's moves to 9%) |
 
-Still not simmed: healers (wowsims simulates no healing), tank survival
-(threat only), AoE for Assassination, Subtlety and Survival (no AoE rotation
+Still not simmed: tank survival (threat only), tank healing (the healers'
+sim heals the raid), AoE for Assassination, Subtlety and Survival (no AoE rotation
 for those builds), the mages' AoE hit (above), raid gear (the sets are
 pre-raid), and settings other than a raid's (the template's raid buffs,
 debuffs and consumables are kept, so a cap the sim finds can sit below the
@@ -146,7 +182,8 @@ bare level-based one).
 ## Running it
 
 **GitHub (the normal way):** Actions → **Sim weights** → Run workflow. Inputs:
-the wowsims ref (default `master`), the EP precision, profile ids to sim only
+the wowsims repository (default `wowsims/forever`; `Danpiel/forever` for the
+healers) and ref (default `master`), the EP precision, profile ids to sim only
 some, and whether to open a pull request with the result (default: yes). The
 run clones wowsims, generates its protos, builds this tool, sims every profile
 (half an hour to an hour), takes the result with `tools/weights/update.js`

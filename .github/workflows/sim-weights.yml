@@ -8,8 +8,12 @@ name: Sim weights
 on:
   workflow_dispatch:
     inputs:
+      wowsims_repo:
+        description: "GitHub repository of the wowsims to sim with: the healers need Danpiel/forever (branch healing)"
+        required: false
+        default: wowsims/forever
       wowsims_ref:
-        description: "wowsims/forever commit, tag or branch to sim with"
+        description: "wowsims commit, tag or branch to sim with"
         required: false
         default: master
       ep_ci:
@@ -48,11 +52,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Checkout wowsims/forever
+      - name: Checkout wowsims
         env:
+          REPO: ${{ inputs.wowsims_repo }}
           REF: ${{ inputs.wowsims_ref }}
         run: |
-          git clone --quiet --filter=blob:none https://github.com/wowsims/forever.git wowsims
+          REPO="${REPO:-wowsims/forever}"
+          [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "::error::wowsims_repo must be owner/name"; exit 1; }
+          git clone --quiet --filter=blob:none "https://github.com/$REPO.git" wowsims
           git -C wowsims checkout --quiet "${REF:-master}"
           echo "WOWSIMS=$(git -C wowsims rev-parse HEAD)" >> "$GITHUB_ENV"
           git -C wowsims log -1 --format='wowsims %H (%cs) %s'

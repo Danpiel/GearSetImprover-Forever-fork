@@ -5,10 +5,10 @@ from one of two places:
 
 | What | Source of truth | In the addon |
 |---|---|---|
-| Simmed stat weights (damage, AoE and tank-threat profiles) | `results/stat-weights.json` | `Weights/Profiles_Sim.lua` |
+| Simmed stat weights (damage, AoE, tank-threat and healer profiles) | `results/stat-weights.json` | `Weights/Profiles_Sim.lua` |
 | Simmed trinket values (Use and proc effects) | `results/trinkets.json` | `Libs/LibForeverTrinketData-1.0/Data/SimValues.lua` |
 | Simmed relic values (librams, idols, totems) | `results/relics.json` | `Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua` |
-| Hand-made base profiles (healers, tank survival, AoE without a rotation, everything a sim does not measure) | `Weights/Profiles_Core.lua`, `Weights/Profiles_<armor>.lua` | the same files |
+| Hand-made base profiles (tank survival, AoE without a rotation, everything a sim does not measure) | `Weights/Profiles_Core.lua`, `Weights/Profiles_<armor>.lua` | the same files |
 | Hand-made item overrides | `Weights/Overrides.lua` | the same file |
 | Racials | `Weights/RaceBonus.lua` | the same file |
 
