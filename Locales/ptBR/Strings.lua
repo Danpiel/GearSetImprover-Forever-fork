@@ -1047,6 +1047,12 @@ GSI_AddTranslations("ptBR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "Efeitos que ajudam a raide inteira, como reduzir a armadura do alvo ou fazê-lo sofrer mais dano de feitiços, contam na pontuação. Bônus contra um só tipo de inimigo (Mortos-vivos, Demônios, Dracônicos) nunca contam.",
 })
 
+-- v2.1.2 what's new
+GSI_AddTranslations("ptBR", {
+    ["|cffffcc00Version 2.1.2 (Where Items Drop)|r"] = "|cffffcc00Versão 2.1.2 (Onde os itens caem)|r",
+    ["|cff00ff00New:|r Gear to get shows where an item drops, from LibForeverLoot: the boss, the dungeon or raid in your client's language, and how often players saw it drop. Items the library does not know keep the source they had."] = "|cff00ff00Novo:|r A obter mostra onde um item cai, segundo o LibForeverLoot: o chefe, a masmorra ou raide no idioma do seu cliente e com que frequência os jogadores o viram cair. Itens que a biblioteca não conhece mantêm a fonte que tinham.",
+})
+
 -- v2.1.1 what's new
 GSI_AddTranslations("ptBR", {
     ["|cffffcc00Version 2.1.1 (The Open Raids' Loot, New Sims, Simmed Healers)|r"] = "|cffffcc00Versão 2.1.1 (O saque das raides abertas, novas simulações, curadores simulados)|r",

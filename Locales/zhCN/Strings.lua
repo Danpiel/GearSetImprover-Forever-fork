@@ -1047,6 +1047,12 @@ GSI_AddTranslations("zhCN", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "对整个团队有帮助的效果，例如降低目标护甲或使其受到更多法术伤害，会计入评分。只对一种敌人（亡灵、恶魔、龙类）有效的加成从不计入。",
 })
 
+-- v2.1.2 what's new
+GSI_AddTranslations("zhCN", {
+    ["|cffffcc00Version 2.1.2 (Where Items Drop)|r"] = "|cffffcc00版本 2.1.2（物品掉落来源）|r",
+    ["|cff00ff00New:|r Gear to get shows where an item drops, from LibForeverLoot: the boss, the dungeon or raid in your client's language, and how often players saw it drop. Items the library does not know keep the source they had."] = "|cff00ff00新增：|r 待获取根据LibForeverLoot显示物品的掉落位置：首领、以客户端语言显示的地下城或团队副本，以及玩家看到它掉落的频率。库中没有的物品保留原来的来源。",
+})
+
 -- v2.1.1 what's new
 GSI_AddTranslations("zhCN", {
     ["|cffffcc00Version 2.1.1 (The Open Raids' Loot, New Sims, Simmed Healers)|r"] = "|cffffcc00版本 2.1.1（已开放团队副本的掉落，新的模拟，治疗模拟）|r",
