@@ -626,7 +626,7 @@ func epRequest(cfg *Config, p Profile, req *proto.RaidSimRequest, stats []proto.
 	case "hps":
 		metrics = []proto.StatWeightsTargetMetric{proto.StatWeightsTargetMetric_StatWeightsTargetMetricHps}
 	}
-	return &proto.StatWeightsRequest{
+	swr := &proto.StatWeightsRequest{
 		Player:             googleProto.Clone(req.Raid.Parties[0].Players[0]).(*proto.Player),
 		RaidBuffs:          req.Raid.Buffs,
 		PartyBuffs:         req.Raid.Parties[0].Buffs,
@@ -640,6 +640,12 @@ func epRequest(cfg *Config, p Profile, req *proto.RaidSimRequest, stats []proto.
 		HpsReferenceStat:   ref,
 		Target:             &proto.StatWeightsTarget{EpCi: cfg.EpCi, MaxIterationMultiplier: cfg.MaxMult, Metrics: metrics},
 	}
+	// A healer heals the raid's target dummies, which only the request's raid carries: without it the stat
+	// weights sims run the healer alone, with no one to heal, and every weight reads 0.
+	if p.Metric == "hps" {
+		swr.Raid = req.Raid
+	}
+	return swr
 }
 
 func runEP(swr *proto.StatWeightsRequest) (res *proto.StatWeightsResult, err error) {
@@ -776,6 +782,11 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 	out, err := runEP(epRequest(cfg, p, req, stats, pseudo, ref))
 	if err != nil {
 		return err
+	}
+	// wowsims reads every EP of a metric as 0 when the reference stat's own weight cannot be told from 0: a
+	// result, not weights
+	if d := out.GetDroppedMetrics(); len(d) > 0 {
+		return fmt.Errorf("the reference stat %s changed nothing (%v): no weights", p.Reference, d)
 	}
 	v := values(out, p.Metric)
 	res.EP, res.CI = map[string]float64{}, map[string]float64{}
