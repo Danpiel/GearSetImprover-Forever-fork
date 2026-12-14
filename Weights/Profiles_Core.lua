@@ -4,7 +4,7 @@
 -- The profiles below and in Profiles_<armor>.lua are the hand-made base. Profiles_Sim.lua,
 -- generated from the wowsims/forever sim results by tools/weights/update.js, puts the simmed
 -- weights over them at load (ApplySimWeights): every damage profile, the AoE profiles that have
--- a rotation, and the tanks' threat profiles. Healer and tank survival profiles stay hand-made.
+-- a rotation, the tanks' threat profiles and the healers. Tank survival profiles stay hand-made.
 -- ============================================================
 
 GSI_Config = GSI_Config or {}
@@ -349,4 +349,38 @@ function GSI_Config:ApplySimWeights(sim)
         self.Stand_v2_2 = sim.meta.date
     end
     self._normalizedProfileWeightsCache = {}
+end
+
+-- ============================================================
+-- Registration (Profiles_<armor>.lua) and the defense weights
+-- ============================================================
+-- Each point of defense against a level-63 boss is 0.04 % more chance for it to miss and, where the class
+-- can, to be dodged, parried and blocked (wowsims MissDodgeParryBlockCritChancePerDefense), and 0.04 % less
+-- chance to be crit until the cap (caps.DEFENSE, 440), where crits are gone. Past the cap only the avoidance is
+-- left: priced at the profile's own weights for it, a miss as much as a dodge, parry and block only where the
+-- profile weighs them. Below the cap the crit reduction is taken as worth as much again, so the weight there is
+-- twice that. A profile with caps.DEFENSE therefore gives the cap and its avoidance weights, not defense weights;
+-- the sims measure none of these stats, so ApplySimWeights leaves them as derived here.
+local DEFENSE_AVOIDANCE_PER_POINT = 0.04
+local DEFENSE_BELOW_CAP_FACTOR = 2
+
+local function DeriveDefenseWeights(p)
+    local cap = type(p.caps) == "table" and p.caps.DEFENSE
+    if type(cap) ~= "table" or type(p.weights) ~= "table" then return end
+    local w = GSI_Config:NormalizeProfileWeights(p.weights)
+    local avoidance = 2 * (w.Dodge or 0) + (w.Parry or 0) + (w.Block or 0)
+    if avoidance <= 0 then return end
+    local above = DEFENSE_AVOIDANCE_PER_POINT * avoidance
+    cap.above_w = above
+    -- one weight below the cap and one past it, the same for ItemScore and the optimizer
+    cap.tiers = nil
+    SetProfileWeight(p, "Defense", DEFENSE_BELOW_CAP_FACTOR * above)
+end
+
+function GSI_Config:RegisterProfiles(tbl)
+    local profiles = self.Profiles_v2_2
+    for id, p in pairs(tbl) do
+        profiles[id] = p
+        DeriveDefenseWeights(p)
+    end
 end

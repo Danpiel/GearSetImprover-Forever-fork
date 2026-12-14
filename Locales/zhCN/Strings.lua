@@ -193,7 +193,6 @@ GSI_AddTranslations("zhCN", {
     ["  |cffffaa00Note: INT assumes 'Arcane Blast' talent|r"] = "  |cffffaa00注：智力按已学会“奥术冲击”天赋计算|r",
     ["  |cffffaa00Note: INT assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00注：智力按已学会“奥术之怒”天赋计算|r",
     ["  |cffffaa00Note: Mana assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00注：法力按已学会“奥术之怒”天赋计算|r",
-    ["  |cffffaa00Note: INT assumes 'Natural Instinct' talent|r"] = "  |cffffaa00注：智力按已学会“自然本能”天赋计算|r",
     ["Spec %s"] = "专精 %s",
     ["|cffffaa00[Situational: +%.1f]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[情境：+%.1f]|r |cffaaaaaa(%s：%s)|r",
     ["|cffffaa00[Situational]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[情境]|r |cffaaaaaa(%s：%s)|r",

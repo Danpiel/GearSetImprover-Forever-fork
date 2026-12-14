@@ -2,17 +2,7 @@
 -- GearSetImprover - Profiles_Mail.lua (Hunter, Shaman) (WoW Forever 1.60.1)
 -- ============================================================
 
-GSI_Config = GSI_Config or {}
-GSI_Config.Profiles_v2_2 = GSI_Config.Profiles_v2_2 or {}
-
-local P = GSI_Config.Profiles_v2_2
-local function RegisterProfiles(tbl)
-    for k, v in pairs(tbl) do
-        P[k] = v
-    end
-end
-
-RegisterProfiles({
+GSI_Config:RegisterProfiles({
     ["j_ger_tierherrschaft"] = {
         id = "j_ger_tierherrschaft",
         name = "Tierherrschaft",
@@ -21,15 +11,15 @@ RegisterProfiles({
         weights = {
             ["STR"] = 0.10,
             ["AGI"] = 1.00,
-            ["RAP"] = 0.42,
-            ["AP"] = 0.42,
+            ["RAP"] = 0.44,
+            ["AP"] = 0.44,
             ["STA"] = 0.25,
             ["INT"] = 0.16,
             ["SPI"] = 0.05,
             ["ARMOR"] = 0.01,
-            ["HIT"] = 13.80,
-            ["CRIT"] = 11.20,
-            ["HASTE"] = 11.60,
+            ["HIT"] = 14.10,
+            ["CRIT"] = 12.65,
+            ["HASTE"] = 11.80,
             ["ARP"] = 0.12,
             ["WEAPON_DPS_RANGED"] = 7.20,
             ["WEAPON_DPS_MH"] = 0.50,
@@ -40,12 +30,6 @@ RegisterProfiles({
             ["ARCANE"] = 0.00,
             ["NATURE"] = 0.00,
             ["HEAL"] = 0.00,
-            AP = 0.44,
-            RAP = 0.44,
-            HIT = 14.10,
-            CRIT = 12.65,
-            HASTE = 11.80,
-            RANGED_DPS = 7.40,
         },
         confidence = {
             ["AGI"] = "A",

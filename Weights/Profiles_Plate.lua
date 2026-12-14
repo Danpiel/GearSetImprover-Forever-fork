@@ -2,17 +2,7 @@
 -- GearSetImprover - Profiles_Plate.lua (Warrior, Paladin) (WoW Forever 1.60.1)
 -- ============================================================
 
-GSI_Config = GSI_Config or {}
-GSI_Config.Profiles_v2_2 = GSI_Config.Profiles_v2_2 or {}
-
-local P = GSI_Config.Profiles_v2_2
-local function RegisterProfiles(tbl)
-    for k, v in pairs(tbl) do
-        P[k] = v
-    end
-end
-
-RegisterProfiles({
+GSI_Config:RegisterProfiles({
     ["krieger_furor"] = {
         id = "krieger_furor",
         class = "WARRIOR",
@@ -99,7 +89,6 @@ RegisterProfiles({
         weights = {
             ["STA"] = 1.00,
             ["SPI"] = 0.00,
-            ["DEFENSE"] = 1.45,
             ["DODGE"] = 12.50,
             ["PARRY"] = 12.50,
             ["BLOCK_CHANCE"] = 7.80,
@@ -130,11 +119,8 @@ RegisterProfiles({
         caps = {
             ["DEFENSE"] = {
                 ["stat"] = "DEFENSE",
+                -- weights below and past the cap: from the avoidance weights (Profiles_Core.lua)
                 ["cap_total_pct"] = 440,
-                ["above_w"] = 0.35,
-                tiers = {
-                    { from_pct = 300, to_pct = 440, w = 1.45, note = "Erreicht Crit-Immunität (5.6 % Crit-Reduktion gegen Stufe 63 Bosse)" },
-                },
                 ["note"] = "440 Verteidigung ist absolute Pflicht für Raid-Main-Tanks.",
             },
             ["HIT"] = {
@@ -177,7 +163,6 @@ RegisterProfiles({
             ["STA"] = 0.55,
             ["SPI"] = 0.00,
             ["ARMOR"] = 0.06,
-            ["DEFENSE"] = 0.75,
             ["DODGE"] = 7.20,
             ["PARRY"] = 8.20,
             ["BLOCK_CHANCE"] = 5.50,
@@ -202,9 +187,8 @@ RegisterProfiles({
         caps = {
             ["DEFENSE"] = {
                 ["stat"] = "DEFENSE",
+                -- weights below and past the cap: from the avoidance weights (Profiles_Core.lua)
                 ["cap_total_pct"] = 440,
-                ["above_w"] = 0.20,
-                tiers = {},
                 ["note"] = "440 Defense für Crit-Immunität.",
             },
             ["HIT"] = {
@@ -247,12 +231,12 @@ RegisterProfiles({
             ["AP"] = 0.48,
             ["STA"] = 0.15,
             ["ARMOR"] = 0.01,
-            ["SPELL_DMG"] = 0.48,
-            ["HOLY"] = 0.48,
+            ["SPELL_DMG"] = 0.55,
+            ["HOLY"] = 0.55,
             ["HEAL"] = 0.16,
             ["SPELL_PEN"] = 0.40,
             ["HIT"] = 14.60,
-            ["CRIT"] = 13.40,
+            ["CRIT"] = 13.65,
             ["HASTE"] = 10.20,
             ["AVOID_RED"] = 13.20,
             ["ARP"] = 0.14,
@@ -260,9 +244,6 @@ RegisterProfiles({
             ["WEAPON_DPS_OH"] = 0.00,
             ["WEAPON_SKILL"] = 2.80,
             ["MP5"] = 0.40,
-            SPELL_DMG = 0.55,
-            HOLY = 0.55,
-            CRIT = 13.65,
         },
         confidence = {
             ["STR"] = "A",
@@ -313,7 +294,6 @@ RegisterProfiles({
             ["INT"] = 0.22,
             ["SPI"] = 0.05,
             ["ARMOR"] = 0.045,
-            ["DEFENSE"] = 1.45,
             ["BLOCK_CHANCE"] = 9.50,
             ["BLOCK_VALUE"] = 1.25,
             ["DODGE"] = 12.00,
@@ -347,11 +327,8 @@ RegisterProfiles({
         caps = {
             ["DEFENSE"] = {
                 ["stat"] = "DEFENSE",
+                -- weights below and past the cap: from the avoidance weights (Profiles_Core.lua)
                 ["cap_total_pct"] = 440,
-                ["above_w"] = 0.35,
-                tiers = {
-                    { from_pct = 300, to_pct = 440, w = 1.45, note = "Krit-Immunität gegen Stufe 63 Raidbosse" },
-                },
                 ["note"] = "440 Verteidigung ist Pflicht.",
             },
             ["HIT"] = {
@@ -391,30 +368,26 @@ RegisterProfiles({
             ["STR"] = 1.00,
             ["AP"] = 0.38,
             ["ARMOR"] = 0.035,
-            ["HOLY"] = 1.35,
-            ["SPELL_DMG"] = 1.35,
+            ["HOLY"] = 1.42,
+            ["SPELL_DMG"] = 1.42,
             ["HEAL"] = 0.45,
             ["SPELL_PEN"] = 0.65,
             ["BLOCK_VALUE"] = 0.95,
             ["BLOCK_CHANCE"] = 5.50,
             ["DODGE"] = 6.00,
             ["PARRY"] = 6.50,
-            ["DEFENSE"] = 0.70,
             ["STA"] = 0.55,
             ["AGI"] = 0.60,
             ["INT"] = 0.35,
             ["SPI"] = 0.05,
             ["HIT"] = 14.50,
-            ["CRIT"] = 10.50,
+            ["CRIT"] = 10.85,
             ["HASTE"] = 10.20,
             ["AVOID_RED"] = 11.00,
             ["ARP"] = 0.10,
             ["WEAPON_DPS_MH"] = 4.00,
             ["WEAPON_SKILL"] = 2.40,
             ["MP5"] = 0.45,
-            SPELL_DMG = 1.42,
-            HOLY = 1.42,
-            CRIT = 10.85,
         },
         confidence = {
             ["STR"] = "A",
@@ -426,9 +399,8 @@ RegisterProfiles({
         caps = {
             ["DEFENSE"] = {
                 ["stat"] = "DEFENSE",
+                -- weights below and past the cap: from the avoidance weights (Profiles_Core.lua)
                 ["cap_total_pct"] = 440,
-                ["above_w"] = 0.20,
-                tiers = {},
                 ["note"] = "440 Defense für Crit-Immunität.",
             },
             ["HIT"] = {

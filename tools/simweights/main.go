@@ -78,7 +78,8 @@ type Profile struct {
 	Talents   string   `json:"talents"`   // the site's talents for the spec (presets.ts)
 	Race      string   `json:"race"`      // e.g. RaceNightElf
 	Targets   int      `json:"targets"`   // 0: the setup's (one)
-	Metric    string   `json:"metric"`    // dps or tps
+	Duration  float64  `json:"duration"`  // the fight's length in seconds, 0: the setup's
+	Metric    string   `json:"metric"`    // dps, tps or hps
 	Reference string   `json:"reference"` // EP reference stat: the profile's 1.00 stat
 	Group     string   `json:"group"`
 	Caps      bool     `json:"caps"` // also sim the capped stats without the set's rating and above it
@@ -87,6 +88,9 @@ type Profile struct {
 	// runs are skipped
 	HandMade []string `json:"handMade"`
 	Why      string   `json:"why"`
+	// Other GSI profiles that take this sim's weights as they are: a healer's AoE profile, as the healing sim (a
+	// raid of dummies, the healer on random members) is raid healing for both
+	Also []string `json:"also"`
 }
 
 type Result struct {
@@ -94,7 +98,7 @@ type Result struct {
 	Name       string                `json:"name"`
 	Metric     string                `json:"metric"`
 	Reference  string                `json:"reference"`
-	Value      float64               `json:"value"`          // the setup's DPS or TPS
+	Value      float64               `json:"value"`          // the setup's DPS, TPS or HPS
 	EP         map[string]float64    `json:"ep"`             // GSI keys and units: rating stats per 1%, weapon DPS per point
 	CI         map[string]float64    `json:"ci"`             // the 90% ± of each, in the same units
 	Caps       map[string][]CapPoint `json:"caps,omitempty"` // capped stats (GSI keys) measured at up to three points
@@ -119,6 +123,7 @@ type SetupInfo struct {
 
 type Output struct {
 	Wowsims    string   `json:"wowsims"`
+	Repo       string   `json:"wowsimsRepo,omitempty"` // owner/name on GitHub: the healers sim on a fork with them
 	WowsimsAt  string   `json:"wowsimsDate"`
 	Date       string   `json:"date"`
 	Run        string   `json:"run,omitempty"`
@@ -193,7 +198,7 @@ func main() {
 			want[id] = true
 		}
 	}
-	out := Output{Wowsims: gitRev(*wowsims, "%H"), WowsimsAt: gitRev(*wowsims, "%cs"), Date: time.Now().UTC().Format("2006-01-02"),
+	out := Output{Wowsims: gitRev(*wowsims, "%H"), Repo: gitRepo(*wowsims), WowsimsAt: gitRev(*wowsims, "%cs"), Date: time.Now().UTC().Format("2006-01-02"),
 		Run: *run, EpCi: cfg.EpCi, Seed: cfg.Seed}
 	failed := 0
 	for _, p := range cfg.Profiles {
@@ -220,6 +225,12 @@ func main() {
 		}
 		res.Seconds = math.Round(time.Since(start).Seconds()*10) / 10
 		out.Profiles = append(out.Profiles, res)
+		for _, id := range p.Also {
+			alias := res
+			alias.ID = id
+			alias.Notes = append([]string{"the weights of " + p.ID + ": the same sim"}, res.Notes...)
+			out.Profiles = append(out.Profiles, alias)
+		}
 		status := "ok"
 		if res.Error != "" {
 			status = "FAILED: " + res.Error
@@ -256,6 +267,19 @@ func main() {
 func fail(f string, a ...any) {
 	fmt.Fprintf(os.Stderr, f+"\n", a...)
 	os.Exit(2)
+}
+
+// gitRepo is the checkout's GitHub repository (owner/name), from its origin
+func gitRepo(dir string) string {
+	b, err := exec.Command("git", "-C", dir, "remote", "get-url", "origin").Output()
+	if err != nil {
+		return ""
+	}
+	u := strings.TrimSuffix(strings.TrimSpace(string(b)), ".git")
+	if i := strings.Index(u, "github.com"); i >= 0 {
+		return strings.TrimLeft(u[i+len("github.com"):], ":/")
+	}
+	return ""
 }
 
 func gitRev(dir, format string) string {
@@ -441,7 +465,19 @@ func buildRequest(p Profile) (*proto.RaidSimRequest, SetupInfo, []string, error)
 		if s.Encounter != nil && len(s.Encounter.Targets) > 0 {
 			req.Encounter = s.Encounter
 		}
+		if s.TargetDummies > 0 {
+			req.Raid.TargetDummies = s.TargetDummies
+		}
 		info.Files = append(info.Files, f)
+	}
+	// A healer's raid to heal: target dummies in the raid's empty slots. Templates keep only the healer's party,
+	// so add parties for them (as simbot does).
+	if req.Raid.TargetDummies > 0 {
+		need := (1 + req.Raid.TargetDummies + 4) / 5
+		for int32(len(req.Raid.Parties)) < need {
+			req.Raid.Parties = append(req.Raid.Parties, &proto.Party{})
+		}
+		req.Raid.NumActiveParties = max(req.Raid.NumActiveParties, need)
 	}
 	if p.APL != "" {
 		r, err := aplOf(p.APL)
@@ -500,6 +536,9 @@ func buildRequest(p Profile) (*proto.RaidSimRequest, SetupInfo, []string, error)
 	}
 	if targets > 1 {
 		setTargets(req.Encounter, targets)
+	}
+	if p.Duration > 0 {
+		req.Encounter.Duration = p.Duration
 	}
 	if len(pl.GetRotation().GetPriorityList()) == 0 {
 		return nil, info, notes, fmt.Errorf("no rotation")
@@ -563,8 +602,11 @@ func statsOf(names []string) ([]proto.Stat, []proto.PseudoStat, error) {
 }
 
 func values(res *proto.StatWeightsResult, metric string) *proto.StatWeightValues {
-	if metric == "tps" {
+	switch metric {
+	case "tps":
 		return res.GetTps()
+	case "hps":
+		return res.GetHps()
 	}
 	return res.GetDps()
 }
@@ -578,10 +620,13 @@ func at(xs []float64, i int32) float64 {
 
 func epRequest(cfg *Config, p Profile, req *proto.RaidSimRequest, stats []proto.Stat, pseudo []proto.PseudoStat, ref proto.Stat) *proto.StatWeightsRequest {
 	metrics := []proto.StatWeightsTargetMetric{proto.StatWeightsTargetMetric_StatWeightsTargetMetricDps}
-	if p.Metric == "tps" {
+	switch p.Metric {
+	case "tps":
 		metrics = []proto.StatWeightsTargetMetric{proto.StatWeightsTargetMetric_StatWeightsTargetMetricTps}
+	case "hps":
+		metrics = []proto.StatWeightsTargetMetric{proto.StatWeightsTargetMetric_StatWeightsTargetMetricHps}
 	}
-	return &proto.StatWeightsRequest{
+	swr := &proto.StatWeightsRequest{
 		Player:             googleProto.Clone(req.Raid.Parties[0].Players[0]).(*proto.Player),
 		RaidBuffs:          req.Raid.Buffs,
 		PartyBuffs:         req.Raid.Parties[0].Buffs,
@@ -595,6 +640,12 @@ func epRequest(cfg *Config, p Profile, req *proto.RaidSimRequest, stats []proto.
 		HpsReferenceStat:   ref,
 		Target:             &proto.StatWeightsTarget{EpCi: cfg.EpCi, MaxIterationMultiplier: cfg.MaxMult, Metrics: metrics},
 	}
+	// A healer heals the raid's target dummies, which only the request's raid carries: without it the stat
+	// weights sims run the healer alone, with no one to heal, and every weight reads 0.
+	if p.Metric == "hps" {
+		swr.Raid = req.Raid
+	}
+	return swr
 }
 
 func runEP(swr *proto.StatWeightsRequest) (res *proto.StatWeightsResult, err error) {
@@ -712,7 +763,7 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 	}
 	ref := proto.Stat(refV)
 
-	// the setup's own DPS or TPS, for the report
+	// the setup's own DPS, TPS or HPS, for the report
 	base := googleProto.Clone(req).(*proto.RaidSimRequest)
 	base.SimOptions = &proto.SimOptions{Iterations: int32(cfg.Iterations), RandomSeed: cfg.Seed}
 	sr := core.RunRaidSimConcurrent(base)
@@ -721,13 +772,21 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 	}
 	m := sr.GetRaidMetrics().GetParties()[0].GetPlayers()[0]
 	res.Value = round2(m.GetDps().GetAvg())
-	if p.Metric == "tps" {
+	switch p.Metric {
+	case "tps":
 		res.Value = round2(m.GetThreat().GetAvg())
+	case "hps":
+		res.Value = round2(m.GetHps().GetAvg())
 	}
 
 	out, err := runEP(epRequest(cfg, p, req, stats, pseudo, ref))
 	if err != nil {
 		return err
+	}
+	// wowsims reads every EP of a metric as 0 when the reference stat's own weight cannot be told from 0: a
+	// result, not weights
+	if d := out.GetDroppedMetrics(); len(d) > 0 {
+		return fmt.Errorf("the reference stat %s changed nothing (%v): no weights", p.Reference, d)
 	}
 	v := values(out, p.Metric)
 	res.EP, res.CI = map[string]float64{}, map[string]float64{}

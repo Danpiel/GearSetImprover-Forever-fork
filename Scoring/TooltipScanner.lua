@@ -102,8 +102,8 @@ local RATING_API_KEYS = {
     ITEM_MOD_PARRY_RATING               = { stat = "Parry",              divisor = 15.0 },
     ITEM_MOD_BLOCK_RATING_SHORT         = { stat = "Block",              divisor = 5.0 },
     ITEM_MOD_BLOCK_RATING               = { stat = "Block",              divisor = 5.0 },
-    ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = { stat = "Defense",            divisor = 1.5 },
-    ITEM_MOD_DEFENSE_SKILL_RATING       = { stat = "Defense",            divisor = 1.5 },
+    ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = { stat = "Defense",            divisor = 1.0 },
+    ITEM_MOD_DEFENSE_SKILL_RATING       = { stat = "Defense",            divisor = 1.0 },
     ITEM_MOD_EXPERTISE_RATING_SHORT     = { stat = "AvoidanceReduction", divisor = 10.0 },
     ITEM_MOD_EXPERTISE_RATING           = { stat = "AvoidanceReduction", divisor = 10.0 },
 }

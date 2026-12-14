@@ -193,7 +193,6 @@ GSI_AddTranslations("frFR", {
     ["  |cffffaa00Note: INT assumes 'Arcane Blast' talent|r"] = "  |cffffaa00Note : l'INT suppose le talent « Explosion des arcanes »|r",
     ["  |cffffaa00Note: INT assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00Note : l'INT suppose le talent « Courroux des arcanes »|r",
     ["  |cffffaa00Note: Mana assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00Note : le mana suppose le talent « Courroux des arcanes »|r",
-    ["  |cffffaa00Note: INT assumes 'Natural Instinct' talent|r"] = "  |cffffaa00Note : l'INT suppose le talent « Instinct naturel »|r",
     ["Spec %s"] = "Spé %s",
     ["|cffffaa00[Situational: +%.1f]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[Situationnel : +%.1f]|r |cffaaaaaa(%s : %s)|r",
     ["|cffffaa00[Situational]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[Situationnel]|r |cffaaaaaa(%s : %s)|r",

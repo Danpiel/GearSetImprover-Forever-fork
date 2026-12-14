@@ -2,17 +2,7 @@
 -- GearSetImprover - Profiles_Cloth.lua (Priest, Mage, Warlock) (WoW Forever 1.60.1)
 -- ============================================================
 
-GSI_Config = GSI_Config or {}
-GSI_Config.Profiles_v2_2 = GSI_Config.Profiles_v2_2 or {}
-
-local P = GSI_Config.Profiles_v2_2
-local function RegisterProfiles(tbl)
-    for k, v in pairs(tbl) do
-        P[k] = v
-    end
-end
-
-RegisterProfiles({
+GSI_Config:RegisterProfiles({
     ["priester_disziplin"] = {
         id = "priester_disziplin",
         name = "Disziplin",
@@ -104,7 +94,6 @@ RegisterProfiles({
             ["MP5"] = 0.52,
             ["STA"] = 0.20,
             ["ARMOR"] = 0.01,
-            SPI = 0.26,
         },
         confidence = {
             ["SPELL_DMG"] = "A",
@@ -442,7 +431,7 @@ RegisterProfiles({
         },
         notes = {
             "Primal Bite (Row 7 Capstone), Shifting Power und 225 % Shred skalieren stark mit Waffen-DPS (8.30 EP; normalisiert auf 1.0s).",
-            "Natural Instinct (+20 % Nahkampf-Ability-Crit-Schaden), Blood Frenzy und Rend and Tear (inkl. Pounce-Blutungen) heben Crit & AGI massiv auf.",
+            "Blood Frenzy und Rend and Tear (inkl. Pounce-Blutungen) heben Crit & AGI massiv auf.",
             "Rudelführer gewährt universell +3 % Crit auf alle Angriffe und Zauber.",
         },
     },
@@ -455,7 +444,6 @@ RegisterProfiles({
             ["STA"] = 1.00,
             ["AGI"] = 0.95,
             ["DODGE"] = 13.50,
-            ["DEFENSE"] = 1.55,
             ["ARMOR"] = 0.18,
             ["HIT"] = 8.00,
             ["AVOID_RED"] = 8.00,
@@ -483,9 +471,8 @@ RegisterProfiles({
         caps = {
             ["DEFENSE"] = {
                 ["stat"] = "DEFENSE",
+                -- weights below and past the cap: from the avoidance weights (Profiles_Core.lua)
                 ["cap_total_pct"] = 440,
-                ["above_w"] = 0.85,
-                tiers = {},
                 ["note"] = "440 Defense für Crit-Immunität.",
             },
             ["HIT"] = {
@@ -527,7 +514,6 @@ RegisterProfiles({
             ["AP"] = 0.45,
             ["FERAL_AP"] = 0.45,
             ["STA"] = 0.55,
-            ["DEFENSE"] = 0.65,
             ["DODGE"] = 7.50,
             ["ARMOR"] = 0.09,
             ["HIT"] = 14.00,
@@ -554,9 +540,8 @@ RegisterProfiles({
         caps = {
             ["DEFENSE"] = {
                 ["stat"] = "DEFENSE",
+                -- weights below and past the cap: from the avoidance weights (Profiles_Core.lua)
                 ["cap_total_pct"] = 440,
-                ["above_w"] = 0.20,
-                tiers = {},
                 ["note"] = "440 Defense für Crit-Immunität.",
             },
             ["HIT"] = {
@@ -595,22 +580,17 @@ RegisterProfiles({
         weights = {
             ["SPELL_DMG"] = 1.00,
             ["NATURE"] = 1.05,
-            ["ARCANE"] = 0.95,
+            ["ARCANE"] = 0.99,
             ["SPELL_HIT"] = 14.30,
-            ["SPELL_CRIT"] = 13.35,
-            ["SPELL_HASTE"] = 12.50,
+            ["SPELL_CRIT"] = 13.65,
+            ["SPELL_HASTE"] = 13.15,
             ["SPELL_PEN"] = 1.60,
-            ["INT"] = 0.36,
+            ["INT"] = 0.44,
             ["MP5"] = 0.56,
-            ["SPI"] = 0.24,
+            ["SPI"] = 0.32,
             ["STA"] = 0.20,
             ["ARMOR"] = 0.01,
             ["HEAL"] = 0.10,
-            ARCANE = 0.99,
-            SPELL_CRIT = 13.65,
-            SPELL_HASTE = 13.15,
-            INT = 0.44,
-            SPI = 0.32,
         },
         confidence = {
             ["SPELL_DMG"] = "A",
@@ -870,12 +850,12 @@ RegisterProfiles({
         weights = {
             ["STR"] = 0.10,
             ["AGI"] = 1.30,
-            ["RAP"] = 0.55,
-            ["AP"] = 0.52,
+            ["RAP"] = 0.44,
+            ["AP"] = 0.44,
             ["STA"] = 0.22,
             ["SPI"] = 0.05,
             ["HIT"] = 7.50,
-            ["CRIT"] = 14.80,
+            ["CRIT"] = 12.60,
             ["HASTE"] = 11.20,
             ["ARP"] = 0.12,
             ["WEAPON_DPS_RANGED"] = 13.50,
@@ -889,9 +869,6 @@ RegisterProfiles({
             ["ARCANE"] = 0.00,
             ["NATURE"] = 0.00,
             ["HEAL"] = 0.00,
-            AP = 0.44,
-            RAP = 0.44,
-            CRIT = 12.60,
         },
         caps = {
             ["HIT"] = {
@@ -1097,7 +1074,6 @@ RegisterProfiles({
             ["STA"] = 0.18,
             ["SPI"] = 0.00,
             ["ARMOR"] = 0.01,
-            AP = 0.56,
         },
         caps = {
             ["HIT"] = {
@@ -1602,23 +1578,18 @@ RegisterProfiles({
         mode = "AOE",
         weights = {
             ["SPELL_DMG"] = 1.00,
-            ["NATURE"] = 1.08,
-            ["ARCANE"] = 1.05,
+            ["NATURE"] = 1.14,
+            ["ARCANE"] = 0.85,
             ["HEAL"] = 0.10,
             ["SPELL_HIT"] = 7.50,
-            ["SPELL_CRIT"] = 14.20,
-            ["SPELL_HASTE"] = 12.00,
+            ["SPELL_CRIT"] = 11.80,
+            ["SPELL_HASTE"] = 13.80,
             ["SPELL_PEN"] = 0.90,
             ["INT"] = 0.55,
-            ["SPI"] = 0.24,
+            ["SPI"] = 0.32,
             ["MP5"] = 0.85,
             ["STA"] = 0.25,
             ["ARMOR"] = 0.01,
-            NATURE = 1.14,
-            ARCANE = 0.85,
-            SPELL_HASTE = 13.80,
-            SPELL_CRIT = 11.80,
-            SPI = 0.32,
         },
         caps = {
             ["SPELL_HIT"] = {
@@ -1697,14 +1668,12 @@ RegisterProfiles({
             ["HEAL"] = 1.00,
             ["SPELL_DMG"] = 0.00,
             ["SPELL_CRIT"] = 10.50,
-            ["SPELL_HASTE"] = 12.50,
+            ["SPELL_HASTE"] = 9.80,
             ["MP5"] = 2.80,
-            ["SPI"] = 0.60,
+            ["SPI"] = 0.70,
             ["INT"] = 0.80,
             ["STA"] = 0.25,
             ["ARMOR"] = 0.01,
-            SPELL_HASTE = 9.80,
-            SPI = 0.70,
         },
         caps = {},
         notes = {
