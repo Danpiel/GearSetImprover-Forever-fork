@@ -624,8 +624,8 @@ end
 -- group is read as the active config, the other one by its combat config.
 -- The spec scored as active used to take the active group's talents always:
 -- Restoration turned on by its set while the Feral group was active got the
--- Feral build (Natural Instinct, healing from 25% of Intellect), so its scores
--- differed from the ones it had while another spec was scored.
+-- Feral build's talents, so its scores differed from the ones it had while
+-- another spec was scored.
 -- A spec no group plays gets no talents, unless the active group is on its
 -- tree (two groups on it, e.g. Cat and Bear builds, neither chosen) or the
 -- groups' builds cannot be read (then the spec scored as active keeps the
@@ -815,29 +815,11 @@ function GSI_StatWeights:GetWeightsReadOnly(overrideSpecIndex, overrideMode)
                 end
             end
 
-            -- Druid Balance Dreamstate & Natural Instinct (Feral/Resto)
-            if class == "DRUID" then
-                if specIndex == 1 and GSI_TalentIntegration.GetDruidBalanceSpiritWeight then
-                    local dynamicSpi = GSI_TalentIntegration:GetDruidBalanceSpiritWeight(evalConfigID)
-                    if dynamicSpi then
-                        finalWeights.Spirit = dynamicSpi
-                    end
-                elseif (specIndex == 2 or specIndex == 3) and GSI_TalentIntegration.GetDruidNaturalInstinctFeralCritMod then
-                    local feralCritMod = GSI_TalentIntegration:GetDruidNaturalInstinctFeralCritMod(evalConfigID)
-                    if feralCritMod and feralCritMod > 1.0 and finalWeights.Crit then
-                        finalWeights.Crit = finalWeights.Crit * feralCritMod
-                    end
-                    if GSI_TalentIntegration.GetDruidRestoIntBonus and finalWeights.HealingPower and finalWeights.HealingPower > 0 then
-                        local hybridInt = GSI_TalentIntegration:GetDruidRestoIntBonus(evalConfigID)
-                        if hybridInt and hybridInt > 0 then
-                            finalWeights.Intellect = (finalWeights.Intellect or 0) + (hybridInt * 0.25)
-                        end
-                    end
-                elseif specIndex == 4 and GSI_TalentIntegration.GetDruidRestoIntBonus then
-                    local bonusInt = GSI_TalentIntegration:GetDruidRestoIntBonus(evalConfigID)
-                    if bonusInt and bonusInt > 0 then
-                        finalWeights.Intellect = (finalWeights.Intellect or 0.6) + bonusInt
-                    end
+            -- Druid Balance Dreamstate
+            if class == "DRUID" and specIndex == 1 and GSI_TalentIntegration.GetDruidBalanceSpiritWeight then
+                local dynamicSpi = GSI_TalentIntegration:GetDruidBalanceSpiritWeight(evalConfigID)
+                if dynamicSpi then
+                    finalWeights.Spirit = dynamicSpi
                 end
             end
         end

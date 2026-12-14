@@ -193,7 +193,6 @@ GSI_AddTranslations("koKR", {
     ["  |cffffaa00Note: INT assumes 'Arcane Blast' talent|r"] = "  |cffffaa00참고: 지능은 'Arcane Blast' 특성을 전제로 합니다|r",
     ["  |cffffaa00Note: INT assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00참고: 지능은 'Arcane Wrath' 특성을 전제로 합니다|r",
     ["  |cffffaa00Note: Mana assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00참고: 마나는 'Arcane Wrath' 특성을 전제로 합니다|r",
-    ["  |cffffaa00Note: INT assumes 'Natural Instinct' talent|r"] = "  |cffffaa00참고: 지능은 'Natural Instinct' 특성을 전제로 합니다|r",
     ["Spec %s"] = "전문화 %s",
     ["|cffffaa00[Situational: +%.1f]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[상황별: +%.1f]|r |cffaaaaaa(%s: %s)|r",
     ["|cffffaa00[Situational]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[상황별]|r |cffaaaaaa(%s: %s)|r",

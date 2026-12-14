@@ -95,7 +95,6 @@ GSI_AddTranslations("ruRU", {
     ["  |cffffaa00Note: INT assumes 'Arcane Blast' talent|r"] = "  |cffffaa00Примечание: Инт считается с талантом 'Arcane Blast'|r",
     ["  |cffffaa00Note: INT assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00Примечание: Инт считается с талантом 'Arcane Wrath'|r",
     ["  |cffffaa00Note: Mana assumes 'Arcane Wrath' talent|r"] = "  |cffffaa00Примечание: Мана считается с талантом 'Arcane Wrath'|r",
-    ["  |cffffaa00Note: INT assumes 'Natural Instinct' talent|r"] = "  |cffffaa00Примечание: Инт считается с талантом 'Natural Instinct'|r",
     ["|cffffaa00[Situational: +%.1f]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[Ситуативно: +%.1f]|r |cffaaaaaa(%s: %s)|r",
     ["|cffffaa00[Situational]|r |cffaaaaaa(%s: %s)|r"] = "|cffffaa00[Ситуативно]|r |cffaaaaaa(%s: %s)|r",
     ["|cffff8800Set: %s (%d/%d Limit Reached)|r"] = "|cffff8800Комплект: %s (%d/%d, лимит достигнут)|r",

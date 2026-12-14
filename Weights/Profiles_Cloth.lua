@@ -441,7 +441,7 @@ RegisterProfiles({
         },
         notes = {
             "Primal Bite (Row 7 Capstone), Shifting Power und 225 % Shred skalieren stark mit Waffen-DPS (8.30 EP; normalisiert auf 1.0s).",
-            "Natural Instinct (+20 % Nahkampf-Ability-Crit-Schaden), Blood Frenzy und Rend and Tear (inkl. Pounce-Blutungen) heben Crit & AGI massiv auf.",
+            "Blood Frenzy und Rend and Tear (inkl. Pounce-Blutungen) heben Crit & AGI massiv auf.",
             "Rudelführer gewährt universell +3 % Crit auf alle Angriffe und Zauber.",
         },
     },
