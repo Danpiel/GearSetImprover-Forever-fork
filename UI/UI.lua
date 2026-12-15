@@ -623,6 +623,7 @@ escProxy:Hide()
 GSI_UI.escProxy = escProxy
 
 local function GetActiveModalFrame()
+    if GSI_UI.sellAllConfirm and GSI_UI.sellAllConfirm:IsShown() then return GSI_UI.sellAllConfirm end
     if specMenu and specMenu:IsShown() then return specMenu end
     if modeMenu and modeMenu:IsShown() then return modeMenu end
     if _G.GSI_ProfileDropdownMenu and _G.GSI_ProfileDropdownMenu:IsShown() then return _G.GSI_ProfileDropdownMenu end

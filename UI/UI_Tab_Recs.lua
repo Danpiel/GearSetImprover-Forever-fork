@@ -25,7 +25,9 @@ local BACKDROP_TEMPLATE = BackdropTemplateMixin and "BackdropTemplate" or nil
 local CANDIDATES = 60   -- best by the quick sum, scored with GSI
 local WEAPON_CANDIDATES = 200 -- weapons: the quick sum hardly sees procs
 local SHOWN = 40        -- rows at most
-local PER_TICK = 6      -- GSI scores per frame
+local FRAME_MS = 8      -- time a frame spends on GSI scores (each is a full comparison with the gear worn)
+local PER_TICK = 6      -- GSI scores per frame where the client has no profiling clock
+local FIRST_DRAW_WAIT = 1 -- seconds the first draw of a list waits for items whose data the client still loads
 
 -- The slots, in the character window's order: catalog item type (and hands
 -- for weapons) -> the inventory slots it is compared in
@@ -363,7 +365,11 @@ local function Collect(slot, st)
             end
         end
     end
-    table.sort(list, function(a, b) return a.quick > b.quick end)
+    -- equal sums keep one order (the item ID): table.sort is not stable, and the cut below keeps the first ones
+    table.sort(list, function(a, b)
+        if a.quick ~= b.quick then return a.quick > b.quick end
+        return a.id < b.id
+    end)
     -- Trinkets are mostly their Use and proc effects, which the catalog's stats leave out, and relics have no stats at
     -- all: all of them are scored with GSI (there are few). Weapons keep more: their quick sum is mostly their DPS, so
     -- a weapon worth more than its stats and DPS falls behind plain high-DPS PvP weapons it beats in the full score
@@ -825,30 +831,40 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
     local lfl = LFL()
 
     if recollect or not parent.candidates or parent.candidateSlot ~= slot.id then
+        -- Another slot: its rows go at once. The same slot scored again (gear, talents, weights): the rows stay
+        -- as they are until the new list is ready, and then change once.
+        if parent.drawnSlot ~= slot.id then
+            for _, r in ipairs(parent.rows) do r:Hide() end
+            parent.child:SetHeight(10)
+            parent.drawnSlot, parent.drawnSig = nil, nil
+        end
         parent.candidates, parent.total = Collect(slot, st)
         parent.candidateSlot = slot.id
-        parent.cursor = 1
+        parent.waitUntil = GetTime() + FIRST_DRAW_WAIT
+        parent.drawnFresh = nil
+        -- the first draw happens by then even when no more item data arrives
+        C_Timer.After(FIRST_DRAW_WAIT + 0.05, function()
+            if parent:IsVisible() and not parent.drawnFresh then GSI_UI:UpdateRecommendations(parent, false) end
+        end)
     end
 
-    -- Score a few per frame; draw what is known
-    local pending = 0
-    local function Pass()
-        local done = 0
-        for _, c in ipairs(parent.candidates) do
-            if c.gsi == nil then
-                local s = Score(c.id)
-                if s == nil then
-                    pending = pending + 1
-                else
-                    c.gsi = s
-                    done = done + 1
-                    if done >= PER_TICK then break end
-                end
+    -- Score for a few milliseconds a frame, the rest in the next ones. The rows are drawn once all that can be
+    -- scored now is: drawn after each batch, they took new places on every frame while the scores came in.
+    local more = false
+    local clock = debugprofilestop
+    local t0 = clock and clock()
+    local done = 0
+    for _, c in ipairs(parent.candidates) do
+        if c.gsi == nil and not more then
+            local s = Score(c.id)
+            if s ~= nil then
+                c.gsi = s
+                done = done + 1
+                if (t0 and clock() - t0 >= FRAME_MS) or (not t0 and done >= PER_TICK) then more = true end
             end
         end
-        return done
     end
-    if Pass() >= PER_TICK and not parent.ticking then
+    if more and not parent.ticking then
         parent.ticking = true
         C_Timer.After(0, function()
             parent.ticking = nil
@@ -865,7 +881,14 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
             loading = loading + 1
         end
     end
-    table.sort(scored, function(a, b) return a.gsi.delta > b.gsi.delta end)
+    -- Equal gains keep one order, the better quality first, then the item ID: table.sort is not stable, and the
+    -- list is sorted again on every pass while the scores load, so tied rows swapped places each time
+    table.sort(scored, function(a, b)
+        if a.gsi.delta ~= b.gsi.delta then return a.gsi.delta > b.gsi.delta end
+        local qa, qb = (a.entry and a.entry.q) or 0, (b.entry and b.entry.q) or 0
+        if qa ~= qb then return qa > qb end
+        return a.id < b.id
+    end)
     local ups = 0
     for _, c in ipairs(scored) do if c.gsi.delta > 0 then ups = ups + 1 end end
 
@@ -875,8 +898,23 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
     if loading > 0 then text = text .. " " .. string.format(L["Loading %d items..."], loading) end
     parent.status:SetText(text)
 
-    local y = 0
+    -- Not yet: scores still to come this pass, or the first draw waiting a moment for item data on its way
+    if more or (loading > 0 and not parent.drawnFresh and GetTime() < (parent.waitUntil or 0)) then return end
+
+    -- The rows as they would be drawn: an unchanged list (an item's data arrived that changes nothing shown) is
+    -- left as it is
     local n = math.min(#scored, SHOWN)
+    local sig = {}
+    for i = 1, n do
+        local c = scored[i]
+        sig[i] = c.id .. ":" .. string.format("%.1f", c.gsi.delta) .. ":" .. (GetItemInfo(c.id) and 1 or 0)
+    end
+    sig = table.concat(sig, ",")
+    parent.drawnFresh = true
+    if parent.drawnSlot == slot.id and parent.drawnSig == sig then return end
+    parent.drawnSlot, parent.drawnSig = slot.id, sig
+
+    local y = 0
     for i = 1, n do
         local c = scored[i]
         local r = Row(parent, i)
