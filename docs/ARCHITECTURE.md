@@ -155,6 +155,12 @@ ability (a cooldown, a cost, a percent on one spell) by its hand-made value per
 spec in `GSI_Overrides.Sets`: percent damage or healing, resources per second, or
 stat equivalents, each with the reasoning behind its number. A bonus with
 neither is worth nothing.
+Where simbot has simmed the bonus for the spec (`SetSimValues`, the bonus
+whole in points of a reference stat), the sim takes the place of both: what it
+finds beyond the bonus's stats at the spec's weights, never below 0, while the
+stats keep their weights. Tanks scored for survival, healers, and sets
+wowsims has no code for or Forever has no pieces of keep the hand-made value
+or the procs.
 
 ## What loads, and what it costs
 
@@ -205,6 +211,7 @@ sim run (GitHub "Sim weights", simbot on hive)
                                                              └─> Weights/Profiles_Sim.lua
                                                                  Libs/LibForeverTrinketData-1.0/Data/SimValues.lua
                                                                  Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua
+                                                                 Libs/LibForeverTrinketData-1.0/Data/SetSimValues.lua
 ```
 
 Results and generated files are committed together in one pull request. CI

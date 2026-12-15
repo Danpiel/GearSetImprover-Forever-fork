@@ -1194,6 +1194,14 @@ function GSI_ItemScore:GetTrinketSimScore(itemLink, weights, simSpec)
     return math.max(0, v) * w
 end
 
+-- A simmed value in points of ref (a sim result's reference stat) as score at
+-- the weights, or nil when they give ref nothing (set bonuses: SetBonus)
+function GSI_ItemScore:SimPointsScore(value, ref, weights)
+    local w = SimRefWeight(weights, ref)
+    if w <= 0 then return nil end
+    return value * w
+end
+
 local function TrinketRatesScore(r, weights, role, simmed)
     local V = GSI_ItemScore.TRINKET_VALUE
     local score = 0

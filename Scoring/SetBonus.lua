@@ -364,12 +364,40 @@ function GSI_SetBonus:ScoreThresholdStats(thStats, weights, role)
     return score
 end
 
+-- What wowsims finds a set's bonus at one piece count does beyond its stats,
+-- as score, or nil where that spec's bonus was not simmed. The simmed value
+-- (LibForeverTrinketData SetSimValues) is the bonus whole in points of a
+-- reference stat; its stats at the weights come off, never below 0, as they
+-- keep their weights the way every item's stats do. mode: the weight mode
+-- scored, the active one by default (a tank's sim counts only for damage or
+-- threat, GSI_ItemScore:SimSpecKey).
+local function SimmedBeyondStats(def, pieces, weights, role, class, specIndex, mode)
+    local LFTD = LibStub and LibStub("LibForeverTrinketData-1.0", true)
+    if not (LFTD and LFTD.GetSetSimValue and GSI_ItemScore.SimSpecKey and GSI_ItemScore.SimPointsScore) then
+        return nil
+    end
+    mode = mode or (GSI_StatWeights and GSI_StatWeights.ResolveActiveMode
+        and GSI_StatWeights:ResolveActiveMode(class, specIndex))
+    if mode == "Threat" then mode = "DMG" end
+    local simSpec = GSI_ItemScore:SimSpecKey(class, specIndex, mode)
+    if not simSpec then return nil end
+    local v, ref = LFTD:GetSetSimValue(def.setID, pieces, simSpec)
+    local whole = v and GSI_ItemScore:SimPointsScore(v, ref, weights)
+    if not whole then return nil end
+    local stats = GSI_SetBonus:ScoreThresholdStats(def.thresholds and def.thresholds[pieces], weights, role)
+    return math.max(0, whole - stats)
+end
+
 -- What a set's bonus at one piece count does beyond its stats, as score for
--- a class and spec: the hand-made value (GSI_Overrides.Sets) where the bonus
--- has one, else its procs (LibForeverItemData), of which those the spec
--- fires count (triggers, GSI_ItemScore:EffectTriggers).
-function GSI_SetBonus:ScoreThresholdEffects(def, pieces, weights, role, class, specIndex, triggers)
+-- a class and spec in a weight mode (the active one by default): what
+-- wowsims finds where the spec's bonus was simmed (SimmedBeyondStats), else
+-- the hand-made value (GSI_Overrides.Sets) where the bonus has one, else its
+-- procs (LibForeverItemData), of which those the spec fires count (triggers,
+-- GSI_ItemScore:EffectTriggers).
+function GSI_SetBonus:ScoreThresholdEffects(def, pieces, weights, role, class, specIndex, triggers, mode)
     if not def or not def.setID or not weights or not GSI_ItemScore then return 0 end
+    local simmed = SimmedBeyondStats(def, pieces, weights, role, class, specIndex, mode)
+    if simmed then return simmed end
     local value = GSI_Overrides and GSI_Overrides.GetSetValue
         and GSI_Overrides:GetSetValue(def.setID, pieces, class, specIndex)
     if value ~= nil then
@@ -385,8 +413,8 @@ end
 
 -- The score of what the active bonuses of { [setName] = pieceCount } do
 -- beyond their stats (ScoreThresholdEffects), with piece limits; class and
--- spec default to the player's
-function GSI_SetBonus:GetActiveSetEffectScore(setCounts, weights, role, class, specIndex)
+-- spec default to the player's, mode to the active weight mode
+function GSI_SetBonus:GetActiveSetEffectScore(setCounts, weights, role, class, specIndex, mode)
     if not setCounts or not weights then return 0 end
     class, specIndex = ClassAndSpec(class, specIndex)
     local triggers = GSI_ItemScore and GSI_ItemScore.EffectTriggers
@@ -399,7 +427,7 @@ function GSI_SetBonus:GetActiveSetEffectScore(setCounts, weights, role, class, s
                 local n = def.maxEquipped and math.min(count, def.maxEquipped) or count
                 for pieces in pairs(def.thresholds) do
                     if n >= pieces then
-                        score = score + self:ScoreThresholdEffects(def, pieces, weights, role, class, specIndex, triggers)
+                        score = score + self:ScoreThresholdEffects(def, pieces, weights, role, class, specIndex, triggers, mode)
                     end
                 end
             end

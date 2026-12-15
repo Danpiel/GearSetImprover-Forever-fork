@@ -52,6 +52,11 @@
 --                                           (Data\SimValues.lua), or nil; for
 --                                           a libram, idol or totem its Equip
 --                                           effects' (Data\RelicSimValues.lua)
+--   lib:GetSetSimValue(setID, pieces, specKey) -> value, ref: what wowsims
+--                                           says the bonus of that many pieces
+--                                           of an item set adds, its stats
+--                                           included, in points of ref
+--                                           (Data\SetSimValues.lua), or nil
 --   lib:GetBiSTrinkets(guide)            -> { { itemID, tier }, ... }: the
 --                                           trinkets of Wowhead's Forever BiS
 --                                           guide ("shaman/elemental", ...) in
@@ -80,7 +85,7 @@
 -- Mechanics and stats from wowsims/forever (MIT), texts from Wowhead.
 -- ============================================================
 
-local MAJOR, MINOR = "LibForeverTrinketData-1.0", 4
+local MAJOR, MINOR = "LibForeverTrinketData-1.0", 5
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -313,6 +318,20 @@ function lib:GetSimValue(itemID, specKey)
     local v, ref = SimValue(self.SimValues, itemID, specKey)
     if v == nil then v, ref = SimValue(self.RelicSimValues, itemID, specKey) end
     return v, ref
+end
+
+-- What wowsims says an item set's bonus at a piece count adds for a spec
+-- (setID: the game's item set ID, LibForeverItemData-1.0's): the bonus whole,
+-- its stats included, in points of the stat it names, or nil where it was not
+-- simmed (a set wowsims has no code for, one of a raid Forever has not opened,
+-- a spec without a sim). specKey as GetSimValue's.
+function lib:GetSetSimValue(setID, pieces, specKey)
+    local sv = self.SetSimValues
+    local spec = sv and sv.specs and sv.specs[specKey]
+    local set = spec and spec.sets[tonumber(setID) or 0]
+    local v = set and set[tonumber(pieces) or 0]
+    if v == nil then return nil end
+    return v, spec.ref
 end
 
 -- Wowhead's WoW Forever Best in Slot guides (Data\BiS.lua): a guide's trinkets

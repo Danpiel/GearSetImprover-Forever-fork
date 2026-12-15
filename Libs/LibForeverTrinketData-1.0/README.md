@@ -81,9 +81,13 @@ effects of librams, idols and totems. simbot (simbot-hive) sims them in each
 spec's template gear: the item against only its own stats, the other trinket
 slot empty, the same fights for both; only items whose effects wowsims has
 code for; tank specs count only in GSI's damage/threat mode, healer specs are
-not simmed.
+not simmed. `Data\SetSimValues.lua` holds, per wowsims spec, what each bonus
+of an item set adds (`lib:GetSetSimValue(setID, pieces, specKey)`): the
+bonus's pieces in the template gear against the same with the last piece
+taken off and its own stats added instead, so the bonus whole, its stats
+included; only sets wowsims has code for whose pieces WoW Forever has.
 
-Both files are generated from the results kept in the addon's
+The three files are generated from the results kept in the addon's
 `tools/weights/results`. To refresh, sim in simbot-hive (a Job on hive) and
 take the result with the addon's one weights command
 (`tools/weights/README.md`):
