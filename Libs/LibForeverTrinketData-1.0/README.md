@@ -85,7 +85,8 @@ not simmed. `Data\SetSimValues.lua` holds, per wowsims spec, what each bonus
 of an item set adds (`lib:GetSetSimValue(setID, pieces, specKey)`): the
 bonus's pieces in the template gear against the same with the last piece
 taken off and its own stats added instead, so the bonus whole, its stats
-included; only sets wowsims has code for whose pieces WoW Forever has.
+included; only sets wowsims has code for whose pieces WoW Forever has, and
+only bonuses that changed the spec's DPS at all.
 
 The three files are generated from the results kept in the addon's
 `tools/weights/results`. To refresh, sim in simbot-hive (a Job on hive) and
