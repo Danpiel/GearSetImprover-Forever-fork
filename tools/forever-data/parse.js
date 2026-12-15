@@ -15,6 +15,9 @@ const PHRASES = [
   [/increases damage and healing done by magical spells and effects by up to (\d+)/i, m => ({ SpellPower: +m[1] })],
   [/increases (?:your )?spell damage (?:and healing )?by up to (\d+)/i, m => ({ SpellPower: +m[1] })],
   [/increases healing done by (?:magical )?spells and effects by up to (\d+)/i, m => ({ HealingPower: +m[1] })],
+  // listed after other stats: "+40 Attack Power, up to 23 increased damage from spells, and up to 44 increased healing from spells"
+  [/up to (\d+) increased damage from spells/i, m => ({ SpellPower: +m[1] })],
+  [/up to (\d+) increased healing from spells/i, m => ({ HealingPower: +m[1] })],
   [/increases damage done by (fire|frost|nature|shadow|arcane|holy) spells and effects by up to (\d+)/i, m => ({ [SCHOOLS[m[1].toLowerCase()] + 'SpellPower']: +m[2] })],
   [/\+(\d+) ranged attack power/i, m => ({ RangedAttackPower: +m[1] })],
   [/increases (?:your )?ranged attack power by (\d+)/i, m => ({ RangedAttackPower: +m[1] })],
@@ -230,8 +233,9 @@ function Values(body) {
 // A set bonus text: stats only when the whole text is a stat bonus
 function SetBonus(text) {
   const t = Clean(text).replace(/\.$/, '');
-  // Effects that are not lasting stats: procs, timed, conditional, pet
-  if (/\d+(?:\.\d+)?% chance|chance on|chance to (?!hit|get)|when struck|when you|for \d+ (?:sec|min)|against|while|if you|your next|pet/i.test(t)) return null;
+  // Effects that are not lasting stats: procs, timed, conditional, pet. A lasting chance
+  // ("Increases your chance to parry an attack by 1%") is a stat.
+  if (/\d+(?:\.\d+)?% chance|chance on|chance to (?!hit|get|parry|dodge|block)|when struck|when you|for \d+ (?:sec|min)|against|while|if you|your next|pet/i.test(t)) return null;
   return Stats(t);
 }
 
