@@ -301,7 +301,7 @@ lib.Sets = {
         { pieces = 6, stats = { Stamina = 20 }, text = { enUS = "+20 Stamina." } },
     } },
     [347] = { name = { enUS = "Champion's Vestments" }, bonuses = {
-        { pieces = 2, text = { enUS = "Increases your chance to parry an attack by 1%." } },
+        { pieces = 2, stats = { Parry = 1 }, text = { enUS = "Increases your chance to parry an attack by 1%." } },
         { pieces = 4, text = { enUS = "Reduces the cooldown of your Gouge ability by 1 sec." } },
         { pieces = 6, stats = { Stamina = 15 }, text = { enUS = "+15 Stamina." } },
     } },
@@ -442,7 +442,7 @@ lib.Sets = {
         { pieces = 2, text = { enUS = "Grants a small chance when ranged or melee damage is dealt to infuse the wielder with a blessing from the Primal Gods. Ranged and melee attack power increased by 300 for 12 seconds." } },
     } },
     [464] = { name = { enUS = "Overlord's Resolution" }, bonuses = {
-        { pieces = 2, text = { enUS = "Increases your chance to dodge an attack by 1%." } },
+        { pieces = 2, stats = { Dodge = 1 }, text = { enUS = "Increases your chance to dodge an attack by 1%." } },
     } },
     [465] = { name = { enUS = "Prayer of the Primal" }, bonuses = {
         { pieces = 2, stats = { HealingPower = 33 }, text = { enUS = "Increases healing done by spells and effects by up to 33." } },
@@ -479,7 +479,7 @@ lib.Sets = {
         { pieces = 3, stats = { Crit = 1 }, text = { enUS = "Improves your chance to get a critical strike with spells by 1.0%." } },
     } },
     [474] = { name = { enUS = "Vindicator's Battlegear" }, bonuses = {
-        { pieces = 2, text = { enUS = "Increases your chance to block attacks with a shield by 2%." } },
+        { pieces = 2, stats = { Block = 2 }, text = { enUS = "Increases your chance to block attacks with a shield by 2%." } },
         { pieces = 3, text = { enUS = "Decreases the cooldown of Intimidating Shout by 15 sec." } },
         { pieces = 5, text = { enUS = "Decrease the rage cost of Whirlwind by 3." } },
     } },
@@ -1104,7 +1104,7 @@ lib.Sets = {
     } },
     [1666] = { name = { enUS = "Wildheart Raiment" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
-        { pieces = 4, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power, up to 23 increased damage from spells, and up to 44 increased healing from spells." } },
+        { pieces = 4, stats = { AttackPower = 40, HealingPower = 44, SpellPower = 23 }, text = { enUS = "+40 Attack Power, up to 23 increased damage from spells, and up to 44 increased healing from spells." } },
         { pieces = 6, text = { enUS = "Chance on spellcast to restore 200 Mana, on melee attack to regenerate 20 Energy over 5 sec, and when struck by a melee attack to generate 10 Rage." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
@@ -1144,7 +1144,7 @@ lib.Sets = {
     } },
     [1672] = { name = { enUS = "Lightforge Armor" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
-        { pieces = 4, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power and up to 40 increased healing from spells." } },
+        { pieces = 4, stats = { AttackPower = 40, HealingPower = 40 }, text = { enUS = "+40 Attack Power and up to 40 increased healing from spells." } },
         { pieces = 6, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
@@ -1183,7 +1183,7 @@ lib.Sets = {
     } },
     [1678] = { name = { enUS = "The Elements" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
-        { pieces = 4, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power, up to 23 increased damage from spells, and up to 44 increased healing from spells." } },
+        { pieces = 4, stats = { AttackPower = 40, HealingPower = 44, SpellPower = 23 }, text = { enUS = "+40 Attack Power, up to 23 increased damage from spells, and up to 44 increased healing from spells." } },
         { pieces = 6, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
@@ -1643,7 +1643,7 @@ lib.Sets = {
         { pieces = 2, stats = { Defense = 3 }, text = { enUS = "Increased Defense +3." } },
         { pieces = 3, stats = { Armor = 50 }, text = { enUS = "+50 Armor." } },
         { pieces = 4, stats = { ArcaneResist = 15, FireResist = 15, FrostResist = 15, NatureResist = 15, ShadowResist = 15 }, text = { enUS = "+15 All Resistances." } },
-        { pieces = 5, text = { enUS = "Increases your chance to parry an attack by 1%." } },
+        { pieces = 5, stats = { Parry = 1 }, text = { enUS = "Increases your chance to parry an attack by 1%." } },
     } },
     [1787] = { name = { enUS = "Necropile Raiment" }, bonuses = {
         { pieces = 2, stats = { Stamina = 5 }, text = { enUS = "+5 Stamina." } },
@@ -1655,7 +1655,7 @@ lib.Sets = {
         { pieces = 2, stats = { Defense = 3 }, text = { enUS = "Increased Defense +3." } },
         { pieces = 3, stats = { AttackPower = 10 }, text = { enUS = "+10 Attack Power." } },
         { pieces = 4, stats = { ArcaneResist = 15, FireResist = 15, FrostResist = 15, NatureResist = 15, ShadowResist = 15 }, text = { enUS = "+15 All Resistances." } },
-        { pieces = 5, text = { enUS = "Increases your chance to parry an attack by 1%." } },
+        { pieces = 5, stats = { Parry = 1 }, text = { enUS = "Increases your chance to parry an attack by 1%." } },
     } },
     [1789] = { name = { enUS = "Volcanic Armor" }, bonuses = {
         { pieces = 2, stats = { FireResist = 10 }, text = { enUS = "+10 Fire Resistance." } },
@@ -1845,7 +1845,7 @@ lib.Sets = {
     } },
     [1830] = { name = { enUS = "Augur's Regalia" }, bonuses = {
         { pieces = 2, stats = { Defense = 7 }, text = { enUS = "Increased Defense +7." } },
-        { pieces = 3, text = { enUS = "Increases your chance to block attacks with a shield by 10%." } },
+        { pieces = 3, stats = { Block = 10 }, text = { enUS = "Increases your chance to block attacks with a shield by 10%." } },
         { pieces = 5, text = { enUS = "Increases the chance to trigger your Power Surge rune by an additional 5%." } },
     } },
     [1831] = { name = { enUS = "Demoniac's Threads" }, bonuses = {
