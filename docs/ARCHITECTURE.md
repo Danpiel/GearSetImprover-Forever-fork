@@ -69,7 +69,8 @@ of set bonuses that change a class ability, by set ID and piece count:
 race, talents), `TooltipScanner` (stats from tooltips in any client language),
 `TooltipCache` (the scores' revision: the number the score caches follow; no
 tooltip line is kept), `CapMath` (hit and expertise caps and tiers), `EnchantBonus`
-(what an enchantment gives: hand-made values, else the generated ones),
+(what an enchantment gives: hand-made values, else the generated ones; a proc
+whose worth depends on the class and talent tree, as Insight's, by spec),
 `SocketBonus`, `SetBonus`, `ItemScore` (one item's score),
 `OptimizationEngine` (the best set across slots), `CompareEngine` (an item
 against what is worn), `SetPlanner` (the best whole set out of gear not owned

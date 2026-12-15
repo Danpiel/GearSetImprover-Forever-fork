@@ -1091,6 +1091,31 @@ local function run(locale, style)
     GSI_Config:SetGearSlotLockMode(1, nil, pinSpec, pinMode)
     GSI_OptimizationEngine:ResetCache()
 
+    -- An enchantment whose worth depends on the spec (GSI_EnchantBonus.SpecEnchants): Insight is worth its
+    -- healing power to a Holy priest, and nothing to the same priest as Shadow or as Discipline played for
+    -- damage, nor to the warrior the stand-in plays.
+    stage = label .. " enchantment values by spec"
+    try("Insight", function()
+        local EB = GSI_EnchantBonus
+        if EB:ScoreEnchant(8216, nil, 1) ~= 0 then problem("Insight scores for a warrior") end
+        local holy, shadow, discDamage, weight
+        local ok, err = pcall(function()
+            GSI_ClassicData._cachedPlayerClass = "PRIEST"
+            holy = EB:ScoreEnchant(8216, nil, 2)
+            shadow = EB:ScoreEnchant(8216, nil, 3)
+            discDamage = EB:ScoreEnchant(8216, nil, 1, "DPS")
+            weight = GSI_StatWeights:GetWeights(2).HealingPower
+        end)
+        GSI_ClassicData._cachedPlayerClass = nil
+        if not ok then error(err, 0) end
+        local expect = EB.SpecEnchants[8216].PRIEST[2].HealingPower * (weight or 0)
+        if not (holy and holy > 0 and math.abs(holy - expect) < 1e-6) then
+            problem(("Insight scores %s for a Holy priest, not %s"):format(tostring(holy), tostring(expect)))
+        end
+        if shadow ~= 0 then problem("Insight scores for a Shadow priest") end
+        if discDamage ~= 0 then problem("Insight scores for a Discipline priest played for damage") end
+    end)
+
     -- Old gear in the bags. The tabs above saw empty ones, so the rows of the Clean-up list were never
     -- built. Here the backpack holds gear of each kind the list knows (worse than what is worn, lighter
     -- armor, unusable), and the list is filled and clicked in each state its rows have: nothing to do

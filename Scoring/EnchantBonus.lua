@@ -5,6 +5,8 @@
 -- Cross-checked against ForeverEnchant/Data/Recipes.lua and Classic DBC IDs.
 -- The enchantments this table does not know are scored by the stats
 -- LibForeverItemData's Data/Enchants.lua has for them (wowsims/forever).
+-- Procs whose worth depends on the class and talent tree are valued by spec
+-- (SpecEnchants).
 -- ============================================================
 
 GSI_EnchantBonus = {}
@@ -146,6 +148,29 @@ GSI_EnchantBonus.UniversalSPEnchants = {
     [2721] = true, -- Power of the Scourge (+15 Spell Damage & Healing)
 }
 
+-- Enchantments whose worth no one set of stats can say, because it depends on the class and talent tree: what each
+-- is worth to the specs it helps, in points of their stats (hand-made, with the why). [enchantID] = { name, why,
+-- role, [CLASS] = { [specIndex] = stats } }, the spec index as GSI_ClassicData.Classes numbers the trees. The value
+-- counts only while the spec is scored in that role (a Discipline priest played for damage gets nothing from a
+-- healer's value); a spec not listed gets nothing. They win over KnownEnchants and the generated stats.
+GSI_EnchantBonus.SpecEnchants = {
+    [8216] = {
+        name = "Enchant Weapon - Insight",
+        why = "A 35% chance on each spell cast for +100% Spirit for 10 sec (wowsims/forever). Simmed on hive with"
+            .. " simbot (wowsims c49ced4, 2026-12-15): each healer's pre-raid gear of the site's build, 180 sec of"
+            .. " raid healing paced to run out of mana at the end, 100,000 iterations. The HPS it adds over no"
+            .. " weapon enchantment, as the healing power that adds as much (measured with 2H Mighty Healing Power's"
+            .. " 100, Healing Power's 55 on the paladin's one-hand weapon). Spirit counts where it regenerates mana"
+            .. " while casting and where it turns into healing, so Holy priests and Restoration druids gain most."
+            .. " In fights longer than 3 minutes mana regeneration is worth more, Insight with it.",
+        role = "healer",
+        PRIEST = { [1] = { HealingPower = 42 }, [2] = { HealingPower = 78 } },
+        DRUID = { [4] = { HealingPower = 78 } },
+        SHAMAN = { [3] = { HealingPower = 54 } },
+        PALADIN = { [1] = { HealingPower = 26 } },
+    },
+}
+
 -- Extracts the enchantID from an ItemLink (|Hitem:itemID:enchantID:...)
 function GSI_EnchantBonus:GetEnchantIDFromLink(itemLink)
     if not itemLink then return nil end
@@ -183,9 +208,26 @@ function GSI_EnchantBonus:GetEnchantStats(enchantID, itemLink)
     return out, false
 end
 
+-- What a SpecEnchants entry is worth to the spec scored (the active one unless overrideSpecIndex): its stats, nil
+-- when the spec is not listed or is not scored in the entry's role
+local function SpecStats(entry, overrideSpecIndex, overrideMode)
+    local SW = GSI_StatWeights
+    if not (SW and SW.GetRole) or SW:GetRole(overrideSpecIndex, overrideMode) ~= entry.role then return nil end
+    local class = GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass()
+    local specIndex = overrideSpecIndex or (SW.GetActiveSpecIndex and SW:GetActiveSpecIndex())
+    local byClass = class and entry[class]
+    return byClass and specIndex and byClass[specIndex] or nil
+end
+
 -- An enchantment's score for the spec and mode (the item it is on: itemLink, for a weapon's speed)
 function GSI_EnchantBonus:ScoreEnchant(enchantID, itemLink, overrideSpecIndex, overrideMode)
-    local enchantStats, handMade = self:GetEnchantStats(enchantID, itemLink)
+    local enchantStats, handMade
+    local specEntry = enchantID and self.SpecEnchants[enchantID]
+    if specEntry then
+        enchantStats, handMade = SpecStats(specEntry, overrideSpecIndex, overrideMode), true
+    else
+        enchantStats, handMade = self:GetEnchantStats(enchantID, itemLink)
+    end
     if not enchantStats then return 0 end
 
     local weights = GSI_StatWeights and GSI_StatWeights:GetWeights(overrideSpecIndex, overrideMode) or {}
