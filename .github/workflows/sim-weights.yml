@@ -84,8 +84,15 @@ jobs:
           go vet -tags with_db .
           go build -tags with_db -o simweights .
 
+      # With `only`, just those profiles: the healers' setups exist only in the healing fork, so checking
+      # all of them fails a run of other profiles on wowsims/forever
       - name: Check every setup
-        run: ./simweights -wowsims wowsims -dry
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          args=(-wowsims wowsims -dry)
+          [[ -n "$ONLY" ]] && args+=(-only "$ONLY")
+          ./simweights "${args[@]}"
 
       - name: Sim
         env:
