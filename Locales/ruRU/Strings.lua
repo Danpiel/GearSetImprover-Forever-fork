@@ -320,3 +320,17 @@ GSI_AddTranslations("ruRU", {
     ["Several bosses"] = "Несколько боссов",
     ["Trash mobs"] = "Рядовые противники",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("ruRU", {
+    -- Features/TooltipHook.lua
+    ["%.1f damage per second"] = "%.1f урона в секунду",
+    ["%.1f healing per second"] = "%.1f исцеления в секунду",
+    ["%.1f absorbed per second"] = "%.1f поглощения в секунду",
+    ["%.1f mana per second"] = "%.1f маны в секунду",
+    ["%.1f rage per second"] = "%.1f ярости в секунду",
+    ["%.1f energy per second"] = "%.1f энергии в секунду",
+    ["%.1f extra attacks per minute"] = "%.1f доп. атак в минуту",
+    ["wowsims sim"] = "сим wowsims",
+    ["stats up %d%% of the time"] = "характеристики действуют %d%% времени",
+})

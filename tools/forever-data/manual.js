@@ -1,9 +1,11 @@
-// Hand-set values for trinket effects the text does not give in numbers:
-// percent and class effects, procs whose amount is only in the spell, pets.
-// Keyed by item ID, so they hold for every client language. Each entry
-// matches one Use/proc effect by its English text or wowsims spell name and
-// sets fields on it (amounts per firing, as parse.js Values):
-//   damage, heal, absorb, mana, rage, energy, extraAttacks, stats = {...}
+// Hand-set values for trinket and gear effects the text does not give in
+// numbers: percent and class effects, procs whose amount is only in the
+// spell, pets. Keyed by item ID, so they hold for every client language. Each
+// entry matches one Use/proc effect by its English text or wowsims spell name
+// and sets fields on it (amounts per firing, as parse.js Values):
+//   damage, heal, absorb, mana, rage, energy, extraAttacks, stats = {...},
+//   chance (%), ppm, icd, duration, cooldown
+// Stats replace those of the same name the text or wowsims gave.
 // Amounts are rough level 60 estimates; `why` says how they were reached.
 'use strict';
 
@@ -59,4 +61,14 @@ module.exports = {
     why: 'Fire Ward again and a stronger Fire Blast' }],
   21625: [{ match: /absorbs damage equal to 15%/, set: { heal: 1800 },
     why: 'shields 15% of about 400 healing per second for 30 sec' }],
+
+  // ---------------------------------------------------------- other gear (Data/Gear.lua)
+  12590: [{ match: /critical strikes for the next 3 sec/, set: { stats: { Crit: 70, Hit: 8 } },
+    why: 'Felstriker: every attack lands and crits for 3 sec, from about 30% crit and 8% misses' }],
+  18348: [{ match: /Grants the wielder 13 Defense/, set: { stats: { Defense: 13, Armor: 300, AttackPower: 30 } },
+    why: "Quel'Serrar: the text's stats; wowsims has the armor and attack power, not the defense" }],
+  278216: [{ match: /whenever you block/, set: { chance: 30 },
+    why: 'Bulwark of Lost Seasons: a shield tank blocks about 30% of the melee hits taken' }],
+  278218: [{ match: /chance to strike again/, set: { chance: 4 },
+    why: 'Rumination: 50% of the misses, about 8% of the swings of a two-hander at a raid boss' }],
 };

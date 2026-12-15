@@ -1,0 +1,1663 @@
+[
+ {
+  "id": 647,
+  "name": "Destiny",
+  "itemEffects": [
+   {
+    "buffId": 17152,
+    "buffName": "Destiny (17152)",
+    "effectDurationMs": 12000,
+    "scalingOptions": {
+     "0": {
+      "stats": {
+       "0": 200
+      }
+     }
+    },
+    "proc": {
+     "ppm": 1.05
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1.05,
+   "status": 3
+  }
+ },
+ {
+  "id": 811,
+  "name": "Axe of the Deep Woods",
+  "itemEffects": [
+   {
+    "buffId": 18104,
+    "buffName": "Wrath (18104)",
+    "proc": {
+     "ppm": 1.9
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1.9,
+   "status": 1
+  }
+ },
+ {
+  "id": 1168,
+  "name": "Skullflame Shield",
+  "itemEffects": [
+   {
+    "buffId": 18817,
+    "buffName": "Drain Life (18815)",
+    "proc": {
+     "procChance": 0.03
+    }
+   },
+   {
+    "buffId": 18818,
+    "buffName": "Flamestrike (18816)",
+    "proc": {
+     "procChance": 0.02
+    }
+   }
+  ]
+ },
+ {
+  "id": 1263,
+  "name": "Brain Hacker",
+  "itemEffects": [
+   {
+    "buffId": 17148,
+    "buffName": "Brain Hacker (17148)",
+    "effectDurationMs": 30000,
+    "proc": {
+     "ppm": 0.95
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 0.95,
+   "status": 1
+  }
+ },
+ {
+  "id": 1728,
+  "name": "Teebu's Blazing Longsword",
+  "itemEffects": [
+   {
+    "buffId": 1300753,
+    "buffName": "Firebolt (1300753)",
+    "proc": {}
+   }
+  ]
+ },
+ {
+  "id": 2099,
+  "name": "Dwarven Hand Cannon",
+  "itemEffects": [
+   {
+    "buffId": 29639,
+    "buffName": "Flaming Cannonball (29639)",
+    "proc": {
+     "ppm": 4
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 4,
+   "status": 3
+  }
+ },
+ {
+  "id": 2243,
+  "name": "Hand of Edward the Odd",
+  "itemEffects": [
+   {
+    "buffId": 18803,
+    "buffName": "Focus (18803)",
+    "effectDurationMs": 4000,
+    "proc": {
+     "ppm": 1.15
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1.15,
+   "status": 3
+  }
+ },
+ {
+  "id": 2801,
+  "name": "Blade of Hanna",
+  "itemEffects": [
+   {
+    "buffId": 1325509,
+    "buffName": "Improving Form (1325535)",
+    "maxCumulativeStacks": 30,
+    "proc": {}
+   }
+  ]
+ },
+ {
+  "id": 3475,
+  "name": "Cloak of Flames",
+  "itemEffects": [
+   {
+    "buffId": 21142,
+    "buffName": "Immolation (21142)"
+   }
+  ]
+ },
+ {
+  "id": 9372,
+  "name": "Sul'thraze the Lasher",
+  "itemEffects": [
+   {
+    "buffId": 1294430,
+    "buffName": "Rage of Sul'thraze (1294430)",
+    "effectDurationMs": 15000,
+    "proc": {
+     "ppm": 1.45
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1.45,
+   "status": 1
+  }
+ },
+ {
+  "id": 10847,
+  "name": "Dragon's Call",
+  "itemEffects": [
+   {
+    "buffId": 13049,
+    "buffName": "Dragon's Call (13049)",
+    "effectDurationMs": 15000,
+    "proc": {
+     "ppm": 4.5
+    }
+   },
+   {
+    "buffId": 1318108,
+    "buffName": "Dragon's Call (1318108)"
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 4.5,
+   "status": 1
+  }
+ },
+ {
+  "id": 11684,
+  "name": "Ironfoe",
+  "itemEffects": [
+   {
+    "buffId": 15494,
+    "buffName": "Fury of Forgewright (1301046)",
+    "effectDurationMs": 10000,
+    "proc": {
+     "icdMs": 100,
+     "procChance": 0.06
+    }
+   }
+  ]
+ },
+ {
+  "id": 11726,
+  "name": "Savage Gladiator Chain",
+  "itemEffects": [
+   {
+    "buffId": 1292574,
+    "buffName": "Resist Fear 04 (1292574)"
+   }
+  ]
+ },
+ {
+  "id": 11808,
+  "name": "Circle of Flame",
+  "itemEffects": [
+   {
+    "buffId": 17447,
+    "buffName": "Circle of Flame (17447)",
+    "effectDurationMs": 10000,
+    "onUse": {
+     "cooldownMs": 300000
+    }
+   }
+  ]
+ },
+ {
+  "id": 12590,
+  "name": "Felstriker",
+  "itemEffects": [
+   {
+    "buffId": 16551,
+    "buffName": "Felstriker (16551)",
+    "effectDurationMs": 3000,
+    "proc": {
+     "ppm": 0.5
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 0.5,
+   "status": 1
+  }
+ },
+ {
+  "id": 12592,
+  "name": "Blackblade of Shahram",
+  "itemEffects": [
+   {
+    "buffId": 16602,
+    "buffName": "Shahram (16602)",
+    "effectDurationMs": -1,
+    "proc": {
+     "ppm": 1
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1,
+   "status": 1
+  }
+ },
+ {
+  "id": 12639,
+  "name": "Stronghold Gauntlets",
+  "itemEffects": [
+   {
+    "buffId": 7219,
+    "buffName": "Immune to Disarm (7219)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 12641,
+  "name": "Invulnerable Mail",
+  "itemEffects": [
+   {
+    "buffId": 16621,
+    "buffName": "Self Invulnerability (16620)",
+    "effectDurationMs": 3000,
+    "proc": {
+     "icdMs": 10000,
+     "procChance": 0.05
+    }
+   }
+  ]
+ },
+ {
+  "id": 13143,
+  "name": "Mark of the Dragon Lord",
+  "itemEffects": [
+   {
+    "buffId": 17252,
+    "buffName": "Mark of the Dragon Lord (17252)",
+    "effectDurationMs": 1800000,
+    "onUse": {
+     "cooldownMs": 1800000
+    }
+   }
+  ]
+ },
+ {
+  "id": 13353,
+  "name": "Book of the Dead",
+  "itemEffects": [
+   {
+    "buffId": 17490,
+    "buffName": "Summon Skeleton (17490)",
+    "effectDurationMs": 60000,
+    "onUse": {
+     "cooldownMs": 900000,
+     "categoryId": 94,
+     "categoryCooldownMs": 60000
+    }
+   },
+   {
+    "buffId": 1298517,
+    "buffName": "Book of the Dead (1298517)"
+   }
+  ]
+ },
+ {
+  "id": 13505,
+  "name": "Runeblade of Baron Rivendare",
+  "itemEffects": [
+   {
+    "buffId": 17625,
+    "buffName": "Unholy Aura (17625)"
+   }
+  ]
+ },
+ {
+  "id": 13937,
+  "name": "Headmaster's Charge",
+  "itemEffects": [
+   {
+    "buffId": 18264,
+    "buffName": "Headmaster's Charge (18264)",
+    "effectDurationMs": 900000,
+    "onUse": {
+     "cooldownMs": 600000
+    }
+   }
+  ]
+ },
+ {
+  "id": 14152,
+  "name": "Robe of the Archmage",
+  "itemEffects": [
+   {
+    "buffId": 18385,
+    "buffName": "Replenish Mana (18385)",
+    "onUse": {
+     "cooldownMs": 300000
+    }
+   }
+  ]
+ },
+ {
+  "id": 14153,
+  "name": "Robe of the Void",
+  "itemEffects": [
+   {
+    "buffId": 18386,
+    "buffName": "Heal Pet (18386)",
+    "onUse": {
+     "cooldownMs": 600000
+    }
+   }
+  ]
+ },
+ {
+  "id": 14154,
+  "name": "Truefaith Vestments",
+  "itemEffects": [
+   {
+    "buffId": 18388,
+    "buffName": "Quick Fade (18388)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 14554,
+  "name": "Cloudkeeper Legplates",
+  "itemEffects": [
+   {
+    "buffId": 18787,
+    "buffName": "Heaven's Blessing (18787)",
+    "effectDurationMs": 30000,
+    "scalingOptions": {
+     "0": {
+      "stats": {
+       "14": 100,
+       "15": 100
+      }
+     }
+    },
+    "onUse": {
+     "cooldownMs": 900000,
+     "categoryId": 1141,
+     "categoryCooldownMs": 30000
+    }
+   }
+  ]
+ },
+ {
+  "id": 14555,
+  "name": "Alcor's Sunrazor",
+  "itemEffects": [
+   {
+    "buffId": 18833,
+    "buffName": "Firebolt (18833)",
+    "proc": {
+     "ppm": 1.95
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1.95,
+   "status": 1
+  }
+ },
+ {
+  "id": 17067,
+  "name": "Ancient Cornerstone Grimoire",
+  "itemEffects": [
+   {
+    "buffId": 17490,
+    "buffName": "Summon Skeleton (17490)",
+    "effectDurationMs": 60000,
+    "onUse": {
+     "cooldownMs": 900000,
+     "categoryId": 94,
+     "categoryCooldownMs": 60000
+    }
+   },
+   {
+    "buffId": 1305405,
+    "buffName": "Ancient Cornerstone Grimoire (1305405)"
+   }
+  ]
+ },
+ {
+  "id": 17068,
+  "name": "Deathbringer",
+  "itemEffects": [
+   {
+    "buffId": 1305398,
+    "buffName": "Shadow Bolt (1305398)",
+    "proc": {
+     "ppm": 1
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1,
+   "status": 5
+  }
+ },
+ {
+  "id": 17075,
+  "name": "Vis'kag the Bloodletter",
+  "itemEffects": [
+   {
+    "buffId": 1305394,
+    "buffName": "Fatal Wound (1305394)",
+    "proc": {
+     "ppm": 0.6
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 0.6,
+   "status": 5
+  }
+ },
+ {
+  "id": 17223,
+  "name": "Thunderstrike",
+  "itemEffects": [
+   {
+    "buffId": 21179,
+    "buffName": "Chain Lightning (21179)",
+    "proc": {
+     "ppm": 1.5
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1.5,
+   "status": 5
+  }
+ },
+ {
+  "id": 18202,
+  "name": "Eskhandar's Left Claw",
+  "itemEffects": [
+   {
+    "buffId": 22639,
+    "buffName": "Eskhandar's Rake (22639)",
+    "effectDurationMs": 5000,
+    "proc": {
+     "ppm": 1
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1,
+   "status": 5
+  }
+ },
+ {
+  "id": 18203,
+  "name": "Eskhandar's Right Claw",
+  "itemEffects": [
+   {
+    "buffId": 22640,
+    "buffName": "Eskhandar's Rage (22640)",
+    "effectDurationMs": 6000,
+    "proc": {
+     "ppm": 1
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1,
+   "status": 5
+  }
+ },
+ {
+  "id": 18348,
+  "name": "Quel'Serrar",
+  "itemEffects": [
+   {
+    "buffId": 22850,
+    "buffName": "Sanctuary (22850)",
+    "effectDurationMs": 10000,
+    "scalingOptions": {
+     "0": {
+      "stats": {
+       "14": 30,
+       "38": 300
+      }
+     }
+    },
+    "proc": {}
+   }
+  ]
+ },
+ {
+  "id": 18538,
+  "name": "Treant's Bane",
+  "itemEffects": [
+   {
+    "buffId": 1302354,
+    "buffName": "Treant Slayer (1302354)",
+    "proc": {
+     "ppm": 1.8
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1.8,
+   "status": 3
+  }
+ },
+ {
+  "id": 19323,
+  "name": "The Unstoppable Force",
+  "itemEffects": [
+   {
+    "buffId": 23454,
+    "buffName": "Stun (23454)",
+    "effectDurationMs": 1000,
+    "proc": {
+     "ppm": 1.05
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1.05,
+   "status": 3
+  }
+ },
+ {
+  "id": 19324,
+  "name": "The Lobotomizer",
+  "itemEffects": [
+   {
+    "buffId": 1290950,
+    "buffName": "Brain Damage (1290950)",
+    "effectDurationMs": 30000,
+    "proc": {
+     "ppm": 0.5
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 0.5,
+   "status": 1
+  }
+ },
+ {
+  "id": 226829,
+  "name": "Darkmantle Cap",
+  "itemEffects": [
+   {
+    "buffId": 27037,
+    "buffName": "Stealth 08 (27037)"
+   }
+  ]
+ },
+ {
+  "id": 226831,
+  "name": "Darkmantle Footpads",
+  "itemEffects": [
+   {
+    "buffId": 1293068,
+    "buffName": "Stealth 05 (1293068)"
+   }
+  ]
+ },
+ {
+  "id": 226881,
+  "name": "Beastmaster's Treads",
+  "itemEffects": [
+   {
+    "buffId": 27206,
+    "buffName": "Increased Pet Damage +3% (27206)"
+   }
+  ]
+ },
+ {
+  "id": 226883,
+  "name": "Beastmaster's Gauntlets",
+  "itemEffects": [
+   {
+    "buffId": 27043,
+    "buffName": "Increased Pet Crit +2% (27043)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 226886,
+  "name": "Beastmaster's Tunic",
+  "itemEffects": [
+   {
+    "buffId": 27225,
+    "buffName": "Increased Pet Armor +10% (27225)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 226887,
+  "name": "Beastmaster's Cap",
+  "itemEffects": [
+   {
+    "buffId": 27038,
+    "buffName": "Increased Pet Health +3% (27038)"
+   }
+  ]
+ },
+ {
+  "id": 228162,
+  "name": "Deceit",
+  "itemEffects": [
+   {
+    "buffId": 1305416,
+    "buffName": "Deceit (1305416)",
+    "effectDurationMs": 15000,
+    "onUse": {
+     "cooldownMs": 600000,
+     "categoryId": 1153,
+     "categoryCooldownMs": 120000
+    }
+   }
+  ]
+ },
+ {
+  "id": 266151,
+  "name": "Twisted Bough of the World Tree",
+  "itemEffects": [
+   {
+    "buffId": 1277950,
+    "buffName": " (1277950)"
+   }
+  ]
+ },
+ {
+  "id": 266153,
+  "name": "Taldramir, the Whispering Wood",
+  "itemEffects": [
+   {
+    "buffId": 1277872,
+    "buffName": "Taldramir, the Whispering Wood (1277872)"
+   }
+  ]
+ },
+ {
+  "id": 272505,
+  "name": "Premier Champion's Magus Handguards",
+  "itemEffects": [
+   {
+    "buffId": 23037,
+    "buffName": "Mana Shield Absorb Increase (23037)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272513,
+  "name": "Premier Champion's Mortarplate Gauntlets",
+  "itemEffects": [
+   {
+    "buffId": 22778,
+    "buffName": "Hamstring Rage Reduction (22778)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272520,
+  "name": "Premier Champion's Dragonhide Gloves",
+  "itemEffects": [
+   {
+    "buffId": 23217,
+    "buffName": "Stealth Detection 10 (23217)"
+   }
+  ]
+ },
+ {
+  "id": 272523,
+  "name": "Premier Centurion's Shadowhide Treads",
+  "itemEffects": [
+   {
+    "buffId": 23049,
+    "buffName": "Sprint Duration Increase (23049)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272536,
+  "name": "Premier Champion's Chain Gloves",
+  "itemEffects": [
+   {
+    "buffId": 28539,
+    "buffName": "Multi-Shot Damage Increase (28539)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272538,
+  "name": "Premier Centurion's Linked Boots",
+  "itemEffects": [
+   {
+    "buffId": 22801,
+    "buffName": "Ghost Wolf Speed (22801)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272556,
+  "name": "Premier Champion's Felweave Gloves",
+  "itemEffects": [
+   {
+    "buffId": 23046,
+    "buffName": "Searing Pain Cast Pushback Reduction (23046)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272572,
+  "name": "Premier Champion's Satin Gloves",
+  "itemEffects": [
+   {
+    "buffId": 23043,
+    "buffName": "Mind Blast Cast Pushback Reduction (23043)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272591,
+  "name": "Premier High Warlord's Shield Wall",
+  "itemEffects": [
+   {
+    "buffId": 16782,
+    "buffName": "Lightning Bolt (13959)",
+    "effectDurationMs": -1,
+    "proc": {
+     "procChance": 0.05
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 2,
+   "rate": 5,
+   "status": 2
+  }
+ },
+ {
+  "id": 272749,
+  "name": "Premier Lieutenant Commander's Silk Gloves",
+  "itemEffects": [
+   {
+    "buffId": 23037,
+    "buffName": "Mana Shield Absorb Increase (23037)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272755,
+  "name": "Premier Knight-Champion's Leather Footguards",
+  "itemEffects": [
+   {
+    "buffId": 23049,
+    "buffName": "Sprint Duration Increase (23049)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272757,
+  "name": "Premier Lieutenant Commander's Beasthide Gauntlets",
+  "itemEffects": [
+   {
+    "buffId": 23217,
+    "buffName": "Stealth Detection 10 (23217)"
+   }
+  ]
+ },
+ {
+  "id": 272772,
+  "name": "Premier Lieutenant Commander's Chainmail Grips",
+  "itemEffects": [
+   {
+    "buffId": 28539,
+    "buffName": "Multi-Shot Damage Increase (28539)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272780,
+  "name": "Premier Lieutenant Commander's Chevalier Gloves",
+  "itemEffects": [
+   {
+    "buffId": 1316101,
+    "buffName": "Repentance Duration Increase (1316101)"
+   }
+  ]
+ },
+ {
+  "id": 272793,
+  "name": "Premier Lieutenant Commander's Plate Gauntlets",
+  "itemEffects": [
+   {
+    "buffId": 22778,
+    "buffName": "Hamstring Rage Reduction (22778)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272808,
+  "name": "Premier Lieutenant Commander's Dreadweave Gloves",
+  "itemEffects": [
+   {
+    "buffId": 23046,
+    "buffName": "Searing Pain Cast Pushback Reduction (23046)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272824,
+  "name": "Premier Lieutenant Commander's Voidcloth Gloves",
+  "itemEffects": [
+   {
+    "buffId": 23043,
+    "buffName": "Mind Blast Cast Pushback Reduction (23043)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 272838,
+  "name": "Premier Grand Marshal's Aegis",
+  "itemEffects": [
+   {
+    "buffId": 16782,
+    "buffName": "Lightning Bolt (13959)",
+    "effectDurationMs": -1,
+    "proc": {
+     "procChance": 0.05
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 2,
+   "rate": 5,
+   "status": 2
+  }
+ },
+ {
+  "id": 273329,
+  "name": "Premier Lieutenant Commander's Luminous Gloves",
+  "itemEffects": [
+   {
+    "buffId": 1293544,
+    "buffName": "Increased Flash of Light Crit Chance (1293544)"
+   }
+  ]
+ },
+ {
+  "id": 273336,
+  "name": "Premier Centurion's Mail Boots",
+  "itemEffects": [
+   {
+    "buffId": 22801,
+    "buffName": "Ghost Wolf Speed (22801)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 273344,
+  "name": "Premier Centurion's Ringmail Boots",
+  "itemEffects": [
+   {
+    "buffId": 22801,
+    "buffName": "Ghost Wolf Speed (22801)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 273391,
+  "name": "Premier Lieutenant Commander's Lunarhide Gauntlets",
+  "itemEffects": [
+   {
+    "buffId": 23217,
+    "buffName": "Stealth Detection 10 (23217)"
+   }
+  ]
+ },
+ {
+  "id": 273399,
+  "name": "Premier Lieutenant Commander's Dreamhide Gauntlets",
+  "itemEffects": [
+   {
+    "buffId": 23217,
+    "buffName": "Stealth Detection 10 (23217)"
+   }
+  ]
+ },
+ {
+  "id": 273411,
+  "name": "Premier Champion's Wyrmhide Gloves",
+  "itemEffects": [
+   {
+    "buffId": 23217,
+    "buffName": "Stealth Detection 10 (23217)"
+   }
+  ]
+ },
+ {
+  "id": 273419,
+  "name": "Premier Champion's Kodohide Gloves",
+  "itemEffects": [
+   {
+    "buffId": 23217,
+    "buffName": "Stealth Detection 10 (23217)"
+   }
+  ]
+ },
+ {
+  "id": 273427,
+  "name": "Premier Lieutenant Commander's Mooncloth Gloves",
+  "itemEffects": [
+   {
+    "buffId": 1293542,
+    "buffName": "Flash Heal Cast Pushback Reduction (1293542)"
+   }
+  ]
+ },
+ {
+  "id": 273431,
+  "name": "Premier Champion's Silken Gloves",
+  "itemEffects": [
+   {
+    "buffId": 1293542,
+    "buffName": "Flash Heal Cast Pushback Reduction (1293542)"
+   }
+  ]
+ },
+ {
+  "id": 274183,
+  "name": "Premier Knight-Champion's Flatmail Boots",
+  "itemEffects": [
+   {
+    "buffId": 22801,
+    "buffName": "Ghost Wolf Speed (22801)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 274198,
+  "name": "Premier Knight-Champion's Scalemail Boots",
+  "itemEffects": [
+   {
+    "buffId": 22801,
+    "buffName": "Ghost Wolf Speed (22801)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 274206,
+  "name": "Premier Knight-Champion's Linkmail Boots",
+  "itemEffects": [
+   {
+    "buffId": 22801,
+    "buffName": "Ghost Wolf Speed (22801)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 274236,
+  "name": "Premier Champion's Scaled Gloves",
+  "itemEffects": [
+   {
+    "buffId": 1316101,
+    "buffName": "Repentance Duration Increase (1316101)"
+   }
+  ]
+ },
+ {
+  "id": 274250,
+  "name": "Premier Champion's Lamellar Gloves",
+  "itemEffects": [
+   {
+    "buffId": 1293544,
+    "buffName": "Increased Flash of Light Crit Chance (1293544)"
+   }
+  ]
+ },
+ {
+  "id": 278202,
+  "name": "Dreampiercer",
+  "itemEffects": [
+   {
+    "buffId": 16908,
+    "buffName": "Dispel Magic (16908)",
+    "proc": {}
+   }
+  ]
+ },
+ {
+  "id": 278211,
+  "name": "Grovewalker Treads",
+  "itemEffects": [
+   {
+    "buffId": 1306076,
+    "buffName": "Grovewalker (1306076)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 278216,
+  "name": "Bulwark of Lost Seasons",
+  "itemEffects": [
+   {
+    "buffId": 1306676,
+    "buffName": "Bulwark of Lost Seasons (1306676)"
+   }
+  ]
+ },
+ {
+  "id": 278217,
+  "name": "Wyr'raendor, the Rotcleaver",
+  "itemEffects": [
+   {
+    "buffId": 1306622,
+    "buffName": "Rotcleaver (1306622)",
+    "proc": {}
+   }
+  ]
+ },
+ {
+  "id": 278218,
+  "name": "Rumination",
+  "itemEffects": [
+   {
+    "buffId": 1306682,
+    "buffName": "Rumination (1306682)"
+   }
+  ],
+  "procRate": {
+   "kind": 2,
+   "rate": 50,
+   "status": 2
+  }
+ },
+ {
+  "id": 278219,
+  "name": "Featherstorm Longbow",
+  "itemEffects": [
+   {
+    "buffId": 1306765,
+    "buffName": "Storm Shot (1306765)",
+    "proc": {
+     "ppm": 2
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 2,
+   "status": 3
+  }
+ },
+ {
+  "id": 278224,
+  "name": "Yjn'raathma, Sword of the Still Wind",
+  "itemEffects": [
+   {
+    "buffId": 1306933,
+    "buffName": "Yjn'raathma, Sword of the Still Wind (1306933)",
+    "proc": {}
+   }
+  ]
+ },
+ {
+  "id": 278229,
+  "name": "Soulrip Staff",
+  "itemEffects": [
+   {
+    "buffId": 1307288,
+    "buffName": "Soulrip (1307315)",
+    "proc": {
+     "icdMs": 1000
+    }
+   }
+  ]
+ },
+ {
+  "id": 278236,
+  "name": "Robe of Withered Boughs",
+  "itemEffects": [
+   {
+    "buffId": 1306362,
+    "buffName": "Resist Snare/Root 15 (1306362)"
+   }
+  ]
+ },
+ {
+  "id": 278237,
+  "name": "Mask of Festering Madness",
+  "itemEffects": [
+   {
+    "buffId": 1306607,
+    "buffName": "Reduce Dispel Type Duration - Disease 15 (1306607)"
+   }
+  ]
+ },
+ {
+  "id": 278238,
+  "name": "Thornrot Treads",
+  "itemEffects": [
+   {
+    "buffId": 1306650,
+    "buffName": "Efficiency - Mana 01 (1306650)"
+   }
+  ]
+ },
+ {
+  "id": 278250,
+  "name": "Sporebloom Bracers",
+  "itemEffects": [
+   {
+    "buffId": 1306672,
+    "buffName": "Sporebloom (1306672)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 278258,
+  "name": "Greathelm of the Colossus",
+  "itemEffects": [
+   {
+    "buffId": 1306686,
+    "buffName": "Greathelm of the Colossus (1306686)"
+   },
+   {
+    "buffId": 1306687,
+    "buffName": "Greathelm of the Colossus (1306687)"
+   }
+  ]
+ },
+ {
+  "id": 278259,
+  "name": "Phantom Commander Cloak",
+  "itemEffects": [
+   {
+    "buffId": 1306680,
+    "buffName": "Resist Fear 05 (1306680)"
+   }
+  ]
+ },
+ {
+  "id": 278264,
+  "name": "Vaelorian's Clutches",
+  "itemEffects": [
+   {
+    "buffId": 1306681,
+    "buffName": "Increased Off Hand Hit 02 (1306681)"
+   }
+  ]
+ },
+ {
+  "id": 278278,
+  "name": "Libram of the Wild Sky",
+  "itemEffects": [
+   {
+    "buffId": 1306786,
+    "buffName": "Libram of the Wild Sky (1306786)"
+   }
+  ]
+ },
+ {
+  "id": 278298,
+  "name": "Skywarden Pendant",
+  "itemEffects": [
+   {
+    "buffId": 1306759,
+    "buffName": "Skywarden Pedant (1306759)"
+   }
+  ]
+ },
+ {
+  "id": 278299,
+  "name": "Robe of Veiled Stars",
+  "itemEffects": [
+   {
+    "buffId": 1298505,
+    "buffName": "Decrease Threat All 04 (1298505)"
+   }
+  ]
+ },
+ {
+  "id": 278316,
+  "name": "Froststride Sabatons",
+  "itemEffects": [
+   {
+    "buffId": 1306908,
+    "buffName": "Froststrider (1306908)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 278436,
+  "name": "Leggings of Borrowed Flesh",
+  "itemEffects": [
+   {
+    "buffId": 1294786,
+    "buffName": "Resist Charm 05 (1294786)"
+   }
+  ]
+ },
+ {
+  "id": 278440,
+  "name": "Totem of The Undergrove",
+  "itemEffects": [
+   {
+    "buffId": 1307208,
+    "buffName": "Totem of The Undergrove (1307208)"
+   }
+  ]
+ },
+ {
+  "id": 278452,
+  "name": "Warplate of Burden",
+  "itemEffects": [
+   {
+    "buffId": 1307760,
+    "buffName": "Warplate of Burden (1307760)"
+   }
+  ]
+ },
+ {
+  "id": 278456,
+  "name": "Rootbinder's Boots",
+  "itemEffects": [
+   {
+    "buffId": 1307519,
+    "buffName": "Rootbinder's Will (1307519)",
+    "effectDurationMs": 10000,
+    "onUse": {
+     "cooldownMs": 360000,
+     "categoryCooldownMs": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": 278460,
+  "name": "Idol of the Wild Court",
+  "itemEffects": [
+   {
+    "buffId": 1307400,
+    "buffName": "Idol of the Wild Court (1307400)"
+   }
+  ]
+ },
+ {
+  "id": 278461,
+  "name": "Secare'alas, Edge of Shattering Skies",
+  "itemEffects": [
+   {
+    "buffId": 1307696,
+    "buffName": "Skyshatter (1307696)",
+    "proc": {}
+   }
+  ]
+ },
+ {
+  "id": 278480,
+  "name": "Foreststalker Treads",
+  "itemEffects": [
+   {
+    "buffId": 1308022,
+    "buffName": "Foreststalker (1308022)",
+    "effectDurationMs": -1
+   }
+  ]
+ },
+ {
+  "id": 278501,
+  "name": "Blackthorne Boots",
+  "itemEffects": [
+   {
+    "buffId": 1306900,
+    "buffName": "Mod Crit Chance At Target Health 06% (1306900)"
+   }
+  ]
+ },
+ {
+  "id": 278503,
+  "name": "Boots of Hidden Tracks",
+  "itemEffects": [
+   {
+    "buffId": 1293069,
+    "buffName": "Stealth 10 (1293069)"
+   }
+  ]
+ },
+ {
+  "id": 278504,
+  "name": "Gharalis' Nightmare",
+  "itemEffects": [
+   {
+    "buffId": 1300925,
+    "buffName": "Resist Charm 10 (1300925)"
+   }
+  ]
+ },
+ {
+  "id": 278506,
+  "name": "Ring of Root and Star",
+  "itemEffects": [
+   {
+    "buffId": 1307508,
+    "buffName": "Bramble Root (1307508)"
+   },
+   {
+    "buffId": 1307509,
+    "buffName": "Blazing Star (1307509)"
+   }
+  ]
+ },
+ {
+  "id": 278540,
+  "name": "Starlight Throwing Knives",
+  "itemEffects": [
+   {
+    "buffId": 1292683,
+    "buffName": "Increase Threat All 01 (1292683)"
+   }
+  ]
+ },
+ {
+  "id": 278551,
+  "name": "Matron's Call",
+  "itemEffects": [
+   {
+    "buffId": 1305718,
+    "buffName": "Matron's Call (1305732)",
+    "effectDurationMs": 15000,
+    "proc": {
+     "icdMs": 45000
+    }
+   }
+  ]
+ },
+ {
+  "id": 278661,
+  "name": "Hexcalibur",
+  "itemEffects": [
+   {
+    "buffId": 1308843,
+    "buffName": "Hexcalibur (1308843)",
+    "effectDurationMs": 10000,
+    "scalingOptions": {
+     "0": {
+      "stats": {
+       "4": 50,
+       "5": 50
+      }
+     }
+    },
+    "proc": {}
+   }
+  ]
+ },
+ {
+  "id": 278929,
+  "name": "Moonmist Mask",
+  "itemEffects": [
+   {
+    "buffId": 1298502,
+    "buffName": "Decrease Threat All 02 (1298502)"
+   }
+  ]
+ },
+ {
+  "id": 278936,
+  "name": "Mask of the Dreadmother",
+  "itemEffects": [
+   {
+    "buffId": 1294777,
+    "buffName": "Reduce Dispel Type Duration - Poison 10 (1294777)"
+   }
+  ]
+ },
+ {
+  "id": 278938,
+  "name": "Venomclasp Gauntlets",
+  "itemEffects": [
+   {
+    "buffId": 1308910,
+    "buffName": "Venomclasp Cleansing (1308911)",
+    "proc": {
+     "icdMs": 100,
+     "procChance": 0.07
+    }
+   }
+  ]
+ },
+ {
+  "id": 278963,
+  "name": "Totem of Elders",
+  "itemEffects": [
+   {
+    "buffId": 1308939,
+    "buffName": "Totem of Elders (1308939)"
+   }
+  ]
+ },
+ {
+  "id": 279247,
+  "name": "Steadfast Libram",
+  "itemEffects": [
+   {
+    "buffId": 1306433,
+    "buffName": "Holy Shield Block Value Increase (1306433)"
+   }
+  ]
+ },
+ {
+  "id": 279248,
+  "name": "Libram of Infusion",
+  "itemEffects": [
+   {
+    "buffId": 1306429,
+    "buffName": "Holy Shock Critical Chance Increase (1306429)"
+   }
+  ]
+ },
+ {
+  "id": 279249,
+  "name": "Totem of Urgency",
+  "itemEffects": [
+   {
+    "buffId": 1306448,
+    "buffName": "Lesser Healing Wave Crit Chance (1306448)"
+   }
+  ]
+ },
+ {
+  "id": 279250,
+  "name": "Idol of Swiftness",
+  "itemEffects": [
+   {
+    "buffId": 1306488,
+    "buffName": "Swiftmend Cooldown Reduction (1306488)"
+   }
+  ]
+ },
+ {
+  "id": 279251,
+  "name": "Idol of the Ursine Twins",
+  "itemEffects": [
+   {
+    "buffId": 1306483,
+    "buffName": "Lacerate Mangle Reset Chance (1306483)"
+   }
+  ],
+  "procRate": {
+   "kind": 2,
+   "rate": 10,
+   "status": 2
+  }
+ },
+ {
+  "id": 279488,
+  "name": "Nightsaber Leggings",
+  "itemEffects": [
+   {
+    "buffId": 1308020,
+    "buffName": "Nightsaber Leggings (1308020)"
+   }
+  ]
+ },
+ {
+  "id": 279493,
+  "name": "Chillhowl's Dominion",
+  "itemEffects": [
+   {
+    "buffId": 1292684,
+    "buffName": "Increase Threat All 02 (1292684)"
+   }
+  ]
+ },
+ {
+  "id": 280206,
+  "name": "Abysswalker Greathammer",
+  "itemEffects": [
+   {
+    "buffId": 1307940,
+    "buffName": "Light in the Dark (1307940)",
+    "proc": {
+     "ppm": 1.7
+    }
+   }
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 1.7,
+   "status": 3
+  }
+ },
+ {
+  "id": 280207,
+  "name": "Amalgamation Splitter",
+  "itemEffects": [
+   {
+    "buffId": 1308463,
+    "buffName": "Split (1308463)",
+    "effectDurationMs": 5000,
+    "proc": {}
+   }
+  ]
+ },
+ {
+  "id": 280209,
+  "name": "Gloves of Stolen Divinity",
+  "itemEffects": [
+   {
+    "buffId": 1307943,
+    "buffName": "Improved Pick Pocket and Distract 03 (1307943)"
+   }
+  ]
+ },
+ {
+  "id": 280213,
+  "name": "Darkened Apotheosis Signet",
+  "itemEffects": [
+   {
+    "buffId": 1306680,
+    "buffName": "Resist Fear 05 (1306680)"
+   }
+  ]
+ },
+ {
+  "id": 284042,
+  "name": "Eluvi'tor",
+  "itemEffects": [
+   {
+    "buffId": 1321504,
+    "buffName": "Shen'dorei Spirit (1321504)",
+    "effectDurationMs": 20000,
+    "scalingOptions": {
+     "0": {
+      "stats": {
+       "13": 25
+      }
+     }
+    },
+    "onUse": {
+     "cooldownMs": 180000,
+     "categoryCooldownMs": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": 284587,
+  "name": "Ankle Slicers",
+  "itemEffects": [
+   {
+    "buffId": 1316346,
+    "buffName": "Sliced Ankle (1316346)",
+    "effectDurationMs": 6000,
+    "proc": {}
+   }
+  ]
+ }
+]

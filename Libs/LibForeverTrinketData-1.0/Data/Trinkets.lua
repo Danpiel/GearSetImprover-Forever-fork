@@ -552,8 +552,7 @@ lib.Trinkets = {
         { kind = "use", cooldown = 180, damage = 421, text = { enUS = "Use: Calls down a meteor, burning all enemies within the area for 400 to 442 total Fire damage. (3 Min Cooldown)" } },
     } },
     [22268] = { name = { enUS = "Draconic Infused Emblem" }, quality = 3, ilvl = 63, reqLevel = 58, stats = { FireResist = 15 }, effects = {
-        { kind = "equip", duration = 10, text = { enUS = "Equip: Chance on harmful spellcast to increase your spell damage and healing by up to 35 for 10 sec. This spell damage increase is doubled against Dragonkin." } },
-        { kind = "proc", trigger = "hit", stats = { SpellPower = 35 }, duration = 10, spell = "Draconic Infused Emblem (1318931)" },
+        { kind = "proc", trigger = "cast", stats = { SpellPower = 35 }, duration = 10, text = { enUS = "Equip: Chance on harmful spellcast to increase your spell damage and healing by up to 35 for 10 sec. This spell damage increase is doubled against Dragonkin." } },
     } },
     [22321] = { name = { enUS = "Heart of Wyrmthalak" }, quality = 3, ilvl = 61, reqLevel = 56, stats = { FireResist = 13 }, effects = {
         { kind = "proc", trigger = "hit", damage = 140, text = { enUS = "Equip: Melee and Ranged attacks have a chance to deal 112 to 168 Fire damage. Deals 3 times as much damage to Orcs." } },
@@ -839,7 +838,7 @@ lib.Trinkets = {
     } },
     [278304] = { name = { enUS = "Prism of Duality" }, quality = 4, ilvl = 65, reqLevel = 60, stats = { Hit = 1.2 }, effects = {
         { kind = "equip", text = { enUS = "Equip: Improves your chance to hit by 1.2%." } },
-        { kind = "equip", text = { enUS = "Equip: Chance on harmful spellcast to deal 123 to 185 Nature or Arcane damage. Deals 3 times as much damage to Elves. (100ms cooldown)" } },
+        { kind = "proc", trigger = "cast", icd = 0.1, damage = 154, text = { enUS = "Equip: Chance on harmful spellcast to deal 123 to 185 Nature or Arcane damage. Deals 3 times as much damage to Elves. (100ms cooldown)" } },
     } },
     [278419] = { name = { enUS = "Old Gloomlurker Eye" }, quality = 4, ilvl = 65, reqLevel = 60, stats = { NatureResist = 15 }, effects = {
         { kind = "equip", text = { enUS = "Equip: Increases damage done to Elementals by magical spells and effects by up to 35." } },

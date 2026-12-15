@@ -1231,3 +1231,17 @@ GSI_AddTranslations("frFR", {
     ["Several bosses"] = "Plusieurs boss",
     ["Trash mobs"] = "Monstres ordinaires",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("frFR", {
+    -- Features/TooltipHook.lua
+    ["%.1f damage per second"] = "%.1f dégâts par seconde",
+    ["%.1f healing per second"] = "%.1f soins par seconde",
+    ["%.1f absorbed per second"] = "%.1f absorbés par seconde",
+    ["%.1f mana per second"] = "%.1f mana par seconde",
+    ["%.1f rage per second"] = "%.1f rage par seconde",
+    ["%.1f energy per second"] = "%.1f énergie par seconde",
+    ["%.1f extra attacks per minute"] = "%.1f attaques supplémentaires par minute",
+    ["wowsims sim"] = "simulation wowsims",
+    ["stats up %d%% of the time"] = "caractéristiques actives %d%% du temps",
+})

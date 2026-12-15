@@ -249,7 +249,26 @@ local function OwnSources(all, side)
     return out
 end
 
-local function QuickScore(e, w)
+-- The Use and proc effects of a piece of gear in the quick sum (GSI_ItemScore:GetGearEffectScore), for the spec
+-- played: a function (id, entry) -> score, or nil. Weapons (catalog type 13) and ranged weapons (14) by their kind,
+-- for the procs the spec fires with them.
+local EFFECT_SLOT_OF_TYPE = { [13] = "INVTYPE_WEAPON", [14] = "INVTYPE_RANGED" }
+local function EffectScorer(w)
+    local IS = GSI_ItemScore
+    if not (IS and IS.GetGearEffectScore and IS.EffectTriggers and GSI_StatWeights and GSI_StatWeights.GetRole) then
+        return nil
+    end
+    local class = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
+        or select(2, UnitClass("player"))
+    local spec = GSI_StatWeights:GetActiveSpecIndex()
+    local role = GSI_StatWeights:GetRole()
+    return function(id, e)
+        local triggers = IS:EffectTriggers(class, spec, role, EFFECT_SLOT_OF_TYPE[e.t])
+        return IS:GetGearEffectScore("item:" .. id, w, role, triggers) or 0
+    end
+end
+
+local function QuickScore(e, w, id, effects)
     local v = 0
     for k, x in pairs(e.s or {}) do v = v + x * (w[k] or 0) end
     if e.dps then
@@ -257,6 +276,7 @@ local function QuickScore(e, w)
         local dpsW = (e.t == 14) and (w.RangedDPS or 0) or (w.WeaponDamage or 0)
         v = v + e.dps * dpsW
     end
+    if effects and e.t ~= 12 then v = v + effects(id, e) end
     return v
 end
 
@@ -275,6 +295,7 @@ local function Collect(slot, st)
     local hide = st.hideKinds
     local _, allKinds = ShownKinds(st)
     local lfl = LFL()
+    local effects = EffectScorer(w)
     local list, total = {}, 0
     for id, e in pairs(cat.items) do
         local fits = slot.types[e.t] and (not slot.hands or slot.hands[e.h or 0] or (dual and e.h == 2))
@@ -305,7 +326,7 @@ local function Collect(slot, st)
                     end
                     if usable then
                         total = total + 1
-                        list[#list + 1] = { id = id, quick = QuickScore(e, w), src = src, entry = e,
+                        list[#list + 1] = { id = id, quick = QuickScore(e, w, id, effects), src = src, entry = e,
                             opens = (e.o and e.o > now) and e.o or nil }
                     end
                 end
@@ -315,7 +336,8 @@ local function Collect(slot, st)
     table.sort(list, function(a, b) return a.quick > b.quick end)
     -- Trinkets are mostly their Use and proc effects, which the catalog's stats leave out, and relics have no stats at
     -- all: all of them are scored with GSI (there are few). Weapons keep more: their quick sum is mostly their DPS, so
-    -- a proc weapon (Felstriker, Persuader) falls behind plain high-DPS PvP weapons it beats in the full score.
+    -- a weapon worth more than its stats and DPS falls behind plain high-DPS PvP weapons it beats in the full score
+    -- (the procs LibForeverTrinketData values are in the quick sum, other effects are not).
     if not (slot.types[12] or slot.types[14]) then
         local keep = slot.types[13] and WEAPON_CANDIDATES or CANDIDATES
         for i = #list, keep + 1, -1 do list[i] = nil end

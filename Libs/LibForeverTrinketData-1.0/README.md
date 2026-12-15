@@ -53,6 +53,22 @@ node build.js --report
 `assets/database/db.json`; refresh it from a newer checkout when the sim
 updates.
 
+## Effects of other gear
+
+`Data\Gear.lua` (`lib.Gear`, `lib:GetGear`) holds the Use and proc effects of
+gear that is not a trinket, in the same form as a trinket's, for epic and
+better items of level 50 and up whose effects have a number. It is numbers
+only: item names and effect texts are comments. `lib:GetEffectRates` and
+`lib:GetEffectStats` average them like a trinket's; `opts.triggers`
+(`{ hit = true, cast = true, struck = true }`) picks which procs count.
+
+```
+node build.js --gear-ids                    # gear-ids.txt from the gear catalog
+node fetch.js items gear-ids.txt enUS
+node build.js --wowsims <wowsims>/assets/database/db.json   # wowsims-gear.json
+node build.js
+```
+
 ## Simmed values
 
 `Data\SimValues.lua` holds, per wowsims spec, what each trinket's Use and proc

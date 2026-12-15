@@ -1250,13 +1250,17 @@ local function GetItemSetupEntry(link, specIndex, effectiveMode, slotID, class, 
         end
     end
 
-    -- 4b. Trinket Use and proc effects (LibForeverTrinketData), as in GSI_ItemScore:Calculate. Without them a
-    -- trinket that is all effect scores 0 here and any trinket with a bit of stamina "beats" it.
+    -- 4b. Use and proc effects (LibForeverTrinketData), as in GSI_ItemScore:Calculate: a trinket's, other gear's
+    -- for the procs the spec fires. Without them a trinket that is all effect scores 0 here and any trinket with a
+    -- bit of stamina "beats" it, and a proc weapon ties with one of the same stats without the proc.
     if equipLoc == "INVTYPE_TRINKET" and GSI_ItemScore and GSI_ItemScore.GetTrinketEffectScore then
         local simSpec = GSI_ItemScore.SimSpecKey and GSI_ItemScore:SimSpecKey(class, specIndex, simMode)
         score = score + (GSI_ItemScore:GetTrinketEffectScore(link, weights, role, simSpec) or 0)
     elseif relicSim then
         score = score + relicSim
+    elseif GSI_ItemScore and GSI_ItemScore.GetGearEffectScore then
+        local triggers = GSI_ItemScore:EffectTriggers(class, specIndex, role, equipLoc)
+        score = score + (GSI_ItemScore:GetGearEffectScore(link, weights, role, triggers) or 0)
     end
 
     -- 5. Required Boss Resists extra weight

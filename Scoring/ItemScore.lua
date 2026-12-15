@@ -471,13 +471,9 @@ local function GetReplacedCapStats(self, itemLink, equipLoc, targetSlotID, isEqu
     return repHit, repDef, repAvoid, repWpn
 end
 
--- ============================================================
--- MAIN SCORING FUNCTION (Score for 1 item)
--- ItemScore = Sum(Stat * Weight) with Marginal Cap Tiers
--- ============================================================
-function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, overrideMode, targetSlotID)
-    if not itemLink or itemLink == "" then return 0 end
-
+-- The class, spec and weight mode a score is for: the player's class, the spec given or the active one, the mode
+-- given or the saved one (tanks: Survival, or DMG for damage and threat)
+local function ResolveScoreKey(overrideSpecIndex, overrideMode)
     local class = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
         or select(2, UnitClass("player")) or "WARRIOR"
     local activeSpec = GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex() or 1
@@ -499,6 +495,29 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
             modeKey = GSI_Config:NormalizeWeightMode(class, specIndex, modeKey)
         end
     end
+    return class, specIndex, modeKey
+end
+
+-- Casters and healers: spell power, spell hit, and melee weapons as stat sticks
+local function IsCasterSpec(class, specIndex, role)
+    local specMeta = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[class]
+        and GSI_ClassicData.Classes[class].specs and GSI_ClassicData.Classes[class].specs[specIndex]
+    return (role == "healer")
+        or (specMeta and specMeta.caster == true)
+        or (class == "MAGE" or class == "WARLOCK" or class == "PRIEST")
+        or (class == "SHAMAN" and specIndex == 1)
+        or (class == "DRUID" and specIndex == 1)
+        or false
+end
+
+-- ============================================================
+-- MAIN SCORING FUNCTION (Score for 1 item)
+-- ItemScore = Sum(Stat * Weight) with Marginal Cap Tiers
+-- ============================================================
+function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, overrideMode, targetSlotID)
+    if not itemLink or itemLink == "" then return 0 end
+
+    local class, specIndex, modeKey = ResolveScoreKey(overrideSpecIndex, overrideMode)
 
     local slotKey = targetSlotID or 0
     local cacheKey = itemLink .. ":" .. tostring(specIndex) .. ":" .. tostring(modeKey) .. ":" .. tostring(slotKey)
@@ -596,13 +615,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
         end
     end
 
-    local specMeta = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[class]
-        and GSI_ClassicData.Classes[class].specs and GSI_ClassicData.Classes[class].specs[specIndex]
-    local isCasterDPS = (role == "healer")
-        or (specMeta and specMeta.caster == true)
-        or (class == "MAGE" or class == "WARLOCK" or class == "PRIEST")
-        or (class == "SHAMAN" and specIndex == 1)
-        or (class == "DRUID" and specIndex == 1)
+    local isCasterDPS = IsCasterSpec(class, specIndex, role)
 
     if self:IsWeapon(equipLoc) then
         local wInfo = self:GetWeaponInfo(itemLink)
@@ -1010,13 +1023,17 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
         end
     end
 
-    -- 5b. Trinket Use and proc effects, averaged over time (LibForeverTrinketData).
-    -- The tooltip scan above already holds the Equip stats; items with a
-    -- hand-tuned override keep that instead. A simmed relic: its Equip effects.
+    -- 5b. Use and proc effects, averaged over time (LibForeverTrinketData): a
+    -- trinket's, with wowsims's sim values; other gear's, the procs the spec
+    -- fires (EffectTriggers). The tooltip scan above already holds the Equip
+    -- stats; items with a hand-tuned override keep that instead. A simmed
+    -- relic: its Equip effects.
     if equipLoc == "INVTYPE_TRINKET" then
         score = score + self:GetTrinketEffectScore(itemLink, weights, role, self:SimSpecKey(class, specIndex, modeKey))
     elseif relicSim then
         score = score + relicSim
+    else
+        score = score + self:GetGearEffectScore(itemLink, weights, role, self:EffectTriggers(class, specIndex, role, equipLoc))
     end
 
     -- 6. Active Resistance Priorities
@@ -1048,25 +1065,36 @@ end
 -- Backward compatibility alias
 GSI_ItemScore.CalculateItemScore = GSI_ItemScore.Calculate
 
--- Score of a trinket's Use and proc effects: their stats averaged over time
--- (uptime from LibForeverTrinketData) times the weights, linear (no caps:
--- a temporary effect does not move the permanent cap totals).
+-- Score of an item's Use and proc effects (a trinket's, any other gear's):
+-- their stats averaged over time (uptime from LibForeverTrinketData) times the
+-- weights, linear (no caps: a temporary effect does not move the permanent
+-- cap totals), and what they deal or restore per second in stats.
 local LFTD = LibStub and LibStub("LibForeverTrinketData-1.0", true)
 
--- Class trinkets (ZG, BWL) count only for their class
-local function TrinketOpts()
-    local _, class = UnitClass("player")
-    return { class = class }
-end
-
-function GSI_ItemScore:GetTrinketEffectStats(itemLink)
+-- The item ID whose effects LibForeverTrinketData values, or nil: without the
+-- library, or for an item with a hand-tuned override (Weights/Overrides.lua),
+-- which counts instead
+local function EffectItemID(itemLink)
     if not LFTD or type(itemLink) ~= "string" then return nil end
     local itemID = tonumber(itemLink:match("item:(%d+)"))
     if not itemID then return nil end
     if GSI_Overrides and GSI_Overrides.Database and GSI_Overrides.Database[itemID] then
         return nil
     end
-    return LFTD:GetTrinketEffectStats(itemID, TrinketOpts())
+    return itemID
+end
+
+-- Class trinkets (ZG, BWL) count only for their class; triggers: the procs
+-- that count (other gear, EffectTriggers)
+local function EffectOpts(triggers)
+    local _, class = UnitClass("player")
+    return { class = class, triggers = triggers }
+end
+
+function GSI_ItemScore:GetTrinketEffectStats(itemLink)
+    local itemID = EffectItemID(itemLink)
+    if not itemID then return nil end
+    return LFTD:GetEffectStats(itemID, EffectOpts())
 end
 
 -- What a trinket's damage, healing and mana are worth in stats:
@@ -1092,13 +1120,9 @@ GSI_ItemScore.TRINKET_VALUE = {
 }
 
 function GSI_ItemScore:GetTrinketEffectRates(itemLink)
-    if not LFTD or type(itemLink) ~= "string" then return nil end
-    local itemID = tonumber(itemLink:match("item:(%d+)"))
+    local itemID = EffectItemID(itemLink)
     if not itemID then return nil end
-    if GSI_Overrides and GSI_Overrides.Database and GSI_Overrides.Database[itemID] then
-        return nil
-    end
-    return LFTD:GetTrinketEffectRates(itemID, TrinketOpts())
+    return LFTD:GetEffectRates(itemID, EffectOpts())
 end
 
 -- The wowsims spec a GSI class and spec index sim as, for the simmed trinket
@@ -1199,17 +1223,10 @@ local function TrinketRatesScore(r, weights, role, simmed)
     return score
 end
 
--- simSpec: the wowsims spec (SimSpecKey). Where wowsims has simmed the
--- trinket for it, its DPS replaces the estimate's damage and offensive stats.
-function GSI_ItemScore:GetTrinketEffectScore(itemLink, weights, role, simSpec)
-    if not weights then return 0 end
-    local simScore = self:GetTrinketSimScore(itemLink, weights, simSpec)
-    local score = simScore or 0
-    local simmed = simScore ~= nil
-    local r = self:GetTrinketEffectRates(itemLink)
-    if r then score = score + TrinketRatesScore(r, weights, role, simmed) end
-    local st = self:GetTrinketEffectStats(itemLink)
-    if not st then return score end
+-- The score of effect stats averaged over time (GetEffectStats); simmed: a
+-- wowsims value already holds the offensive ones
+local function EffectStatsScore(st, weights, role, simmed)
+    local score = 0
     for stat, val in pairs(st) do
         local w = weights[stat] or 0
         if simmed and SIM_COVERS[stat] then
@@ -1226,4 +1243,105 @@ function GSI_ItemScore:GetTrinketEffectScore(itemLink, weights, role, simSpec)
         score = score + val * w
     end
     return score
+end
+
+-- simSpec: the wowsims spec (SimSpecKey). Where wowsims has simmed the
+-- trinket for it, its DPS replaces the estimate's damage and offensive stats.
+function GSI_ItemScore:GetTrinketEffectScore(itemLink, weights, role, simSpec)
+    if not weights then return 0 end
+    local simScore = self:GetTrinketSimScore(itemLink, weights, simSpec)
+    local score = simScore or 0
+    local simmed = simScore ~= nil
+    local r = self:GetTrinketEffectRates(itemLink)
+    if r then score = score + TrinketRatesScore(r, weights, role, simmed) end
+    local st = self:GetTrinketEffectStats(itemLink)
+    if st then score = score + EffectStatsScore(st, weights, role, simmed) end
+    return score
+end
+
+-- The procs of a piece of gear other than a trinket a spec fires, for
+-- LibForeverTrinketData's opts.triggers (Use effects count for everyone):
+--   hit:    the specs that fight with weapons, with the weapon they fight
+--           with: not the melee weapon of a Beast Mastery or Marksmanship
+--           hunter, nor the bow, gun or thrown weapon of anyone but a hunter;
+--   cast:   casters and healers;
+--   struck: tanks (others are seldom hit).
+-- One shared table per answer: callers do not change it.
+local TRIGGER_SETS = {}
+function GSI_ItemScore:EffectTriggers(class, specIndex, role, equipLoc)
+    local caster = IsCasterSpec(class, specIndex, role)
+    local hit = not caster
+    if hit and self:IsWeapon(equipLoc) and class == "HUNTER" and specIndex ~= 3 then hit = false end
+    if hit and self:IsRanged(equipLoc) and class ~= "HUNTER" then hit = false end
+    local struck = (role == "tank")
+    local key = (hit and 1 or 0) + (caster and 2 or 0) + (struck and 4 or 0)
+    local t = TRIGGER_SETS[key]
+    if not t then
+        t = { hit = hit, cast = caster, struck = struck }
+        TRIGGER_SETS[key] = t
+    end
+    return t
+end
+
+-- A piece of gear (not a trinket) with effects in LibForeverTrinketData, and
+-- no override: its item ID, else nil
+local function GearEffectItemID(itemLink)
+    local itemID = EffectItemID(itemLink)
+    if not itemID or not LFTD.GetGear or not LFTD:GetGear(itemID) then return nil end
+    return itemID
+end
+
+-- Score of a piece of gear's Use and proc effects, as a trinket's without a
+-- sim value: healing counts as healing for a healer and as survival for the
+-- rest, damage for everyone but healers; triggers (EffectTriggers): the procs
+-- that count.
+function GSI_ItemScore:GetGearEffectScore(itemLink, weights, role, triggers)
+    if not weights then return 0 end
+    local itemID = GearEffectItemID(itemLink)
+    if not itemID then return 0 end
+    local opts = EffectOpts(triggers)
+    return TrinketRatesScore(LFTD:GetEffectRates(itemID, opts), weights, role, false)
+        + EffectStatsScore(LFTD:GetEffectStats(itemID, opts), weights, role, false)
+end
+
+-- What an item's Use and proc effects add to its score for a spec and mode
+-- (the active ones by default), for the tooltip: score, rates ({ damage,
+-- heal, absorb, mana, rage, energy, extraAttacks } per second), simmed (a
+-- wowsims value is in the score), uptime (the largest share of time one of
+-- its stat effects is up, 0..1). nil for an item without effects, with an
+-- override (it shows its own line) or a simmed relic.
+function GSI_ItemScore:GetEffectValue(itemLink, overrideSpecIndex, overrideMode)
+    local itemID = EffectItemID(itemLink)
+    if not itemID or not GSI_StatWeights then return nil end
+    local entry = LFTD:GetTrinket(itemID)
+    local isTrinket = entry ~= nil
+    if not entry then entry = LFTD.GetGear and LFTD:GetGear(itemID) end
+    if not entry then return nil end
+    local class, specIndex, modeKey = ResolveScoreKey(overrideSpecIndex, overrideMode)
+    local weights = GSI_StatWeights:GetWeightsReadOnly(specIndex, overrideMode)
+    local role = GSI_StatWeights:GetRole(specIndex, overrideMode)
+    if not weights then return nil end
+    local score, opts, simmed
+    if isTrinket then
+        local simSpec = self:SimSpecKey(class, specIndex, modeKey)
+        score = self:GetTrinketEffectScore(itemLink, weights, role, simSpec)
+        simmed = self:GetTrinketSimScore(itemLink, weights, simSpec) ~= nil
+        opts = EffectOpts()
+    else
+        local _, _, _, equipLoc = GetItemInfoInstant(itemLink)
+        if equipLoc == "INVTYPE_RELIC"
+            and self:GetTrinketSimScore(itemLink, weights, self:RelicSimSpecKey(class, specIndex, modeKey)) then
+            return nil
+        end
+        local triggers = self:EffectTriggers(class, specIndex, role, equipLoc)
+        score = self:GetGearEffectScore(itemLink, weights, role, triggers)
+        opts = EffectOpts(triggers)
+    end
+    local uptime = 0
+    for _, e in ipairs(entry.effects or {}) do
+        if e.stats and LFTD:EffectCounts(e, opts) then
+            uptime = math.max(uptime, LFTD:Uptime(e, opts))
+        end
+    end
+    return score, LFTD:GetEffectRates(itemID, opts), simmed, uptime
 end

@@ -1231,3 +1231,17 @@ GSI_AddTranslations("itIT", {
     ["Several bosses"] = "Diversi boss",
     ["Trash mobs"] = "Nemici comuni",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("itIT", {
+    -- Features/TooltipHook.lua
+    ["%.1f damage per second"] = "%.1f danni al secondo",
+    ["%.1f healing per second"] = "%.1f cure al secondo",
+    ["%.1f absorbed per second"] = "%.1f assorbiti al secondo",
+    ["%.1f mana per second"] = "%.1f mana al secondo",
+    ["%.1f rage per second"] = "%.1f ira al secondo",
+    ["%.1f energy per second"] = "%.1f energia al secondo",
+    ["%.1f extra attacks per minute"] = "%.1f attacchi extra al minuto",
+    ["wowsims sim"] = "simulazione wowsims",
+    ["stats up %d%% of the time"] = "statistiche attive il %d%% del tempo",
+})

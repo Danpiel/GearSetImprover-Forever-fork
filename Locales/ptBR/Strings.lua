@@ -1231,3 +1231,17 @@ GSI_AddTranslations("ptBR", {
     ["Several bosses"] = "Vários chefes",
     ["Trash mobs"] = "Inimigos comuns",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("ptBR", {
+    -- Features/TooltipHook.lua
+    ["%.1f damage per second"] = "%.1f de dano por segundo",
+    ["%.1f healing per second"] = "%.1f de cura por segundo",
+    ["%.1f absorbed per second"] = "%.1f absorvido por segundo",
+    ["%.1f mana per second"] = "%.1f de mana por segundo",
+    ["%.1f rage per second"] = "%.1f de raiva por segundo",
+    ["%.1f energy per second"] = "%.1f de energia por segundo",
+    ["%.1f extra attacks per minute"] = "%.1f ataques extras por minuto",
+    ["wowsims sim"] = "simulação do wowsims",
+    ["stats up %d%% of the time"] = "atributos ativos %d%% do tempo",
+})

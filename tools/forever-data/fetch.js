@@ -5,6 +5,9 @@
 //   node fetch.js items <ids.txt>     items (nether .../tooltip/item/<id>)
 //   a third argument picks locales: node fetch.js items ids.txt frFR,esES
 // ids.txt: one ID per line. Cached files are not fetched again.
+// The lists: set-ids.txt and trinket-ids.txt in every locale; gear-ids.txt
+// (written by build.js --gear-ids) in enUS only, since build.js reads only the
+// numbers of the other gear's effects: node fetch.js items gear-ids.txt enUS
 'use strict';
 const fs = require('fs');
 const path = require('path');

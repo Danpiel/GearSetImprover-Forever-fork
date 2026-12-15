@@ -159,6 +159,32 @@ local function ModeShort(mode)
     return MODE_SHORT[m:upper()] or m
 end
 
+-- What an item's Use and proc effects amount to on average (GSI_ItemScore:GetEffectValue), as text: "wowsims,
+-- 12.3 damage per second, stats up 9% of the time"; nil when there is nothing to say
+local EFFECT_RATES = {
+    { key = "damage", text = L["%.1f damage per second"] },
+    { key = "heal", text = L["%.1f healing per second"] },
+    { key = "absorb", text = L["%.1f absorbed per second"] },
+    { key = "mana", text = L["%.1f mana per second"] },
+    { key = "rage", text = L["%.1f rage per second"] },
+    { key = "energy", text = L["%.1f energy per second"] },
+    { key = "extraAttacks", text = L["%.1f extra attacks per minute"], perMinute = true },
+}
+local function EffectSummary(rates, simmed, uptime)
+    local parts = {}
+    if simmed then parts[#parts + 1] = L["wowsims sim"] end
+    for _, r in ipairs(EFFECT_RATES) do
+        local v = rates and rates[r.key]
+        if v and r.perMinute then v = v * 60 end
+        if v and v >= 0.05 then parts[#parts + 1] = string.format(r.text, v) end
+    end
+    if uptime and uptime >= 0.005 then
+        parts[#parts + 1] = string.format(L["stats up %d%% of the time"], math.floor(uptime * 100 + 0.5))
+    end
+    if #parts == 0 then return nil end
+    return table.concat(parts, ", ")
+end
+
 local function ResolveBagSlotFromOwner(tooltip, itemLink)
     local owner = tooltip and tooltip.GetOwner and tooltip:GetOwner()
     if not owner or type(owner) ~= "table" then return nil, nil end
@@ -243,7 +269,8 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
             for i = numLines, math.max(1, numLines - 15), -1 do
                 local lineObj = _G[tipName .. "TextLeft" .. i]
                 local text = lineObj and lineObj.GetText and lineObj:GetText()
-                if text and (ownLines[lineObj] == text or text:find("[GSI Override:", 1, true)) then
+                if text and (ownLines[lineObj] == text or text:find("[GSI Override:", 1, true)
+                    or text:find("[GSI Effect:", 1, true)) then
                     return
                 end
             end
@@ -611,6 +638,17 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                             overrideScore, L[reason]
                         ), 1, 1, 1, true)
                     end
+                end
+            end
+
+            -- Use and proc effects (LibForeverTrinketData) for the spec played: what
+            -- they add and what they amount to on average
+            if GSI_ItemScore and GSI_ItemScore.GetEffectValue then
+                local fxScore, rates, simmed, uptime = GSI_ItemScore:GetEffectValue(itemLink)
+                local what = EffectSummary(rates, simmed, uptime)
+                if fxScore and fxScore >= 0.05 and what then
+                    AddTipLine(string.format("|cff00ffff[GSI Effect: +%.1f]|r |cffaaaaaa(%s)|r", fxScore, what),
+                        1, 1, 1, true)
                 end
             end
 

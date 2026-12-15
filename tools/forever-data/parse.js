@@ -24,7 +24,11 @@ const PHRASES = [
   [/\+(\d+) (stamina|strength|agility|intellect|spirit)\b/i, m => ({ [PRIMARY[m[2].toLowerCase()]]: +m[1] })],
   [/increased (stamina|strength|agility|intellect|spirit) \+(\d+)/i, m => ({ [PRIMARY[m[1].toLowerCase()]]: +m[2] })],
   [/increases (?:your )?(stamina|strength|agility|intellect|spirit) by (\d+)(?!%)/i, m => ({ [PRIMARY[m[1].toLowerCase()]]: +m[2] })],
+  // gear Use wordings: "increasing Spirit by 25", "Gives 20 additional intellect"
+  [/increasing (?:your )?(stamina|strength|agility|intellect|spirit) by (\d+)(?!%)/i, m => ({ [PRIMARY[m[1].toLowerCase()]]: +m[2] })],
+  [/gives (\d+) additional (stamina|strength|agility|intellect|spirit)\b/i, m => ({ [PRIMARY[m[2].toLowerCase()]]: +m[1] })],
   [/restores (\d+) mana per 5 sec/i, m => ({ MP5: +m[1] })],
+  [/increases mana regeneration by (\d+) every 5 sec/i, m => ({ MP5: +m[1] })],
   [/\+(\d+) mana every 5 sec/i, m => ({ MP5: +m[1] })],
   [/restores (\d+) health per 5 sec/i, m => ({ HP5: +m[1] })],
   [/\+(\d+) health every 5 sec/i, m => ({ HP5: +m[1] })],
@@ -106,15 +110,20 @@ function Effect(line) {
   let note = null;
   m = body.match(/\(Proc chance: (\d+(?:\.\d+)?)%(?:, (\d+(?:\.\d+)?)s cooldown)?\)\s*$/i);
   if (m) { note = { chance: +m[1], icd: m[2] != null ? +m[2] : null }; body = body.slice(0, m.index).trim(); }
+  else {
+    // the internal cooldown alone: "(10s cooldown)", "(100ms cooldown)"
+    m = body.match(/\((\d+(?:\.\d+)?)(ms|s) cooldown\)\s*$/i);
+    if (m) { note = { icd: m[2].toLowerCase() === 'ms' ? +m[1] / 1000 : +m[1] }; body = body.slice(0, m.index).trim(); }
+  }
   if (head === 'use') e.kind = 'use';
   else if (head === 'chance on hit') { e.kind = 'proc'; e.trigger = 'hit'; }
   else {
     // "Equip: Chance on hit to ...", "Your spells have a chance to ...", "When struck ..."
-    if (/chance on (?:melee )?hit|chance on (?:melee or ranged )?attack|your (?:melee and ranged )?attacks have a chance|chance when hitting|dealing damage has a chance|when you deal damage|chance on melee hit|chance to strike your (?:melee )?target|attacks have a chance|casts and attacks .{0,40}have a chance/i.test(body)) { e.kind = 'proc'; e.trigger = 'hit'; }
+    if (/chance on (?:melee )?hit|chance on (?:melee or ranged )?attack|your (?:melee and ranged )?attacks have a chance|chance when hitting|dealing damage has a chance|when you deal damage|chance on melee hit|chance to strike your (?:melee )?target|attacks have a chance|casts and attacks .{0,40}have a chance|^misses with .{0,40}have a/i.test(body)) { e.kind = 'proc'; e.trigger = 'hit'; }
     // every hit: "Spells and attacks deal 2 Shadow damage"
     else if (/^(?:your )?spells and attacks deal \d+/i.test(body)) { e.kind = 'proc'; e.trigger = 'hit'; e.chance = 100; }
-    else if (/(?:spells?|spellcasts?|casting) (?:have|has|gives?) a (?:\d+% )?chance|chance on spell ?cast|when you cast|chance to .* when you cast/i.test(body)) { e.kind = 'proc'; e.trigger = 'cast'; }
-    else if (/when struck|when hit|struck in (?:melee )?combat/i.test(body)) {
+    else if (/(?:spells?|spellcasts?|casting) (?:have|has|gives?) a (?:\d+% )?chance|chance on (?:harmful )?spell ?cast|when you cast|chance to .* when you cast/i.test(body)) { e.kind = 'proc'; e.trigger = 'cast'; }
+    else if (/when struck|when hit|struck in (?:melee )?combat|whenever you block/i.test(body)) {
       e.kind = 'proc'; e.trigger = 'struck';
       // thorns ("When struck in combat inflicts 13 Fire damage") fire every time
       if (!/chance/i.test(body)) e.chance = 100;
@@ -129,7 +138,7 @@ function Effect(line) {
   if (m) e.duration = Seconds(m[1], m[2]);
   m = body.match(/(?:can only occur|cannot occur more than) once every (\d+(?:\.\d+)?) (sec|min)/i);
   if (m) e.icd = Seconds(m[1], m[2]);
-  if (note) { e.chance = note.chance; if (note.icd != null) e.icd = note.icd; }
+  if (note) { if (note.chance != null) e.chance = note.chance; if (note.icd != null) e.icd = note.icd; }
   const s = Stats(body);
   if (s) e.stats = s;
   Object.assign(e, Values(body));
@@ -139,7 +148,9 @@ function Effect(line) {
 // casts per second for "mana cost reduced for N sec" (20 casts a minute)
 const CASTS_PER_SEC = 20 / 60;
 const AVG =(a, b) => (b != null ? (+a + +b) / 2 : +a);
-const SCHOOL = '(?:(?:fire|frost|nature|shadow|arcane|holy|physical) )?';
+// "Fire damage", "Nature or Arcane damage"
+const SCHOOLS_RE = '(?:fire|frost|nature|shadow|arcane|holy|physical)';
+const SCHOOL = '(?:' + SCHOOLS_RE + '(?: or ' + SCHOOLS_RE + ')? )?';
 
 // Amounts an effect deals or restores each time it fires:
 // { damage, heal, absorb, mana, extraAttacks } (averages of "N to M")
@@ -165,9 +176,24 @@ function Values(body) {
     m = body.match(new RegExp('(?:deals?|dealing|inflicts?|inflicting|causing|causes|suffers?|strikes? .{0,40}?for|blasts? .{0,40}?for|burning .{0,40}?for|striking the enemy for) (\\d+)(?: to (\\d+))? (?:total )?' + SCHOOL + 'damage', 'i'));
     if (m) v.damage = AVG(m[1], m[2]);
   }
+  if (!v.damage) {
+    // "Fires a Flaming Cannonball at your target for 39 to 59 Fire damage", "bleed for 105 damage over 5 sec"
+    m = body.match(new RegExp('\\bfor (\\d+)(?: to (\\d+))? ' + SCHOOL + 'damage', 'i'));
+    if (m) v.damage = AVG(m[1], m[2]);
+  }
+  if (!v.damage) {
+    // "you inflict 3 Nature and 3 Arcane damage"
+    m = body.match(new RegExp('(\\d+) ' + SCHOOL + 'and (\\d+) ' + SCHOOL + 'damage', 'i'));
+    if (m) v.damage = +m[1] + +m[2];
+  }
+  // "stealing 270 life from target enemy": as much damage as healing
+  const steal = body.match(/stealing (\d+) life/i);
+  if (steal) v.damage = (v.damage || 0) + +steal[1];
   // "to you or your current target": half of it lands on the player
   if (v.damage && /to you or your/i.test(body)) v.damage /= 2;
-  if (/\bheal|restores? \d+(?: to \d+)? health/i.test(body)) {
+  if (steal) v.heal = +steal[1];
+  // healing a pet is not the player's
+  else if (/\bheal|restores? \d+(?: to \d+)? health/i.test(body) && !/heal\w* your pet/i.test(body)) {
     let heal = 0;
     const re = /(?:heal\w*(?: \w+){0,3} for|heals bearer of|ally for|restores?) (\d+)(?: to (\d+))?(?![\d%]| (?:sec|min|yd|mana))/gi;
     while ((m = re.exec(body))) heal += AVG(m[1], m[2]);
@@ -181,16 +207,22 @@ function Values(body) {
   const lasts = m && (m[4] || (body.match(/for (\d+) sec/i) || [])[1]);
   if (m && lasts) v.mana = AVG(m[1], m[2]) * Math.floor(+lasts / +m[3]);
   else {
-    m = body.match(/(?:restor\w*|gain|regain) (\d+)(?: to (\d+))? mana(?! per 5| every 5)/i);
+    // "drain 98 Mana": the drained mana goes to the player
+    m = body.match(/(?:restor\w*|gain|regain|drain) (\d+)(?: to (\d+))? mana(?! per 5| every 5)/i);
     if (m) v.mana = AVG(m[1], m[2]);
   }
+  // "Channels 59 to 99 health into mana every 1 sec for 10 sec"
+  m = body.match(/(\d+)(?: to (\d+))? health into mana every (\d+(?:\.\d+)?) sec for (\d+) sec/i);
+  if (m && !v.mana) v.mana = AVG(m[1], m[2]) * Math.floor(+m[4] / +m[3]);
   // "Reduces the Mana cost of all spells by 150 for 10 sec": the casts in that time
   m = body.match(/reduces the mana cost of all spells by (\d+) for (\d+) sec/i);
   if (m && !v.mana) v.mana = +m[1] * +m[2] * CASTS_PER_SEC;
   m = body.match(/increases your (rage|energy) by (\d+)/i);
   if (m) v[m[1].toLowerCase()] = +m[2];
-  m = body.match(/gain (\d+) extra attacks?/i);
+  m = body.match(/(?:gain|grant) (\d+) extra attacks?/i);
   if (m) v.extraAttacks = +m[1];
+  // "Misses with Rumination have a 50% chance to strike again"
+  else if (/chance to strike again/i.test(body)) v.extraAttacks = 1;
   for (const k of Object.keys(v)) v[k] = Math.round(v[k] * 10) / 10;
   return v;
 }
