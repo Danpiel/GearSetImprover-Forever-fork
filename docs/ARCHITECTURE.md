@@ -17,7 +17,7 @@ from it, and a release is cut from it.
 | `Core/` | Foundation: logging, item-data availability, configuration and defaults, class and spec metadata, talents. | yes |
 | `Weights/` | What stats and effects are worth: hand-made profiles, simmed weights, racials, item overrides. Data, almost no logic. | yes |
 | `Scoring/` | The engines: active weights, tooltip parsing, caps, enchants, sockets, set bonuses, item score, set optimization, comparison. | yes |
-| `Features/` | What the player sees or triggers outside the main window: tooltip lines, bag and merchant overlays, toasts, minimap button, equipping, macros, spec sets, clean-up. | yes |
+| `Features/` | What the player sees or triggers outside the main window: tooltip lines, bag and merchant overlays, toasts, minimap button, equipping, macros, spec sets, clean-up, the wish list. | yes |
 | `UI/` | The main window: design system (`UI_Shared.lua`), shell, tabs (the settings are one of them), modals. | yes |
 | `Locales/` | Translations of the addon's own texts, one folder per language (`Locales/README.md`). | yes |
 | `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog), `LibForeverTrinketData-1.0` (trinkets, the Use and proc effects of other gear, simmed values, BiS lists), `LibForeverLoot` (dungeons, raids, their bosses and what each drops, with the chances players saw: a copy of a release of its own repository), `LibStub`. | yes, with their licences, without READMEs |
@@ -73,7 +73,11 @@ against what is worn).
 
 **Features**: `TooltipHook`, `ItemOverlay`, `UpgradeToast`, `MinimapButton`,
 `SideTab`, `MerchantOverlay`, `JunkTab`, `EquipManager`, `MacroPresets`,
-`SpecSets`.
+`SpecSets`, `WishList` (the items starred in Gear to get, per character in
+`GearSetImproverDB.wishlist`: the list on screen, the glow on a wished item in
+the loot and roll windows, the message once it is yours, the search in
+Auctionator). An entry keeps the name and the sources it was starred with, so
+the list on screen needs neither the catalog nor LibForeverLoot's item index.
 
 **UI**: `UI_Shared` (design system), `UI_Style` (the two window styles),
 `UI` (shell and routing),

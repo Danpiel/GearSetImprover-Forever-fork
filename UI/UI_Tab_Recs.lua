@@ -46,7 +46,11 @@ local SLOTS = {
     { id = 16, label = L["Main Hand"], types = { [13] = true }, hands = { [1] = true, [2] = true, [4] = true } },
     { id = 17, label = L["Off Hand"],  types = { [13] = true }, hands = { [3] = true }, dualWield = true },
     { id = 18, label = L["Ranged"],    types = { [14] = true } },
+    -- not a slot: the items of the wish list (Features/WishList.lua), from every slot
+    { id = "wish", label = L["Wish list"], wish = true },
 }
+
+local STAR = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"
 
 -- Source kinds for the filter, ticked freely; "all" ticks or clears every one, "world": the catalog knows no source
 -- (world drops, BoE)
@@ -351,6 +355,25 @@ local function Collect(slot, st)
     return list, total
 end
 
+-- The wish list's items as candidates, with their sources as the catalog and LibForeverLoot give them now (the
+-- lines kept when each was starred where the catalog does not know it)
+local function WishCandidates(cat, lfl)
+    local list = {}
+    local WL = GSI_WishList
+    if not WL then return list, 0 end
+    local side = PlayerFaction()
+    local now = (GetServerTime and GetServerTime()) or time()
+    for _, w in ipairs(WL:Items()) do
+        local e = cat.items[w.id]
+        list[#list + 1] = {
+            id = w.id, entry = e or { q = w.quality, r = 0 }, wishSlot = w.slot, srcLines = w.src,
+            src = e and OwnSources(ItemSources(e, w.id, lfl), side) or nil,
+            opens = (e and e.o and e.o > now) and e.o or nil,
+        }
+    end
+    return list, #list
+end
+
 -- ------------------------------------------------------------
 -- GSI scores of the candidates, as their data loads
 -- ------------------------------------------------------------
@@ -646,6 +669,38 @@ function GSI_UI:DrawRecommendations(parent)
         GSI_UI:UpdateRecommendations(parent, true)
     end)
     parent.filterButtons = { kindBtn, levelBtn }
+    parent.slotFilters = { kindBtn, levelBtn, later }
+
+    -- In the wish list: the auction house search and the on-screen list instead of the filters
+    local ah = CreateFrame("Button", nil, filters, BACKDROP_TEMPLATE)
+    ah:SetSize(220, 24)
+    ah:SetPoint("TOPLEFT", filters, "TOPLEFT", 0, 0)
+    self:SkinButton(ah, L["Search in Auctionator"], "SECONDARY")
+    ah:SetScript("OnClick", function() if GSI_WishList then GSI_WishList:SearchAuctionator() end end)
+    ah:SetScript("OnEnter", function(b)
+        GameTooltip:SetOwner(b, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine(L["Search in Auctionator"], 1, 1, 1)
+        GameTooltip:AddLine(L["Searches the items of your wish list that can be bought, in Auctionator's Shopping tab."], 0.8, 0.8, 0.8, true)
+        if not (GSI_WishList and GSI_WishList:CanSearchAuctions()) then
+            GameTooltip:AddLine(L["Open the auction house, with Auctionator loaded."], 1, 0.6, 0.2, true)
+        end
+        GameTooltip:Show()
+    end)
+    ah:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    local track = CreateFrame("CheckButton", nil, filters, "UICheckButtonTemplate")
+    track:SetSize(28, 20)
+    track:SetPoint("TOPLEFT", filters, "TOPLEFT", 0, -30)
+    if self.SkinCheckbox then self:SkinCheckbox(track) end
+    track.label = self:CreateText(track, "SMALL", L["Show the wish list on screen"], "LEFT")
+    track.label:SetPoint("LEFT", track, "RIGHT", 8, 0)
+    track.label:SetPoint("RIGHT", filters, "RIGHT", 0, 0)
+    track.label:SetWordWrap(false)
+    track:SetScript("OnClick", function(cb)
+        if GSI_WishList then GSI_WishList:SetTrackerShown(cb:GetChecked() and true or false) end
+    end)
+    parent.wishAH, parent.wishTrack = ah, track
+    parent.wishFilters = { ah, track }
+    GSI_UI._recsFrame = parent
 
     local status = self:CreateText(parent, "SMALL", "", "LEFT")
     status:SetPoint("TOPLEFT", filters, "BOTTOMLEFT", 0, -6)
@@ -727,16 +782,49 @@ local function Row(parent, i)
     r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     r.name = GSI_UI:CreateText(r, "BODY", "", "LEFT")
     r.name:SetPoint("TOPLEFT", r.iconFrame, "TOPRIGHT", 8, -1)
-    r.name:SetPoint("RIGHT", r, "RIGHT", -120, 0)
+    r.name:SetPoint("RIGHT", r, "RIGHT", -142, 0)
     r.name:SetWordWrap(false)
     r.src = GSI_UI:CreateText(r, "SMALL", "", "LEFT")
     r.src:SetPoint("BOTTOMLEFT", r.iconFrame, "BOTTOMRIGHT", 8, 1)
-    r.src:SetPoint("RIGHT", r, "RIGHT", -120, 0)
+    r.src:SetPoint("RIGHT", r, "RIGHT", -142, 0)
     r.src:SetWordWrap(false)
     r.delta = GSI_UI:CreateText(r, "VALUE", "", "RIGHT")
-    r.delta:SetPoint("TOPRIGHT", r, "TOPRIGHT", -8, -4)
+    r.delta:SetPoint("TOPRIGHT", r, "TOPRIGHT", -32, -4)
     r.note = GSI_UI:CreateText(r, "SMALL", "", "RIGHT")
-    r.note:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", -8, 5)
+    r.note:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", -32, 5)
+    -- The star: on the wish list or not
+    local star = CreateFrame("Button", nil, r)
+    star:SetSize(18, 18)
+    star:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    star.tex = star:CreateTexture(nil, "ARTWORK")
+    star.tex:SetAllPoints()
+    star.tex:SetTexture(STAR)
+    star:SetScript("OnClick", function()
+        local WL = GSI_WishList
+        if not (WL and r.id) then return end
+        local slotID = State().slot
+        if type(slotID) ~= "number" then slotID = r.wishSlot end
+        local _, why = WL:Toggle(r.id, { slot = slotID, src = r.sources })
+        if why == "owned" then
+            local _, link = GetItemInfo(r.id)
+            print("|cffffcc00GearSetImprover|r: " .. string.format(L["%s is yours already: in your bags, your bank or worn."], link or ("#" .. r.id)))
+        end
+    end)
+    star:SetScript("OnEnter", function(self)
+        r.hl:Show()
+        local on = GSI_WishList and r.id and GSI_WishList:Has(r.id)
+        self.tex:SetAlpha(1)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(on and L["Take it off the wish list"] or L["Add to the wish list"], 1, 1, 1)
+        GameTooltip:AddLine(L["The wish list stays on screen until you have the item, and the item glows in the loot window when it drops."], 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    star:SetScript("OnLeave", function()
+        r.hl:Hide()
+        GameTooltip:Hide()
+        GSI_UI:RefreshWishStar(r)
+    end)
+    r.star = star
     r:SetScript("OnEnter", function(self)
         self.hl:Show()
         if not self.id then return end
@@ -773,6 +861,64 @@ local function SlotByID(id)
     return SLOTS[1]
 end
 
+local function SlotLabel(id)
+    for _, s in ipairs(SLOTS) do if s.id == id then return s.label end end
+    if id == 12 then return L["Rings"] elseif id == 14 then return L["Trinkets"] end
+    return nil
+end
+
+-- A row's star: bright on the wish list, grey off it
+function GSI_UI:RefreshWishStar(r)
+    if not (r and r.star) then return end
+    local on = GSI_WishList and r.id and GSI_WishList:Has(r.id)
+    r.star:SetShown(GSI_WishList ~= nil and r.id ~= nil)
+    if r.star.tex.SetDesaturated then r.star.tex:SetDesaturated(not on) end
+    r.star.tex:SetAlpha(on and 1 or 0.3)
+end
+
+local function RefreshStars(parent)
+    for _, r in ipairs(parent.rows or {}) do
+        if r:IsShown() then GSI_UI:RefreshWishStar(r) end
+    end
+end
+
+-- The wish list's controls and the slot list's entry for it
+local function RefreshWishControls(parent, wish)
+    local WL = GSI_WishList
+    for _, w in ipairs(parent.slotFilters or {}) do w:SetShown(not wish) end
+    for _, w in ipairs(parent.wishFilters or {}) do w:SetShown(wish and WL ~= nil) end
+    if parent.wishTrack and WL then parent.wishTrack:SetChecked(WL:IsTrackerShown()) end
+    if parent.wishAH and WL then
+        local can = WL:CanSearchAuctions()
+        if parent.wishAH.SetEnabled then parent.wishAH:SetEnabled(can) end
+        parent.wishAH:SetAlpha(can and 1 or 0.5)
+    end
+end
+
+-- The wish list changed (Features/WishList.lua: a star, the on-screen list, an item that is yours now, the
+-- auction house opened or closed)
+function GSI_UI:OnWishListChanged()
+    local parent = self._recsFrame
+    if not (parent and parent.rows) then return end
+    local wish = State().slot == "wish"
+    for _, b in ipairs(parent.slotButtons or {}) do
+        if b.slot.wish then
+            local n = GSI_WishList and GSI_WishList:Count() or 0
+            b.text:SetText(n > 0 and string.format("%s (%d)", b.slot.label, n) or b.slot.label)
+        end
+    end
+    if not parent:IsVisible() then
+        if wish then parent.dirty = true end
+        return
+    end
+    if wish then
+        self:UpdateRecommendations(parent, true)
+    else
+        RefreshStars(parent)
+        RefreshWishControls(parent, false)
+    end
+end
+
 -- recollect: the slot or a filter changed (else only scores that arrived are drawn)
 function GSI_UI:UpdateRecommendations(parent, recollect)
     if not parent or not parent.rows then return end
@@ -786,11 +932,19 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         b.pill:SetShown(on)
         b.bg:SetVertexColor(1, 1, 1, on and 0.06 or 0)
         b.text:SetTextColor(unpack(on and T.textPrimary or T.textSecondary))
-        local link = GetInventoryItemLink("player", b.slot.id)
-        local icon = link and select(5, GetItemInfoInstant(link))
-        b.icon:SetTexture(icon or "Interface\\PaperDoll\\UI-Backpack-EmptySlot")
+        if b.slot.wish then
+            b.icon:SetTexture(STAR)
+            local count = GSI_WishList and GSI_WishList:Count() or 0
+            b.text:SetText(count > 0 and string.format("%s (%d)", b.slot.label, count) or b.slot.label)
+        else
+            local link = GetInventoryItemLink("player", b.slot.id)
+            local icon = link and select(5, GetItemInfoInstant(link))
+            b.icon:SetTexture(icon or "Interface\\PaperDoll\\UI-Backpack-EmptySlot")
+        end
     end
     for _, fb in ipairs(parent.filterButtons or {}) do fb:Refresh() end
+    local wish = slot.wish and true or false
+    RefreshWishControls(parent, wish)
 
     local cat = LFID() and LFID().Catalog
     if not cat then
@@ -808,7 +962,11 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
             parent.child:SetHeight(10)
             parent.drawnSlot, parent.drawnSig = nil, nil
         end
-        parent.candidates, parent.total = Collect(slot, st)
+        if wish then
+            parent.candidates, parent.total = WishCandidates(cat, lfl)
+        else
+            parent.candidates, parent.total = Collect(slot, st)
+        end
         parent.candidateSlot = slot.id
         parent.waitUntil = GetTime() + FIRST_DRAW_WAIT
         parent.drawnFresh = nil
@@ -828,6 +986,8 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         if c.gsi == nil and not more then
             local s = Score(c.id)
             if s ~= nil then
+                -- an item that cannot be compared stays on the wish list, without a gain
+                if s == false and wish then s = { delta = 0, none = true } end
                 c.gsi = s
                 done = done + 1
                 if (t0 and clock() - t0 >= FRAME_MS) or (not t0 and done >= PER_TICK) then more = true end
@@ -862,9 +1022,16 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
     local ups = 0
     for _, c in ipairs(scored) do if c.gsi.delta > 0 then ups = ups + 1 end end
 
-    local slotName = slot.label
-    local text = string.format(L["%s: %d items for you in WoW Forever, %d better than what you wear among the best %d."],
-        slotName, parent.total or 0, ups, #parent.candidates)
+    local text
+    if wish and #parent.candidates == 0 then
+        text = L["Your wish list is empty: click the star of an item in a slot's list to add it."]
+    elseif wish then
+        text = string.format(L["Wish list: %d items, %d better than what you wear. They stay on screen until you have them."],
+            #parent.candidates, ups)
+    else
+        text = string.format(L["%s: %d items for you in WoW Forever, %d better than what you wear among the best %d."],
+            slot.label, parent.total or 0, ups, #parent.candidates)
+    end
     if loading > 0 then text = text .. " " .. string.format(L["Loading %d items..."], loading) end
     parent.status:SetText(text)
 
@@ -881,7 +1048,10 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
     end
     sig = table.concat(sig, ",")
     parent.drawnFresh = true
-    if parent.drawnSlot == slot.id and parent.drawnSig == sig then return end
+    if parent.drawnSlot == slot.id and parent.drawnSig == sig then
+        RefreshStars(parent)
+        return
+    end
     parent.drawnSlot, parent.drawnSig = slot.id, sig
 
     local y = 0
@@ -890,7 +1060,7 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         local r = Row(parent, i)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 0, -y)
-        r.id, r.opens = c.id, c.opens
+        r.id, r.opens, r.wishSlot = c.id, c.opens, c.wishSlot
         local name, _, quality = GetItemInfo(c.id)
         local _, _, _, _, icon = GetItemInfoInstant(c.id)
         r.icon:SetTexture(icon)
@@ -900,22 +1070,30 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         -- sources: the first one on the row, all of them in the tooltip
         local lines = {}
         for _, s in ipairs(c.src or {}) do lines[#lines + 1] = SourceText(cat, s, lfl) end
+        if #lines == 0 then
+            for _, line in ipairs(c.srcLines or {}) do lines[#lines + 1] = line end
+        end
         if #lines == 0 then lines[1] = L["World drop or unknown source"] end
         r.sources = lines
         r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
         local d = c.gsi.delta
         local pct = (c.gsi.base and c.gsi.base > 0) and string.format(" |cff888888(%+.0f%%)|r", d / c.gsi.base * 100) or ""
-        if d > 0 then
+        if c.gsi.none then
+            r.delta:SetText("|cff888888-|r")
+        elseif d > 0 then
             r.delta:SetText(string.format("|cff33ff33%+.1f|r%s", d, pct))
         else
             r.delta:SetText(string.format("|cff888888%+.1f|r", d))
         end
         local note = string.format(L["Level %d"], c.entry.r or 0)
         if c.opens then note = string.format(L["from %s"], date("%d.%m", c.opens)) .. "  " .. note end
+        local slotName = wish and SlotLabel(c.wishSlot)
+        if slotName then note = slotName .. "  " .. note end
         r.note:SetText(note)
         r:Show()
         y = y + 42
     end
     for i = n + 1, #parent.rows do parent.rows[i]:Hide() end
     parent.child:SetHeight(math.max(y, 10))
+    RefreshStars(parent)
 end

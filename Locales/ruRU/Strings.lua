@@ -334,3 +334,33 @@ GSI_AddTranslations("ruRU", {
     ["wowsims sim"] = "сим wowsims",
     ["stats up %d%% of the time"] = "характеристики действуют %d%% времени",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Recs.lua
+    ["Wish list"] = "Список желаний",
+    ["Search in Auctionator"] = "Искать в Auctionator",
+    ["Searches the items of your wish list that can be bought, in Auctionator's Shopping tab."] = "Ищет на вкладке Shopping в Auctionator вещи из списка желаний, которые можно купить.",
+    ["Open the auction house, with Auctionator loaded."] = "Откройте аукцион; нужен аддон Auctionator.",
+    ["Show the wish list on screen"] = "Показывать список желаний на экране",
+    ["%s is yours already: in your bags, your bank or worn."] = "%s уже у вас: в сумках, в банке или надето.",
+    ["Take it off the wish list"] = "Убрать из списка желаний",
+    ["Add to the wish list"] = "Добавить в список желаний",
+    ["The wish list stays on screen until you have the item, and the item glows in the loot window when it drops."] = "Список желаний остаётся на экране, пока вещь не окажется у вас, а когда она выпадет, она засветится в окне добычи.",
+    ["Your wish list is empty: click the star of an item in a slot's list to add it."] = "Список желаний пуст: нажмите звёздочку у вещи в списке слота, чтобы добавить её.",
+    ["Wish list: %d items, %d better than what you wear. They stay on screen until you have them."] = "Список желаний: %d шт., лучше надетого — %d. Они остаются на экране, пока не окажутся у вас.",
+    -- UI/UI_Tab_Macros.lua
+    ["  |cff00ff00/gsi wish|r - Show or hide your wish list on screen"] = "  |cff00ff00/gsi wish|r - Показать или скрыть список желаний на экране",
+    -- Features/WishList.lua
+    ["Wish list: %s is yours!"] = "Список желаний: %s у вас!",
+    ["Searching the auction house needs the Auctionator addon."] = "Для поиска на аукционе нужен аддон Auctionator.",
+    ["Open the auction house first."] = "Сначала откройте аукцион.",
+    ["Nothing on your wish list can be bought: every item binds when picked up."] = "В списке желаний нечего покупать: все вещи становятся персональными при получении.",
+    ["Right-click: take it off the wish list. Shift-click: link in chat."] = "Правый щелчок — убрать из списка желаний. Shift+щелчок — ссылка в чат.",
+    ["Hide the wish list"] = "Скрыть список желаний",
+    ["/gsi wish shows it again, or the box in Gear to get."] = "Вернуть: /gsi wish или галочка во вкладке «Что добыть».",
+    ["Wish list (%d)"] = "Список желаний (%d)",
+    ["and %d more in Gear to get"] = "и ещё %d во вкладке «Что добыть»",
+    ["Wish list: %s dropped!"] = "Список желаний: выпало %s!",
+    ["Your wish list is empty: click the star of an item in Gear to get to add it."] = "Список желаний пуст: нажмите звёздочку у вещи во вкладке «Что добыть», чтобы добавить её.",
+})

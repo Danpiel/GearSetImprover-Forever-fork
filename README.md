@@ -36,6 +36,9 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
 * **Gear: what you wear and what is better:**
   The **Gear** tab shows what you wear the way the character window does: each item in its slot around your character's model, with its score and a border in the item's quality color. An upgrade icon and its score appear beside the slot. Click a slot to open its bag-items dropdown beside the icon; each item shows its quality-colored name and score, and clicking it equips it. **Equip All** equips every available upgrade (outside of combat). Prefer a list? **Gear tab layout** under Settings > General keeps the list of slots.
 
+* **Wish list:**
+  Click the star of an item in **Gear to get** to put it on your wish list. The list stays on screen with where each item comes from until you have it (`/gsi wish` shows or hides it). When a wished item drops, its button glows in the loot window or the Need/Greed window, and once it is in your bags, bank or worn, a message says so and it leaves the list. At the auction house, **Search in Auctionator** looks up the items you can buy.
+
 * **Slot Locking:**
   Both layouts have a lock icon for each slot. Click it to cycle between unlocked (gray), locked for the current build (orange), and locked for all builds (red). A lock is bound to the item in the slot when it is set; a build lock keeps targeting that same item when you switch specializations and suggests it again when available, even if it scores lower for the newly active build. It does not silently transfer to a different item equipped later. The specific locked-item suggestion can be equipped directly; other locked slots are not changed by **Equip All**. In the list layout, click the item to open or close its bag-items dropdown, and click a listed item to equip it.
 

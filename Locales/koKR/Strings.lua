@@ -1245,3 +1245,33 @@ GSI_AddTranslations("koKR", {
     ["wowsims sim"] = "wowsims 시뮬레이션",
     ["stats up %d%% of the time"] = "능력치 유지율 %d%%",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Wish list"] = "위시리스트",
+    ["Search in Auctionator"] = "Auctionator에서 검색",
+    ["Searches the items of your wish list that can be bought, in Auctionator's Shopping tab."] = "위시리스트에서 구매할 수 있는 아이템을 Auctionator의 Shopping 탭에서 검색합니다.",
+    ["Open the auction house, with Auctionator loaded."] = "Auctionator를 켠 상태로 경매장을 여세요.",
+    ["Show the wish list on screen"] = "위시리스트를 화면에 표시",
+    ["%s is yours already: in your bags, your bank or worn."] = "%s: 이미 가지고 있습니다 (가방, 은행 또는 착용 중).",
+    ["Take it off the wish list"] = "위시리스트에서 제거",
+    ["Add to the wish list"] = "위시리스트에 추가",
+    ["The wish list stays on screen until you have the item, and the item glows in the loot window when it drops."] = "아이템을 얻을 때까지 위시리스트가 화면에 남아 있고, 아이템이 떨어지면 전리품 창에서 빛납니다.",
+    ["Your wish list is empty: click the star of an item in a slot's list to add it."] = "위시리스트가 비어 있습니다: 부위 목록에서 아이템의 별을 클릭해 추가하세요.",
+    ["Wish list: %d items, %d better than what you wear. They stay on screen until you have them."] = "위시리스트: %d개, 그중 착용 중인 장비보다 좋은 것 %d개. 얻을 때까지 화면에 남습니다.",
+    -- UI/UI_Tab_Macros.lua
+    ["  |cff00ff00/gsi wish|r - Show or hide your wish list on screen"] = "  |cff00ff00/gsi wish|r - 위시리스트를 화면에 표시하거나 숨기기",
+    -- Features/WishList.lua
+    ["Wish list: %s is yours!"] = "위시리스트: %s 획득!",
+    ["Searching the auction house needs the Auctionator addon."] = "경매장 검색에는 Auctionator 애드온이 필요합니다.",
+    ["Open the auction house first."] = "먼저 경매장을 여세요.",
+    ["Nothing on your wish list can be bought: every item binds when picked up."] = "위시리스트에 구매할 수 있는 아이템이 없습니다: 모두 획득 시 귀속입니다.",
+    ["Right-click: take it off the wish list. Shift-click: link in chat."] = "오른쪽 클릭: 위시리스트에서 제거. Shift-클릭: 채팅에 링크.",
+    ["Hide the wish list"] = "위시리스트 숨기기",
+    ["/gsi wish shows it again, or the box in Gear to get."] = "/gsi wish 또는 '획득할 장비'의 체크 상자로 다시 표시합니다.",
+    ["Wish list (%d)"] = "위시리스트 (%d)",
+    ["and %d more in Gear to get"] = "외 %d개는 '획득할 장비'에서",
+    ["Wish list: %s dropped!"] = "위시리스트: %s 드롭!",
+    ["Your wish list is empty: click the star of an item in Gear to get to add it."] = "위시리스트가 비어 있습니다: '획득할 장비'에서 아이템의 별을 클릭해 추가하세요.",
+})

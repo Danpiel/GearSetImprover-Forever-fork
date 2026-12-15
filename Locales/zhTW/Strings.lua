@@ -1245,3 +1245,33 @@ GSI_AddTranslations("zhTW", {
     ["wowsims sim"] = "wowsims 模擬",
     ["stats up %d%% of the time"] = "屬性效果 %d%% 時間生效",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("zhTW", {
+    -- UI/UI_Tab_Recs.lua
+    ["Wish list"] = "願望清單",
+    ["Search in Auctionator"] = "在 Auctionator 中搜尋",
+    ["Searches the items of your wish list that can be bought, in Auctionator's Shopping tab."] = "在 Auctionator 的 Shopping 分頁中搜尋願望清單裡可以購買的物品。",
+    ["Open the auction house, with Auctionator loaded."] = "請開啟拍賣場，並載入 Auctionator。",
+    ["Show the wish list on screen"] = "在螢幕上顯示願望清單",
+    ["%s is yours already: in your bags, your bank or worn."] = "%s 已經是你的了：在背包、銀行或已裝備。",
+    ["Take it off the wish list"] = "從願望清單移除",
+    ["Add to the wish list"] = "加入願望清單",
+    ["The wish list stays on screen until you have the item, and the item glows in the loot window when it drops."] = "在你取得物品之前，願望清單會一直顯示在螢幕上；物品掉落時會在拾取視窗中發光。",
+    ["Your wish list is empty: click the star of an item in a slot's list to add it."] = "願望清單是空的：在某個部位的清單中點擊物品的星號即可加入。",
+    ["Wish list: %d items, %d better than what you wear. They stay on screen until you have them."] = "願望清單：%d 件物品，其中 %d 件比目前裝備更好。取得之前會一直顯示在螢幕上。",
+    -- UI/UI_Tab_Macros.lua
+    ["  |cff00ff00/gsi wish|r - Show or hide your wish list on screen"] = "  |cff00ff00/gsi wish|r - 在螢幕上顯示或隱藏願望清單",
+    -- Features/WishList.lua
+    ["Wish list: %s is yours!"] = "願望清單：%s 已到手！",
+    ["Searching the auction house needs the Auctionator addon."] = "在拍賣場搜尋需要 Auctionator 插件。",
+    ["Open the auction house first."] = "請先開啟拍賣場。",
+    ["Nothing on your wish list can be bought: every item binds when picked up."] = "願望清單中沒有可購買的物品：全部為拾取綁定。",
+    ["Right-click: take it off the wish list. Shift-click: link in chat."] = "右鍵：從願望清單移除。Shift-點擊：在聊天中連結。",
+    ["Hide the wish list"] = "隱藏願望清單",
+    ["/gsi wish shows it again, or the box in Gear to get."] = "輸入 /gsi wish 或在「待取得」中勾選即可再次顯示。",
+    ["Wish list (%d)"] = "願望清單 (%d)",
+    ["and %d more in Gear to get"] = "以及「待取得」中的另外 %d 件",
+    ["Wish list: %s dropped!"] = "願望清單：%s 掉落了！",
+    ["Your wish list is empty: click the star of an item in Gear to get to add it."] = "願望清單是空的：在「待取得」中點擊物品的星號即可加入。",
+})

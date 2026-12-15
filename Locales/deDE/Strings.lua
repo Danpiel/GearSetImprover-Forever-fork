@@ -625,3 +625,33 @@ GSI_AddTranslations("deDE", {
     ["wowsims sim"] = "wowsims-Sim",
     ["stats up %d%% of the time"] = "Werte %d%% der Zeit aktiv",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Tab_Recs.lua
+    ["Wish list"] = "Wunschliste",
+    ["Search in Auctionator"] = "In Auctionator suchen",
+    ["Searches the items of your wish list that can be bought, in Auctionator's Shopping tab."] = "Sucht die kaufbaren Gegenstände deiner Wunschliste im Shopping-Reiter von Auctionator.",
+    ["Open the auction house, with Auctionator loaded."] = "Öffne das Auktionshaus, mit geladenem Auctionator.",
+    ["Show the wish list on screen"] = "Wunschliste auf dem Bildschirm zeigen",
+    ["%s is yours already: in your bags, your bank or worn."] = "%s hast du schon: in den Taschen, der Bank oder angelegt.",
+    ["Take it off the wish list"] = "Von der Wunschliste nehmen",
+    ["Add to the wish list"] = "Auf die Wunschliste setzen",
+    ["The wish list stays on screen until you have the item, and the item glows in the loot window when it drops."] = "Die Wunschliste bleibt auf dem Bildschirm, bis du den Gegenstand hast, und er leuchtet im Beutefenster, wenn er fällt.",
+    ["Your wish list is empty: click the star of an item in a slot's list to add it."] = "Deine Wunschliste ist leer: Klicke in der Liste eines Platzes auf den Stern eines Gegenstands, um ihn hinzuzufügen.",
+    ["Wish list: %d items, %d better than what you wear. They stay on screen until you have them."] = "Wunschliste: %d Gegenstände, %d besser als deine angelegten. Sie bleiben auf dem Bildschirm, bis du sie hast.",
+    -- UI/UI_Tab_Macros.lua
+    ["  |cff00ff00/gsi wish|r - Show or hide your wish list on screen"] = "  |cff00ff00/gsi wish|r - Wunschliste auf dem Bildschirm zeigen oder ausblenden",
+    -- Features/WishList.lua
+    ["Wish list: %s is yours!"] = "Wunschliste: %s gehört dir!",
+    ["Searching the auction house needs the Auctionator addon."] = "Die Suche im Auktionshaus braucht das Addon Auctionator.",
+    ["Open the auction house first."] = "Öffne zuerst das Auktionshaus.",
+    ["Nothing on your wish list can be bought: every item binds when picked up."] = "Nichts auf deiner Wunschliste ist kaufbar: Alles wird beim Aufheben gebunden.",
+    ["Right-click: take it off the wish list. Shift-click: link in chat."] = "Rechtsklick: von der Wunschliste nehmen. Shift-Klick: Link im Chat.",
+    ["Hide the wish list"] = "Wunschliste ausblenden",
+    ["/gsi wish shows it again, or the box in Gear to get."] = "/gsi wish zeigt sie wieder, oder das Häkchen in „Zu beschaffen“.",
+    ["Wish list (%d)"] = "Wunschliste (%d)",
+    ["and %d more in Gear to get"] = "und %d weitere in „Zu beschaffen“",
+    ["Wish list: %s dropped!"] = "Wunschliste: %s ist gefallen!",
+    ["Your wish list is empty: click the star of an item in Gear to get to add it."] = "Deine Wunschliste ist leer: Klicke in „Zu beschaffen“ auf den Stern eines Gegenstands, um ihn hinzuzufügen.",
+})
