@@ -312,7 +312,7 @@ local function ParseRussianLine(l, stats, apiFound)
         Add("SpellPower", sp)
         universal = true
     else
-        Add("HealingPower", l:match("исцеление максимум на " .. RU_NUM) or l:match("%+" .. RU_NUM .. " к силе исцеления")
+        Add("HealingPower", l:match("исцелени%S* максимум на " .. RU_NUM) or l:match("%+" .. RU_NUM .. " к силе исцеления")
             or l:match("силу исцеления.-максимум на " .. RU_NUM))
         local dmg = l:match("урон от магических эффектов и заклинаний.-максимум на " .. RU_NUM)
             or l:match("%+" .. RU_NUM .. " к силе заклинаний")
@@ -714,6 +714,9 @@ local function MatchStatTemplate(t, l)
     if not t then return nil end
     local ok, s, e = pcall(string.find, l, t.pat)
     if not ok or not s then return nil end
+    -- the "." of "1.0%" is no full stop: ruRU words a block chance ("... щитом
+    -- на 1.0%.") like its block value ("... щитом на %1$d.")
+    if l:find("^%.%d", e) then return nil end
     if e < #l and l:sub(e, e) ~= "." and l:sub(e - 2, e) ~= "\227\128\130" then -- "。"
         return nil
     end
@@ -1058,7 +1061,9 @@ end
 --     "на 15 сек.", "с вероятностью 3%";
 --   only in some areas or states (Forever): "Spirit by 16 in Cavernous or
 --     Underground areas.", "in Höhlen oder im Untergrund", "в лесах и полях",
---     "while affected by a Bleed", "während", "когда на вас";
+--     "в пустошах", "while affected by a Bleed", "während", "когда на вас";
+--   with the off hand only ("to hit with Off Hand attacks by 2.0%", "mit der
+--     Schildhand", "в левой руке"): no hit chance of the character;
 --   for a pet: "9 mana per 5 sec to your Imp", "für Euren Wichtel", "бесу".
 -- Before these were read as the item's own stats on the EN/DE/RU clients
 -- only: the other languages take the stats by item ID (LibForeverItemData,
@@ -1069,26 +1074,42 @@ end
 local CONDITIONAL_MARKERS = {
     " against ", "when fighting", " gegen ", "против ", "нежит", "по вам",
     "for %d+ sec", "for %d+ min", "%d+ sek lang", "%d+ min lang", "на %d+ сек", "в течение %d+ сек",
-    "с вероятностью", "с некоторой вероятностью",
+    "с вероятностью", "с некоторой вероятностью", "chance on ",
     " areas", " while ", "gebiet", "grünland", "untergrund", "wüste", "städten", "während",
-    "местност", "в лесах", "подземель", "пустын", "когда на вас",
+    "местност", "в лесах", "подземель", "пустын", "в пустошах", "на болотах", "в крепостях", "когда на вас",
+    "with off hand attacks", "mit der schildhand", "в левой руке",
     "to your imp", "your pet", "wichtel", "вашему бес", "питомц",
 }
 local CONDITIONAL_SENTENCES = {}
 for i, m in ipairs(CONDITIONAL_MARKERS) do CONDITIONAL_SENTENCES[i] = "[^%.]*" .. m .. "[^%.]*%.?" end
 
+-- A sentence is cut as a whole, so a "." inside it must not look like its end.
+-- Such a point is marked \1 while the line is cut.
+-- Russian units are written with one: "максимум на 18 ед., а урон ...", "раз в
+-- 5 сек. в лесах и полях". It ends the sentence only at the end of the line or
+-- before a capital letter, so this needs the line before it is folded.
+local function MarkRussianUnits(line)
+    for _, unit in ipairs({ "ед", "сек", "мин" }) do
+        line = line:gsub("(%d+ " .. unit .. ")%.()", function(text, pos)
+            if not line:find("^%s*$", pos) and not line:find("^%s*\208[\129\144-\175]", pos) then return text .. "\1" end
+        end)
+    end
+    return line
+end
+
 local function StripConditionalEffects(l)
     -- resistance lines ("Widerstand gegen ...", "сопротивление ... против") stay whole
-    if l:find("resist") or l:find("widerstand") or l:find("сопротивлени") or l:find("устойчивост") then return l end
-    -- "Sek. lang" / "сек." are no sentence ends
-    l = l:gsub("(%d+ sek)%.", "%1"):gsub("(%d+ min)%. lang", "%1 lang"):gsub("(%d+ сек)%.", "%1")
-    -- a multiplier on top of the base value goes, the base stays
-    l = l:gsub(",%s*doubled[^%.]*", ""):gsub(",%s*tripled[^%.]*", "")
-         :gsub(",%s*verdoppelt[^%.]*", ""):gsub(",%s*verdreifacht[^%.]*", "")
-    for _, pat in ipairs(CONDITIONAL_SENTENCES) do
-        l = l:gsub(pat, "")
+    if not (l:find("resist") or l:find("widerstand") or l:find("сопротивлени") or l:find("устойчивост")) then
+        -- a decimal point ("by 2.0%") and "Sek. lang" are no sentence ends
+        l = l:gsub("(%d)%.(%d)", "%1\1%2"):gsub("(%d+ sek)%.", "%1"):gsub("(%d+ min)%. lang", "%1 lang")
+        -- a multiplier on top of the base value goes, the base stays
+        l = l:gsub(",%s*doubled[^%.]*", ""):gsub(",%s*tripled[^%.]*", "")
+             :gsub(",%s*verdoppelt[^%.]*", ""):gsub(",%s*verdreifacht[^%.]*", "")
+        for _, pat in ipairs(CONDITIONAL_SENTENCES) do
+            l = l:gsub(pat, "")
+        end
     end
-    return l
+    return (l:gsub("\1", "."))
 end
 GSI_ItemScore.StripConditionalEffects = StripConditionalEffects
 
@@ -1164,7 +1185,8 @@ function GSI_ItemScore:GetParsedStats(itemLink)
             -- Skip digit-free lines immediately to cut regex work
             if line and line:find("%d") and line:find("[\208\209]") then
                 -- Cyrillic line: Russian client
-                local found, universal = ParseRussianLine(StripConditionalEffects(LowerUTF8(line)), stats, apiFoundStats)
+                local l = StripConditionalEffects(LowerUTF8(MarkRussianUnits(line)))
+                local found, universal = ParseRussianLine(l, stats, apiFoundStats)
                 if found then foundAnyStat = true end
                 if universal then hasUniversalSP = true end
             elseif line and line:find("%d") then
