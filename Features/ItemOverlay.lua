@@ -1,8 +1,10 @@
 -- ============================================================
 -- GearSetImprover - ItemOverlay.lua (WoW Forever)
--- The GSI rating on item icons: an arrow, a number or both over the icon of
--- gear that is better (or worse) than what you wear, in the bags, the bank,
--- at a merchant, in the loot window and in Baganator.
+-- The GSI rating on item icons: a glow around the icon, chevrons or arrows,
+-- and a number if the player wants one, on gear that is better (or worse)
+-- than what you wear, in the bags, the bank, at a merchant, in the loot
+-- window and in Baganator. Upgrades come in three sizes by their difference
+-- in percent; each size has its own colour and a stronger mark.
 --
 -- Every element has its settings (GearSetImproverDB.overlay, OPTIONS
 -- below), shown on the Rating display page of the window's Settings tab
@@ -18,6 +20,10 @@ local M = GSI_ItemOverlay
 local ARROW_TINTED = "Interface\\AddOns\\GearSetImprover\\Textures\\OverlayArrow.png"
 local ARROW_UP = "Interface\\AddOns\\GearSetImprover\\Textures\\UpgradeArrow.tga"
 local ARROW_DOWN = "Interface\\AddOns\\GearSetImprover\\Textures\\DowngradeArrow.tga"
+-- White on black, tinted with SetVertexColor: a chevron pointing up (64 x 32) and a square ring of light
+-- whose inner edge is the icon's edge (128 x 128, the icon's edge 16 px inside each side)
+local CHEVRON = "Interface\\AddOns\\GearSetImprover\\Textures\\OverlayChevron.png"
+local GLOW = "Interface\\AddOns\\GearSetImprover\\Textures\\OverlayGlow.png"
 
 local GetItemLinkInBag = (C_Container and C_Container.GetContainerItemLink) or _G.GetContainerItemLink
 
@@ -59,34 +65,44 @@ M.OPTIONS = {
     { header = L["RATING ON ITEM ICONS"] },
     { key = "enabled", type = "toggle", default = true,
       label = L["Show the rating on item icons"],
-      tip = L["Over the icon of gear that is better than what you wear: an arrow, a number or both."] },
-    { key = "style", type = "select", default = "arrow", label = L["Show as"],
-      values = { { "arrow", L["Arrow"] }, { "number", L["Number"] }, { "both", L["Arrow and number"] } } },
-    { key = "value", type = "select", default = "delta", label = L["Number shows"],
-      values = { { "delta", L["Difference to what you wear"] }, { "percent", L["Difference in percent"] }, { "score", L["The item's own score"] } } },
+      tip = L["On the icon of gear that is better than what you wear: a glow, chevrons or arrows, and a number if you like."] },
+    { key = "mark", type = "select", default = "glow", label = L["Mark"],
+      values = { { "glow", L["Glow around the icon"] }, { "chevron", L["Chevrons"] }, { "arrow", L["Arrows"] },
+                 { "none", L["No mark, the number only"] } } },
+    { key = "number", type = "select", default = "none", label = L["Number shows"],
+      values = { { "none", L["No number"] }, { "percent", L["Difference in percent"] },
+                 { "delta", L["Difference in GSI score"] }, { "score", L["The item's own score"] } } },
     -- 0 by default: at low levels whole items score a point or two, so any fixed step hid most upgrades
     { key = "minDelta", type = "slider", default = 0, min = 0, max = 20, step = 0.5,
       label = L["Only from a difference of (GSI Score)"],
       tip = L["Smaller differences show nothing."] },
     { key = "showDowngrades", type = "toggle", default = false,
       label = L["Mark worse gear too"],
-      tip = L["A downward arrow or a negative number on gear worse than what you wear."] },
+      tip = L["A mark or a negative number on gear worse than what you wear."] },
+
+    { header = L["UPGRADE SIZES"] },
     { key = "arrowTiers", type = "toggle", default = true,
-      label = L["More arrows for bigger differences"],
-      tip = L["One, two or three arrows by the difference in percent of what you wear. Gear for an empty slot gets three."] },
+      label = L["Tell small, medium and big upgrades apart"],
+      tip = L["By the difference in percent of what you wear: each size its own colour, a stronger glow and more chevrons or arrows. Gear for an empty slot is a big upgrade."] },
     { key = "tier2", type = "slider", default = 5, min = 1, max = 50, step = 1,
-      label = L["Two arrows from (%)"] },
+      label = L["Medium upgrade from (%)"] },
     { key = "tier3", type = "slider", default = 15, min = 1, max = 100, step = 1,
-      label = L["Three arrows from (%)"] },
+      label = L["Big upgrade from (%)"] },
+    { key = "color1", type = "select", default = "green", label = L["Colour of small upgrades"], colors = true },
+    { key = "color2", type = "select", default = "cyan", label = L["Colour of medium upgrades"], colors = true },
+    { key = "color3", type = "select", default = "gold", label = L["Colour of big upgrades"], colors = true },
+    { key = "downColor", type = "select", default = "red", label = L["Colour of worse gear"], colors = true },
+    { key = "glowPulse", type = "toggle", default = true, label = L["Big upgrades pulse"],
+      tip = L["The glow of a big upgrade brightens and fades."] },
 
     { header = L["LOOK"] },
     { key = "arrowStyle", type = "select", default = "classic", label = L["Arrow"],
-      values = { { "classic", L["Green and red"] }, { "tinted", L["In the colours below"] } } },
-    { key = "upColor", type = "select", default = "green", label = L["Colour of better gear"], colors = true },
-    { key = "downColor", type = "select", default = "red", label = L["Colour of worse gear"], colors = true },
-    { key = "arrowSize", type = "slider", default = 16, min = 8, max = 32, step = 1, label = L["Arrow size"] },
+      values = { { "classic", L["Green and red"] }, { "tinted", L["In the colours above"] } } },
+    { key = "arrowSize", type = "slider", default = 16, min = 8, max = 32, step = 1, label = L["Size of chevrons and arrows"] },
     { key = "fontSize", type = "slider", default = 12, min = 8, max = 22, step = 1, label = L["Number size"] },
-    { key = "anchor", type = "select", default = "TOPLEFT", label = L["Position on the icon"], anchors = true },
+    -- Not the top left corner: bag addons write the item level there
+    { key = "anchor", type = "select", default = "TOPRIGHT", label = L["Place of chevrons and arrows"], anchors = true },
+    { key = "numberAnchor", type = "select", default = "BOTTOMRIGHT", label = L["Place of the number"], anchors = true },
     { key = "offsetX", type = "slider", default = 0, min = -20, max = 20, step = 1, label = L["Shift right"] },
     { key = "offsetY", type = "slider", default = 0, min = -20, max = 20, step = 1, label = L["Shift up"] },
 
@@ -121,7 +137,29 @@ local function FindOption(key)
     for _, o in ipairs(M.OPTIONS) do if o.key == key then return o end end
 end
 
+-- Settings saved before the mark and the number were chosen apart: "style" (arrow, number or both) with
+-- "value" (what its number showed), and one colour for every upgrade. A choice the player made stays;
+-- settings never changed take the new defaults.
+local migrated = false
+local function Migrate()
+    local o = GearSetImproverDB and GearSetImproverDB.overlay
+    if not o then return end
+    migrated = true
+    if o.style ~= nil then
+        if o.mark == nil then o.mark = (o.style == "number") and "none" or "arrow" end
+        if o.number == nil then o.number = (o.style == "arrow") and "none" or (o.value or "delta") end
+    end
+    o.style, o.value = nil, nil
+    if o.upColor ~= nil then
+        o.color1 = o.color1 or o.upColor
+        o.color2 = o.color2 or o.upColor
+        o.color3 = o.color3 or o.upColor
+        o.upColor = nil
+    end
+end
+
 function M:Get(key)
+    if not migrated then Migrate() end
     local opt = FindOption(key)
     local db = GearSetImproverDB
     local v
@@ -247,8 +285,8 @@ local function Rate(link)
     return nil
 end
 
--- How many arrows a difference earns: 1, 2 or 3 by its size in percent of what you wear (tier2 / tier3);
--- filling an empty slot earns 3. With arrowTiers off, always 1.
+-- The size of a difference: 1 (small), 2 (medium) or 3 (big) by its share of what you wear in percent
+-- (tier2 / tier3); filling an empty slot is big. With arrowTiers off, every difference is small.
 local function Tier(r)
     if not M:Get("arrowTiers") then return 1 end
     if not r.base or r.base <= 0 then return 3 end
@@ -259,7 +297,24 @@ local function Tier(r)
     return 1
 end
 
--- The mark for a rating: "up", "down" or nil, the number's text and the number of arrows
+-- The number on the icon for a rating, or nil when the player wants none
+local function NumberText(r)
+    local what = M:Get("number")
+    if what == "percent" then
+        if r.base and r.base > 0 then
+            return string.format("%+d%%", math.floor(r.delta / r.base * 100 + (r.delta >= 0 and 0.5 or -0.5)))
+        end
+        return string.format("%+.0f", r.delta)
+    elseif what == "score" then
+        return (r.score >= 100) and string.format("%.0f", r.score) or string.format("%.1f", r.score)
+    elseif what == "delta" then
+        local a = math.abs(r.delta)
+        return (a >= 10) and string.format("%+.0f", r.delta) or string.format("%+.1f", r.delta)
+    end
+    return nil
+end
+
+-- The mark for a rating: "up", "down" or nil, the number's text (nil: no number) and the size, 1 to 3
 local function Mark(r)
     if not r then return nil end
     local minDelta = tonumber(M:Get("minDelta")) or 0
@@ -271,20 +326,7 @@ local function Mark(r)
         dir = "down"
     end
     if not dir then return nil end
-    local what, text = M:Get("value"), nil
-    if what == "percent" then
-        if r.base and r.base > 0 then
-            text = string.format("%+d%%", math.floor(r.delta / r.base * 100 + (r.delta >= 0 and 0.5 or -0.5)))
-        else
-            text = string.format("%+.0f", r.delta)
-        end
-    elseif what == "score" then
-        text = (r.score >= 100) and string.format("%.0f", r.score) or string.format("%.1f", r.score)
-    else
-        local a = math.abs(r.delta)
-        text = (a >= 10) and string.format("%+.0f", r.delta) or string.format("%+.1f", r.delta)
-    end
-    return dir, text, Tier(r)
+    return dir, NumberText(r), Tier(r)
 end
 M.Mark = Mark
 
@@ -292,63 +334,90 @@ M.Mark = Mark
 -- The mark on a button
 -- ------------------------------------------------------------
 
-local function ColorOf(key)
+local MAX_MARKS = 3
+local ARROW_STEP = 0.6    -- each further arrow sits this part of the size beside the one before
+local CHEVRON_STEP = 0.42 -- each further chevron sits this part of the size under (or over) the one before
+-- The glow reaches this part of the icon's width beyond each edge (OverlayGlow.png: 16 px of 96)
+local GLOW_PAD = 16 / 96
+-- The glow's strength by the size of an upgrade; worse gear glows like a small upgrade and never pulses
+local GLOW_ALPHA = { 0.55, 0.8, 1 }
+
+local function Clamp(tier)
+    return math.max(1, math.min(MAX_MARKS, tier or 1))
+end
+
+-- The colour of a mark: worse gear has its own, an upgrade the colour of its size
+local function ColorOf(dir, tier)
+    local key = (dir == "down") and "downColor" or ("color" .. Clamp(tier))
     return M.COLORS[M:Get(key)] or M.COLORS.green
 end
 
-local MAX_ARROWS = 3
-local ARROW_STEP = 0.6 -- each further arrow sits this part of the arrow size beside the one before
-
--- The arrows of a mark: o.arrow and two more beside it, toward the icon's middle (leftward when the mark
--- sits on the right). Works on any mark frame, Baganator's corners included.
-local function LayArrows(o, size, leftward)
-    o.arrows = o.arrows or { o.arrow }
-    o.leftward = leftward and true or false
-    o.arrow:SetSize(size, size)
-    for i = 2, MAX_ARROWS do
-        local a = o.arrows[i]
-        if not a then
-            a = o:CreateTexture(nil, "OVERLAY", nil, math.min(7, 4 + i - 1))
-            a:Hide()
-            o.arrows[i] = a
-        end
-        a:SetSize(size, size)
-        a:ClearAllPoints()
-        local step = math.floor(size * ARROW_STEP + 0.5)
-        a:SetPoint("CENTER", o.arrows[i - 1], "CENTER", leftward and -step or step, 0)
-    end
-end
-
--- In "both", the number goes beside the last arrow shown
-local function PlaceText(o, last)
-    o.text:ClearAllPoints()
-    if o.leftward then
-        o.text:SetPoint("RIGHT", last, "LEFT", 1, 0)
-    else
-        o.text:SetPoint("LEFT", last, "RIGHT", -1, 0)
-    end
-end
-
-local function LookOverlay(o)
-    local style = M:Get("style")
-    local size = tonumber(M:Get("arrowSize")) or 16
-    local fontSize = tonumber(M:Get("fontSize")) or 12
-    local anchor = M:Get("anchor") or "TOPLEFT"
-    local x, y = tonumber(M:Get("offsetX")) or 0, tonumber(M:Get("offsetY")) or 0
-    o.text:SetFont((GSI_UI and GSI_UI.FONT_PATH) or STANDARD_TEXT_FONT, fontSize, "OUTLINE")
-    o.arrow:ClearAllPoints()
-    -- inside the icon, 2 px from its edge
+-- 2 px inside the icon's edge, at a corner or a side
+local function Inset(anchor)
     local ix = (anchor:find("LEFT") and 2) or (anchor:find("RIGHT") and -2) or 0
     local iy = (anchor:find("TOP") and -2) or (anchor:find("BOTTOM") and 2) or 0
-    o.arrow:SetPoint(anchor, o, anchor, ix + x, iy + y)
-    LayArrows(o, size, anchor:find("RIGHT") ~= nil)
-    if style == "both" then
-        PlaceText(o, o.arrow)
-    else
-        o.text:ClearAllPoints()
-        o.text:SetPoint(anchor, o, anchor, ix + x, iy + y)
+    return ix, iy
+end
+
+-- The chevrons or arrows of a mark frame: o.marks[1], which the caller places at its corner, and two more
+-- after it. Arrows go side by side toward the icon's middle (leftward from a right corner), chevrons in a
+-- column away from the edge they sit on (upward from a bottom corner). Works on any mark frame,
+-- Baganator's corners included.
+local function LayMarks(o, kind, size, anchor)
+    o.marks = o.marks or {}
+    o.markKind, o.markAnchor = kind, anchor
+    for i = 1, MAX_MARKS do
+        local t = o.marks[i]
+        if not t then
+            t = o:CreateTexture(nil, "OVERLAY", nil, math.min(7, 3 + i))
+            t:Hide()
+            o.marks[i] = t
+        end
+        if kind == "chevron" then t:SetSize(size, size / 2) else t:SetSize(size, size) end
+        if i > 1 then
+            t:ClearAllPoints()
+            if kind == "chevron" then
+                local step = math.floor(size * CHEVRON_STEP + 0.5)
+                t:SetPoint("CENTER", o.marks[i - 1], "CENTER", 0, anchor:find("BOTTOM") and step or -step)
+            else
+                local step = math.floor(size * ARROW_STEP + 0.5)
+                t:SetPoint("CENTER", o.marks[i - 1], "CENTER", anchor:find("RIGHT") and -step or step, 0)
+            end
+        end
     end
-    o.styleShown = style
+end
+
+-- A number in the corner of the marks goes beside them, toward the icon's middle: after the last arrow
+-- shown, or level with the first chevron
+local function PlaceTextBeside(o, shown)
+    local ref = (o.markKind == "arrow") and o.marks[math.max(1, shown)] or o.marks[1]
+    o.text:ClearAllPoints()
+    if o.markAnchor:find("RIGHT") then
+        o.text:SetPoint("RIGHT", ref, "LEFT", 1, 0)
+    else
+        o.text:SetPoint("LEFT", ref, "RIGHT", -1, 0)
+    end
+end
+
+-- The look of a mark frame that covers an icon: its marks and its number where the settings put them
+local function LookOverlay(o)
+    local kind = M:Get("mark")
+    local size = tonumber(M:Get("arrowSize")) or 16
+    local anchor = M:Get("anchor") or "TOPRIGHT"
+    local numberAnchor = M:Get("numberAnchor") or "BOTTOMRIGHT"
+    local x, y = tonumber(M:Get("offsetX")) or 0, tonumber(M:Get("offsetY")) or 0
+    o.text:SetFont((GSI_UI and GSI_UI.FONT_PATH) or STANDARD_TEXT_FONT, tonumber(M:Get("fontSize")) or 12, "OUTLINE")
+    LayMarks(o, kind, size, anchor)
+    local ix, iy = Inset(anchor)
+    o.marks[1]:ClearAllPoints()
+    o.marks[1]:SetPoint(anchor, o, anchor, ix + x, iy + y)
+    -- a number in the same corner as the chevrons or arrows is placed beside them when painted
+    o.textBeside = (kind == "arrow" or kind == "chevron") and numberAnchor == anchor
+    if not o.textBeside then
+        local nx, ny = Inset(numberAnchor)
+        o.text:ClearAllPoints()
+        o.text:SetPoint(numberAnchor, o, numberAnchor, nx + x, ny + y)
+    end
 end
 
 local function GetOverlay(button)
@@ -357,7 +426,6 @@ local function GetOverlay(button)
     o = CreateFrame("Frame", nil, button)
     o:SetAllPoints(button.icon or button.Icon or button)
     o:SetFrameLevel((button:GetFrameLevel() or 1) + 6)
-    o.arrow = o:CreateTexture(nil, "OVERLAY", nil, 4)
     o.text = o:CreateFontString(nil, "OVERLAY")
     o.text:SetShadowOffset(1, -1)
     o.text:SetShadowColor(0, 0, 0, 1)
@@ -369,32 +437,87 @@ local function GetOverlay(button)
     return o
 end
 
--- Draws dir ("up"/"down"/nil), text and tier (1-3 arrows) on an overlay frame
+local function HideGlow(o)
+    local g = o.glow
+    if not g then return end
+    if g.pulse then g.pulse:Stop() end
+    g:Hide()
+end
+
+-- The glow around the icon (o.glowHost, else the mark frame itself), stronger for a bigger upgrade; a big
+-- one pulses when the player wants it to
+local function PaintGlow(o, dir, tier, col)
+    local g = o.glow
+    if not g then
+        g = o:CreateTexture(nil, "OVERLAY", nil, 2)
+        g:SetTexture(GLOW)
+        g:SetBlendMode("ADD")
+        o.glow = g
+    end
+    local host = o.glowHost or o
+    local w = host:GetWidth() or 0
+    if w <= 0 then w = 37 end
+    local pad = w * GLOW_PAD
+    g:ClearAllPoints()
+    g:SetPoint("TOPLEFT", host, "TOPLEFT", -pad, pad)
+    g:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", pad, -pad)
+    g:SetVertexColor(col[1], col[2], col[3])
+    local t = (dir == "up") and Clamp(tier) or 1
+    g:SetAlpha(GLOW_ALPHA[t])
+    g:Show()
+    if dir == "up" and t == MAX_MARKS and M:Get("glowPulse") then
+        if not g.pulse and g.CreateAnimationGroup then
+            local ag = g:CreateAnimationGroup()
+            ag:SetLooping("BOUNCE")
+            local a = ag:CreateAnimation("Alpha")
+            a:SetFromAlpha(1)
+            a:SetToAlpha(0.3)
+            a:SetDuration(0.8)
+            a:SetSmoothing("IN_OUT")
+            g.pulse = ag
+        end
+        if g.pulse and not g.pulse:IsPlaying() then g.pulse:Play() end
+    elseif g.pulse then
+        g.pulse:Stop()
+    end
+end
+
+-- Draws dir ("up"/"down"/nil), text (nil: no number) and tier (the size, 1-3) on a mark frame
 local function Paint(o, dir, text, tier)
-    if not dir then o:Hide(); return end
-    if not o.arrows then LayArrows(o, o.arrow:GetWidth() > 0 and o.arrow:GetWidth() or 16, false) end
-    local style = M:Get("style")
-    local col = ColorOf(dir == "up" and "upColor" or "downColor")
-    local n = (style ~= "number") and math.max(1, math.min(MAX_ARROWS, tier or 1)) or 0
-    local tinted = M:Get("arrowStyle") == "tinted"
-    for i, a in ipairs(o.arrows) do
+    if not dir then
+        HideGlow(o)
+        o:Hide()
+        return
+    end
+    local kind = o.markKind or M:Get("mark")
+    local col = ColorOf(dir, tier)
+    if kind == "glow" then PaintGlow(o, dir, tier, col) else HideGlow(o) end
+    local n = (kind == "arrow" or kind == "chevron") and Clamp(tier) or 0
+    -- chevrons always take the colours; arrows can keep their own green and red
+    local tinted = kind == "chevron" or M:Get("arrowStyle") == "tinted"
+    for i, t in ipairs(o.marks or {}) do
         if i <= n then
-            if tinted then
-                a:SetTexture(ARROW_TINTED)
-                a:SetVertexColor(col[1], col[2], col[3])
-                if dir == "up" then a:SetTexCoord(0, 1, 0, 1) else a:SetTexCoord(0, 1, 1, 0) end
+            if kind == "chevron" then
+                t:SetTexture(CHEVRON)
+            elseif tinted then
+                t:SetTexture(ARROW_TINTED)
             else
-                a:SetTexture(dir == "up" and ARROW_UP or ARROW_DOWN)
-                a:SetVertexColor(1, 1, 1)
-                a:SetTexCoord(0, 1, 0, 1)
+                t:SetTexture(dir == "up" and ARROW_UP or ARROW_DOWN)
             end
-            a:Show()
+            if tinted then
+                t:SetVertexColor(col[1], col[2], col[3])
+                if dir == "up" then t:SetTexCoord(0, 1, 0, 1) else t:SetTexCoord(0, 1, 1, 0) end
+            else
+                t:SetVertexColor(1, 1, 1)
+                t:SetTexCoord(0, 1, 0, 1)
+            end
+            t:Show()
         else
-            a:Hide()
+            t:Hide()
         end
     end
-    if style == "both" and n > 0 then PlaceText(o, o.arrows[n]) end
-    if style ~= "arrow" and text then
+    if text then
+        if o.textBeside then PlaceTextBeside(o, n) end
         o.text:SetText(text)
         o.text:SetTextColor(col[1], col[2], col[3])
         o.text:Show()
@@ -602,14 +725,13 @@ PaintEUI = function(btn, link, bag)
     local dir, text, tier
     if on then dir, text, tier = Mark(Rate(link)) end
     if not dir then
-        if o then o:Hide() end
+        if o then Paint(o, nil) end
         return
     end
     if not o then
         o = CreateFrame("Frame", nil, host)
         o:SetAllPoints(host)
         o:SetFrameLevel(host:GetFrameLevel() + 2)
-        o.arrow = o:CreateTexture(nil, "OVERLAY", nil, 4)
         o.text = o:CreateFontString(nil, "OVERLAY")
         o.text:SetShadowOffset(1, -1)
         o.text:SetShadowColor(0, 0, 0, 1)
@@ -673,22 +795,31 @@ local function RegisterBaganator()
         function(itemButton)
             local o = CreateFrame("Frame", nil, itemButton)
             o:SetSize(20, 16)
-            o.arrow = o:CreateTexture(nil, "OVERLAY")
-            o.arrow:SetPoint("LEFT")
+            -- the glow goes around the whole button, wherever Baganator puts this corner
+            o.glowHost = itemButton
             o.text = o:CreateFontString(nil, "OVERLAY")
             o.text:SetShadowOffset(1, -1)
             o.text:SetShadowColor(0, 0, 0, 1)
+            -- Arrows start at the corner frame's left, chevrons at its top left and go down; the number
+            -- follows them, or stands at the left when there are none
             local function Look()
+                local kind = M:Get("mark")
                 local size = tonumber(M:Get("arrowSize")) or 16
-                LayArrows(o, size, false)
+                local chevrons = kind == "chevron"
+                LayMarks(o, kind, size, chevrons and "TOPLEFT" or "LEFT")
+                o.marks[1]:ClearAllPoints()
+                o.marks[1]:SetPoint(chevrons and "TOPLEFT" or "LEFT")
                 o.text:SetFont((GSI_UI and GSI_UI.FONT_PATH) or STANDARD_TEXT_FONT, tonumber(M:Get("fontSize")) or 12, "OUTLINE")
-                if M:Get("style") == "both" then
-                    PlaceText(o, o.arrow) -- Paint moves it beside the last arrow shown
-                else
+                o.textBeside = kind == "arrow" or chevrons
+                if not o.textBeside then
                     o.text:ClearAllPoints()
                     o.text:SetPoint("LEFT")
                 end
-                o:SetSize(size + 2 * math.floor(size * ARROW_STEP + 0.5) + 24, math.max(size, 14))
+                if chevrons then
+                    o:SetSize(size + 24, math.max(size / 2 + 2 * math.floor(size * CHEVRON_STEP + 0.5), 14))
+                else
+                    o:SetSize(size + 2 * math.floor(size * ARROW_STEP + 0.5) + 24, math.max(size, 14))
+                end
             end
             Look()
             o.Look = Look
@@ -791,7 +922,7 @@ end
 -- Sample icons for the settings page
 -- ------------------------------------------------------------
 
--- Sample icons with the current look: upgrades worth one, two and three arrows, and a downgrade
+-- Sample icons with the current look: a small, a medium and a big upgrade, and a downgrade
 local function BuildPreview(parent)
     local p = CreateFrame("Frame", nil, parent)
     p:SetSize(190, 46)
@@ -812,7 +943,7 @@ local function BuildPreview(parent)
     }
     function p:Update()
         local on = M:Get("enabled")
-        -- differences picked from the current steps, so the samples show 1, 2 and 3 arrows
+        -- differences picked from the current steps, so the samples show the three sizes
         local t2 = tonumber(M:Get("tier2")) or 5
         local t3 = math.max(tonumber(M:Get("tier3")) or 15, t2)
         local base = 150
