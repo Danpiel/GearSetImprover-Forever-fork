@@ -230,13 +230,70 @@ function Values(body) {
   return v;
 }
 
+// Lasting stats in set bonus wordings the item texts do not use
+const SET_STATS = [
+  // Blessed Plate: "All party members within 30 yds are blessed, restoring 20 health every 5 sec" (the wearer too)
+  [/restoring (\d+) health every 5 sec/i, m => ({ HP5: +m[1] })],
+];
+
 // A set bonus text: stats only when the whole text is a stat bonus
 function SetBonus(text) {
-  const t = Clean(text).replace(/\.$/, '');
+  // Cryptstalker: "Increases Attack Power by 50 for both you and your pet": the hunter's part is a stat
+  const t = Clean(text).replace(/\.$/, '').replace(/ for both you and your pet$/i, '');
   // Effects that are not lasting stats: procs, timed, conditional, pet. A lasting chance
   // ("Increases your chance to parry an attack by 1%") is a stat.
   if (/\d+(?:\.\d+)?% chance|chance on|chance to (?!hit|get|parry|dodge|block)|when struck|when you|for \d+ (?:sec|min)|against|while|if you|your next|pet/i.test(t)) return null;
-  return Stats(t);
+  const s = Stats(t);
+  if (s) return s;
+  for (const [re, fn] of SET_STATS) {
+    const m = t.match(re);
+    if (m) return fn(m);
+  }
+  return null;
 }
 
-module.exports = { Clean, Stats, Effect, SetBonus };
+// Proc wordings of set bonuses that item texts do not use
+const SET_HIT = /chance on melee (?:attack|swing|autoattack)|on a successful melee attack|your melee attacks a chance|melee swings have a chance|autoattacks have a/i;
+const SET_CAST = /spell casts have a chance|chance on spellcast|each spell you cast/i;
+// stats a set proc gives for a while: [regex, (match) => { stat: value }]
+const SET_PROC_STATS = [
+  [/increase (?:your )?damage and healing done by magical spells and effects by up to (\d+)/i, m => ({ SpellPower: +m[1] })],
+  [/gain (\d+(?:\.\d+)?)% attack speed/i, m => ({ Haste: +m[1] })],
+  [/increase your attack power by (\d+)/i, m => ({ AttackPower: +m[1] })],
+  [/increase your critical strike chance by (\d+(?:\.\d+)?)%/i, m => ({ Crit: +m[1] })],
+  // Stormcaller's Garb: "a 20% chance to grant up to 50 Nature damage to spells for 8 sec"
+  [/grants? up to (\d+) (fire|frost|nature|shadow|arcane|holy) damage to spells/i, m => ({ [SCHOOLS[m[2].toLowerCase()] + 'SpellPower']: +m[1] })],
+];
+// amounts a set proc restores each time: [regex, key]
+const SET_PROC_VALUES = [
+  [/energize you for (\d+) mana/i, 'mana'],
+  [/(?:restor\w*|regenerate) (\d+) energy/i, 'energy'],
+  [/generate (\d+) rage/i, 'rage'],
+];
+
+// A set bonus text that is a proc ("Chance on melee attack to ...", "Your spellcasts have a 5% chance
+// to ..."): an effect as Effect gives one ({ kind, trigger, stats, chance, ppm, icd, duration, damage,
+// heal, ... }), or null for one that is no Use or proc. Set bonus texts have no "Equip:".
+function SetEffect(text) {
+  const t = Clean(text);
+  const e = Effect('Equip: ' + t);
+  if (e.kind === 'equip') {
+    if (SET_HIT.test(t)) { e.kind = 'proc'; e.trigger = 'hit'; }
+    else if (SET_CAST.test(t)) { e.kind = 'proc'; e.trigger = 'cast'; }
+    else return null;
+  }
+  for (const [re, fn] of SET_PROC_STATS) {
+    const m = t.match(re);
+    if (m) e.stats = Object.assign(e.stats || {}, fn(m));
+  }
+  for (const [re, key] of SET_PROC_VALUES) {
+    const m = t.match(re);
+    if (m && e[key] == null) e[key] = +m[1];
+  }
+  // "steal 28 life": as much damage as healing, as Values reads "stealing"
+  const steal = t.match(/\bsteal (\d+) life/i);
+  if (steal && e.heal == null) { e.damage = (e.damage || 0) + +steal[1]; e.heal = +steal[1]; }
+  return e;
+}
+
+module.exports = { Clean, Stats, Effect, SetBonus, SetEffect };

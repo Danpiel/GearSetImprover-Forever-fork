@@ -210,12 +210,17 @@ local function itemId(item)
 end
 -- Items 10001..10018 are the worn ones (10000 + slot); 20000 + slot sit in the bags, plate like the
 -- worn ones. The player is a warrior, so 30000 + slot (white cloth) is armor lighter than his own and
--- 40000 + slot (a wand) is nothing he can use.
+-- 40000 + slot (a wand) is nothing he can use. SET_ITEM + set ID * 100 + slot is plate as the bag
+-- items are, a piece of that item set (the 16th value of GetItemInfo).
+local SET_ITEM = 1000000
 local function itemInfo(item)
     local id = itemId(item)
     if not id then return end
     local loc = EQUIP_LOC[id % 100] or "INVTYPE_HEAD"
-    if id >= 40000 then
+    if id >= SET_ITEM then
+        return "Test set item " .. id, fakeLink(id), 3, 60, 55, "Armor", "Plate", 1, loc, 134400, 12345, 4, 4,
+            1, 0, math.floor((id - SET_ITEM) / 100)
+    elseif id >= 40000 then
         return "Test wand " .. id, fakeLink(id), 3, 60, 55, "Weapon", "Wands", 1, "INVTYPE_RANGEDRIGHT", 134400, 12345, 2, 19
     elseif id >= 30000 then
         return "Test cloth " .. id, fakeLink(id), 1, 60, 55, "Armor", "Cloth", 1, loc, 134400, 12345, 4, 1
@@ -1003,6 +1008,82 @@ local function run(locale, style)
     end)
     GetInventoryItemLink, GetInventoryItemID = wornLink, wornID
     GSI_CompareEngine:ResetCache()
+
+    -- Set bonuses without stats: the hand-made values (GSI_Overrides.Sets) fit the set data, and a
+    -- whole set, a partial one and the next piece's tooltip line count a bonus that changes an
+    -- ability (Battlegear of Glory 5: Bloodrage) and one that procs (Battlegear of Heroism 4)
+    stage = label .. " set bonus effects"
+    try("hand-made set bonus values fit the set data", function()
+        local LFID = LibStub("LibForeverItemData-1.0")
+        local KEYS = { damagePct = true, healingPct = true, mana = true, rage = true, energy = true, heal = true }
+        for setID, set in pairs(GSI_Overrides.Sets) do
+            local classInfo = GSI_ClassicData.Classes[set.class or ""]
+            assert(classInfo and classInfo.specs, "Overrides.Sets " .. setID .. ": class " .. tostring(set.class))
+            assert(LFID:GetSet(setID), "Overrides.Sets " .. setID .. " is not in LibForeverItemData")
+            for pieces, bonus in pairs(set) do
+                if type(pieces) == "number" then
+                    local where = "Overrides.Sets " .. setID .. " bonus " .. pieces
+                    local found
+                    for _, b in ipairs(LFID:GetSetBonuses(setID)) do
+                        if b.pieces == pieces and not b.stats then found = b end
+                    end
+                    assert(found, where .. ": the set has no bonus without stats at that count")
+                    assert(not found.effects, where .. " has procs in the set data; the value would hide them")
+                    assert(type(bonus.why) == "string" and bonus.why ~= "", where .. " says not why")
+                    for specIndex, value in pairs(bonus.specs or {}) do
+                        assert(classInfo.specs[specIndex], where .. ": no spec " .. tostring(specIndex))
+                        for k, v in pairs(value) do
+                            if k == "stats" then
+                                for stat, x in pairs(v) do
+                                    assert(type(x) == "number" and x > 0, where .. " " .. stat)
+                                end
+                            else
+                                assert(KEYS[k] and type(v) == "number" and v > 0, where .. " " .. tostring(k))
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+    try("set bonuses without stats are scored", function()
+        local function piece(setID, slot) return { link = fakeLink(SET_ITEM + setID * 100 + slot) } end
+        local function plain(slot) return { link = fakeLink(20000 + slot) } end
+        local SLOTS = { 1, 3, 5, 7, 8 }
+        -- n pieces of the set in the first n slots, the same plate without a set in the rest
+        local function setup(setID, n)
+            local s = {}
+            for i, slot in ipairs(SLOTS) do s[slot] = (i <= n) and piece(setID, slot) or plain(slot) end
+            return s
+        end
+        local fury = 2
+        local mode = GSI_StatWeights:ResolveActiveMode("WARRIOR", fury)
+        local weights = GSI_StatWeights:GetWeights(fury, mode)
+        local role = GSI_StatWeights:GetRole(fury, mode)
+        GSI_OptimizationEngine:ResetCache()
+
+        local function gain(setID, n, spec)
+            return GSI_OptimizationEngine:EvaluateSetup(setup(setID, n), spec or fury)
+                - GSI_OptimizationEngine:EvaluateSetup(setup(setID, n - 1), spec or fury)
+        end
+        local bloodrage = GSI_ItemScore:GetHandMadeValueScore(GSI_Overrides:GetSetValue(2102, 5, "WARRIOR", fury), weights, role)
+        assert(bloodrage > 0, "Battlegear of Glory 5 is worth nothing to Fury")
+        local glory = gain(2102, 5)
+        assert(math.abs(glory - bloodrage) < 0.01,
+            string.format("the fifth piece of Battlegear of Glory adds %.2f, its bonus is worth %.2f", glory, bloodrage))
+        assert(math.abs(gain(2103, 5)) < 0.01, "Last Stand counts for Fury")
+        assert(gain(2103, 5, 3) > 0, "Last Stand does not count for Protection")
+        assert(gain(1778, 4) > 0, "the proc of Battlegear of Heroism 4 does not count")
+
+        -- the next piece's line: four worn, the fifth adds the bonus
+        local worn = setup(2102, 4)
+        worn[8] = nil
+        local prog = GSI_SetBonus:GetThresholdProgression(piece(2102, 8).link, worn, weights, role, "WARRIOR", fury)
+        assert(prog and prog.nextThreshold == 5 and prog.count == 4, "the fifth piece is not the next threshold")
+        assert(math.abs(prog.nextScoreDelta - math.floor(bloodrage * 10 + 0.5) / 10) < 0.01,
+            "the fifth piece's line does not count its bonus")
+    end)
+    GSI_OptimizationEngine:ResetCache()
 
     stage = label .. " commands"
     for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "whatsnew", "changelog", "credits", "settings", "rating" }) do

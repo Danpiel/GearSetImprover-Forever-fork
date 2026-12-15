@@ -5,10 +5,13 @@
 // files hold the English names and texts; every other language fetched goes
 // to Data/Locales/Sets_<locale>.lua and Trinkets_<locale>.lua, which a TOC
 // loads only on a client of that language (GearSetImprover.toc). Gear.lua
-// holds numbers only: the game's own tooltip shows the effect's text.
+// holds numbers only: the game's own tooltip shows the effect's text. A set
+// bonus that is a proc gets its effects as the trinkets' and gear's are, with
+// the proc rates wowsims knows (wowsims-sets.json) and manual.js's `sets`.
 //   node build.js [--report] [--date YYYY-MM-DD]
 //   node build.js --gear-ids                write gear-ids.txt from the gear catalog
 //   node build.js --wowsims <db.json>       write wowsims-gear.json for gear-ids.txt
+//                                           and wowsims-sets.json (set bonus proc rates)
 // A file whose new text differs from the old one only in its date is left as
 // it is, so a build changes only the data that changed.
 'use strict';
@@ -122,10 +125,61 @@ function SetRows(j) {
   return rows;
 }
 
+// wowsims's proc rates of set bonuses (wowsims-sets.json, from its db.json's setBonusProcRates):
+// "setID:pieces" -> { kind 1 PPM | 2 chance %, rate, status }
+const WS_SETS = path.join(__dirname, 'wowsims-sets.json');
+function WowsimsSetRates() {
+  const out = new Map();
+  if (!fs.existsSync(WS_SETS)) return out;
+  for (const r of JSON.parse(fs.readFileSync(WS_SETS, 'utf8'))) out.set(r.setId + ':' + r.pieces, r.rate);
+  return out;
+}
+
+// The Use and proc effects of one set bonus: [{ o, stats }] with an amount or stats. manual.js's
+// `sets` entries for the bonus either replace what the text gives (effects) or set fields on the one
+// effect it gives (set); wowsims's rate fills in a lone proc without a chance or PPM of its own.
+function SetBonusEffects(id, pieces, text, wsRates) {
+  const rules = ((MANUAL.sets || {})[id] || []).filter(r => r.pieces === pieces && r.match.test(text));
+  const found = [];
+  const own = rules.find(r => r.effects);
+  if (own) {
+    for (const r of rules) r.used = true;
+    for (const e of own.effects) {
+      const o = Object.assign({}, e);
+      const stats = o.stats || null;
+      delete o.stats;
+      found.push({ o, stats });
+    }
+  } else {
+    const e = P.SetEffect(text);
+    if (e) {
+      const o = { kind: e.kind, trigger: e.trigger };
+      for (const k of FIELDS) if (e[k] != null) o[k] = e[k];
+      let stats = e.stats || null;
+      for (const r of rules) {
+        r.used = true;
+        for (const [k, v] of Object.entries(r.set || {})) {
+          if (k === 'stats') stats = Object.assign({}, stats || {}, v);
+          else o[k] = v;
+        }
+      }
+      found.push({ o, stats });
+    }
+  }
+  const procs = found.filter(f => f.o.kind === 'proc');
+  const rate = wsRates.get(id + ':' + pieces);
+  if (rate && rate.rate > 0 && procs.length === 1 && procs[0].o.chance == null && procs[0].o.ppm == null) {
+    if (rate.kind === 1) procs[0].o.ppm = rate.rate;
+    else if (rate.kind === 2) procs[0].o.chance = rate.rate;
+  }
+  return found.filter(f => (f.o.kind === 'proc' || f.o.kind === 'use') && Valued(f.o, f.stats));
+}
+
 function BuildSets() {
   const ids = Ids('sets');
+  const wsRates = WowsimsSetRates();
   let lua = HEADER('item sets and their bonuses') + '\nlib.Sets = {\n';
-  let lines = 0, scored = 0;
+  let lines = 0, scored = 0, procs = 0;
   const unparsed = {}, localeRows = {};
   for (const id of ids) {
     const en = Read('sets', 'enUS', id);
@@ -139,12 +193,16 @@ function BuildSets() {
     rowsBy.enUS.forEach(([pieces, text], i) => {
       lines++;
       const stats = P.SetBonus(text);
+      const effects = stats ? [] : SetBonusEffects(id, pieces, text, wsRates);
       if (stats) scored++;
+      else if (effects.length) procs++;
       else { const k = text.replace(/\d+(\.\d+)?/g, 'N'); unparsed[k] = (unparsed[k] || 0) + 1; }
       const t = {};
       for (const l of LOCALES) if (rowsBy[l] && rowsBy[l][i]) t[l] = rowsBy[l][i][1];
       texts.push(t);
-      bonuses.push(`{ pieces = ${pieces}` + (stats ? `, stats = ${LuaStats(stats)}` : '') + `, text = ${LuaText(t)} }`);
+      bonuses.push(`{ pieces = ${pieces}` + (stats ? `, stats = ${LuaStats(stats)}` : '') +
+        (effects.length ? `, effects = { ${effects.map(f => LuaEffect(f.o, f.stats)).join(', ')} }` : '') +
+        `, text = ${LuaText(t)} }`);
     });
     lua += `    [${id}] = { name = ${LuaText(names)}, bonuses = {\n` + bonuses.map(b => '        ' + b + ',\n').join('') + '    } },\n';
     AddLocaleRows(localeRows, id, texts);
@@ -154,7 +212,8 @@ function BuildSets() {
   Write(path.join(OUT, 'Sets.lua'), lua);
   const files = WriteLocales(OUT, 'Sets', 'LibForeverItemData-1.0', 'item set names and bonus texts',
     'the bonus texts in the order of lib.Sets[ID].bonuses', 'AddSetTexts', localeRows);
-  console.log(`Sets.lua: ${ids.length} sets, ${lines} bonuses, ${scored} read into stats; ${files} language files`);
+  console.log(`Sets.lua: ${ids.length} sets, ${lines} bonuses, ${scored} read into stats, ${procs} into procs; ${files} language files`);
+  UnusedManualSets(ids);
   if (REPORT) Top(unparsed);
 }
 
@@ -295,6 +354,15 @@ function UnusedManual(ids) {
   }
 }
 
+function UnusedManualSets(ids) {
+  const have = new Set(ids);
+  for (const [id, rules] of Object.entries(MANUAL.sets || {})) {
+    for (const r of rules) {
+      if (!r.used) console.log(`manual.js: set ${id} (${r.pieces}) ${r.match} matched no bonus${have.has(+id) ? '' : ' (no such set in the cache)'}`);
+    }
+  }
+}
+
 // ------------------------------------------------------------ trinkets
 function BuildTrinkets() {
   const wsFile = path.join(__dirname, 'wowsims-trinkets.json');
@@ -393,6 +461,12 @@ function WowsimsGear(dbFile) {
   }
   fs.writeFileSync(WS_GEAR, JSON.stringify(out, null, 1) + '\n');
   console.log(`wowsims-gear.json: ${out.length} items with effects in wowsims`);
+  // the proc rates of set bonuses, in the order of set and pieces
+  const rates = (db.setBonusProcRates || []).filter(r => r.rate && r.rate.rate > 0)
+    .map(r => ({ setId: r.setId, pieces: r.pieces, rate: r.rate }))
+    .sort((a, b) => a.setId - b.setId || a.pieces - b.pieces);
+  fs.writeFileSync(WS_SETS, JSON.stringify(rates, null, 1) + '\n');
+  console.log(`wowsims-sets.json: ${rates.length} set bonuses with a proc rate in wowsims`);
 }
 
 function BuildGear() {

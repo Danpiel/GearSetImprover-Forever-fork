@@ -46,6 +46,7 @@ local LFID = LibStub("LibForeverItemData-1.0")
 local setID = select(16, C_Item.GetItemInfo(link))
 local name  = LFID:GetSetName(setID)               -- client language, else English
 local stats = LFID:GetSetBonusStats(setID, 4)       -- bonuses active at 4 pieces
+local bonuses = LFID:GetSetBonuses(setID)          -- { pieces, stats, effects (procs), text } each
 local extra = LFID:GetItemStats(itemID)             -- { SpellPower = 34, Hit = 1, ... } or nil
 ```
 
@@ -66,6 +67,13 @@ cache (a third argument picks locales: `node fetch.js sets set-ids.txt
 frFR,esES`); `build.js` writes `Data/Sets.lua` with the English texts and one
 `Data/Locales/Sets_<locale>.lua` per other language (and the same for the
 trinket library), and `--report` lists the texts it could not read into stats.
+
+A bonus that procs ("chance on hit to ...", "your spellcasts have a chance
+to ...") gets `effects` in the trinket library's model instead of stats. Its
+rate comes from the text, else from wowsims' `setBonusProcRates`
+(`wowsims-sets.json`, written by `node build.js --wowsims <db.json>` with
+`wowsims-gear.json`), else one per minute; `manual.js` (`sets`) corrects
+what the text gets wrong, each with its reason.
 
 `Data/Items.lua` comes from a wowsims/forever checkout (simbot-hive keeps one
 in `third_party/wowsims`):

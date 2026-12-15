@@ -71,8 +71,9 @@ The client runs every TOC file at login and keeps the result in memory.
     data" in `docs/ARCHITECTURE.md`. Change the generator or its input and run
     it.
 13. **Hand-made numbers have one home and no copy:** profiles in
-    `Weights/Profiles_<armor>.lua`, item overrides in `Weights/Overrides.lua`,
-    racials in `Weights/RaceBonus.lua`. A simmed stat that must stay hand-made
+    `Weights/Profiles_<armor>.lua`, item overrides and set bonuses that change
+    a class ability in `Weights/Overrides.lua` (each with its `why`), racials
+    in `Weights/RaceBonus.lua`. A simmed stat that must stay hand-made
     is named in the profile's `handMade` in `tools/simweights/config.json`,
     with its `why`.
 14. **Sims do not run on a workstation.** Stat weights: the GitHub workflow
