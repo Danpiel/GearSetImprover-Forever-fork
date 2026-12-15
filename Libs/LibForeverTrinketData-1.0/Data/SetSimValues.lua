@@ -6,7 +6,8 @@
 -- Each value: the spec's template gear with the bonus's pieces on, against
 -- the same with the last of them taken off and its own stats added instead,
 -- the same fights for both: the bonus whole, its stats included. Only the
--- sets wowsims has code for whose pieces WoW Forever has.
+-- sets wowsims has code for whose pieces WoW Forever has, and only bonuses
+-- that changed the spec's DPS at all.
 local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
 if not lib then return end
 lib.SetSimValues = {

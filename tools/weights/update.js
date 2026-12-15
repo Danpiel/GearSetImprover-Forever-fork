@@ -102,7 +102,10 @@ function takeSets(sims, file) {
   let specs = 0, n = 0;
   for (const s of sims) {
     if (s.base < MIN_BASE_DPS) { console.log(`${file}: skipped ${s.spec.key}: base ${Math.round(s.base)} DPS`); continue; }
-    const values = (s.sets || []).filter(v => !v.skip);
+    // A bonus the sim saw no change from at all (the same DPS to the last digit: the same fights) is one wowsims has
+    // no code for, or one this spec has no use for. Neither is a measurement, so it is left out and GSI keeps its
+    // hand-made value or procs for it.
+    const values = (s.sets || []).filter(v => !v.skip && v.dps !== v.stats);
     if (!values.length) continue;
     const spec = { ref: s.ref, iterations: s.iterations, source: { date: today }, sets: {} };
     if (s.sim && s.sim.ref && s.sim.ref !== 'dev') spec.source.wowsims = s.sim.ref.slice(0, 7);
@@ -295,7 +298,8 @@ function buildSetValues() {
 -- Each value: the spec's template gear with the bonus's pieces on, against
 -- the same with the last of them taken off and its own stats added instead,
 -- the same fights for both: the bonus whole, its stats included. Only the
--- sets wowsims has code for whose pieces WoW Forever has.
+-- sets wowsims has code for whose pieces WoW Forever has, and only bonuses
+-- that changed the spec's DPS at all.
 local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
 if not lib then return end
 lib.SetSimValues = {

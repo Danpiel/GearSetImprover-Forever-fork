@@ -158,9 +158,9 @@ neither is worth nothing.
 Where simbot has simmed the bonus for the spec (`SetSimValues`, the bonus
 whole in points of a reference stat), the sim takes the place of both: what it
 finds beyond the bonus's stats at the spec's weights, never below 0, while the
-stats keep their weights. Tanks scored for survival, healers, and sets
-wowsims has no code for or Forever has no pieces of keep the hand-made value
-or the procs.
+stats keep their weights. Tanks scored for survival, healers, sets
+wowsims has no code for or Forever has no pieces of, and bonuses that did not
+change the spec's DPS at all in the sim keep the hand-made value or the procs.
 
 ## What loads, and what it costs
 
