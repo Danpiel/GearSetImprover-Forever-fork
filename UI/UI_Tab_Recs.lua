@@ -6,8 +6,9 @@
 --
 -- The items come from LibForeverItemData's Catalog (wowsims data: only what
 -- Forever has; loot of raids opening on a date is marked). A quick sum of the
--- catalog's stats times the spec's weights picks the best candidates of the
--- slot; those are then scored with GSI itself (GSI_CompareEngine, against what
+-- catalog's stats times the spec's weights (plus the procs of the gear and the
+-- set bonus a piece completes with what you wear) picks the best candidates of
+-- the slot; those are then scored with GSI itself (GSI_CompareEngine, against what
 -- you wear) as the client loads their data, a few per frame.
 -- Where an item drops (the boss, the dungeon or raid, and how often players saw
 -- it drop) comes from LibForeverLoot where that library knows the item; the
@@ -279,7 +280,34 @@ local function EffectScorer(w)
     end
 end
 
-local function QuickScore(e, w, id, effects)
+-- The set bonus a piece of a set (the catalog's set) would complete with the pieces worn in the other slots
+-- (GSI_SetBonus:GetNextPieceScoreByID: its stats and what it does beyond them, as the full score counts it), in the
+-- quick sum: a function (id, entry) -> score, or nil. Kept per set, as a slot's candidates share it, apart from an
+-- item worn now (it does not count itself).
+local function SetScorer(w, slot)
+    local SB = GSI_SetBonus
+    if not (SB and SB.GetNextPieceScoreByID and GSI_StatWeights and GSI_StatWeights.GetRole) then return nil end
+    local role = GSI_StatWeights:GetRole()
+    local slots = { slot.id, slot.also }
+    local worn = {}
+    for s = 1, 19 do
+        local id = GetInventoryItemID and GetInventoryItemID("player", s)
+        if id then worn[id] = true end
+    end
+    local bySet = {}
+    return function(id, e)
+        local key = worn[id] and (e.set .. ":" .. id) or e.set
+        local v = bySet[key]
+        if v == nil then
+            local ok, score = pcall(SB.GetNextPieceScoreByID, SB, e.set, id, slots, w, role)
+            v = (ok and type(score) == "number") and score or 0
+            bySet[key] = v
+        end
+        return v
+    end
+end
+
+local function QuickScore(e, w, id, effects, sets)
     local v = 0
     for k, x in pairs(e.s or {}) do v = v + x * (w[k] or 0) end
     if e.dps then
@@ -288,6 +316,7 @@ local function QuickScore(e, w, id, effects)
         v = v + e.dps * dpsW
     end
     if effects and e.t ~= 12 then v = v + effects(id, e) end
+    if sets and e.set then v = v + sets(id, e) end
     return v
 end
 
@@ -307,6 +336,7 @@ local function Collect(slot, st)
     local _, allKinds = ShownKinds(st)
     local lfl = LFL()
     local effects = EffectScorer(w)
+    local sets = SetScorer(w, slot)
     local list, total = {}, 0
     for id, e in pairs(cat.items) do
         local fits = slot.types[e.t] and (not slot.hands or slot.hands[e.h or 0] or (dual and e.h == 2))
@@ -337,7 +367,7 @@ local function Collect(slot, st)
                     end
                     if usable then
                         total = total + 1
-                        list[#list + 1] = { id = id, quick = QuickScore(e, w, id, effects), src = src, entry = e,
+                        list[#list + 1] = { id = id, quick = QuickScore(e, w, id, effects, sets), src = src, entry = e,
                             opens = (e.o and e.o > now) and e.o or nil }
                     end
                 end

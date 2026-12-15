@@ -370,7 +370,7 @@ local function BuildRatingPage(page)
     -- The sample icons stay in place above the list, so a change of look shows on them at once
     local preview = overlay:CreatePreview(page)
     preview:SetPoint("TOPLEFT", page, "TOPLEFT", 18, -2)
-    local about = GSI_UI:CreateText(page, "SMALL", L["How GSI shows whether an item is better than what you wear: numbers in tooltips, arrows or numbers on item icons. The sample icons show the current look."], "LEFT")
+    local about = GSI_UI:CreateText(page, "SMALL", L["How GSI shows whether an item is better than what you wear: numbers in tooltips, and on item icons a glow, chevrons, arrows or a number. The sample icons show the current look."], "LEFT")
     about:SetPoint("LEFT", preview, "RIGHT", 14, 0)
     about:SetPoint("RIGHT", page, "RIGHT", -30, 0)
     about:SetWordWrap(true)
