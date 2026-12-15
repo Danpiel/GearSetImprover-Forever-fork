@@ -375,3 +375,32 @@ GSI_AddTranslations("ruRU", {
     ["Wish list: %s dropped!"] = "Список желаний: выпало %s!",
     ["Your wish list is empty: click the star of an item in Gear to get to add it."] = "Список желаний пуст: нажмите звёздочку у вещи во вкладке «Что добыть», чтобы добавить её.",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Recs.lua
+    ["Best set"] = "Лучший комплект",
+    ["wowsims"] = "wowsims",
+    ["Export to wowsims"] = "Экспорт в wowsims",
+    ["The best set as wowsims' JSON, to copy and paste in wowsims under Import > JSON."] = "Лучший комплект в формате JSON для wowsims: скопируйте и вставьте в wowsims через Import > JSON.",
+    ["Put the set on the wish list"] = "Добавить комплект в список желаний",
+    ["Every item of the best set that you do not have yet goes on your wish list."] = "Все вещи лучшего комплекта, которых у вас ещё нет, попадут в список желаний.",
+    ["Plan again"] = "Подобрать заново",
+    ["The set is planned anew from the gear you wear and the sources ticked."] = "Комплект подбирается заново из надетых вещей и отмеченных источников.",
+    ["Unlock the slot"] = "Открепить слот",
+    ["Lock the slot"] = "Закрепить слот",
+    ["A locked slot keeps this item, and the rest of the set is planned around it."] = "Закреплённый слот сохраняет эту вещь, а остальной комплект подбирается под неё.",
+    ["You wear it"] = "Надето на вас",
+    ["Planning the best set..."] = "Подбираю лучший комплект...",
+    ["Planning the best set: loading items, %d of %d..."] = "Подбираю лучший комплект: загрузка вещей, %d из %d...",
+    ["Planning the best set: scoring items, %d of %d..."] = "Подбираю лучший комплект: оценка вещей, %d из %d...",
+    ["Planning the best set: trying the combinations..."] = "Подбираю лучший комплект: перебор сочетаний...",
+    ["Best set: %.1f, %+.1f over what you wear (%+.0f%%). From gear: hit %.1f%%, crit %.1f%%."] = "Лучший комплект: %.1f, %+.1f к надетому (%+.0f%%). С экипировки: меткость %.1f%%, крит %.1f%%.",
+    ["Defense +%d."] = "Защита +%d.",
+    ["The best set could not be planned."] = "Не удалось подобрать лучший комплект.",
+    ["The two-hand weapon takes both hands"] = "Двуручное оружие занимает обе руки",
+    ["No item for this slot"] = "Нет вещи для этого слота",
+    ["%d items of the best set are on your wish list now."] = "Вещей лучшего комплекта добавлено в список желаний: %d.",
+    ["Ctrl+C copies it. In wowsims: Import, then JSON."] = "Ctrl+C — скопировать. В wowsims: Import, затем JSON.",
+    ["The best set is not planned yet."] = "Лучший комплект ещё не подобран.",
+})

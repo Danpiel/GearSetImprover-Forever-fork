@@ -896,6 +896,91 @@ local function run(locale, style)
                         frame.slotButtons[1]:GetScript("OnClick")(frame.slotButtons[1], "LeftButton")
                         runTimers()
                     end)
+                    -- The best set: its entry in the slot list plans a whole set out of the candidates and the
+                    -- gear worn, a row for each slot, never below what is worn; a lock keeps a slot's item through
+                    -- the next plan, the star button puts the set on the wish list, and the export shows the set as
+                    -- wowsims' JSON
+                    try("the best set", function()
+                        local P, WL = rawget(_G, "GSI_SetPlanner"), rawget(_G, "GSI_WishList")
+                        if not P then problem("GSI_SetPlanner is not loaded") return end
+                        local planButton
+                        for _, b in ipairs(frame.slotButtons or {}) do if b.slot.plan then planButton = b end end
+                        if not planButton then problem("the slot list has no entry for the best set") return end
+                        planButton:GetScript("OnClick")(planButton, "LeftButton")
+                        runTimers()
+                        local plan = frame.plan
+                        if not plan then
+                            problem("the best set was not planned: " .. tostring(frame.status:GetText()))
+                            return
+                        end
+                        local rows, row = 0, nil
+                        for _, r in ipairs(frame.rows or {}) do
+                            if r:IsShown() and r.planSlot then
+                                rows = rows + 1
+                                if r.id and not row then row = r end
+                            end
+                        end
+                        if rows ~= #P.SLOTS then problem(string.format("the best set shows %d slots, not %d", rows, #P.SLOTS)) end
+                        if not row then problem("the best set has no item") return end
+                        if plan.score < plan.base - 0.01 then
+                            problem(string.format("the best set scores %.2f, below the %.2f of the gear worn", plan.score, plan.base))
+                        end
+                        -- a lock: the item stays in its slot when the set is planned again
+                        local slotID, id = row.planSlot, row.id
+                        row.lock:GetScript("OnClick")(row.lock, "LeftButton")
+                        runTimers()
+                        local again = frame.plan
+                        if again == plan then problem("locking a slot did not plan the set again") end
+                        if not (again and again.setup[slotID] and again.setup[slotID].id == id) then
+                            problem("the locked slot did not keep its item")
+                        end
+                        local locked
+                        for _, r in ipairs(frame.rows or {}) do if r:IsShown() and r.planSlot == slotID then locked = r end end
+                        if not (locked and locked.locked) then problem("the locked slot does not show its lock") end
+                        if locked then
+                            locked.lock:GetScript("OnClick")(locked.lock, "LeftButton")
+                            runTimers()
+                        end
+                        local buttons = frame.planFilters or {}
+                        for _, b in ipairs(buttons) do
+                            if not b:IsShown() then problem("a button of the best set is not shown") end
+                        end
+                        -- the export: the set in wowsims' slot order, one entry for each of the 17 slots
+                        local sim = buttons[3]
+                        if sim then
+                            sim:GetScript("OnClick")(sim, "LeftButton")
+                            local box = rawget(_G, "GSI_PlanExportFrame")
+                            local text = box and box:IsShown() and box.text
+                            if not text then
+                                problem("the export to wowsims is not on screen")
+                            else
+                                local items = text:match('^{"items":%[(.*)%]}$')
+                                local n = 0
+                                for _ in (items or ""):gmatch("{[^}]*}") do n = n + 1 end
+                                if n ~= 17 then problem("the export to wowsims is not 17 slots: " .. text) end                                box:Hide()
+                            end
+                        end
+                        -- the whole set on the wish list: every item not worn, then off it again
+                        local wishAll = buttons[2]
+                        if WL and wishAll then
+                            local count = rawget(_G, "GetItemCount")
+                            rawset(_G, "GetItemCount", function() return 0 end)
+                            local want = {}
+                            for _, o in pairs(frame.plan.setup) do if not o.worn then want[o.id] = true end end
+                            wishAll:GetScript("OnClick")(wishAll, "LeftButton")
+                            runTimers()
+                            for wid in pairs(want) do
+                                if not WL:Has(wid) then problem("an item of the best set is not on the wish list") end
+                                WL:Remove(wid)
+                            end
+                            runTimers()
+                            rawset(_G, "GetItemCount", count)
+                        end
+                        -- back to the slot the tab opened on, for the clicks below
+                        frame.slotButtons[1]:GetScript("OnClick")(frame.slotButtons[1], "LeftButton")
+                        runTimers()
+                        if P:IsRunning() then problem("the search for the best set goes on in another slot's list") end
+                    end)
                 end
             end
             runTimers()

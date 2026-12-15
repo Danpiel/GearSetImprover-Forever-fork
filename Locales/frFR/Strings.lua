@@ -1286,3 +1286,32 @@ GSI_AddTranslations("frFR", {
     ["Wish list: %s dropped!"] = "Liste de souhaits : %s est tombé !",
     ["Your wish list is empty: click the star of an item in Gear to get to add it."] = "Votre liste de souhaits est vide : cliquez sur l'étoile d'un objet dans « À obtenir » pour l'ajouter.",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("frFR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Best set"] = "Meilleur ensemble",
+    ["wowsims"] = "wowsims",
+    ["Export to wowsims"] = "Exporter vers wowsims",
+    ["The best set as wowsims' JSON, to copy and paste in wowsims under Import > JSON."] = "Le meilleur ensemble en JSON pour wowsims, à copier et coller dans wowsims via Import > JSON.",
+    ["Put the set on the wish list"] = "Mettre l'ensemble sur la liste de souhaits",
+    ["Every item of the best set that you do not have yet goes on your wish list."] = "Chaque objet du meilleur ensemble que vous n'avez pas encore va sur votre liste de souhaits.",
+    ["Plan again"] = "Recalculer",
+    ["The set is planned anew from the gear you wear and the sources ticked."] = "L'ensemble est recalculé à partir de l'équipement porté et des sources cochées.",
+    ["Unlock the slot"] = "Déverrouiller l'emplacement",
+    ["Lock the slot"] = "Verrouiller l'emplacement",
+    ["A locked slot keeps this item, and the rest of the set is planned around it."] = "Un emplacement verrouillé garde cet objet, et le reste de l'ensemble est choisi autour de lui.",
+    ["You wear it"] = "Vous le portez",
+    ["Planning the best set..."] = "Calcul du meilleur ensemble...",
+    ["Planning the best set: loading items, %d of %d..."] = "Calcul du meilleur ensemble : chargement des objets, %d sur %d...",
+    ["Planning the best set: scoring items, %d of %d..."] = "Calcul du meilleur ensemble : évaluation des objets, %d sur %d...",
+    ["Planning the best set: trying the combinations..."] = "Calcul du meilleur ensemble : essai des combinaisons...",
+    ["Best set: %.1f, %+.1f over what you wear (%+.0f%%). From gear: hit %.1f%%, crit %.1f%%."] = "Meilleur ensemble : %.1f, %+.1f par rapport à ce que vous portez (%+.0f%%). Par l'équipement : toucher %.1f%%, critique %.1f%%.",
+    ["Defense +%d."] = "Défense +%d.",
+    ["The best set could not be planned."] = "Le meilleur ensemble n'a pas pu être calculé.",
+    ["The two-hand weapon takes both hands"] = "L'arme à deux mains occupe les deux mains",
+    ["No item for this slot"] = "Aucun objet pour cet emplacement",
+    ["%d items of the best set are on your wish list now."] = "%d objets du meilleur ensemble sont maintenant sur votre liste de souhaits.",
+    ["Ctrl+C copies it. In wowsims: Import, then JSON."] = "Ctrl+C pour copier. Dans wowsims : Import, puis JSON.",
+    ["The best set is not planned yet."] = "Le meilleur ensemble n'est pas encore calculé.",
+})
