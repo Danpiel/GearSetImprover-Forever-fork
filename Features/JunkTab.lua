@@ -8,19 +8,6 @@ local L = GSI_L
 -- WoW Forever has only C_Spell.IsCurrentSpell; older clients the global
 local IsCurrentSpell = (C_Spell and C_Spell.IsCurrentSpell) or IsCurrentSpell
 
--- Static Popup for confirmation
-StaticPopupDialogs["GSI_CONFIRM_SELL_ALL"] = {
-    text = L["Are you sure you want to sell all listed obsolete gear items to the merchant?\n\n|cff88ff88Note:|r Equipment sets and locked items are safe and will not be sold."],
-    button1 = L["Sell Obsolete Gear"],
-    button2 = L["Cancel"],
-    OnAccept = function()
-        GSI_UI:ExecuteSellAll()
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnCursor = true,
-}
-
 GSI_UI = GSI_UI or {}
 
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo or function() return nil end
@@ -776,6 +763,86 @@ function GSI_UI:ExecuteSellAll()
         C_Timer.After(0.08, SellNext)
     end
     SellNext()
+end
+
+-- Sell All asks in a dialog of the addon's own, never in a Blizzard StaticPopup. On WoW Forever's
+-- gamepad interface every StaticPopup joins the controller's binding stack: the handlers of
+-- PopupOpened and PopupClosed (Blizzard_StaticPopup/StaticPopupGamepad.lua) run in the context of
+-- the code that opens or closes the popup, and a popup's OnAccept is that code. For an addon's popup
+-- the stack and its "only core bindings active" state are then written in the addon's name, and the
+-- next secure change of the stack (opening a radial menu) reads them and has the client refuse the
+-- gamepad action bar's SetPreferredGamepadInteractTarget, blaming GearSetImprover.
+local SELL_CONFIRM_WIDTH = 400
+local SELL_CONFIRM_PAD = 16
+
+local function LayOutSellConfirm(f)
+    local inner = SELL_CONFIRM_WIDTH - 2 * SELL_CONFIRM_PAD
+    f._title:SetWidth(inner)
+    f._text:SetWidth(inner)
+    local textHeight = (f._text.GetStringHeight and f._text:GetStringHeight()) or 0
+    local titleHeight = (f._title.GetStringHeight and f._title:GetStringHeight()) or 0
+    -- top padding, title, gap, text, gap above the buttons, buttons, bottom padding
+    f:SetHeight(math.max(130, 14 + titleHeight + 10 + textHeight + 18 + 26 + 14))
+end
+
+function GSI_UI:ConfirmSellAll()
+    if not (MerchantFrame and MerchantFrame:IsShown()) then return end
+
+    local f = self.sellAllConfirm
+    if not f then
+        f = CreateFrame("Frame", "GSI_SellAllConfirm", UIParent, _BACKDROP_TEMPLATE)
+        f:SetWidth(SELL_CONFIRM_WIDTH)
+        f:SetPoint("CENTER", 0, 120)
+        f:SetFrameStrata("FULLSCREEN_DIALOG")
+        f:SetFrameLevel(560)
+        f:SetClampedToScreen(true)
+        f:EnableMouse(true)
+        f:SetMovable(true)
+        f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving)
+        f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        _SkinFrame(f, "dialog", true)
+
+        local title = GSI_UI:CreateText(f, "TITLE", L["Sell All"])
+        title:SetPoint("TOPLEFT", SELL_CONFIRM_PAD, -14)
+        title:SetJustifyH("LEFT")
+        f._title = title
+
+        local text = GSI_UI:CreateText(f, "BODY", L["Are you sure you want to sell all listed obsolete gear items to the merchant?\n\n|cff88ff88Note:|r Equipment sets and locked items are safe and will not be sold."])
+        text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -10)
+        text:SetJustifyH("LEFT")
+        if text.SetWordWrap then text:SetWordWrap(true) end
+        f._text = text
+
+        local cancelBtn = CreateFrame("Button", nil, f, _BACKDROP_TEMPLATE)
+        cancelBtn:SetSize(110, 26)
+        cancelBtn:SetPoint("BOTTOMRIGHT", -SELL_CONFIRM_PAD, 14)
+        cancelBtn:SetText(L["Cancel"])
+        _SkinButton(cancelBtn, false)
+        cancelBtn:SetScript("OnClick", function() f:Hide() end)
+
+        local sellBtn = CreateFrame("Button", nil, f, _BACKDROP_TEMPLATE)
+        sellBtn:SetSize(170, 26)
+        sellBtn:SetPoint("RIGHT", cancelBtn, "LEFT", -8, 0)
+        sellBtn:SetText(L["Sell Obsolete Gear"])
+        _SkinButton(sellBtn, nil, "PRIMARY")
+        sellBtn:SetScript("OnClick", function()
+            f:Hide()
+            GSI_UI:ExecuteSellAll()
+        end)
+
+        -- Without the merchant there is nothing left to confirm
+        f:RegisterEvent("MERCHANT_CLOSED")
+        f:SetScript("OnEvent", function(selfF) selfF:Hide() end)
+
+        f:Hide()
+        if self.RegisterModalForEscape then self:RegisterModalForEscape(f) end
+        self.sellAllConfirm = f
+    end
+
+    LayOutSellConfirm(f)
+    f:Show()
+    if f.Raise then f:Raise() end
 end
 
 GSI_UI.HasDisenchantSpell = HasDisenchantSpell
@@ -2109,7 +2176,7 @@ function GSI_UI:DrawJunk(parent)
             print(L["|cffff4444[GSI]|r Please visit a merchant first!"])
             return
         end
-        StaticPopup_Show("GSI_CONFIRM_SELL_ALL")
+        GSI_UI:ConfirmSellAll()
     end)
     parent._sellAllBtn = sellAllBtn
 
