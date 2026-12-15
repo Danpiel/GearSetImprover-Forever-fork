@@ -11,7 +11,7 @@
 local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
 if not lib then return end
 lib.SetSimValues = {
-    wowsims = "c49ced4",
+    wowsims = "a87be3a",
     date = "2026-12-15",
     specs = {
         druid_balance = { ref = "SpellPower", iterations = 5000, sets = {
@@ -40,7 +40,7 @@ lib.SetSimValues = {
             [2080] = { [2] = 22.8 }, -- Champion's Wildhide
             [2081] = { [2] = 22.8 }, -- Lieutenant Commander's Wildhide
             [2112] = { [2] = 0.5, [4] = 8.8 }, -- Grovekeeper Raiment
-            [2114] = { [2] = 10.3, [4] = 14.1, [5] = 26 }, -- Grovekeeper Eclipse
+            [2114] = { [2] = 10.3, [4] = 14.1, [5] = 26.1 }, -- Grovekeeper Eclipse
             [2115] = { [2] = 8.7 }, -- Grovekeeper Ferocity
             [2133] = { [3] = 1.6, [4] = 0 }, -- Rotmender's Raiment
             [2134] = { [3] = 0.5, [4] = 0.5, [5] = 5.5 }, -- Violet Sorcerer's Vestments
@@ -56,7 +56,6 @@ lib.SetSimValues = {
             [183] = { [5] = 0.7 }, -- Dreadmist Raiment
             [184] = { [3] = 31.2 }, -- Shadowcraft Armor
             [185] = { [3] = 30, [4] = 0, [5] = 0.2 }, -- Wildheart Raiment
-            [261] = { [3] = 17.1 }, -- Spirit of Eskhandar
             [381] = { [2] = 40.3, [6] = -3 }, -- Lieutenant Commander's Sanctuary
             [382] = { [2] = 40.3, [6] = -3 }, -- Champion's Sanctuary
             [397] = { [2] = 1.6, [6] = 41.8 }, -- Field Marshal's Sanctuary
@@ -77,9 +76,9 @@ lib.SetSimValues = {
             [2079] = { [2] = 2.1 }, -- Warlord's Wildhide
             [2080] = { [6] = -3.7 }, -- Champion's Wildhide
             [2081] = { [6] = -3.7 }, -- Lieutenant Commander's Wildhide
-            [2113] = { [2] = -2.5, [4] = 50.5, [5] = -6.6 }, -- Grovekeeper Rage
+            [2113] = { [2] = -2.9, [4] = 50.8, [5] = -5.8 }, -- Grovekeeper Rage
             [2114] = { [2] = 20.2 }, -- Grovekeeper Eclipse
-            [2115] = { [2] = 20.8, [4] = 25 }, -- Grovekeeper Ferocity
+            [2115] = { [2] = 21.3, [4] = 25.1 }, -- Grovekeeper Ferocity
             [2131] = { [2] = 49.6 }, -- Partners in Crime
             [2133] = { [3] = 0 }, -- Rotmender's Raiment
             [2134] = { [5] = -0.1 }, -- Violet Sorcerer's Vestments
@@ -99,7 +98,6 @@ lib.SetSimValues = {
             [183] = { [6] = 0.1 }, -- Dreadmist Raiment
             [184] = { [3] = 31.1, [5] = 22.8 }, -- Shadowcraft Armor
             [185] = { [3] = 30, [5] = 26.8, [6] = 0 }, -- Wildheart Raiment
-            [261] = { [3] = 21.1 }, -- Spirit of Eskhandar
             [381] = { [2] = 40.3 }, -- Lieutenant Commander's Sanctuary
             [382] = { [2] = 40.3 }, -- Champion's Sanctuary
             [397] = { [6] = 41.5 }, -- Field Marshal's Sanctuary
@@ -109,10 +107,10 @@ lib.SetSimValues = {
             [1667] = { [3] = 0.2, [4] = 25.1, [6] = 41.1 }, -- Feralheart Raiment
             [1972] = { [3] = 0.8 }, -- Stormcloth Regalia
             [2071] = { [2] = 35.4 }, -- Teachings of the Furbolgs
-            [2112] = { [2] = 0.1 }, -- Grovekeeper Raiment
-            [2113] = { [4] = 17.9 }, -- Grovekeeper Rage
-            [2114] = { [2] = 13.4 }, -- Grovekeeper Eclipse
-            [2115] = { [2] = 4.1, [4] = 24.9, [5] = 39.8 }, -- Grovekeeper Ferocity
+            [2112] = { [2] = 0 }, -- Grovekeeper Raiment
+            [2113] = { [4] = 18.2 }, -- Grovekeeper Rage
+            [2114] = { [2] = 13.5 }, -- Grovekeeper Eclipse
+            [2115] = { [2] = 4, [4] = 25, [5] = 41.1 }, -- Grovekeeper Ferocity
             [2131] = { [2] = 54.2 }, -- Partners in Crime
             [2133] = { [3] = 1.7, [4] = 0 }, -- Rotmender's Raiment
             [2134] = { [3] = 0.4, [4] = 0, [5] = 1.7 }, -- Violet Sorcerer's Vestments
@@ -187,7 +185,7 @@ lib.SetSimValues = {
             [1669] = { [3] = 0, [4] = 0, [6] = 81.7 }, -- Beastmaster Armor
             [1972] = { [3] = 0, [6] = 1.2 }, -- Stormcloth Regalia
             [2071] = { [2] = 58.6 }, -- Teachings of the Furbolgs
-            [2101] = { [2] = 32.6, [3] = 8.8, [4] = 50.6, [5] = 11.6 }, -- Wildstalker Armor
+            [2101] = { [2] = 32.4, [3] = 8.8, [4] = 51.2, [5] = 10.9 }, -- Wildstalker Armor
             [2131] = { [2] = 27.9 }, -- Partners in Crime
             [2133] = { [3] = 22.6 }, -- Rotmender's Raiment
             [2134] = { [3] = 0 }, -- Violet Sorcerer's Vestments
@@ -300,9 +298,9 @@ lib.SetSimValues = {
             [2085] = { [6] = 22.2 }, -- Warlord's Vindication
             [2086] = { [2] = 22.3 }, -- Lieutenant Commander's Vindication
             [2087] = { [6] = 22.2 }, -- Field Marshal's Vindication
-            [2106] = { [2] = -4.3, [4] = 5.1, [5] = 27.9 }, -- Justice Battlegear
-            [2107] = { [2] = 0, [4] = 8.6 }, -- Justice Armor
-            [2108] = { [2] = -2.5, [4] = 24.9 }, -- Justice Battleplate
+            [2106] = { [2] = -4.3, [4] = 5.1, [5] = 28.4 }, -- Justice Battlegear
+            [2107] = { [2] = 0, [4] = 8.7 }, -- Justice Armor
+            [2108] = { [2] = -2.5, [4] = 24.8 }, -- Justice Battleplate
             [2130] = { [3] = 5.3 }, -- Rider of the Plaguelands
             [2131] = { [2] = 10.9 }, -- Partners in Crime
             [2133] = { [2] = 0, [3] = 0.1, [4] = 0 }, -- Rotmender's Raiment
@@ -362,7 +360,7 @@ lib.SetSimValues = {
             [2085] = { [6] = 42.5 }, -- Warlord's Vindication
             [2086] = { [2] = 42.8 }, -- Lieutenant Commander's Vindication
             [2087] = { [6] = 42.5 }, -- Field Marshal's Vindication
-            [2106] = { [2] = 21, [4] = 23.4, [5] = 71.1 }, -- Justice Battlegear
+            [2106] = { [2] = 21.1, [4] = 23.5, [5] = 71.7 }, -- Justice Battlegear
             [2107] = { [2] = 0, [4] = 16.8 }, -- Justice Armor
             [2108] = { [4] = 64 }, -- Justice Battleplate
             [2131] = { [2] = 52.8 }, -- Partners in Crime
@@ -389,7 +387,7 @@ lib.SetSimValues = {
             [2073] = { [2] = 1.1, [6] = 14.7 }, -- Warlord's Investiture
             [2074] = { [2] = 1.1, [6] = 14.7 }, -- Field Marshal's Investiture
             [2075] = { [2] = 15, [6] = 1.1 }, -- Lieutenant Commander's Investiture
-            [2104] = { [2] = 0.1, [4] = 9 }, -- Vestments of Conviction
+            [2104] = { [2] = 0.2, [4] = 9 }, -- Vestments of Conviction
             [2105] = { [2] = 10.1, [4] = 14.4, [5] = 7.1 }, -- Raiments of Conviction
             [2133] = { [3] = 2.7 }, -- Rotmender's Raiment
             [2134] = { [3] = 0.2, [4] = 0.7, [5] = 6.1 }, -- Violet Sorcerer's Vestments
@@ -430,7 +428,6 @@ lib.SetSimValues = {
             [184] = { [3] = 28.4, [5] = 60.2 }, -- Shadowcraft Armor
             [185] = { [3] = 27.7, [5] = 64.3 }, -- Wildheart Raiment
             [221] = { [6] = 17.5 }, -- Garb of Thero-shan
-            [261] = { [3] = 19.9 }, -- Spirit of Eskhandar
             [348] = { [2] = 38.7 }, -- Lieutenant Commander's Vestments
             [393] = { [6] = 36.7 }, -- Warlord's Vestments
             [394] = { [6] = 36.7 }, -- Field Marshal's Vestments
@@ -443,7 +440,7 @@ lib.SetSimValues = {
             [522] = { [2] = 38.7 }, -- Champion's Vestments
             [1676] = { [4] = 63, [6] = 38.6 }, -- Darkmantle Armor
             [2071] = { [2] = 36.4 }, -- Teachings of the Furbolgs
-            [2099] = { [2] = 18.3, [4] = 23.6, [5] = 19.6 }, -- Grimstitch Armor
+            [2099] = { [2] = 18.5, [4] = 23.6, [5] = 20 }, -- Grimstitch Armor
             [2130] = { [3] = 8.7 }, -- Rider of the Plaguelands
             [2131] = { [2] = 23.6 }, -- Partners in Crime
             [2136] = { [4] = 11.6, [5] = 28 }, -- Defias Enforcer's Garb
@@ -464,7 +461,6 @@ lib.SetSimValues = {
             [185] = { [3] = 17.5, [5] = 0, [6] = 0 }, -- Wildheart Raiment
             [186] = { [6] = 0 }, -- Beaststalker Armor
             [187] = { [3] = 17.5, [5] = 9.2, [6] = 0 }, -- The Elements
-            [261] = { [3] = 8.1 }, -- Spirit of Eskhandar
             [301] = { [4] = 2 }, -- Champion's Earthshaker
             [386] = { [3] = 2 }, -- Warlord's Earthshaker
             [470] = { [3] = 8.2 }, -- The Highlander's Fortitude
@@ -488,7 +484,7 @@ lib.SetSimValues = {
             [2096] = { [2] = 22.7, [4] = 2.1 }, -- Lieutenant Commander's Thunderfist
             [2097] = { [3] = 2.1, [6] = 22.2 }, -- Field Marshal's Thunderfist
             [2109] = { [2] = 0, [4] = 8.6 }, -- The Spiritcaller
-            [2110] = { [2] = 12.2 }, -- The Spiritcaller's Rage
+            [2110] = { [2] = 12.3 }, -- The Spiritcaller's Rage
             [2111] = { [2] = 13.1, [4] = 14, [5] = 3.7 }, -- The Spiritcaller's Storm
             [2133] = { [3] = 1.6 }, -- Rotmender's Raiment
             [2134] = { [3] = 0, [4] = 0, [5] = 6 }, -- Violet Sorcerer's Vestments
@@ -541,9 +537,9 @@ lib.SetSimValues = {
             [2095] = { [3] = 13.6, [6] = 36.2 }, -- Warlord's Thunderfist
             [2096] = { [2] = 36.9, [4] = 14.2 }, -- Lieutenant Commander's Thunderfist
             [2097] = { [3] = 13.6, [6] = 36.2 }, -- Field Marshal's Thunderfist
-            [2109] = { [2] = 3.8, [4] = 14.4 }, -- The Spiritcaller
-            [2110] = { [2] = 25.6, [4] = 23, [5] = 68.2 }, -- The Spiritcaller's Rage
-            [2111] = { [4] = 22.4 }, -- The Spiritcaller's Storm
+            [2109] = { [2] = 2, [4] = 14.4 }, -- The Spiritcaller
+            [2110] = { [2] = 26.9, [4] = 24.2, [5] = 72.2 }, -- The Spiritcaller's Rage
+            [2111] = { [4] = 22.5 }, -- The Spiritcaller's Storm
             [2131] = { [2] = 48.7 }, -- Partners in Crime
             [2133] = { [3] = 30.5, [4] = 9.6 }, -- Rotmender's Raiment
             [2134] = { [3] = 5, [4] = 3.4, [5] = 14.3 }, -- Violet Sorcerer's Vestments
@@ -600,7 +596,7 @@ lib.SetSimValues = {
             [520] = { [3] = 5.5, [5] = 22.9 }, -- Ironweave Battlesuit
             [1681] = { [3] = 1.8, [4] = 1.2, [6] = 23.3 }, -- Deathmist Raiment
             [1972] = { [3] = 1.3, [6] = 7.7 }, -- Stormcloth Regalia
-            [2100] = { [2] = 12, [4] = 14.5, [5] = 11.9 }, -- Demonheart Raiment
+            [2100] = { [2] = 12.2, [4] = 14.5, [5] = 11.8 }, -- Demonheart Raiment
             [2133] = { [3] = 3, [4] = 1.4 }, -- Rotmender's Raiment
             [2134] = { [3] = 1.6, [4] = 0.8, [5] = 4.5 }, -- Violet Sorcerer's Vestments
         } },
@@ -621,7 +617,6 @@ lib.SetSimValues = {
             [185] = { [3] = 28.1 }, -- Wildheart Raiment
             [186] = { [3] = 29.1 }, -- Beaststalker Armor
             [189] = { [3] = 30.5, [5] = 16.8 }, -- Battlegear of Valor
-            [261] = { [3] = 40.4 }, -- Spirit of Eskhandar
             [281] = { [2] = 38.4 }, -- Champion's Battlegear
             [282] = { [2] = 38.4 }, -- Lieutenant Commander's Battlegear
             [321] = { [3] = 17.8, [5] = 39.5, [6] = 34.9 }, -- Imperial Plate
@@ -644,8 +639,8 @@ lib.SetSimValues = {
             [1778] = { [4] = 17.7, [6] = 40.6 }, -- Battlegear of Heroism
             [1968] = { [3] = 41.2, [5] = 49.4 }, -- Blessed Plate
             [2071] = { [2] = 32.6 }, -- Teachings of the Furbolgs
-            [2102] = { [2] = 27.8, [4] = 24.2, [5] = 0.6 }, -- Battlegear of Glory
-            [2103] = { [4] = 38.9 }, -- Battleplate of Glory
+            [2102] = { [2] = 27.9, [4] = 24.3, [5] = 0.8 }, -- Battlegear of Glory
+            [2103] = { [4] = 38.8 }, -- Battleplate of Glory
             [2130] = { [3] = 14 }, -- Rider of the Plaguelands
             [2131] = { [2] = 47 }, -- Partners in Crime
             [2136] = { [5] = 48.2 }, -- Defias Enforcer's Garb
@@ -666,7 +661,6 @@ lib.SetSimValues = {
             [185] = { [3] = 29.9, [5] = 7.6 }, -- Wildheart Raiment
             [186] = { [3] = 30.5 }, -- Beaststalker Armor
             [189] = { [3] = 32.1, [5] = 5.4 }, -- Battlegear of Valor
-            [261] = { [3] = 20.4 }, -- Spirit of Eskhandar
             [281] = { [2] = 40.2, [6] = 0.1 }, -- Champion's Battlegear
             [282] = { [2] = 40.2, [6] = 0.1 }, -- Lieutenant Commander's Battlegear
             [321] = { [2] = -5.2, [3] = 40.7, [5] = 46.7, [6] = 21.3 }, -- Imperial Plate
@@ -689,8 +683,8 @@ lib.SetSimValues = {
             [1778] = { [4] = 5, [6] = 47.5 }, -- Battlegear of Heroism
             [1968] = { [3] = 44.9, [4] = 0, [5] = 84 }, -- Blessed Plate
             [2071] = { [2] = 25.6 }, -- Teachings of the Furbolgs
-            [2102] = { [2] = 7.5, [4] = 27.1, [5] = 3.4 }, -- Battlegear of Glory
-            [2103] = { [2] = -4.8, [4] = 90.5 }, -- Battleplate of Glory
+            [2102] = { [2] = 7.3, [4] = 27.3, [5] = 4.4 }, -- Battlegear of Glory
+            [2103] = { [2] = -4.4, [4] = 91.8 }, -- Battleplate of Glory
             [2130] = { [3] = 5.3 }, -- Rider of the Plaguelands
             [2131] = { [2] = 50.8 }, -- Partners in Crime
             [2135] = { [2] = 0, [3] = -3.5, [4] = 13.5, [5] = 0.1 }, -- Krol'dok Battlegear
