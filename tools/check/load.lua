@@ -185,6 +185,23 @@ local function check(locale)
         end
     end
 
+    -- set bonus values (Data\SetSimValues.lua): loaded, numbers by set and piece count; no specs until a set sweep
+    -- has been taken (tools/weights/README.md)
+    local setSims = trinkets.SetSimValues
+    if type(setSims) ~= "table" or type(setSims.specs) ~= "table" then
+        fail(locale, "LibForeverTrinketData: no SetSimValues")
+    else
+        for spec, s in pairs(setSims.specs) do
+            for id, bonuses in pairs(s.sets or {}) do
+                for pieces, v in pairs(bonuses) do
+                    if type(pieces) ~= "number" or not finite(v) then
+                        fail(locale, "SetSimValues " .. spec .. " set " .. tostring(id) .. " bonus " .. tostring(pieces) .. " is not a number")
+                    end
+                end
+            end
+        end
+    end
+
     -- what the bosses drop (LibForeverLoot): its data loaded to the end, and the names of the client's language only
     -- (its Data\Names.lua keeps the client's list, empty where the game has no names in it, and lets the others go;
     -- an English client keeps none)

@@ -8,11 +8,12 @@ from one of two places:
 | Simmed stat weights (damage, AoE, tank-threat and healer profiles) | `results/stat-weights.json` | `Weights/Profiles_Sim.lua` |
 | Simmed trinket values (Use and proc effects) | `results/trinkets.json` | `Libs/LibForeverTrinketData-1.0/Data/SimValues.lua` |
 | Simmed relic values (librams, idols, totems) | `results/relics.json` | `Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua` |
+| Simmed set bonus values | `results/setbonuses.json` | `Libs/LibForeverTrinketData-1.0/Data/SetSimValues.lua` |
 | Hand-made base profiles (tank survival, AoE without a rotation, everything a sim does not measure) | `Weights/Profiles_Core.lua`, `Weights/Profiles_<armor>.lua` | the same files |
-| Hand-made item overrides | `Weights/Overrides.lua` | the same file |
+| Hand-made item overrides, and set bonuses that change a class ability | `Weights/Overrides.lua` | the same file |
 | Racials | `Weights/RaceBonus.lua` | the same file |
 
-The three generated Lua files are written only by `update.js`, from the
+The four generated Lua files are written only by `update.js`, from the
 results in this folder. Nobody edits them by hand, and no workflow writes them
 any other way. The hand-made files are edited directly; they have no other
 copy.
@@ -23,22 +24,23 @@ copy.
    - Stat weights: GitHub → Actions → **Sim weights** → Run workflow
      (`.github/workflows/sim-weights.yml`, the tool in `tools/simweights`).
      About 35 minutes for all profiles; `only` sims some of them.
-   - Trinket and relic values: simbot's `trinkets` Job on hive
+   - Trinket, relic and set bonus values: simbot's `trinkets` Job on hive
      (`scripts/trinkets.sh ids.txt sim-trinkets.json -iterations 5000`, and
-     the same with `-kind relic`). `ids.txt` is every trinket ID with a Use or
-     proc effect in `Data/Trinkets.lua`.
+     the same with `-kind relic` and `-kind set`). `ids.txt` is every trinket
+     ID with a Use or proc effect in `Data/Trinkets.lua`; for relics and sets
+     an empty file sims all of them.
 2. **Take the result.** One command for any of them, any number at once:
 
    ```
-   node tools/weights/update.js sim-weights.json sim-trinkets.json sim-relics.json
+   node tools/weights/update.js sim-weights.json sim-trinkets.json sim-relics.json sim-sets.json
    ```
 
-   It tells the three kinds apart by content, puts each into `results/`
+   It tells the four kinds apart by content, puts each into `results/`
    (stat weights by profile, values by spec: a run of a few profiles or specs
    replaces only those and keeps the rest), and writes the three Lua files
    again from all results. `--report report.md` writes the stat-weight report;
-   `--date YYYY-MM-DD` is the day of a trinket or relic run when it was not
-   today. The Sim weights workflow runs this step itself and opens a pull
+   `--date YYYY-MM-DD` is the day of a trinket, relic or set run when it was
+   not today. The Sim weights workflow runs this step itself and opens a pull
    request from a branch `data/weights-<run>` with the report as its text.
 3. **Read the report** before taking the weights: the widest ± per profile,
    weights read below 0 (they go in as 0), each capped stat's points (below

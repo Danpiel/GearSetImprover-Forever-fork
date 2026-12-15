@@ -66,8 +66,8 @@ The client runs every TOC file at login and keeps the result in memory.
     (`tools/weights/results/`) and the files it writes are committed together
     (`tools/weights/README.md`).
 12. **Never edit a generated file by hand:** `Weights/Profiles_Sim.lua`,
-    `Libs/LibForeverTrinketData-1.0/Data/SimValues.lua` and
-    `RelicSimValues.lua`, and the library data listed under "Other generated
+    `Libs/LibForeverTrinketData-1.0/Data/SimValues.lua`, `RelicSimValues.lua`
+    and `SetSimValues.lua`, and the library data listed under "Other generated
     data" in `docs/ARCHITECTURE.md`. Change the generator or its input and run
     it.
 13. **Hand-made numbers have one home and no copy:** profiles in

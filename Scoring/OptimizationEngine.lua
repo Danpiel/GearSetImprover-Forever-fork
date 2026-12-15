@@ -890,7 +890,7 @@ local function GetCachedSetEffectScore(setCounts, weights, role, class, specInde
     if cached then
         return cached
     end
-    local score = GSI_SetBonus:GetActiveSetEffectScore(setCounts, weights, role, class, specIndex) or 0
+    local score = GSI_SetBonus:GetActiveSetEffectScore(setCounts, weights, role, class, specIndex, effectiveMode) or 0
     SetBonusEffectCache[cacheKey] = score
     return score
 end

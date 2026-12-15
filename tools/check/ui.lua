@@ -1011,8 +1011,13 @@ local function run(locale, style)
 
     -- Set bonuses without stats: the hand-made values (GSI_Overrides.Sets) fit the set data, and a
     -- whole set, a partial one and the next piece's tooltip line count a bonus that changes an
-    -- ability (Battlegear of Glory 5: Bloodrage) and one that procs (Battlegear of Heroism 4)
+    -- ability (Battlegear of Glory 5: Bloodrage) and one that procs (Battlegear of Heroism 4). The
+    -- simmed set bonus values would take their place, so these run without them; their own case
+    -- comes last.
     stage = label .. " set bonus effects"
+    local LFTD = LibStub("LibForeverTrinketData-1.0")
+    local setSimValues = LFTD.SetSimValues
+    LFTD.SetSimValues = nil
     try("hand-made set bonus values fit the set data", function()
         local LFID = LibStub("LibForeverItemData-1.0")
         local KEYS = { damagePct = true, healingPct = true, mana = true, rage = true, energy = true, heal = true }
@@ -1127,6 +1132,49 @@ local function run(locale, style)
     end)
     GetInventoryItemLink, GetInventoryItemID = wornLink, wornID
     GSI_SetBonus._equippedSetsDirty = true
+
+    -- A simmed set bonus value (SetSimValues: the bonus whole, in points of a reference stat) takes the
+    -- place of the hand-made value, its stats at the spec's weights taken off; a stat bonus the sim finds
+    -- worth less than its stats keeps its stats only; a tank scored for survival keeps the hand-made value
+    try("simmed set bonus values", function()
+        local fury, prot = 2, 3
+        local mode = GSI_StatWeights:ResolveActiveMode("WARRIOR", fury)
+        local weights = GSI_StatWeights:GetWeights(fury, mode)
+        local role = GSI_StatWeights:GetRole(fury, mode)
+        local def = GSI_SetBonus:GetSetDefinition(GSI_SetBonus:GetSetNameFromLink(fakeLink(SET_ITEM + 2102 * 100 + 1)))
+        local lastStand = GSI_SetBonus:GetSetDefinition(GSI_SetBonus:GetSetNameFromLink(fakeLink(SET_ITEM + 2103 * 100 + 1)))
+        local function effects(d, pieces, spec, m)
+            local w = GSI_StatWeights:GetWeights(spec, m)
+            return GSI_SetBonus:ScoreThresholdEffects(d, pieces, w, GSI_StatWeights:GetRole(spec, m), "WARRIOR", spec, nil, m)
+        end
+        local handMadeProt = effects(lastStand, 5, prot, "Survival")
+        assert(handMadeProt > 0, "Last Stand is worth nothing to Protection scored for survival")
+        local haste = GSI_SetBonus:ScoreThresholdStats(def.thresholds[2], weights, role)
+        assert(haste > 0, "Battlegear of Glory 2 (1% haste) is worth nothing to Fury")
+        LFTD.SetSimValues = { specs = {
+            warrior_dps = { ref = "AttackPower", iterations = 1, sets = { [2102] = { [2] = 1, [5] = 40 } } },
+            warrior_protection = { ref = "AttackPower", iterations = 1, sets = { [2103] = { [5] = 7 } } },
+        } }
+        local simmed = effects(def, 5, fury, mode)
+        assert(math.abs(simmed - 40 * weights.AttackPower) < 0.01,
+            string.format("Battlegear of Glory 5 simmed at 40 Attack Power scores %.2f, want %.2f", simmed, 40 * weights.AttackPower))
+        assert(effects(def, 2, fury, mode) == 0, "a stat bonus simmed below its stats adds beyond them")
+        assert(math.abs(effects(lastStand, 5, prot, "Survival") - handMadeProt) < 0.01,
+            "a tank scored for survival takes the simmed (threat) value")
+        GSI_OptimizationEngine:ResetCache()
+        local function piece(setID, slot) return { link = fakeLink(SET_ITEM + setID * 100 + slot) } end
+        local function plain(slot) return { link = fakeLink(20000 + slot) } end
+        local five, four = {}, {}
+        for i, slot in ipairs({ 1, 3, 5, 7, 8 }) do
+            five[slot] = piece(2102, slot)
+            four[slot] = (i < 5) and piece(2102, slot) or plain(slot)
+        end
+        local gain = GSI_OptimizationEngine:EvaluateSetup(five, fury) - GSI_OptimizationEngine:EvaluateSetup(four, fury)
+        assert(math.abs(gain - simmed) < 0.01,
+            string.format("the fifth piece of Battlegear of Glory adds %.2f with the simmed value %.2f", gain, simmed))
+    end)
+    LFTD.SetSimValues = setSimValues
+    GSI_OptimizationEngine:ResetCache()
 
     stage = label .. " commands"
     for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "whatsnew", "changelog", "credits", "settings", "rating" }) do
