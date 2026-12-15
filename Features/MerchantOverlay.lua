@@ -199,12 +199,9 @@ function GSI_UI:CreateMerchantOverlay()
     if self.SkinButton then
         self:SkinButton(sellAllBtn, L["Sell All"], true)
     end
+    -- The addon's own dialog, not a StaticPopup: see GSI_UI:ConfirmSellAll in JunkTab.lua
     sellAllBtn:SetScript("OnClick", function()
-        if StaticPopup_Show then
-            StaticPopup_Show("GSI_CONFIRM_SELL_ALL")
-        else
-            GSI_UI:ExecuteSellAll()
-        end
+        GSI_UI:ConfirmSellAll()
     end)
     overlay.sellAllBtn = sellAllBtn
 

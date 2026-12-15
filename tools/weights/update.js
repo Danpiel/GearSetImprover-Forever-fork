@@ -4,18 +4,20 @@
 //   node tools/weights/update.js [result.json ...] [--report report.md] [--date YYYY-MM-DD]
 //   node tools/weights/update.js --check
 //
-// A result is what a sim run printed, of any of the three kinds (told apart by content):
+// A result is what a sim run printed, of any of the four kinds (told apart by content):
 //   * stat weights: sim-weights.json of the GitHub workflow "Sim weights" (tools/simweights);
 //   * trinket values: the JSON of simbot's "trinkets" Job on hive;
-//   * relic values: the JSON of simbot's "trinkets -kind relic" Job.
+//   * relic values: the JSON of simbot's "trinkets -kind relic" Job;
+//   * set bonus values: the JSON of simbot's "trinkets -kind set" Job.
 // Each one is merged into tools/weights/results/ (stat weights by profile, values by spec: a run of a
 // few profiles or specs replaces only those), and the addon's files are written whole from the results:
 //   Weights/Profiles_Sim.lua
 //   Libs/LibForeverTrinketData-1.0/Data/SimValues.lua
 //   Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua
+//   Libs/LibForeverTrinketData-1.0/Data/SetSimValues.lua
 // Without a result it only writes the files again. --check writes nothing and fails when a file is not
 // what the results give (CI: nobody edited a generated file or a result by hand without the other).
-// --date: the day of a trinket or relic run, when it is not today. Node.js, no packages.
+// --date: the day of a trinket, relic or set run, when it is not today. Node.js, no packages.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -26,6 +28,7 @@ const FILES = {
   stats: { results: path.join(RESULTS, 'stat-weights.json'), lua: path.join(ROOT, 'Weights', 'Profiles_Sim.lua') },
   trinkets: { results: path.join(RESULTS, 'trinkets.json'), lua: path.join(ROOT, 'Libs', 'LibForeverTrinketData-1.0', 'Data', 'SimValues.lua') },
   relics: { results: path.join(RESULTS, 'relics.json'), lua: path.join(ROOT, 'Libs', 'LibForeverTrinketData-1.0', 'Data', 'RelicSimValues.lua') },
+  sets: { results: path.join(RESULTS, 'setbonuses.json'), lua: path.join(ROOT, 'Libs', 'LibForeverTrinketData-1.0', 'Data', 'SetSimValues.lua') },
 };
 const CONFIG = path.join(ROOT, 'tools', 'simweights', 'config.json');
 const rel = f => path.relative(ROOT, f).split(path.sep).join('/');
@@ -46,6 +49,7 @@ const results = {
   stats: fs.existsSync(FILES.stats.results) ? readJson(FILES.stats.results) : { profiles: {} },
   trinkets: fs.existsSync(FILES.trinkets.results) ? readJson(FILES.trinkets.results) : { specs: {} },
   relics: fs.existsSync(FILES.relics.results) ? readJson(FILES.relics.results) : { specs: {} },
+  sets: fs.existsSync(FILES.sets.results) ? readJson(FILES.sets.results) : { specs: {} },
 };
 
 // ------------------------------------------------------------ taking a run's result
@@ -92,13 +96,37 @@ function takeValues(sims, kind, file) {
   console.log(`${file}: ${kind === 'relics' ? 'relic' : 'trinket'} values of ${specs} spec(s), ${n} values`);
 }
 
+// simbot trinkets -kind set: [ { spec: { key }, kind: 'set', ref, base, iterations, sim: { ref }, sets: [ { set, name,
+// pieces, effect, skip } ] } ]; effect: the bonus whole, its stats included, in points of ref
+function takeSets(sims, file) {
+  let specs = 0, n = 0;
+  for (const s of sims) {
+    if (s.base < MIN_BASE_DPS) { console.log(`${file}: skipped ${s.spec.key}: base ${Math.round(s.base)} DPS`); continue; }
+    const values = (s.sets || []).filter(v => !v.skip);
+    if (!values.length) continue;
+    const spec = { ref: s.ref, iterations: s.iterations, source: { date: today }, sets: {} };
+    if (s.sim && s.sim.ref && s.sim.ref !== 'dev') spec.source.wowsims = s.sim.ref.slice(0, 7);
+    for (const v of values) {
+      const set = spec.sets[v.set] || (spec.sets[v.set] = { name: String(v.name).replace(/\n/g, ' '), bonuses: {} });
+      set.bonuses[v.pieces] = Math.round(v.effect * 10) / 10;
+      n++;
+    }
+    results.sets.specs[s.spec.key] = spec;
+    specs++;
+  }
+  console.log(`${file}: set bonus values of ${specs} spec(s), ${n} values`);
+}
+
 for (const file of inputs) {
   const j = readJson(file);
   if (j && Array.isArray(j.profiles)) takeStats(j, file);
-  else if (Array.isArray(j) && j.length && j[0].spec && Array.isArray(j[0].items)) {
-    const relic = j.filter(s => (s.kind || '') === 'relic').length;
-    if (relic && relic !== j.length) { console.error(`${file}: trinket and relic sweeps in one file`); process.exit(1); }
-    takeValues(j, relic ? 'relics' : 'trinkets', file);
+  else if (Array.isArray(j) && j.length && j[0].spec) {
+    const kinds = new Set(j.map(s => s.kind || ''));
+    if (kinds.size > 1) { console.error(`${file}: sweeps of several kinds in one file (${[...kinds].join(', ')})`); process.exit(1); }
+    const kind = [...kinds][0];
+    if (kind === 'set') takeSets(j, file);
+    else if ((kind === '' || kind === 'relic') && Array.isArray(j[0].items)) takeValues(j, kind === 'relic' ? 'relics' : 'trinkets', file);
+    else { console.error(`${file}: a simbot sweep of a kind this tool does not know: "${kind}"`); process.exit(1); }
   } else { console.error(`${file}: not a sim result this tool knows (sim-weights.json, simbot trinkets JSON)`); process.exit(1); }
 }
 
@@ -255,6 +283,38 @@ lib.SimValues = {
   return lua;
 }
 
+// ------------------------------------------------------------ SetSimValues.lua
+function buildSetValues() {
+  const specs = Object.keys(results.sets.specs).sort().map(k => [k, results.sets.specs[k]]);
+  const newest = specs.map(([, s]) => s.source || {}).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0] || {};
+  let lua = `-- LibForeverTrinketData-1.0: set bonus values simmed with wowsims
+-- Generated by tools/weights/update.js from tools/weights/results/setbonuses.json
+-- (simbot's "trinkets -kind set" runs; tools/weights/README.md). Do not edit by hand.
+-- specs[wowsims spec] = { ref = stat the values count in, iterations,
+--   sets = { [item set ID] = { [pieces] = the bonus's DPS in points of ref } } }
+-- Each value: the spec's template gear with the bonus's pieces on, against
+-- the same with the last of them taken off and its own stats added instead,
+-- the same fights for both: the bonus whole, its stats included. Only the
+-- sets wowsims has code for whose pieces WoW Forever has.
+local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
+if not lib then return end
+lib.SetSimValues = {
+`;
+  if (newest.wowsims) lua += `    wowsims = "${newest.wowsims}",\n`;
+  lua += `    date = "${newest.date || ''}",\n    specs = {\n`;
+  for (const [key, s] of specs) {
+    lua += `        ${key} = { ref = "${s.ref}", iterations = ${s.iterations}, sets = {\n`;
+    for (const id of Object.keys(s.sets).map(Number).sort((a, b) => a - b)) {
+      const set = s.sets[id];
+      const bonuses = Object.keys(set.bonuses).map(Number).sort((a, b) => a - b).map(p => `[${p}] = ${set.bonuses[p]}`).join(', ');
+      lua += `            [${id}] = { ${bonuses} }, -- ${set.name}\n`;
+    }
+    lua += '        } },\n';
+  }
+  lua += '    },\n}\n';
+  return lua;
+}
+
 // ------------------------------------------------------------ report (stat weights)
 function buildReport() {
   const list = orderedProfiles();
@@ -319,11 +379,12 @@ function statsJson() {
     [id, `{\n${block(Object.entries(p).map(([k, v]) => [k, one(v)]), '   ')}\n  }`]);
   return `{\n "profiles": {\n${block(profiles, '  ')}\n }\n}\n`;
 }
-function valuesJson(kind) {
+// list: the field of a spec with its values by ID ("items", or "sets" for set bonuses)
+function valuesJson(kind, list = 'items') {
   const specs = Object.keys(results[kind].specs).sort().map(key => {
-    const { items, ...head } = results[kind].specs[key];
+    const { [list]: items, ...head } = results[kind].specs[key];
     const rows = Object.keys(items).map(Number).sort((a, b) => a - b).map(id => [String(id), one(items[id])]);
-    const fields = [...Object.entries(head).map(([k, v]) => [k, one(v)]), ['items', `{\n${block(rows, '    ')}\n   }`]];
+    const fields = [...Object.entries(head).map(([k, v]) => [k, one(v)]), [list, `{\n${block(rows, '    ')}\n   }`]];
     return [key, `{\n${block(fields, '   ')}\n  }`];
   });
   return `{\n "specs": {\n${block(specs, '  ')}\n }\n}\n`;
@@ -332,9 +393,11 @@ const outputs = [
   [FILES.stats.results, statsJson()],
   [FILES.trinkets.results, valuesJson('trinkets')],
   [FILES.relics.results, valuesJson('relics')],
+  [FILES.sets.results, valuesJson('sets', 'sets')],
   [FILES.stats.lua, buildProfilesSim()],
   [FILES.trinkets.lua, buildValues('trinkets')],
   [FILES.relics.lua, buildValues('relics')],
+  [FILES.sets.lua, buildSetValues()],
 ];
 
 if (check) {
@@ -345,7 +408,7 @@ if (check) {
   }
   for (const p of problems) console.error(p);
   if (stale || problems.length) process.exit(1);
-  console.log(`weights: ${Object.keys(results.stats.profiles).length} simmed profiles, ${Object.keys(results.trinkets.specs).length} specs of trinket values, ${Object.keys(results.relics.specs).length} of relic values; the addon's files match the results`);
+  console.log(`weights: ${Object.keys(results.stats.profiles).length} simmed profiles, ${Object.keys(results.trinkets.specs).length} specs of trinket values, ${Object.keys(results.relics.specs).length} of relic values, ${Object.keys(results.sets.specs).length} of set bonus values; the addon's files match the results`);
   process.exit(0);
 }
 
