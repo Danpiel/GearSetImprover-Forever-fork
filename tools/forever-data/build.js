@@ -10,7 +10,8 @@
 // the proc rates wowsims knows (wowsims-sets.json) and manual.js's `sets`.
 //   node build.js [--report] [--date YYYY-MM-DD]
 //   node build.js --gear-ids                write gear-ids.txt from the gear catalog
-//   node build.js --wowsims <db.json>       write wowsims-gear.json for gear-ids.txt
+//   node build.js --wowsims <db.json>       write wowsims-gear.json for gear-ids.txt,
+//                                           wowsims-trinkets.json for trinket-ids.txt
 //                                           and wowsims-sets.json (set bonus proc rates)
 // A file whose new text differs from the old one only in its date is left as
 // it is, so a build changes only the data that changed.
@@ -364,9 +365,27 @@ function UnusedManualSets(ids) {
 }
 
 // ------------------------------------------------------------ trinkets
+const TRINKET_IDS = path.join(__dirname, 'trinket-ids.txt');
+const WS_TRINKETS = path.join(__dirname, 'wowsims-trinkets.json');
+
+// wowsims-trinkets.json: the trinkets of trinket-ids.txt in wowsims/forever's item database (MIT): level, stats, effects
+function WowsimsTrinkets(db) {
+  const by = new Map(db.items.map(i => [i.id, i]));
+  const out = [];
+  for (const id of fs.readFileSync(TRINKET_IDS, 'utf8').split(/\s+/).filter(Boolean).map(Number)) {
+    const i = by.get(id);
+    if (!i) { console.error(`trinket-ids.txt: ${id} is not in wowsims's database`); process.exit(1); }
+    const so = (i.scalingOptions && i.scalingOptions['0']) || {};
+    // in this order; JSON leaves out the fields the item has not
+    out.push({ id, name: i.name, quality: i.quality, reqLvl: i.reqLvl, ilvl: so.ilvl, stats: so.stats,
+      unique: i.unique, classAllowlist: i.classAllowlist, itemEffects: i.itemEffects });
+  }
+  fs.writeFileSync(WS_TRINKETS, JSON.stringify(out, null, 1) + '\n');
+  console.log(`wowsims-trinkets.json: ${out.length} trinkets`);
+}
+
 function BuildTrinkets() {
-  const wsFile = path.join(__dirname, 'wowsims-trinkets.json');
-  const ws = fs.existsSync(wsFile) ? JSON.parse(fs.readFileSync(wsFile, 'utf8')) : [];
+  const ws = fs.existsSync(WS_TRINKETS) ? JSON.parse(fs.readFileSync(WS_TRINKETS, 'utf8')) : [];
   let lua = HEADER('trinkets and their effects', 'LibForeverTrinketData-1.0') +
     '-- Mechanics and stats: wowsims/forever (MIT); texts: Wowhead.\n\nlib.Trinkets = {\n';
   let n = 0, effects = 0, withStats = 0, cached = 0;
@@ -447,8 +466,7 @@ const ReadGearIds = () => fs.existsSync(GEAR_IDS)
   ? fs.readFileSync(GEAR_IDS, 'utf8').split(/\s+/).filter(Boolean).map(Number) : [];
 
 // wowsims-gear.json: the part of wowsims/forever's item database (MIT) gear-ids.txt needs, its effects' mechanics
-function WowsimsGear(dbFile) {
-  const db = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+function WowsimsGear(db) {
   const by = new Map(db.items.map(i => [i.id, i]));
   const out = [];
   for (const id of ReadGearIds()) {
@@ -541,7 +559,9 @@ const wsArg = process.argv.indexOf('--wowsims');
 if (process.argv.includes('--gear-ids')) {
   GearIdsFromCatalog();
 } else if (wsArg > 0) {
-  WowsimsGear(process.argv[wsArg + 1]);
+  const db = JSON.parse(fs.readFileSync(process.argv[wsArg + 1], 'utf8'));
+  WowsimsGear(db);
+  WowsimsTrinkets(db);
 } else {
   fs.mkdirSync(OUT, { recursive: true });
   fs.mkdirSync(OUT_TRINKETS, { recursive: true });

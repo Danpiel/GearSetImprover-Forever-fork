@@ -12,7 +12,7 @@ if not lib then return end
 
 lib.Gear = {
     [647] = { effects = { -- Destiny
-        { kind = "proc", trigger = "hit", stats = { Strength = 200 }, duration = 12, ppm = 1.05 }, -- Chance on hit: Increases Strength by 200 for 12 sec.
+        { kind = "proc", trigger = "hit", stats = { Strength = 200 }, duration = 12, ppm = 1 }, -- Chance on hit: Increases Strength by 200 for 12 sec.
     } },
     [811] = { effects = { -- Axe of the Deep Woods
         { kind = "proc", trigger = "hit", ppm = 1.9, damage = 126 }, -- Chance on hit: Blasts a target for 105 to 147 Nature damage.
@@ -58,25 +58,25 @@ lib.Gear = {
         { kind = "proc", trigger = "hit", ppm = 1.95, damage = 105.5 }, -- Chance on hit: Blasts a target for 95 to 116 Fire damage.
     } },
     [17068] = { effects = { -- Deathbringer
-        { kind = "proc", trigger = "hit", ppm = 1, damage = 140 }, -- Chance on hit: Sends a shadowy bolt at the enemy, causing 105 to 175 Shadow damage.
+        { kind = "proc", trigger = "hit", ppm = 2, damage = 140 }, -- Chance on hit: Sends a shadowy bolt at the enemy, causing 105 to 175 Shadow damage.
     } },
     [17075] = { effects = { -- Vis'kag the Bloodletter
-        { kind = "proc", trigger = "hit", ppm = 0.6, damage = 236 }, -- Chance on hit: Delivers a fatal wound for 197 to 275 Physical damage. Deals 75% increased damage to targets below 25% health.
+        { kind = "proc", trigger = "hit", ppm = 0.95, damage = 236 }, -- Chance on hit: Delivers a fatal wound for 197 to 275 Physical damage. Deals 75% increased damage to targets below 25% health.
     } },
     [17223] = { effects = { -- Thunderstrike
         { kind = "proc", trigger = "hit", ppm = 1.5, damage = 200 }, -- Chance on hit: Blasts up to 3 targets for 150 to 250 Nature damage. Each target after the first takes less damage.
     } },
     [18202] = { effects = { -- Eskhandar's Left Claw
-        { kind = "proc", trigger = "hit", duration = 5, ppm = 1, damage = 105 }, -- Chance on hit: Slows enemy's movement by 60% and causes them to bleed for 105 damage over 5 sec.
+        { kind = "proc", trigger = "hit", duration = 5, ppm = 2.1, damage = 105 }, -- Chance on hit: Slows enemy's movement by 60% and causes them to bleed for 105 damage over 5 sec.
     } },
     [18203] = { effects = { -- Eskhandar's Right Claw
-        { kind = "proc", trigger = "hit", stats = { Haste = 10 }, duration = 6, ppm = 1 }, -- Chance on hit: Increases your Attack Speed by 10% for 6 sec.
+        { kind = "proc", trigger = "hit", stats = { Haste = 10 }, duration = 6, ppm = 1.5 }, -- Chance on hit: Increases your Attack Speed by 10% for 6 sec.
     } },
     [18348] = { effects = { -- Quel'Serrar
-        { kind = "proc", trigger = "hit", stats = { Armor = 300, AttackPower = 30, Defense = 13 }, duration = 10 }, -- Chance on hit: Grants the wielder 13 Defense, 300 Armor, 30 Attack Power, and 36 additional Attack Power against Dragonkin for 10 sec.
+        { kind = "proc", trigger = "hit", stats = { Armor = 300, AttackPower = 30, Defense = 13 }, duration = 10, ppm = 2 }, -- Chance on hit: Grants the wielder 13 Defense, 300 Armor, 30 Attack Power, and 36 additional Attack Power against Dragonkin for 10 sec.
     } },
     [18538] = { effects = { -- Treant's Bane
-        { kind = "proc", trigger = "hit", ppm = 1.8, damage = 175 }, -- Chance on hit: Deal 138 to 212 Fire damage. Deals 3 times as much damage to Plants.
+        { kind = "proc", trigger = "hit", ppm = 2.05, damage = 175 }, -- Chance on hit: Deal 138 to 212 Fire damage. Deals 3 times as much damage to Plants.
     } },
     [19324] = { effects = { -- The Lobotomizer
         { kind = "proc", trigger = "hit", duration = 30, ppm = 0.5, damage = 250 }, -- Chance on hit: Wounds the target for 200 to 300 damage and increases the casting time of all spells by 25% for 30 sec.
@@ -94,34 +94,34 @@ lib.Gear = {
         { kind = "proc", trigger = "struck", chance = 30, damage = 57 }, -- Equip: Deals 1 to 113 damage whenever you block. Damage range and school change with the Season.
     } },
     [278217] = { effects = { -- Wyr'raendor, the Rotcleaver
-        { kind = "proc", trigger = "hit", damage = 126 }, -- Chance on hit: Deal 105 to 147 Nature damage to the target and their nearest ally. Deals 3 times as much damage to Plants and Undead.
+        { kind = "proc", trigger = "hit", ppm = 2, damage = 126 }, -- Chance on hit: Deal 105 to 147 Nature damage to the target and their nearest ally. Deals 3 times as much damage to Plants and Undead.
     } },
     [278218] = { effects = { -- Rumination
         { kind = "proc", trigger = "hit", chance = 4, icd = 6, extraAttacks = 1 }, -- Equip: Misses with Rumination have a 50% chance to strike again. (Proc chance: 50%, 6s cooldown)
     } },
     [278219] = { effects = { -- Featherstorm Longbow
-        { kind = "proc", trigger = "hit", ppm = 2, damage = 112 }, -- Chance on hit: Strike your ranged target with a Storm Shot for 90 to 134 Nature damage.
+        { kind = "proc", trigger = "hit", ppm = 1.95, damage = 112 }, -- Chance on hit: Strike your ranged target with a Storm Shot for 90 to 134 Nature damage.
     } },
     [278224] = { effects = { -- Yjn'raathma, Sword of the Still Wind
-        { kind = "proc", trigger = "hit", damage = 84 }, -- Chance on hit: Blasts a target for 84 Frost damage. In Snowy areas, also deals an additional 1 to 167 Fire damage.
+        { kind = "proc", trigger = "hit", ppm = 2.05, damage = 84 }, -- Chance on hit: Blasts a target for 84 Frost damage. In Snowy areas, also deals an additional 1 to 167 Fire damage.
     } },
     [278229] = { effects = { -- Soulrip Staff
-        { kind = "proc", trigger = "cast", icd = 1, damage = 98, mana = 98 }, -- Equip: Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times as much damage to Undead. (1s cooldown)
+        { kind = "proc", trigger = "cast", ppm = 2.1, icd = 1, damage = 98, mana = 98 }, -- Equip: Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times as much damage to Undead. (1s cooldown)
     } },
     [278461] = { effects = { -- Secare'alas, Edge of Shattering Skies
-        { kind = "proc", trigger = "hit", damage = 61 }, -- Chance on hit: Deal 51 to 71 Nature damage to the target. Deals 3 times as much damage to Dragonkin and Winged enemies.
+        { kind = "proc", trigger = "hit", ppm = 3.1, damage = 61 }, -- Chance on hit: Deal 51 to 71 Nature damage to the target. Deals 3 times as much damage to Dragonkin and Winged enemies.
     } },
     [278506] = { effects = { -- Ring of Root and Star
         { kind = "proc", trigger = "struck", chance = 100, damage = 6 }, -- Equip: When struck in combat you inflict 3 Nature and 3 Arcane damage to the attacker.
     } },
     [278661] = { effects = { -- Hexcalibur
-        { kind = "proc", trigger = "hit", stats = { SpellPower = 50 }, duration = 10 }, -- Chance on hit: Increases damage and healing done by magical spells and effects by up to 50 for 10 sec.
+        { kind = "proc", trigger = "hit", stats = { SpellPower = 50 }, duration = 10, ppm = 2 }, -- Chance on hit: Increases damage and healing done by magical spells and effects by up to 50 for 10 sec.
     } },
     [280206] = { effects = { -- Abysswalker Greathammer
-        { kind = "proc", trigger = "hit", ppm = 1.7, damage = 168 }, -- Chance on hit: Deal 151 to 185 Holy damage to the target. Deals 3 times as much damage to Undead and Demons.
+        { kind = "proc", trigger = "hit", ppm = 1.5, damage = 168 }, -- Chance on hit: Deal 151 to 185 Holy damage to the target. Deals 3 times as much damage to Undead and Demons.
     } },
     [280207] = { effects = { -- Amalgamation Splitter
-        { kind = "proc", trigger = "hit", duration = 5, damage = 70 }, -- Chance on hit: Split the target in two, inflicting 70 Shadow damage over 5 sec. Deals 3 times as much damage if applied while in front of the target.
+        { kind = "proc", trigger = "hit", duration = 5, ppm = 2.1, damage = 70 }, -- Chance on hit: Split the target in two, inflicting 70 Shadow damage over 5 sec. Deals 3 times as much damage if applied while in front of the target.
     } },
     [284042] = { effects = { -- Eluvi'tor
         { kind = "use", stats = { Spirit = 25 }, duration = 20, cooldown = 180 }, -- Use: Invoke the will of the Shen'dorei, increasing Spirit by 25 and allowing 100% of total Health regeneration to work during combat for 20 sec. (3 Min Cooldown)
