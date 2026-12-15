@@ -7,7 +7,7 @@
 -- profiles (Weights\Profiles_*.lua). The other modules need the game's API and are only syntax-checked
 -- (luac -p, luacheck). Checked for each language:
 --   * every file the TOC lists for it loads without an error;
---   * the libraries are filled (sets, item stats, trinkets, other gear's effects, simmed values, the bosses'
+--   * the libraries are filled (sets and their bonuses' procs, item stats, trinkets, other gear's effects, simmed values, the bosses'
 --     loot) and the gear catalog is still text until something reads lib.Catalog, then becomes tables;
 --   * only English and the client's language are in memory (and its fallback: esES for esMX);
 --   * every simmed profile (Weights\Profiles_Sim.lua) is a profile the addon has and was applied to it,
@@ -130,31 +130,48 @@ local function check(locale)
     if not next(items.Sets) then fail(locale, "LibForeverItemData: no sets") end
     if not next(items.Items) then fail(locale, "LibForeverItemData: no item stats") end
     if not next(trinkets.Trinkets) then fail(locale, "LibForeverTrinketData: no trinkets") end
-    -- other gear's effects (Data\Gear.lua): Use and procs with numbers the score reads, no text, no trinket
-    if type(trinkets.Gear) ~= "table" or not next(trinkets.Gear) then
-        fail(locale, "LibForeverTrinketData: no gear effects")
-    else
-        local TRIGGERS = { hit = true, cast = true, struck = true }
-        for id, g in pairs(trinkets.Gear) do
-            local where = "LibForeverTrinketData gear " .. tostring(id)
-            if trinkets.Trinkets[id] then fail(locale, where .. " is a trinket too") end
-            if type(g.effects) ~= "table" or not g.effects[1] then fail(locale, where .. " has no effects") end
-            for _, e in ipairs(g.effects or {}) do
-                if e.kind ~= "use" and e.kind ~= "proc" then fail(locale, where .. ": kind " .. tostring(e.kind)) end
-                if e.kind == "proc" and not TRIGGERS[e.trigger] then fail(locale, where .. ": trigger " .. tostring(e.trigger)) end
-                if e.text ~= nil then fail(locale, where .. " holds a text") end
-                for k, v in pairs(e) do
-                    if k == "stats" then
-                        for stat, x in pairs(v) do
-                            if not finite(x) then fail(locale, where .. " " .. tostring(stat) .. " is not a number") end
-                        end
-                    elseif k ~= "kind" and k ~= "trigger" and not finite(v) then
-                        fail(locale, where .. " " .. tostring(k) .. " is not a number")
+    -- Use and proc effects the score reads: a kind and trigger it knows, numbers, no text
+    local TRIGGERS = { hit = true, cast = true, struck = true }
+    local function checkEffects(where, effects)
+        if type(effects) ~= "table" or not effects[1] then fail(locale, where .. " has no effects") end
+        for _, e in ipairs(effects or {}) do
+            if e.kind ~= "use" and e.kind ~= "proc" then fail(locale, where .. ": kind " .. tostring(e.kind)) end
+            if e.kind == "proc" and not TRIGGERS[e.trigger] then fail(locale, where .. ": trigger " .. tostring(e.trigger)) end
+            if e.text ~= nil then fail(locale, where .. " holds a text") end
+            for k, v in pairs(e) do
+                if k == "stats" then
+                    for stat, x in pairs(v) do
+                        if not finite(x) then fail(locale, where .. " " .. tostring(stat) .. " is not a number") end
                     end
+                elseif k ~= "kind" and k ~= "trigger" and not finite(v) then
+                    fail(locale, where .. " " .. tostring(k) .. " is not a number")
                 end
             end
         end
     end
+    -- other gear's effects (Data\Gear.lua): no trinket among them
+    if type(trinkets.Gear) ~= "table" or not next(trinkets.Gear) then
+        fail(locale, "LibForeverTrinketData: no gear effects")
+    else
+        for id, g in pairs(trinkets.Gear) do
+            local where = "LibForeverTrinketData gear " .. tostring(id)
+            if trinkets.Trinkets[id] then fail(locale, where .. " is a trinket too") end
+            checkEffects(where, g.effects)
+        end
+    end
+    -- set bonuses' procs (Data\Sets.lua): only on bonuses without stats, which the score reads instead
+    local setProcs = 0
+    for id, set in pairs(items.Sets) do
+        for _, b in ipairs(set.bonuses or {}) do
+            if b.effects ~= nil then
+                local where = "LibForeverItemData set " .. tostring(id) .. " bonus " .. tostring(b.pieces)
+                setProcs = setProcs + 1
+                if b.stats then fail(locale, where .. " has stats and effects") end
+                checkEffects(where, b.effects)
+            end
+        end
+    end
+    if setProcs == 0 then fail(locale, "LibForeverItemData: no set bonus procs") end
     for _, key in ipairs({ "SimValues", "RelicSimValues" }) do
         local sv = trinkets[key]
         if type(sv) ~= "table" or type(sv.specs) ~= "table" or not next(sv.specs) then
@@ -163,6 +180,23 @@ local function check(locale)
             for spec, s in pairs(sv.specs) do
                 for id, v in pairs(s.items or {}) do
                     if not finite(v) then fail(locale, key .. " " .. spec .. " " .. tostring(id) .. " is not a number") end
+                end
+            end
+        end
+    end
+
+    -- set bonus values (Data\SetSimValues.lua): loaded, numbers by set and piece count; no specs until a set sweep
+    -- has been taken (tools/weights/README.md)
+    local setSims = trinkets.SetSimValues
+    if type(setSims) ~= "table" or type(setSims.specs) ~= "table" then
+        fail(locale, "LibForeverTrinketData: no SetSimValues")
+    else
+        for spec, s in pairs(setSims.specs) do
+            for id, bonuses in pairs(s.sets or {}) do
+                for pieces, v in pairs(bonuses) do
+                    if type(pieces) ~= "number" or not finite(v) then
+                        fail(locale, "SetSimValues " .. spec .. " set " .. tostring(id) .. " bonus " .. tostring(pieces) .. " is not a number")
+                    end
                 end
             end
         end

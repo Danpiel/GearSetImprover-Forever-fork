@@ -1,7 +1,7 @@
 -- ============================================================
 -- GearSetImprover – SetBonus.lua (WoW Forever)
 -- Evaluates set bonuses, dynamic piece thresholds (2, 3, 4, 5, 6, 8),
--- incremental threshold scoring, and variable crafted tier-set limits.
+-- incremental threshold scoring, and piece limits (maxEquipped).
 -- ============================================================
 
 GSI_SetBonus = {}
@@ -29,393 +29,25 @@ local function EnsureSetScanTooltip()
 end
 
 -- ============================================================
--- SET DEFINITIONS & THRESHOLDS TABLE
--- Known WoW Forever v2 Dungeon, Raid, and Crafted Sets
+-- HAND-MADE SET DEFINITIONS
+-- Every set takes its bonuses from LibForeverItemData by the item's own set
+-- ID: the bonuses the client shows. The original sets and their Forever
+-- reworks have IDs, names and bonuses of their own (Wildheart 185 "+18 spell
+-- power, +30 attack power at 3", 1666 "+200 armor at 2"), so a set is never
+-- looked up by name across IDs. No set has a piece limit of its own: one the
+-- game sets shows in the item's tooltip as Unique-Equipped, which
+-- OptimizationEngine reads.
+-- An entry here (canonical name = { thresholds = { [pieces] = stats },
+-- maxEquipped = n }, with its IDs in SET_ID_CANON) overrides the library for
+-- a set it gets wrong.
 -- ============================================================
-GSI_SetBonus.Sets = {
-    -- --------------------------------------------------------
-    -- DUNGEON SETS (T0 / T0.5) - Thresholds: 2, 3, 4, 5, 6, 8 pieces
-    -- --------------------------------------------------------
-    ["Battlegear of Valor"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Armor = 200 },
-            [3] = { AttackPower = 20 },
-            [4] = { Strength = 10, Stamina = 10 },
-            [5] = { Hit = 1.0 },
-            [6] = { AttackPower = 40 },
-            [8] = { Crit = 1.0, AttackPower = 20 }
-        }
-    },
-    ["Rüstung des Schlachtfelds"] = { alias = "Battlegear of Valor" },
-    ["Bold Armor"] = { alias = "Battlegear of Valor" },
-
-    ["Shadowcraft Armor"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Armor = 200 },
-            [3] = { AttackPower = 20 },
-            [4] = { Agility = 10, Stamina = 10 },
-            [5] = { Hit = 1.0 },
-            [6] = { AttackPower = 40 },
-            [8] = { Crit = 1.0, AttackPower = 20 }
-        }
-    },
-    ["Schattenschleicher"] = { alias = "Shadowcraft Armor" },
-
-    ["Magister's Regalia"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Armor = 200 },
-            [3] = { SpellPower = 15 },
-            [4] = { Intellect = 10, Stamina = 10 },
-            [5] = { Hit = 1.0 },
-            [6] = { SpellPower = 25 },
-            [8] = { Crit = 1.0, SpellPower = 15 }
-        }
-    },
-    ["Ornat des Magisters"] = { alias = "Magister's Regalia" },
-
-    ["Wildheart Raiment"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Armor = 200 },
-            [3] = { AttackPower = 20, SpellPower = 15, HealingPower = 20 },
-            [4] = { Strength = 8, Agility = 8, Intellect = 8, Stamina = 8 },
-            [5] = { Hit = 1.0 },
-            [6] = { AttackPower = 30, SpellPower = 25 },
-            [8] = { Crit = 1.0, AttackPower = 20 }
-        }
-    },
-    ["Gewänder des Wildherzens"] = { alias = "Wildheart Raiment" },
-
-    ["The Elements"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Armor = 200 },
-            [3] = { SpellPower = 15, AttackPower = 20 },
-            [4] = { Intellect = 10, Stamina = 10 },
-            [5] = { Hit = 1.0 },
-            [6] = { SpellPower = 25, AttackPower = 30 },
-            [8] = { Crit = 1.0, SpellPower = 15 }
-        }
-    },
-    ["Die Elemente"] = { alias = "The Elements" },
-
-    ["Beaststalker Armor"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Armor = 200 },
-            [3] = { RangedAttackPower = 20, AttackPower = 20 },
-            [4] = { Agility = 10, Stamina = 10 },
-            [5] = { Hit = 1.0 },
-            [6] = { RangedAttackPower = 40, AttackPower = 40 },
-            [8] = { Crit = 1.0, AttackPower = 20 }
-        }
-    },
-    ["Rüstung des Bestienjägers"] = { alias = "Beaststalker Armor" },
-
-    ["Devout Garb"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Armor = 200 },
-            [3] = { HealingPower = 25, SpellPower = 15 },
-            [4] = { Intellect = 10, Spirit = 10 },
-            [5] = { Hit = 1.0 },
-            [6] = { HealingPower = 40, SpellPower = 25 },
-            [8] = { MP5 = 6, HealingPower = 20 }
-        }
-    },
-    ["Vestments of the Devout"] = { alias = "Devout Garb" },
-    ["Gewänder des Tugendhaften"] = { alias = "Devout Garb" },
-
-    ["Lightforge Armor"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Armor = 200 },
-            [3] = { AttackPower = 20, HealingPower = 20 },
-            [4] = { Strength = 10, Stamina = 10 },
-            [5] = { Hit = 1.0 },
-            [6] = { AttackPower = 30, HealingPower = 30 },
-            [8] = { Crit = 1.0, Defense = 10 }
-        }
-    },
-    ["Esse des Lichts"] = { alias = "Lightforge Armor" },
-
-    ["Dreadmist Raiment"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Armor = 200 },
-            [3] = { SpellPower = 15 },
-            [4] = { Intellect = 10, Stamina = 10 },
-            [5] = { Hit = 1.0 },
-            [6] = { SpellPower = 25 },
-            [8] = { Crit = 1.0, SpellPower = 15 }
-        }
-    },
-    ["Gewänder des Schreckenszwirns"] = { alias = "Dreadmist Raiment" },
-
-    -- --------------------------------------------------------
-    -- CRAFTED TIER SETS - Restricted initially to max 1 piece
-    -- --------------------------------------------------------
-    ["Devilsaur Armor"] = {
-        type = "crafted",
-        maxEquipped = 1,
-        thresholds = {
-            [2] = { Hit = 2.0, AttackPower = 28 }
-        }
-    },
-    ["Teufelssaurierrüstung"] = { alias = "Devilsaur Armor" },
-
-    ["Bloodvine Garb"] = {
-        type = "crafted",
-        maxEquipped = 1,
-        thresholds = {
-            [3] = { Hit = 2.0, SpellPower = 20 }
-        }
-    },
-    ["Blutrebengewand"] = { alias = "Bloodvine Garb" },
-
-    ["Ironfeather Armor"] = {
-        type = "crafted",
-        maxEquipped = 1,
-        thresholds = {
-            [2] = { SpellPower = 20 }
-        }
-    },
-    ["Eisenfederrüstung"] = { alias = "Ironfeather Armor" },
-
-    ["Stormshroud Armor"] = {
-        type = "crafted",
-        maxEquipped = 1,
-        thresholds = {
-            [2] = { AttackPower = 20 },
-            [3] = { AttackPower = 15 }, -- Nerfed Nov 2026: 3% chance on melee hit for 18 Energy (was 4%/30 Energy)
-            [4] = { AttackPower = 30 }
-        }
-    },
-    ["Sturmschleier"] = { alias = "Stormshroud Armor" },
-
-    ["Volcanic Armor"] = {
-        type = "crafted",
-        maxEquipped = 1,
-        thresholds = {
-            [3] = { FireResist = 30 }
-        }
-    },
-    ["Vulkanische Rüstung"] = { alias = "Volcanic Armor" },
-
-    ["Black Dragonscale"] = {
-        type = "crafted",
-        maxEquipped = 1,
-        thresholds = {
-            [2] = { Hit = 1.0 },
-            [3] = { Crit = 2.0 },
-            [4] = { FireResist = 10 }
-        }
-    },
-    ["Schwarzer Drachenschuppenpanzer"] = { alias = "Black Dragonscale" },
-
-    -- --------------------------------------------------------
-    -- DUNGEON SETS 2 (T0.5) - Thresholds: 2, 4, 6, 8 pieces
-    -- --------------------------------------------------------
-    ["Battlegear of Heroism"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { FireResist = 8, NatureResist = 8, FrostResist = 8, ShadowResist = 8, ArcaneResist = 8 },
-            [4] = { HP5 = 12 },
-            [6] = { AttackPower = 40 },
-            [8] = { Armor = 200 }
-        }
-    },
-    ["Schlachtrüstung des Heldentums"] = { alias = "Battlegear of Heroism" },
-
-    ["Soulforge Armor"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { FireResist = 8, NatureResist = 8, FrostResist = 8, ShadowResist = 8, ArcaneResist = 8 },
-            [4] = { SpellPower = 18, HealingPower = 18 },
-            [6] = { AttackPower = 40, SpellPower = 23 },
-            [8] = { Armor = 200 }
-        }
-    },
-    ["Rüstung der Seelenschmiede"] = { alias = "Soulforge Armor" },
-
-    ["Beastmaster Armor"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { FireResist = 8, NatureResist = 8, FrostResist = 8, ShadowResist = 8, ArcaneResist = 8 },
-            [4] = { MP5 = 12 },
-            [6] = { RangedAttackPower = 40, AttackPower = 40 },
-            [8] = { Armor = 200 }
-        }
-    },
-    ["Rüstung des Tierherrn"] = { alias = "Beastmaster Armor" },
-    ["Rüstung der Tierherrschaft"] = { alias = "Beastmaster Armor" },
-
-    ["Darkmantle Armor"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { FireResist = 8, NatureResist = 8, FrostResist = 8, ShadowResist = 8, ArcaneResist = 8 },
-            [4] = { AttackPower = 45, Haste = 1.5 },
-            [6] = { AttackPower = 40 },
-            [8] = { Armor = 200 }
-        }
-    },
-    ["Rüstung der Finsternis"] = { alias = "Darkmantle Armor" },
-
-    ["Vestments of the Virtuous"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { FireResist = 8, NatureResist = 8, FrostResist = 8, ShadowResist = 8, ArcaneResist = 8 },
-            [4] = { Stamina = 10 },
-            [6] = { HealingPower = 23, SpellPower = 23 },
-            [8] = { Armor = 200 }
-        }
-    },
-    ["Gewänder des Rechtschaffenen"] = { alias = "Vestments of the Virtuous" },
-
-    ["The Five Thunders"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { FireResist = 8, NatureResist = 8, FrostResist = 8, ShadowResist = 8, ArcaneResist = 8 },
-            [4] = { SpellPower = 24, HealingPower = 24 },
-            [6] = { SpellPower = 23, HealingPower = 23 },
-            [8] = { Armor = 200 }
-        }
-    },
-    ["Die fünf Donner"] = { alias = "The Five Thunders" },
-
-    ["Sorcerer's Regalia"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { FireResist = 8, NatureResist = 8, FrostResist = 8, ShadowResist = 8, ArcaneResist = 8 },
-            [4] = { Armor = 50 },
-            [6] = { SpellPower = 23 },
-            [8] = { Armor = 200 }
-        }
-    },
-    ["Ornat des Zauberers"] = { alias = "Sorcerer's Regalia" },
-    ["Ornat der Zauberkünste"] = { alias = "Sorcerer's Regalia" },
-
-    ["Deathmist Raiment"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { FireResist = 8, NatureResist = 8, FrostResist = 8, ShadowResist = 8, ArcaneResist = 8 },
-            [4] = { Armor = 50 },
-            [6] = { SpellPower = 23 },
-            [8] = { Armor = 200 }
-        }
-    },
-    ["Gewänder des Todesnebels"] = { alias = "Deathmist Raiment" },
-
-    ["Feralheart Raiment"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { FireResist = 8, NatureResist = 8, FrostResist = 8, ShadowResist = 8, ArcaneResist = 8 },
-            [4] = { MP5 = 10, AttackPower = 30 }, -- Fixed Nov 24, 2026: grants 4 Energy/s for 5s (20 Energy proc)
-            [6] = { AttackPower = 26, SpellPower = 15, HealingPower = 15 },
-            [8] = { Armor = 200 }
-        }
-    },
-    ["Gewänder des ungezähmten Herzens"] = { alias = "Feralheart Raiment" },
-    ["Ungezähmtes Herz"] = { alias = "Feralheart Raiment" },
-
-    -- --------------------------------------------------------
-    -- UBRS WEAPON SET & SCHOLOMANCE DUNGEON SETS
-    -- --------------------------------------------------------
-    ["Dal'Rend's Arms"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { AttackPower = 50 }
-        }
-    },
-    ["Dal'Rends Waffen"] = { alias = "Dal'Rend's Arms" },
-
-    ["Cadaverous Garb"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Defense = 3 },
-            [4] = { FireResist = 5, NatureResist = 5, FrostResist = 5, ShadowResist = 5, ArcaneResist = 5 },
-            [5] = { Hit = 2.0 }
-        }
-    },
-    ["Leichenhaftes Gewand"] = { alias = "Cadaverous Garb" },
-    ["Leichenfledderergewand"] = { alias = "Cadaverous Garb" },
-
-    ["Necropile Raiment"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Stamina = 5 },
-            [3] = { Intellect = 5 },
-            [4] = { FireResist = 5, NatureResist = 5, FrostResist = 5, ShadowResist = 5, ArcaneResist = 5 },
-            [5] = { SpellPower = 23, HealingPower = 23 }
-        }
-    },
-    ["Roben des Totenbeschwörers"] = { alias = "Necropile Raiment" },
-    ["Robe des Totenbeschwörers"] = { alias = "Necropile Raiment" },
-
-    ["Bloodmail Regalia"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Defense = 3 },
-            [3] = { AttackPower = 10 },
-            [4] = { FireResist = 15, NatureResist = 15, FrostResist = 15, ShadowResist = 15, ArcaneResist = 15 },
-            [5] = { Parry = 1.0 }
-        }
-    },
-    ["Blutkettenornat"] = { alias = "Bloodmail Regalia" },
-    ["Blutpanzer-Set"] = { alias = "Bloodmail Regalia" },
-
-    ["Deathbone Guardian"] = {
-        type = "dungeon",
-        thresholds = {
-            [2] = { Defense = 3 },
-            [3] = { Armor = 50 },
-            [4] = { FireResist = 15, NatureResist = 15, FrostResist = 15, ShadowResist = 15, ArcaneResist = 15 },
-            [5] = { Parry = 1.0 }
-        }
-    },
-    ["Wächter der Totengebeine"] = { alias = "Deathbone Guardian" },
-    ["Wächter der Todesknochen"] = { alias = "Deathbone Guardian" }
-}
+GSI_SetBonus.Sets = {}
 
 local _setNameCache = {}
 
--- The sets above by their item set ID (Wowhead, WoW Forever: the original ID
--- and the Forever rework's), so an item's set is known in any client
--- language. Other sets take their bonuses from LibForeverItemData (Wowhead).
-local SET_ID_CANON = {
-    [189] = "Battlegear of Valor", [1682] = "Battlegear of Valor",
-    [184] = "Shadowcraft Armor", [1677] = "Shadowcraft Armor",
-    [181] = "Magister's Regalia", [1670] = "Magister's Regalia",
-    [185] = "Wildheart Raiment", [1666] = "Wildheart Raiment",
-    [187] = "The Elements", [1678] = "The Elements",
-    [186] = "Beaststalker Armor", [1668] = "Beaststalker Armor",
-    [182] = "Devout Garb", [1674] = "Devout Garb",
-    [188] = "Lightforge Armor", [1672] = "Lightforge Armor",
-    [183] = "Dreadmist Raiment", [1680] = "Dreadmist Raiment",
-    [143] = "Devilsaur Armor", [1793] = "Devilsaur Armor",
-    [421] = "Bloodvine Garb",
-    [144] = "Ironfeather Armor",
-    [142] = "Stormshroud Armor",
-    [141] = "Volcanic Armor", [1789] = "Volcanic Armor",
-    [489] = "Black Dragonscale", [1792] = "Black Dragonscale",
-    [511] = "Battlegear of Heroism", [1778] = "Battlegear of Heroism",
-    [516] = "Soulforge Armor", [1673] = "Soulforge Armor",
-    [515] = "Beastmaster Armor", [1669] = "Beastmaster Armor",
-    [512] = "Darkmantle Armor", [1676] = "Darkmantle Armor",
-    [514] = "Vestments of the Virtuous", [1675] = "Vestments of the Virtuous",
-    [519] = "The Five Thunders", [1679] = "The Five Thunders",
-    [517] = "Sorcerer's Regalia", [1671] = "Sorcerer's Regalia",
-    [518] = "Deathmist Raiment", [1681] = "Deathmist Raiment",
-    [513] = "Feralheart Raiment", [1667] = "Feralheart Raiment",
-    [41] = "Dal'Rend's Arms", [1784] = "Dal'Rend's Arms",
-    [121] = "Cadaverous Garb",
-    [122] = "Necropile Raiment", [1787] = "Necropile Raiment",
-    [123] = "Bloodmail Regalia", [1788] = "Bloodmail Regalia",
-    [124] = "Deathbone Guardian", [1786] = "Deathbone Guardian",
-}
+-- The sets above by their item set ID, so an item's set is known in any
+-- client language
+local SET_ID_CANON = {}
 GSI_SetBonus.SET_ID_CANON = SET_ID_CANON
 GSI_SetBonus._dbDefs = {}
 
@@ -430,15 +62,40 @@ local function SetFromID(itemSetID, localName)
     if not set then return nil end
     local key = (localName and localName ~= "") and localName or LFID:GetSetName(itemSetID) or ("Set " .. itemSetID)
     if not GSI_SetBonus.Sets[key] and not GSI_SetBonus._dbDefs[key] then
-        local thresholds = {}
+        -- A threshold for every bonus, stats or not: a bonus without stats
+        -- may still be worth something (its procs in effects, or a hand-made
+        -- value in GSI_Overrides.Sets; ScoreThresholdEffects)
+        local thresholds, effects = {}, nil
         for _, b in ipairs(set.bonuses or {}) do
-            if b.stats then
-                thresholds[b.pieces] = LFID.AddStats(thresholds[b.pieces] or {}, b.stats)
+            thresholds[b.pieces] = LFID.AddStats(thresholds[b.pieces] or {}, b.stats)
+            if b.effects then
+                effects = effects or {}
+                local list = effects[b.pieces] or {}
+                for _, e in ipairs(b.effects) do list[#list + 1] = e end
+                effects[b.pieces] = list
             end
         end
-        GSI_SetBonus._dbDefs[key] = { type = "wowhead", setID = itemSetID, thresholds = thresholds }
+        GSI_SetBonus._dbDefs[key] = { type = "wowhead", setID = itemSetID, thresholds = thresholds, effects = effects }
     end
     return key
+end
+
+-- The client's name of an item set
+local function ClientSetName(itemSetID)
+    if C_Item and C_Item.GetItemSetInfo then
+        local setInfo = C_Item.GetItemSetInfo(itemSetID)
+        if setInfo and type(setInfo) == "table" and setInfo.name then return setInfo.name end
+    elseif GetItemSetInfo then
+        return GetItemSetInfo(itemSetID)
+    end
+    return nil
+end
+
+-- The player's class, and the active spec unless one is given
+local function ClassAndSpec(class, specIndex)
+    class = class or (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
+    specIndex = specIndex or (GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex()) or 1
+    return class, specIndex
 end
 
 -- ------------------------------------------------------------
@@ -553,13 +210,7 @@ function GSI_SetBonus:GetSetNameFromLink(itemLink)
 
     -- 1. Native WoW ItemSetID
     if itemSetID and itemSetID > 0 then
-        local setName = nil
-        if C_Item and C_Item.GetItemSetInfo then
-            local setInfo = C_Item.GetItemSetInfo(itemSetID)
-            if setInfo and type(setInfo) == "table" and setInfo.name then setName = setInfo.name end
-        elseif GetItemSetInfo then
-            setName = GetItemSetInfo(itemSetID)
-        end
+        local setName = ClientSetName(itemSetID)
         -- A known set by its ID, whatever the client's language
         local known = SetFromID(itemSetID, setName)
         if known then
@@ -713,6 +364,78 @@ function GSI_SetBonus:ScoreThresholdStats(thStats, weights, role)
     return score
 end
 
+-- What wowsims finds a set's bonus at one piece count does beyond its stats,
+-- as score, or nil where that spec's bonus was not simmed. The simmed value
+-- (LibForeverTrinketData SetSimValues) is the bonus whole in points of a
+-- reference stat; its stats at the weights come off, never below 0, as they
+-- keep their weights the way every item's stats do. mode: the weight mode
+-- scored, the active one by default (a tank's sim counts only for damage or
+-- threat, GSI_ItemScore:SimSpecKey).
+local function SimmedBeyondStats(def, pieces, weights, role, class, specIndex, mode)
+    local LFTD = LibStub and LibStub("LibForeverTrinketData-1.0", true)
+    if not (LFTD and LFTD.GetSetSimValue and GSI_ItemScore.SimSpecKey and GSI_ItemScore.SimPointsScore) then
+        return nil
+    end
+    mode = mode or (GSI_StatWeights and GSI_StatWeights.ResolveActiveMode
+        and GSI_StatWeights:ResolveActiveMode(class, specIndex))
+    if mode == "Threat" then mode = "DMG" end
+    local simSpec = GSI_ItemScore:SimSpecKey(class, specIndex, mode)
+    if not simSpec then return nil end
+    local v, ref = LFTD:GetSetSimValue(def.setID, pieces, simSpec)
+    local whole = v and GSI_ItemScore:SimPointsScore(v, ref, weights)
+    if not whole then return nil end
+    local stats = GSI_SetBonus:ScoreThresholdStats(def.thresholds and def.thresholds[pieces], weights, role)
+    return math.max(0, whole - stats)
+end
+
+-- What a set's bonus at one piece count does beyond its stats, as score for
+-- a class and spec in a weight mode (the active one by default): what
+-- wowsims finds where the spec's bonus was simmed (SimmedBeyondStats), else
+-- the hand-made value (GSI_Overrides.Sets) where the bonus has one, else its
+-- procs (LibForeverItemData), of which those the spec fires count (triggers,
+-- GSI_ItemScore:EffectTriggers).
+function GSI_SetBonus:ScoreThresholdEffects(def, pieces, weights, role, class, specIndex, triggers, mode)
+    if not def or not def.setID or not weights or not GSI_ItemScore then return 0 end
+    local simmed = SimmedBeyondStats(def, pieces, weights, role, class, specIndex, mode)
+    if simmed then return simmed end
+    local value = GSI_Overrides and GSI_Overrides.GetSetValue
+        and GSI_Overrides:GetSetValue(def.setID, pieces, class, specIndex)
+    if value ~= nil then
+        return value and GSI_ItemScore:GetHandMadeValueScore(value, weights, role) or 0
+    end
+    local effects = def.effects and def.effects[pieces]
+    if not effects or not GSI_ItemScore.GetEffectListScore then return 0 end
+    if not triggers and GSI_ItemScore.EffectTriggers then
+        triggers = GSI_ItemScore:EffectTriggers(class, specIndex, role, nil)
+    end
+    return GSI_ItemScore:GetEffectListScore(effects, weights, role, triggers)
+end
+
+-- The score of what the active bonuses of { [setName] = pieceCount } do
+-- beyond their stats (ScoreThresholdEffects), with piece limits; class and
+-- spec default to the player's, mode to the active weight mode
+function GSI_SetBonus:GetActiveSetEffectScore(setCounts, weights, role, class, specIndex, mode)
+    if not setCounts or not weights then return 0 end
+    class, specIndex = ClassAndSpec(class, specIndex)
+    local triggers = GSI_ItemScore and GSI_ItemScore.EffectTriggers
+        and GSI_ItemScore:EffectTriggers(class, specIndex, role, nil)
+    local score = 0
+    for setName, count in pairs(setCounts) do
+        if count and count >= 2 then
+            local def = self:GetSetDefinition(setName)
+            if def and def.setID and def.thresholds then
+                local n = def.maxEquipped and math.min(count, def.maxEquipped) or count
+                for pieces in pairs(def.thresholds) do
+                    if n >= pieces then
+                        score = score + self:ScoreThresholdEffects(def, pieces, weights, role, class, specIndex, triggers, mode)
+                    end
+                end
+            end
+        end
+    end
+    return score
+end
+
 -- Returns the active bonus stats given a table of { [setName] = pieceCount }
 -- Takes variable limits (maxEquipped) into account
 function GSI_SetBonus:GetActiveSetBonusStats(setCounts)
@@ -755,6 +478,7 @@ function GSI_SetBonus:GetActiveSetBonusScore(setup, weights, role)
     for _, thStats in ipairs(activeThresholds) do
         score = score + self:ScoreThresholdStats(thStats, weights, role)
     end
+    score = score + self:GetActiveSetEffectScore(setCounts, weights, role)
 
     return math.floor(score * 100 + 0.5) / 100
 end
@@ -762,7 +486,8 @@ end
 -- Returns threshold progression info for an item:
 -- count (the set's pieces worn besides the inspected item, and besides the piece it would replace),
 -- countWithItem, isItemEquipped, replacesSetPiece, maxEquipped, nextThreshold, nextStats, nextScoreDelta
-function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, role)
+-- (the next bonus's stats and what it does beyond them, for class and specIndex: the player's by default)
+function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, role, class, specIndex)
     local rawSetName = self:GetSetNameFromLink(itemLink)
     if not rawSetName then return nil end
 
@@ -858,6 +583,8 @@ function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, r
     local nextScoreDelta = 0
     if nextStats then
         nextScoreDelta = self:ScoreThresholdStats(nextStats, weights, role)
+        class, specIndex = ClassAndSpec(class, specIndex)
+        nextScoreDelta = nextScoreDelta + self:ScoreThresholdEffects(def, nextThreshold, weights, role, class, specIndex)
     end
 
     return {
@@ -873,10 +600,60 @@ function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, r
     }
 end
 
--- Single item set bonus evaluator (preview)
-function GSI_SetBonus:GetSetBonusScore(itemLink, weights, role)
+-- What one more piece of the set with this item set ID is worth: the bonus it
+-- completes with the set's pieces worn in other slots (its stats and what it
+-- does beyond them, for class and specIndex: the player's by default), as the
+-- full score counts it. For the Recommendations tab's quick sum, which knows
+-- its candidates by item ID and catalog entry, not by link. slots: the
+-- inventory slots the piece goes in; as in GetThresholdProgression, a piece
+-- of the set in every one of them is replaced, and the item itself (itemID)
+-- worn is not counted. 0 when the piece completes no bonus.
+function GSI_SetBonus:GetNextPieceScoreByID(itemSetID, itemID, slots, weights, role, class, specIndex)
+    if not itemSetID or not weights then return 0 end
+    local localName = ClientSetName(itemSetID)
+    local key = SetFromID(itemSetID, localName) or localName
+    if not key or key == "" then return 0 end
+    local def, canonical = self:GetSetDefinition(key)
+    if not def or not def.thresholds then return 0 end
+    local setName = canonical or key
+
+    self:EnsureEquippedSetsUpdated()
+    local count = self._equippedSets[setName] or 0
+    if count > 0 then
+        local links = self._equippedSetLinks or {}
+        local replaced = slots and #slots > 0
+        for _, slotID in ipairs(slots or {}) do
+            local eq = links[slotID]
+            if not (eq and eq.setName == setName) then
+                replaced = false
+                break
+            end
+        end
+        if not replaced and itemID then
+            for _, eq in pairs(links) do
+                if eq.setName == setName and eq.itemID == itemID then
+                    replaced = true
+                    break
+                end
+            end
+        end
+        if replaced then count = count - 1 end
+    end
+
+    -- bonuses count from two pieces on (GetActiveSetBonusThresholds), within the set's piece limit
+    local pieces = count + 1
+    local stats = def.thresholds[pieces]
+    if pieces < 2 or not stats or (def.maxEquipped and pieces > def.maxEquipped) then return 0 end
+    class, specIndex = ClassAndSpec(class, specIndex)
+    return self:ScoreThresholdStats(stats, weights, role)
+        + self:ScoreThresholdEffects(def, pieces, weights, role, class, specIndex)
+end
+
+-- Single item set bonus evaluator (preview); specIndex: the spec scored for
+-- (the active one by default)
+function GSI_SetBonus:GetSetBonusScore(itemLink, weights, role, specIndex)
     if not itemLink then return 0 end
-    local prog = self:GetThresholdProgression(itemLink, nil, weights, role)
+    local prog = self:GetThresholdProgression(itemLink, nil, weights, role, nil, specIndex)
     if not prog then return 0 end
 
     -- If this set has reached its maximum allowed piece limit (e.g. 1 for crafted tier sets)

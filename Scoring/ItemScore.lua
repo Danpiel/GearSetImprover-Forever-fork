@@ -1009,7 +1009,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
         score = score + (GSI_SocketBonus:GetSocketScore(itemLink) or 0)
     end
     if GSI_SetBonus and GSI_SetBonus.GetSetBonusScore then
-        score = score + (GSI_SetBonus:GetSetBonusScore(itemLink, weights, role) or 0)
+        score = score + (GSI_SetBonus:GetSetBonusScore(itemLink, weights, role, specIndex) or 0)
     end
 
     -- 5. Overrides (Procs, On-Use & Situational effects; guard against flat-stat double counting)
@@ -1194,6 +1194,14 @@ function GSI_ItemScore:GetTrinketSimScore(itemLink, weights, simSpec)
     return math.max(0, v) * w
 end
 
+-- A simmed value in points of ref (a sim result's reference stat) as score at
+-- the weights, or nil when they give ref nothing (set bonuses: SetBonus)
+function GSI_ItemScore:SimPointsScore(value, ref, weights)
+    local w = SimRefWeight(weights, ref)
+    if w <= 0 then return nil end
+    return value * w
+end
+
 local function TrinketRatesScore(r, weights, role, simmed)
     local V = GSI_ItemScore.TRINKET_VALUE
     local score = 0
@@ -1302,6 +1310,42 @@ function GSI_ItemScore:GetGearEffectScore(itemLink, weights, role, triggers)
     local opts = EffectOpts(triggers)
     return TrinketRatesScore(LFTD:GetEffectRates(itemID, opts), weights, role, false)
         + EffectStatsScore(LFTD:GetEffectStats(itemID, opts), weights, role, false)
+end
+
+-- Score of a list of Use and proc effects in LibForeverTrinketData's model
+-- (a set bonus's, LibForeverItemData Sets.lua), as a piece of gear's;
+-- triggers (EffectTriggers): the procs that count.
+function GSI_ItemScore:GetEffectListScore(effects, weights, role, triggers)
+    if not effects or not weights or not LFTD or not LFTD.GetListRates then return 0 end
+    local opts = { triggers = triggers }
+    return TrinketRatesScore(LFTD:GetListRates(effects, opts), weights, role, false)
+        + EffectStatsScore(LFTD:GetListStats(effects, opts), weights, role, false)
+end
+
+-- What a hand-made set bonus value (GSI_Overrides.Sets) is worth:
+--   1% more damage or healing = critPerPercent % crit. The sims' weights
+--   put 1% crit at about half of 1% more damage for every spec: a spell
+--   crit adds half a hit, and for weapons the attack power 1% damage costs
+--   at sim gear (TRINKET_VALUE.apPerDps) is about twice the crit weight.
+GSI_ItemScore.HAND_MADE_VALUE = {
+    critPerPercent = 2,
+}
+
+-- Score of a hand-made set bonus value: damagePct for all but healers,
+-- healingPct for healers, mana, rage, energy and heal per second as a proc's
+-- rates, stats as effect stats.
+function GSI_ItemScore:GetHandMadeValueScore(value, weights, role)
+    if type(value) ~= "table" or not weights then return 0 end
+    local percent = (weights.Crit or 0) * GSI_ItemScore.HAND_MADE_VALUE.critPerPercent
+    local score = 0
+    if role == "healer" then
+        score = score + (value.healingPct or 0) * percent
+    else
+        score = score + (value.damagePct or 0) * percent
+    end
+    score = score + TrinketRatesScore(value, weights, role, false)
+    if value.stats then score = score + EffectStatsScore(value.stats, weights, role, false) end
+    return score
 end
 
 -- What an item's Use and proc effects add to its score for a spec and mode

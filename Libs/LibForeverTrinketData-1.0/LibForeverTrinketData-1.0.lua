@@ -39,6 +39,10 @@
 --                                           only procs of these triggers count
 --                                           (Use effects always)
 --   lib:GetTrinketEffectStats, lib:GetTrinketEffectRates: the same two
+--   lib:GetListRates(effects [, opts]),
+--   lib:GetListStats(effects [, opts])   -> the same for a list of effects in
+--                                           this model (set bonuses in
+--                                           LibForeverItemData-1.0)
 --   lib:EffectCounts(effect [, opts])    -> true when the effect counts in them
 --   lib:IsForClass(itemID, class)        -> false for class trinkets of another
 --                                           class ("MAGE", ...); opts.class
@@ -48,6 +52,11 @@
 --                                           (Data\SimValues.lua), or nil; for
 --                                           a libram, idol or totem its Equip
 --                                           effects' (Data\RelicSimValues.lua)
+--   lib:GetSetSimValue(setID, pieces, specKey) -> value, ref: what wowsims
+--                                           says the bonus of that many pieces
+--                                           of an item set adds, its stats
+--                                           included, in points of ref
+--                                           (Data\SetSimValues.lua), or nil
 --   lib:GetBiSTrinkets(guide)            -> { { itemID, tier }, ... }: the
 --                                           trinkets of Wowhead's Forever BiS
 --                                           guide ("shaman/elemental", ...) in
@@ -76,7 +85,7 @@
 -- Mechanics and stats from wowsims/forever (MIT), texts from Wowhead.
 -- ============================================================
 
-local MAJOR, MINOR = "LibForeverTrinketData-1.0", 3
+local MAJOR, MINOR = "LibForeverTrinketData-1.0", 5
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -246,13 +255,11 @@ function lib:EffectCounts(effect, opts)
     return Counts(effect, opts)
 end
 
--- Use and proc amounts as rates: { damage = per second, heal = ..., absorb,
--- mana, rage, energy, extraAttacks = per second }
-function lib:GetEffectRates(itemID, opts)
+-- Use and proc amounts of a list of effects as rates: { damage = per
+-- second, heal = ..., absorb, mana, rage, energy, extraAttacks = per second }
+function lib:GetListRates(effects, opts)
     local out = {}
-    local t = Usable(self, itemID, opts)
-    if not t then return out end
-    for _, e in ipairs(t.effects or {}) do
+    for _, e in ipairs(effects or {}) do
         if Counts(e, opts) then
             local rate
             for _, k in ipairs(self.VALUE_KEYS) do
@@ -266,18 +273,28 @@ function lib:GetEffectRates(itemID, opts)
     return out
 end
 
--- Use and proc effects only, averaged over time (for callers that read the
--- item's own stats from its tooltip)
-function lib:GetEffectStats(itemID, opts)
+-- Use and proc stats of a list of effects, averaged over time
+function lib:GetListStats(effects, opts)
     local out = {}
-    local t = Usable(self, itemID, opts)
-    if not t then return out end
-    for _, e in ipairs(t.effects or {}) do
+    for _, e in ipairs(effects or {}) do
         if e.stats and Counts(e, opts) then
             AddStats(out, e.stats, self:Uptime(e, opts))
         end
     end
     return out
+end
+
+-- A trinket's or other gear's Use and proc amounts as rates (GetListRates)
+function lib:GetEffectRates(itemID, opts)
+    local t = Usable(self, itemID, opts)
+    return self:GetListRates(t and t.effects, opts)
+end
+
+-- Use and proc effects only, averaged over time (for callers that read the
+-- item's own stats from its tooltip)
+function lib:GetEffectStats(itemID, opts)
+    local t = Usable(self, itemID, opts)
+    return self:GetListStats(t and t.effects, opts)
 end
 
 -- The names of version 2, which read trinkets only (now any item with effects)
@@ -301,6 +318,20 @@ function lib:GetSimValue(itemID, specKey)
     local v, ref = SimValue(self.SimValues, itemID, specKey)
     if v == nil then v, ref = SimValue(self.RelicSimValues, itemID, specKey) end
     return v, ref
+end
+
+-- What wowsims says an item set's bonus at a piece count adds for a spec
+-- (setID: the game's item set ID, LibForeverItemData-1.0's): the bonus whole,
+-- its stats included, in points of the stat it names, or nil where it was not
+-- simmed (a set wowsims has no code for, one of a raid Forever has not opened,
+-- a spec without a sim). specKey as GetSimValue's.
+function lib:GetSetSimValue(setID, pieces, specKey)
+    local sv = self.SetSimValues
+    local spec = sv and sv.specs and sv.specs[specKey]
+    local set = spec and spec.sets[tonumber(setID) or 0]
+    local v = set and set[tonumber(pieces) or 0]
+    if v == nil then return nil end
+    return v, spec.ref
 end
 
 -- Wowhead's WoW Forever Best in Slot guides (Data\BiS.lua): a guide's trinkets

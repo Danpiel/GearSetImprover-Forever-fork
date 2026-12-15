@@ -4,5 +4,6 @@
     <Script file="Data\Gear.lua"/>
     <Script file="Data\SimValues.lua"/>
     <Script file="Data\RelicSimValues.lua"/>
+    <Script file="Data\SetSimValues.lua"/>
     <Script file="Data\BiS.lua"/>
 </Ui>

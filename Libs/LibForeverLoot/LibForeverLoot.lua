@@ -9,19 +9,20 @@ https://github.com/Danpiel/LibForeverLoot - MIT licence; where the data comes fr
 	end
 
 The data files (Data/*.lua) are rebuilt three times a day by the repository's CI from the game's own tables,
-its server's hotfixes, EG Link (what players saw drop) and AllTheThings; a release is made when they
+its server's hotfixes, EG Link (what players saw drop), AllTheThings and AtlasLoot Forever's loot lists
+(where the others have nothing); a release is made when they
 change. README.md documents every function and the records they return. The records are the
 library's own tables: read them, don't change them.
 ]]
 
-local MAJOR, MINOR = "LibForeverLoot-1.0", 2026121404
+local MAJOR, MINOR = "LibForeverLoot-1.0", 2026121501
 assert(LibStub, MAJOR .. " needs LibStub")
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then
 	return
 end
 
-lib.version = "2026.12.14.4"
+lib.version = "2026.12.15"
 
 -- The data files lib.xml loads after this one fill lib.instances and lib.names, but only while this
 -- copy is loading, which Loaded.lua ends: an older copy, or the same one, embedded in another addon
@@ -165,7 +166,7 @@ end
 
 --- What a boss drops, the best quality first, then the likelier: for itemID, chance in LFL:IterateLoot(boss).
 --- chance is the percent of kills (loot windows) that had the item, as players saw it in WoW Forever,
---- or nil where nobody has seen it drop yet (the item is listed by AllTheThings).
+--- or nil where nobody has seen it drop yet (the item is listed by AllTheThings or AtlasLoot Forever).
 --- @param boss table
 function lib:IterateLoot(boss)
 	local loot, i = boss and boss.loot or EMPTY, -1

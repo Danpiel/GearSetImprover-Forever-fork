@@ -210,12 +210,17 @@ local function itemId(item)
 end
 -- Items 10001..10018 are the worn ones (10000 + slot); 20000 + slot sit in the bags, plate like the
 -- worn ones. The player is a warrior, so 30000 + slot (white cloth) is armor lighter than his own and
--- 40000 + slot (a wand) is nothing he can use.
+-- 40000 + slot (a wand) is nothing he can use. SET_ITEM + set ID * 100 + slot is plate as the bag
+-- items are, a piece of that item set (the 16th value of GetItemInfo).
+local SET_ITEM = 1000000
 local function itemInfo(item)
     local id = itemId(item)
     if not id then return end
     local loc = EQUIP_LOC[id % 100] or "INVTYPE_HEAD"
-    if id >= 40000 then
+    if id >= SET_ITEM then
+        return "Test set item " .. id, fakeLink(id), 3, 60, 55, "Armor", "Plate", 1, loc, 134400, 12345, 4, 4,
+            1, 0, math.floor((id - SET_ITEM) / 100)
+    elseif id >= 40000 then
         return "Test wand " .. id, fakeLink(id), 3, 60, 55, "Weapon", "Wands", 1, "INVTYPE_RANGEDRIGHT", 134400, 12345, 2, 19
     elseif id >= 30000 then
         return "Test cloth " .. id, fakeLink(id), 1, 60, 55, "Armor", "Cloth", 1, loc, 134400, 12345, 4, 1
@@ -1047,6 +1052,173 @@ local function run(locale, style)
     end)
     GetInventoryItemLink, GetInventoryItemID = wornLink, wornID
     GSI_CompareEngine:ResetCache()
+
+    -- Set bonuses without stats: the hand-made values (GSI_Overrides.Sets) fit the set data, and a
+    -- whole set, a partial one and the next piece's tooltip line count a bonus that changes an
+    -- ability (Battlegear of Glory 5: Bloodrage) and one that procs (Battlegear of Heroism 4). The
+    -- simmed set bonus values would take their place, so these run without them; their own case
+    -- comes last.
+    stage = label .. " set bonus effects"
+    local LFTD = LibStub("LibForeverTrinketData-1.0")
+    local setSimValues = LFTD.SetSimValues
+    LFTD.SetSimValues = nil
+    try("hand-made set bonus values fit the set data", function()
+        local LFID = LibStub("LibForeverItemData-1.0")
+        local KEYS = { damagePct = true, healingPct = true, mana = true, rage = true, energy = true, heal = true }
+        for setID, set in pairs(GSI_Overrides.Sets) do
+            local classInfo = GSI_ClassicData.Classes[set.class or ""]
+            assert(classInfo and classInfo.specs, "Overrides.Sets " .. setID .. ": class " .. tostring(set.class))
+            assert(LFID:GetSet(setID), "Overrides.Sets " .. setID .. " is not in LibForeverItemData")
+            for pieces, bonus in pairs(set) do
+                if type(pieces) == "number" then
+                    local where = "Overrides.Sets " .. setID .. " bonus " .. pieces
+                    local found
+                    for _, b in ipairs(LFID:GetSetBonuses(setID)) do
+                        if b.pieces == pieces and not b.stats then found = b end
+                    end
+                    assert(found, where .. ": the set has no bonus without stats at that count")
+                    assert(not found.effects, where .. " has procs in the set data; the value would hide them")
+                    assert(type(bonus.why) == "string" and bonus.why ~= "", where .. " says not why")
+                    for specIndex, value in pairs(bonus.specs or {}) do
+                        assert(classInfo.specs[specIndex], where .. ": no spec " .. tostring(specIndex))
+                        for k, v in pairs(value) do
+                            if k == "stats" then
+                                for stat, x in pairs(v) do
+                                    assert(type(x) == "number" and x > 0, where .. " " .. stat)
+                                end
+                            else
+                                assert(KEYS[k] and type(v) == "number" and v > 0, where .. " " .. tostring(k))
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+    try("set bonuses without stats are scored", function()
+        local function piece(setID, slot) return { link = fakeLink(SET_ITEM + setID * 100 + slot) } end
+        local function plain(slot) return { link = fakeLink(20000 + slot) } end
+        local SLOTS = { 1, 3, 5, 7, 8 }
+        -- n pieces of the set in the first n slots, the same plate without a set in the rest
+        local function setup(setID, n)
+            local s = {}
+            for i, slot in ipairs(SLOTS) do s[slot] = (i <= n) and piece(setID, slot) or plain(slot) end
+            return s
+        end
+        local fury = 2
+        local mode = GSI_StatWeights:ResolveActiveMode("WARRIOR", fury)
+        local weights = GSI_StatWeights:GetWeights(fury, mode)
+        local role = GSI_StatWeights:GetRole(fury, mode)
+        GSI_OptimizationEngine:ResetCache()
+
+        local function gain(setID, n, spec)
+            return GSI_OptimizationEngine:EvaluateSetup(setup(setID, n), spec or fury)
+                - GSI_OptimizationEngine:EvaluateSetup(setup(setID, n - 1), spec or fury)
+        end
+        local bloodrage = GSI_ItemScore:GetHandMadeValueScore(GSI_Overrides:GetSetValue(2102, 5, "WARRIOR", fury), weights, role)
+        assert(bloodrage > 0, "Battlegear of Glory 5 is worth nothing to Fury")
+        local glory = gain(2102, 5)
+        assert(math.abs(glory - bloodrage) < 0.01,
+            string.format("the fifth piece of Battlegear of Glory adds %.2f, its bonus is worth %.2f", glory, bloodrage))
+        assert(math.abs(gain(2103, 5)) < 0.01, "Last Stand counts for Fury")
+        assert(gain(2103, 5, 3) > 0, "Last Stand does not count for Protection")
+        assert(gain(1778, 4) > 0, "the proc of Battlegear of Heroism 4 does not count")
+
+        -- the next piece's line: four worn, the fifth adds the bonus
+        local worn = setup(2102, 4)
+        worn[8] = nil
+        local prog = GSI_SetBonus:GetThresholdProgression(piece(2102, 8).link, worn, weights, role, "WARRIOR", fury)
+        assert(prog and prog.nextThreshold == 5 and prog.count == 4, "the fifth piece is not the next threshold")
+        assert(math.abs(prog.nextScoreDelta - math.floor(bloodrage * 10 + 0.5) / 10) < 0.01,
+            "the fifth piece's line does not count its bonus")
+    end)
+    GSI_OptimizationEngine:ResetCache()
+
+    -- The Recommendations tab's quick sum knows its candidates by catalog entry: a piece of a set by its set
+    -- ID adds the bonus it completes with the pieces worn in other slots, as the full score counts it; a
+    -- piece that takes a slot of the same set, or is worn already, does not count itself
+    try("the next piece of a set by its set ID", function()
+        local fury = 2
+        local mode = GSI_StatWeights:ResolveActiveMode("WARRIOR", fury)
+        local weights = GSI_StatWeights:GetWeights(fury, mode)
+        local role = GSI_StatWeights:GetRole(fury, mode)
+        local WORN = { [1] = true, [3] = true, [5] = true, [7] = true }
+        local function gloryID(slot) return SET_ITEM + 2102 * 100 + slot end
+        GetInventoryItemLink = function(unit, slot)
+            if WORN[slot] then return fakeLink(gloryID(slot)) end
+            return wornLink(unit, slot)
+        end
+        GetInventoryItemID = function(unit, slot)
+            if WORN[slot] then return gloryID(slot) end
+            return wornID(unit, slot)
+        end
+        GSI_SetBonus._equippedSetsDirty = true
+        local function byID(slots, itemID)
+            return GSI_SetBonus:GetNextPieceScoreByID(2102, itemID, slots, weights, role, "WARRIOR", fury)
+        end
+        local bloodrage = GSI_ItemScore:GetHandMadeValueScore(GSI_Overrides:GetSetValue(2102, 5, "WARRIOR", fury), weights, role)
+        local fifth = byID({ 8 }, gloryID(8))
+        assert(math.abs(fifth - bloodrage) < 0.01,
+            string.format("the fifth piece by set ID adds %.2f, its bonus is worth %.2f", fifth, bloodrage))
+        local def = GSI_SetBonus:GetSetDefinition(GSI_SetBonus:GetSetNameFromLink(fakeLink(gloryID(1))))
+        local fourth = GSI_SetBonus:ScoreThresholdStats(def.thresholds[4], weights, role)
+            + GSI_SetBonus:ScoreThresholdEffects(def, 4, weights, role, "WARRIOR", fury)
+        assert(fourth > 0, "Battlegear of Glory 4 (+24 Attack Power) is worth nothing to Fury")
+        assert(math.abs(byID({ 1 }, gloryID(51)) - fourth) < 0.01,
+            "a piece in place of one of its own set counts that piece as well")
+        assert(math.abs(byID({ 8 }, gloryID(1)) - fourth) < 0.01, "a piece worn counts itself")
+        assert(byID({ 8 }, gloryID(8)) == fifth, "the same piece scores differently twice")
+        local found = false
+        for _, e in pairs(LibStub("LibForeverItemData-1.0").Catalog.items) do
+            if e.set == 2102 then found = true break end
+        end
+        assert(found, "no catalog item is a piece of Battlegear of Glory")
+    end)
+    GetInventoryItemLink, GetInventoryItemID = wornLink, wornID
+    GSI_SetBonus._equippedSetsDirty = true
+
+    -- A simmed set bonus value (SetSimValues: the bonus whole, in points of a reference stat) takes the
+    -- place of the hand-made value, its stats at the spec's weights taken off; a stat bonus the sim finds
+    -- worth less than its stats keeps its stats only; a tank scored for survival keeps the hand-made value
+    try("simmed set bonus values", function()
+        local fury, prot = 2, 3
+        local mode = GSI_StatWeights:ResolveActiveMode("WARRIOR", fury)
+        local weights = GSI_StatWeights:GetWeights(fury, mode)
+        local role = GSI_StatWeights:GetRole(fury, mode)
+        local def = GSI_SetBonus:GetSetDefinition(GSI_SetBonus:GetSetNameFromLink(fakeLink(SET_ITEM + 2102 * 100 + 1)))
+        local lastStand = GSI_SetBonus:GetSetDefinition(GSI_SetBonus:GetSetNameFromLink(fakeLink(SET_ITEM + 2103 * 100 + 1)))
+        local function effects(d, pieces, spec, m)
+            local w = GSI_StatWeights:GetWeights(spec, m)
+            return GSI_SetBonus:ScoreThresholdEffects(d, pieces, w, GSI_StatWeights:GetRole(spec, m), "WARRIOR", spec, nil, m)
+        end
+        local handMadeProt = effects(lastStand, 5, prot, "Survival")
+        assert(handMadeProt > 0, "Last Stand is worth nothing to Protection scored for survival")
+        local haste = GSI_SetBonus:ScoreThresholdStats(def.thresholds[2], weights, role)
+        assert(haste > 0, "Battlegear of Glory 2 (1% haste) is worth nothing to Fury")
+        LFTD.SetSimValues = { specs = {
+            warrior_dps = { ref = "AttackPower", iterations = 1, sets = { [2102] = { [2] = 1, [5] = 40 } } },
+            warrior_protection = { ref = "AttackPower", iterations = 1, sets = { [2103] = { [5] = 7 } } },
+        } }
+        local simmed = effects(def, 5, fury, mode)
+        assert(math.abs(simmed - 40 * weights.AttackPower) < 0.01,
+            string.format("Battlegear of Glory 5 simmed at 40 Attack Power scores %.2f, want %.2f", simmed, 40 * weights.AttackPower))
+        assert(effects(def, 2, fury, mode) == 0, "a stat bonus simmed below its stats adds beyond them")
+        assert(math.abs(effects(lastStand, 5, prot, "Survival") - handMadeProt) < 0.01,
+            "a tank scored for survival takes the simmed (threat) value")
+        GSI_OptimizationEngine:ResetCache()
+        local function piece(setID, slot) return { link = fakeLink(SET_ITEM + setID * 100 + slot) } end
+        local function plain(slot) return { link = fakeLink(20000 + slot) } end
+        local five, four = {}, {}
+        for i, slot in ipairs({ 1, 3, 5, 7, 8 }) do
+            five[slot] = piece(2102, slot)
+            four[slot] = (i < 5) and piece(2102, slot) or plain(slot)
+        end
+        local gain = GSI_OptimizationEngine:EvaluateSetup(five, fury) - GSI_OptimizationEngine:EvaluateSetup(four, fury)
+        assert(math.abs(gain - simmed) < 0.01,
+            string.format("the fifth piece of Battlegear of Glory adds %.2f with the simmed value %.2f", gain, simmed))
+    end)
+    LFTD.SetSimValues = setSimValues
+    GSI_OptimizationEngine:ResetCache()
 
     stage = label .. " commands"
     for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "whatsnew", "changelog", "credits", "settings", "rating" }) do
