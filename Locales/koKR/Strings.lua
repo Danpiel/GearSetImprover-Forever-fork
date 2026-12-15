@@ -1032,6 +1032,18 @@ GSI_AddTranslations("koKR", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "대상의 방어도를 낮추거나 주문 피해를 더 받게 하는 등 공격대 전체에 도움이 되는 효과는 점수에 포함됩니다. 한 종류의 적(언데드, 악마, 용족)을 상대로 한 보너스는 포함되지 않습니다.",
 })
 
+-- v2.2.0 what's new
+GSI_AddTranslations("koKR", {
+    ["|cffffcc00Version 2.2.0 (Wish List, Best Set, Enchant Picks)|r"] = "|cffffcc00버전 2.2.0 (위시리스트, 최적 세트, 마법부여)|r",
+    ["|cff00ff00New:|r Gear to get has a wish list: click an item's star to add it. The list can stay on screen (/gsi wish); a wished item glows in the loot window when it drops and leaves the list once it is yours. At the auction house one button searches its items in Auctionator."] = "|cff00ff00새 기능:|r 획득할 장비에 위시리스트가 생겼습니다. 아이템의 별을 클릭하면 추가됩니다. 목록을 화면에 띄워 둘 수 있으며(/gsi wish), 원하는 아이템이 떨어지면 전리품 창에서 빛나고 내 것이 되면 목록에서 빠집니다. 경매장에서는 버튼 하나로 Auctionator에서 목록의 아이템을 검색합니다.",
+    ["|cff00ff00New:|r Best set in Gear to get plans the whole set to get from every slot's candidates, scored as one set with caps and set bonuses. A lock keeps a slot's item; one button puts the set on the wish list."] = "|cff00ff00새 기능:|r 획득할 장비의 최적 세트는 각 슬롯의 후보로 전체 세트를 계획하고, 상한과 세트 효과를 포함해 하나의 세트로 평가합니다. 자물쇠로 슬롯의 아이템을 유지하고, 버튼 하나로 세트를 위시리스트에 넣습니다.",
+    ["|cff00ff00New:|r Enchants in Gear to get lists the best enchantment for each item you wear, what it adds and what its reagents cost. Insight is worth healing power to healers now, most to Holy priests and Restoration druids."] = "|cff00ff00새 기능:|r 획득할 장비의 마법부여는 착용한 아이템마다 가장 좋은 마법부여와 그 효과, 재료 비용을 보여줍니다. Insight는 이제 치유사에게 치유량 가치가 있으며, 신성 사제와 회복 드루이드에게 가장 큽니다.",
+    ["|cff00ff00New:|r Item icons show a glow by default. The mark (glow, chevrons, arrows) and the number are separate settings on the Rating display page, and upgrades come in three sizes with their own colours; a big one pulses."] = "|cff00ff00새 기능:|r 아이템 아이콘에 기본으로 빛이 표시됩니다. 표시(빛, 갈매기표, 화살표)와 숫자는 평가 표시 페이지에서 따로 설정하며, 향상은 각자의 색을 가진 세 가지 크기로 나뉩니다. 큰 향상은 깜빡입니다.",
+    ["|cff00ff00Changed:|r Set bonuses come from the game's own set data, and bonuses without stats count: simmed in wowsims where it has them, else procs and bonuses to class abilities valued for each spec. GSI no longer limits crafted sets to one piece."] = "|cff00ff00변경:|r 세트 효과는 게임 자체의 세트 데이터에서 가져오며, 능력치가 없는 효과도 계산합니다: wowsims에 있는 효과는 시뮬레이션 값으로, 나머지는 발동 효과와 직업 기술 효과를 전문화마다 평가합니다. 제작 세트를 더 이상 한 부위로 제한하지 않습니다.",
+    ["|cff00ff00Changed:|r The Use and proc effects of epic gear count, not only those of trinkets, and a tooltip line shows what an effect averages to. Taldramir's wisp counts for healers."] = "|cff00ff00변경:|r 장신구뿐 아니라 영웅 장비의 사용 및 발동 효과도 계산하며, 툴팁 한 줄이 효과의 평균 가치를 보여줍니다. Taldramir의 위습은 치유사에게 계산됩니다.",
+    ["|cff00ff00Fix:|r Sell All confirms in the addon's own dialog, which ends an error with a controller. Items with equal scores keep their order in Gear to get."] = "|cff00ff00수정:|r 모두 판매는 애드온 자체 대화상자에서 확인하므로 게임패드 오류가 사라집니다. 점수가 같은 아이템은 획득할 장비에서 순서를 유지합니다.",
+})
+
 -- v2.1.2 what's new
 GSI_AddTranslations("koKR", {
     ["|cffffcc00Version 2.1.2 (Where Items Drop)|r"] = "|cffffcc00버전 2.1.2 (아이템 획득처)|r",

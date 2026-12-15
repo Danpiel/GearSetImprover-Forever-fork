@@ -1032,6 +1032,18 @@ GSI_AddTranslations("zhCN", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "对整个团队有帮助的效果，例如降低目标护甲或使其受到更多法术伤害，会计入评分。只对一种敌人（亡灵、恶魔、龙类）有效的加成从不计入。",
 })
 
+-- v2.2.0 what's new
+GSI_AddTranslations("zhCN", {
+    ["|cffffcc00Version 2.2.0 (Wish List, Best Set, Enchant Picks)|r"] = "|cffffcc00版本 2.2.0（心愿单、最佳套装、附魔）|r",
+    ["|cff00ff00New:|r Gear to get has a wish list: click an item's star to add it. The list can stay on screen (/gsi wish); a wished item glows in the loot window when it drops and leaves the list once it is yours. At the auction house one button searches its items in Auctionator."] = "|cff00ff00新增：|r 待获取新增心愿单：点击物品的星标即可加入。列表可以留在屏幕上（/gsi wish）；心愿物品掉落时会在拾取窗口中发光，到手后会移出列表。在拍卖行，一个按钮即可在 Auctionator 中搜索其中的物品。",
+    ["|cff00ff00New:|r Best set in Gear to get plans the whole set to get from every slot's candidates, scored as one set with caps and set bonuses. A lock keeps a slot's item; one button puts the set on the wish list."] = "|cff00ff00新增：|r 待获取中的最佳套装会从每个栏位的候选中规划整套装备，并作为一整套评分，计入上限和套装效果。锁定可保留某个栏位的物品；一个按钮可将整套加入心愿单。",
+    ["|cff00ff00New:|r Enchants in Gear to get lists the best enchantment for each item you wear, what it adds and what its reagents cost. Insight is worth healing power to healers now, most to Holy priests and Restoration druids."] = "|cff00ff00新增：|r 待获取中的附魔会列出每件已穿戴物品的最佳附魔、它带来的提升以及材料价格。Insight 现在对治疗者有治疗强度价值，神圣牧师和恢复德鲁伊最高。",
+    ["|cff00ff00New:|r Item icons show a glow by default. The mark (glow, chevrons, arrows) and the number are separate settings on the Rating display page, and upgrades come in three sizes with their own colours; a big one pulses."] = "|cff00ff00新增：|r 物品图标默认显示光晕。标记（光晕、V形标记、箭头）和数字在评分显示页面中分别设置，提升分为三个等级，各有颜色；大提升会闪动。",
+    ["|cff00ff00Changed:|r Set bonuses come from the game's own set data, and bonuses without stats count: simmed in wowsims where it has them, else procs and bonuses to class abilities valued for each spec. GSI no longer limits crafted sets to one piece."] = "|cff00ff00变更：|r 套装效果来自游戏自身的套装数据，没有属性的效果也会计入：wowsims 支持的按模拟结果计算，其余的触发效果和职业技能加成按每个专精估值。GSI 不再把专业制作的套装限制为一件。",
+    ["|cff00ff00Changed:|r The Use and proc effects of epic gear count, not only those of trinkets, and a tooltip line shows what an effect averages to. Taldramir's wisp counts for healers."] = "|cff00ff00变更：|r 史诗装备的使用和触发效果现在都会计入，不只是饰品；鼠标提示中有一行显示效果的平均价值。Taldramir 的小精灵对治疗者计入。",
+    ["|cff00ff00Fix:|r Sell All confirms in the addon's own dialog, which ends an error with a controller. Items with equal scores keep their order in Gear to get."] = "|cff00ff00修复：|r 全部出售改在插件自己的对话框中确认，解决了使用手柄时的错误。分数相同的物品在待获取中保持顺序。",
+})
+
 -- v2.1.2 what's new
 GSI_AddTranslations("zhCN", {
     ["|cffffcc00Version 2.1.2 (Where Items Drop)|r"] = "|cffffcc00版本 2.1.2（物品掉落来源）|r",
