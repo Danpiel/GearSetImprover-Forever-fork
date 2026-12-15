@@ -1056,6 +1056,11 @@ function GSI_UI:HandleSlashCommand(msg)
         return
     end
 
+    if cmd == "wish" or cmd == "wishlist" then
+        if GSI_WishList then GSI_WishList:SlashToggle() end
+        return
+    end
+
     if cmd == "cleanup" or cmd == "aussortieren" or cmd == "junk" then
         self:SelectTab("JUNK")
         return

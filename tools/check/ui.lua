@@ -852,6 +852,50 @@ local function run(locale, style)
                         if lines == 0 then problem("the list shows no item with its sources") end
                         if withChance == 0 then problem("no row shows a drop with the chance players saw") end
                     end)
+                    -- The wish list: a row's star puts its item on the list with the row's sources, the list's
+                    -- entry in the slot list shows it, the on-screen list holds it, and the star takes it off
+                    -- again. The bags of this stand-in hold one of every item, so they are emptied meanwhile.
+                    try("the wish list", function()
+                        local WL = rawget(_G, "GSI_WishList")
+                        if not WL then problem("GSI_WishList is not loaded") return end
+                        local row
+                        for _, r in ipairs(frame.rows or {}) do
+                            if r:IsShown() and r.id and r.star then row = r; break end
+                        end
+                        if not row then problem("no row of the list has a star") return end
+                        local count = rawget(_G, "GetItemCount")
+                        rawset(_G, "GetItemCount", function() return 0 end)
+                        local id = row.id
+                        row.star:GetScript("OnClick")(row.star, "LeftButton")
+                        runTimers()
+                        local entry = WL:Items()[1]
+                        if not WL:Has(id) or not entry then
+                            problem("the star did not put the item on the wish list")
+                        elseif not (entry.src and entry.src[1] == row.sources[1]) then
+                            problem("the wish list did not keep where the item comes from")
+                        end
+                        local tracker = rawget(_G, "GSI_WishListTracker")
+                        if not (tracker and tracker:IsShown()) then problem("the wish list is not on screen") end
+                        local wishButton
+                        for _, b in ipairs(frame.slotButtons or {}) do if b.slot.wish then wishButton = b end end
+                        if not wishButton then problem("the slot list has no entry for the wish list") return end
+                        wishButton:GetScript("OnClick")(wishButton, "LeftButton")
+                        runTimers()
+                        local shown
+                        for _, r in ipairs(frame.rows or {}) do if r:IsShown() and r.id == id then shown = r end end
+                        if not shown then
+                            problem("the wish list's entry does not show the starred item")
+                        else
+                            shown.star:GetScript("OnClick")(shown.star, "LeftButton")
+                            runTimers()
+                            if WL:Has(id) then problem("the star did not take the item off the wish list") end
+                        end
+                        if tracker and tracker:IsShown() then problem("the empty wish list is still on screen") end
+                        rawset(_G, "GetItemCount", count)
+                        -- back to the slot the tab opened on, for the clicks below
+                        frame.slotButtons[1]:GetScript("OnClick")(frame.slotButtons[1], "LeftButton")
+                        runTimers()
+                    end)
                 end
             end
             runTimers()

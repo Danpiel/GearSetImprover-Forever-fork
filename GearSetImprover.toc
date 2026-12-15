@@ -117,4 +117,5 @@ Features\MerchantOverlay.lua
 Features\MinimapButton.lua
 Features\UpgradeToast.lua
 Features\ItemOverlay.lua
+Features\WishList.lua
 GearSetImprover.lua
