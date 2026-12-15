@@ -1,7 +1,8 @@
 # Notice
 
 LibForeverLoot's data is made from the sources below by dLootTable's build
-(https://github.com/Danpiel/dLootTable, `tools/build_data.py --no-emulators --export`) and this
+(https://github.com/Danpiel/dLootTable, `tools/build_data.py --no-emulators --no-questie
+--no-needroll --atlasloot tools/atlasloot.json --export`) and this
 repository's `tools/make_data.py`. Each value in it comes from at least one of them.
 
 ## Sources
@@ -43,6 +44,17 @@ repository's `tools/make_data.py`. Each value in it comes from at least one of t
 
 - **OpenMap**'s dungeon floors (https://github.com/Danpiel/openmap), for which wing a boss is in.
   MIT licence, copyright (c) 2026 OpenMap contributors (the same terms as above).
+- **AtlasLoot Forever** (AtlasLoot Classic for WoW: Forever, by Sliccer;
+  https://www.curseforge.com/wow/addons/atlasloot-forever), its dungeon and raid loot lists
+  (`AtlasLootClassic_DungeonsAndRaids`, as dLootTable's `tools/read_atlasloot.py` reads them into
+  its `tools/atlasloot.json`): which items each boss, rare, named creature and the trash of each
+  dungeon and raid drop. Only those facts are used (an item ID under a creature; no code, text,
+  layout or drop rates), and only to fill gaps: an item none of the other sources puts in that
+  dungeon is added without a chance, one they place on another boss stays there, and the items of a
+  list AtlasLoot gives no boss for go to the raid's Shared loot, unless the other sources put them
+  on a boss. AtlasLoot Forever is licensed under the GNU General Public License, version 2; it is
+  credited here, and its facts come out if its author asks (dLootTable's build without
+  `--atlasloot`).
 
 ## Not used
 
