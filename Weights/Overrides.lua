@@ -6,6 +6,9 @@
 -- Items marked flatStat = true represent pure flat tooltip stats already
 -- parsed by ItemScore and are excluded by default to prevent double-counting.
 -- damageOnly = true: the effect adds damage only, so healer specs score 0.
+-- healerOnly = true: the effect adds healing only, so every spec but the
+-- healers' scores 0. Healing is valued as ItemScore's TRINKET_VALUE does:
+-- 1 healing per second = 3.5 healing power.
 -- An effect against one kind of foe (context Undead, Dragonkin, ...) scores
 -- 0: it pays off only while that foe is the target, and counted it ranked
 -- such an item above ones that help in every fight. Its entry stays for the
@@ -19,6 +22,18 @@ local GetItemInfoInstantFn = (C_Item and C_Item.GetItemInfoInstant) or _G.GetIte
 
 -- [itemID] = { name, reason, profiles = { CLASS = value, DEFAULT = value }, flags }
 GSI_Overrides.Database = {
+    -- Taldramir's wisp: neither the client nor Wowhead gives the chance, only the 10 s cooldown. Taken as 10 %
+    -- of 20 heals a minute (LibForeverTrinketData's casts per minute): a wisp every 30 s, so the cooldown does
+    -- not bind; 720 / 30 = 24 healing per second, a quarter of it overhealing (it lands on the target just
+    -- healed) = 18, x 3.5 = 63 healing power. Its stats are those of Branch of the Tree of Life (266152): the
+    -- wisp is all that sets the legendary apart, and without it the two tied.
+    [266153] = {
+        name = "Taldramir, the Whispering Wood",
+        version = "2.1.3",
+        healerOnly = true,
+        reason = "Proc: healing spells may give the target a wisp, 720 healing over 18s (10s cooldown; ~18 HPS = 63 healing)",
+        profiles = { DEFAULT = 63.0 }
+    },
     [11815] = {
         name = "Hand of Justice",
         version = "0.9.0",
@@ -297,10 +312,11 @@ function GSI_Overrides:GetOverride(itemIdentifier, classOrSpec, currentMode, inc
     if entry.casterOnly and isPurePhysical then
         return 0, entry.reason, entry.version, isSituational, context, isFlatStat
     end
-    if entry.damageOnly then
+    if entry.damageOnly or entry.healerOnly then
         local classData = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[playerClass]
         local spec = classData and classData.specs and classData.specs[activeSpec]
-        if spec and spec.role == "healer" then
+        local isHealer = spec and spec.role == "healer"
+        if (entry.damageOnly and isHealer) or (entry.healerOnly and not isHealer) then
             return 0, entry.reason, entry.version, isSituational, context, isFlatStat
         end
     end
