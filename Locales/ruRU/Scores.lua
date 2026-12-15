@@ -104,7 +104,6 @@ GSI_AddTranslations("ruRU", {
     -- Situational / override contexts (data in Overrides)
     ["Context"] = "Условие",
     ["Undead"] = "Нежить",
-    ["Dragonkin"] = "Драконы",
     ["Raid"] = "Рейд",
 
     -- Override reasons (data in Overrides, displayed in the tooltip)
@@ -117,19 +116,15 @@ GSI_AddTranslations("ruRU", {
     ["Proc: 2% on spell cast for 100% mana regen while casting for 15s (~28 MP5 eq)"] = "Срабатывание: 2% при сотворении заклинания, 100% восстановления маны во время сотворения в течение 15 сек. (~28 MP5)",
     ["On-Use: +75 AP for 60s (360s CD = 12.5 AP avg) + 9 HP/5 sec"] = "Использование: +75 СА на 60 сек. (перезарядка 360 сек. = в среднем 12,5 СА) + 9 здоровья раз в 5 сек.",
     ["Equip: +7 Sword/Axe/Dagger Skill (Flat Stat Conversion - parsed from tooltip)"] = "Если на персонаже: +7 к владению мечами, топорами и кинжалами (пересчет постоянной характеристики, считывается из подсказки)",
-    ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "Срабатывание: 2% шанс при получении удара, +25 ко всем характеристикам на 60 сек. (время действия ~60% боя)",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Если на персонаже: +44 к урону и исцелению от заклинаний и +2% к меткости заклинаний (пересчет постоянной характеристики, считывается из подсказки)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Если на персонаже: +9 MP5 и +66 к исцелению (пересчет постоянной характеристики, считывается из подсказки)",
     ["Equip: +78 Attack Power against Undead"] = "Если на персонаже: +78 к силе атаки против нежити",
     ["Equip: +46 Spell Damage against Undead"] = "Если на персонаже: +46 к урону от заклинаний против нежити",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Если на персонаже: позволяет собирать камни Плети с нежити",
-    ["Equip: Increases defense and attack power against Dragonkin"] = "Если на персонаже: повышает защиту и силу атаки против драконов",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "Срабатывание: ~3-4% шанс при ударе, 100% крит и обход уклонения и парирования для следующих 3 атак",
     ["Proc: ~11.8% chance on hit for +100 Armor Penetration (stacks 3x, 10s)"] = "Срабатывание: ~11,8% шанс при ударе, +100 к пробиванию брони (до 3 раз, 10 сек.)",
     ["Proc: ~1 PPM reduces target Armor by 200 (stacks 3x = -600 Armor raid debuff)"] = "Срабатывание: ~1 раз в мин., снижает броню цели на 200 (до 3 раз = -600 брони, рейдовый эффект)",
     ["Proc: ~2 PPM Spell Vulnerability (+15% Spell Damage taken by boss for 5s)"] = "Срабатывание: ~2 раза в мин., уязвимость к заклинаниям (+15% получаемого боссом урона от заклинаний на 5 сек.)",
-    ["Proc: ~1 PPM Shadow Bolt for 110-140 Shadow Damage"] = "Срабатывание: ~1 раз в мин., стрела Тьмы, 110-140 урона от темной магии",
-    ["Proc: ~1 PPM Fatal Wound for 240 Physical Damage"] = "Срабатывание: ~1 раз в мин., смертельная рана, 240 физического урона",
     ["Proc: ~1.5 PPM Firebolt for 40-56 Fire Damage"] = "Срабатывание: ~1,5 раза в мин., огненная стрела, 40-56 урона от огня",
     ["Proc: ~4% chance on hit to gain 1 extra attack"] = "Срабатывание: ~4% шанс при ударе получить 1 дополнительную атаку",
     ["Proc: ~2% chance on hit to gain 1 extra attack"] = "Срабатывание: ~2% шанс при ударе получить 1 дополнительную атаку",
