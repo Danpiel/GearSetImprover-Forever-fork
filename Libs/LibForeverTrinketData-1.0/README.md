@@ -61,6 +61,9 @@ better items of level 50 and up whose effects have a number. It is numbers
 only: item names and effect texts are comments. `lib:GetEffectRates` and
 `lib:GetEffectStats` average them like a trinket's; `opts.triggers`
 (`{ hit = true, cast = true, struck = true }`) picks which procs count.
+`lib:GetListRates(effects, opts)` and `lib:GetListStats(effects, opts)` do
+the same for a list of effects in this model, such as a set bonus's procs in
+LibForeverItemData-1.0.
 
 ```
 node build.js --gear-ids                    # gear-ids.txt from the gear catalog

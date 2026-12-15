@@ -29,7 +29,17 @@
 --   lib:GetSetName(setID [, locale])         -> name in the locale (or English)
 --   lib:GetSetBonusStats(setID, pieces)      -> { stat = value } of all bonuses
 --                                               active with that many pieces
---   lib:GetSetBonuses(setID)                 -> { { pieces, stats, text }, ... }
+--   lib:GetSetBonuses(setID)                 -> { { pieces, stats, effects, text }, ... }:
+--                                               effects, on a bonus without
+--                                               stats, its procs in
+--                                               LibForeverTrinketData-1.0's
+--                                               effect model (kind = "proc",
+--                                               trigger, stats, duration,
+--                                               chance or ppm, icd, damage,
+--                                               heal, absorb, mana, rage,
+--                                               energy, extraAttacks); its
+--                                               lib:GetListRates and
+--                                               lib:GetListStats average them
 --   lib:GetItemStats(itemID)                 -> { stat = value } beyond the
 --                                               primary stats and armor, or nil;
 --                                               Feral Combat skill as WeaponSkill

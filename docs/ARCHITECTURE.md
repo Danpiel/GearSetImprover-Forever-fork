@@ -61,7 +61,9 @@ lookup and registration, the tanks' defense weights derived from their avoidance
 weights, `ApplySimWeights`), `Profiles_Plate` / `Mail` / `Leather` / `Cloth` (the
 hand-made profile of every spec and mode), `Profiles_Sim` (generated: simmed
 weights laid over the hand-made ones at load), `RaceBonus` (racials),
-`Overrides` (hand-made values of procs and special effects, by item ID).
+`Overrides` (hand-made values of procs and special effects, by item ID, and
+of set bonuses that change a class ability, by set ID and piece count:
+`GSI_Overrides.Sets`).
 
 **Scoring**: `StatWeights` (the weights in force: profile, custom values,
 race, talents), `TooltipScanner` (stats from tooltips in any client language),
@@ -141,6 +143,19 @@ taken for tanks; healers and simmed trinkets get no damage. An item in
 `Weights/Overrides.lua` takes its override instead, and effects without a
 number (summons, stuns, slows) are worth nothing.
 
+Set bonuses count in `SetBonus` for every piece count the set has a bonus at,
+so a partial set is scored like a whole one, in the optimizer
+(`EvaluateSetup`, and through it the Recommendations tab's score) and in the
+next piece's tooltip line. The tab's quick first pick adds the bonus a
+candidate would complete with the pieces worn (`GetNextPieceScoreByID`, by the
+set ID the catalog keeps for each piece). A bonus's stats count as an item's
+stats; its procs (`effects` on a bonus in `LibForeverItemData`'s `Sets.lua`)
+like gear procs, with the triggers of the spec; a bonus that changes a class
+ability (a cooldown, a cost, a percent on one spell) by its hand-made value per
+spec in `GSI_Overrides.Sets`: percent damage or healing, resources per second, or
+stat equivalents, each with the reasoning behind its number. A bonus with
+neither is worth nothing.
+
 ## What loads, and what it costs
 
 The client compiles and runs every file the TOC lists at login, and keeps what
@@ -195,8 +210,8 @@ sim run (GitHub "Sim weights", simbot on hive)
 Results and generated files are committed together in one pull request. CI
 runs `update.js --check`, which fails when a generated file is not what the
 results give. Hand-made numbers have one home each and no copy: profiles in
-`Weights/Profiles_<armor>.lua`, overrides in `Weights/Overrides.lua`, racials
-in `Weights/RaceBonus.lua`.
+`Weights/Profiles_<armor>.lua`, overrides of items and set bonuses in
+`Weights/Overrides.lua`, racials in `Weights/RaceBonus.lua`.
 
 At load `Profiles_Sim.lua` calls `GSI_Config:ApplySimWeights`: each simmed stat
 replaces the hand-made weight of its profile, and the points measured for hit
@@ -208,7 +223,7 @@ survival profiles and AoE profiles without a rotation stay hand-made.
 
 | File | Made by | From |
 |---|---|---|
-| `Libs/LibForeverItemData-1.0/Data/Sets.lua`, `Data/Locales/Sets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips (cache filled by `fetch.js`) |
+| `Libs/LibForeverItemData-1.0/Data/Sets.lua`, `Data/Locales/Sets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips (cache filled by `fetch.js`); the procs' rates from `wowsims-sets.json` (`build.js --wowsims <db.json>`) and `manual.js` |
 | `Libs/LibForeverTrinketData-1.0/Data/Trinkets.lua`, `Data/Locales/Trinkets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips, `wowsims-trinkets.json`, `manual.js` |
 | `Libs/LibForeverTrinketData-1.0/Data/Gear.lua` | `tools/forever-data/build.js` | the English Wowhead tooltips of the items in `gear-ids.txt` (from the catalog: `build.js --gear-ids`), `wowsims-gear.json` (`build.js --wowsims <db.json>`), `manual.js` |
 | `Libs/LibForeverItemData-1.0/Data/Items.lua` | `tools/forever-data/items.js` | wowsims/forever `db.json` |

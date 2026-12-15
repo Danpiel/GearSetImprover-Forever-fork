@@ -39,6 +39,10 @@
 --                                           only procs of these triggers count
 --                                           (Use effects always)
 --   lib:GetTrinketEffectStats, lib:GetTrinketEffectRates: the same two
+--   lib:GetListRates(effects [, opts]),
+--   lib:GetListStats(effects [, opts])   -> the same for a list of effects in
+--                                           this model (set bonuses in
+--                                           LibForeverItemData-1.0)
 --   lib:EffectCounts(effect [, opts])    -> true when the effect counts in them
 --   lib:IsForClass(itemID, class)        -> false for class trinkets of another
 --                                           class ("MAGE", ...); opts.class
@@ -76,7 +80,7 @@
 -- Mechanics and stats from wowsims/forever (MIT), texts from Wowhead.
 -- ============================================================
 
-local MAJOR, MINOR = "LibForeverTrinketData-1.0", 3
+local MAJOR, MINOR = "LibForeverTrinketData-1.0", 4
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -246,13 +250,11 @@ function lib:EffectCounts(effect, opts)
     return Counts(effect, opts)
 end
 
--- Use and proc amounts as rates: { damage = per second, heal = ..., absorb,
--- mana, rage, energy, extraAttacks = per second }
-function lib:GetEffectRates(itemID, opts)
+-- Use and proc amounts of a list of effects as rates: { damage = per
+-- second, heal = ..., absorb, mana, rage, energy, extraAttacks = per second }
+function lib:GetListRates(effects, opts)
     local out = {}
-    local t = Usable(self, itemID, opts)
-    if not t then return out end
-    for _, e in ipairs(t.effects or {}) do
+    for _, e in ipairs(effects or {}) do
         if Counts(e, opts) then
             local rate
             for _, k in ipairs(self.VALUE_KEYS) do
@@ -266,18 +268,28 @@ function lib:GetEffectRates(itemID, opts)
     return out
 end
 
--- Use and proc effects only, averaged over time (for callers that read the
--- item's own stats from its tooltip)
-function lib:GetEffectStats(itemID, opts)
+-- Use and proc stats of a list of effects, averaged over time
+function lib:GetListStats(effects, opts)
     local out = {}
-    local t = Usable(self, itemID, opts)
-    if not t then return out end
-    for _, e in ipairs(t.effects or {}) do
+    for _, e in ipairs(effects or {}) do
         if e.stats and Counts(e, opts) then
             AddStats(out, e.stats, self:Uptime(e, opts))
         end
     end
     return out
+end
+
+-- A trinket's or other gear's Use and proc amounts as rates (GetListRates)
+function lib:GetEffectRates(itemID, opts)
+    local t = Usable(self, itemID, opts)
+    return self:GetListRates(t and t.effects, opts)
+end
+
+-- Use and proc effects only, averaged over time (for callers that read the
+-- item's own stats from its tooltip)
+function lib:GetEffectStats(itemID, opts)
+    local t = Usable(self, itemID, opts)
+    return self:GetListStats(t and t.effects, opts)
 end
 
 -- The names of version 2, which read trinkets only (now any item with effects)

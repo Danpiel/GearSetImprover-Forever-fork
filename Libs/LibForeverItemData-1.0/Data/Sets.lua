@@ -9,14 +9,14 @@ lib.Sets = {
     [1] = { name = { enUS = "The Gladiator" }, bonuses = {
         { pieces = 2, text = { enUS = "Reduces the hit chance of Fear effects against you by 8%." } },
         { pieces = 3, stats = { AttackPower = 20 }, text = { enUS = "+20 Attack Power." } },
-        { pieces = 4, text = { enUS = "Chance on hit to gain 5% attack speed for 10 sec. Attacks while no allies are within 20 yds are 2 times as likely to activate this effect." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "hit", stats = { Haste = 5 }, duration = 10, chance = 7.2 } }, text = { enUS = "Chance on hit to gain 5% attack speed for 10 sec. Attacks while no allies are within 20 yds are 2 times as likely to activate this effect." } },
         { pieces = 5, stats = { Crit = 1 }, text = { enUS = "Improves your chance to get a critical strike by 1.0%." } },
     } },
     [41] = { name = { enUS = "Dal'Rend's Arms" }, bonuses = {
         { pieces = 2, stats = { AttackPower = 50 }, text = { enUS = "+50 Attack Power." } },
     } },
     [65] = { name = { enUS = "Spider's Kiss" }, bonuses = {
-        { pieces = 2, text = { enUS = "Chance on Hit: Immobilizes the target and lowers their armor by 100 for 10 sec." } },
+        { pieces = 2, effects = { { kind = "proc", trigger = "hit", stats = { ArmorPenetration = 100 }, duration = 10, chance = 5 } }, text = { enUS = "Chance on Hit: Immobilizes the target and lowers their armor by 100 for 10 sec." } },
     } },
     [81] = { name = { enUS = "The Postmaster" }, bonuses = {
         { pieces = 2, text = { enUS = "Increases run speed by 8%." } },
@@ -32,28 +32,28 @@ lib.Sets = {
     } },
     [122] = { name = { enUS = "Necropile Raiment" }, bonuses = {
         { pieces = 2, stats = { Hit = 0.5 }, text = { enUS = "Improves your chance to hit by 0.5%." } },
-        { pieces = 3, text = { enUS = "Harmful spell casts have a chance to steal 28 life from the target enemy." } },
+        { pieces = 3, effects = { { kind = "proc", trigger = "cast", chance = 13.9, damage = 28, heal = 28 } }, text = { enUS = "Harmful spell casts have a chance to steal 28 life from the target enemy." } },
         { pieces = 4, stats = { ArcaneResist = 5, FireResist = 5, FrostResist = 5, NatureResist = 5, ShadowResist = 5 }, text = { enUS = "+5 All Resistances." } },
         { pieces = 5, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
     } },
     [123] = { name = { enUS = "Bloodmail Regalia" }, bonuses = {
         { pieces = 2, stats = { AttackPower = 10 }, text = { enUS = "+10 Attack Power." } },
-        { pieces = 3, text = { enUS = "Grants your melee attacks a chance to wound the target, causing them to Bleed for 70 damage over 10 sec." } },
+        { pieces = 3, effects = { { kind = "proc", trigger = "hit", chance = 10.7, damage = 70 } }, text = { enUS = "Grants your melee attacks a chance to wound the target, causing them to Bleed for 70 damage over 10 sec." } },
         { pieces = 4, stats = { ArcaneResist = 5, FireResist = 5, FrostResist = 5, NatureResist = 5, ShadowResist = 5 }, text = { enUS = "+5 All Resistances." } },
         { pieces = 5, stats = { Crit = 1.5 }, text = { enUS = "Improves your chance to get a critical strike by 1.5%." } },
     } },
     [124] = { name = { enUS = "Deathbone Guardian" }, bonuses = {
         { pieces = 2, stats = { Defense = 3 }, text = { enUS = "Increased Defense +3." } },
-        { pieces = 3, text = { enUS = "Grants a chance when struck in combat to increase damage and healing done by magical spells and effects by up to 70 for 10 sec." } },
+        { pieces = 3, effects = { { kind = "proc", trigger = "struck", stats = { SpellPower = 70 }, duration = 10, chance = 15 } }, text = { enUS = "Grants a chance when struck in combat to increase damage and healing done by magical spells and effects by up to 70 for 10 sec." } },
         { pieces = 4, stats = { ArcaneResist = 5, FireResist = 5, FrostResist = 5, NatureResist = 5, ShadowResist = 5 }, text = { enUS = "+5 All Resistances." } },
         { pieces = 5, stats = { AvoidanceReduction = 2 }, text = { enUS = "Reduces the chance for your attacks to be dodged or parried by 2%." } },
     } },
     [141] = { name = { enUS = "Volcanic Armor" }, bonuses = {
-        { pieces = 3, text = { enUS = "5% chance of dealing 30 to 50 Fire damage on a successful melee attack." } },
+        { pieces = 3, effects = { { kind = "proc", trigger = "hit", chance = 5, damage = 40 } }, text = { enUS = "5% chance of dealing 30 to 50 Fire damage on a successful melee attack." } },
     } },
     [142] = { name = { enUS = "Stormshroud Armor" }, bonuses = {
-        { pieces = 2, text = { enUS = "10% chance of dealing 15 to 25 Nature damage on a successful melee attack." } },
-        { pieces = 3, text = { enUS = "3% chance on melee attack of restoring 18 energy." } },
+        { pieces = 2, effects = { { kind = "proc", trigger = "hit", chance = 10, damage = 20 } }, text = { enUS = "10% chance of dealing 15 to 25 Nature damage on a successful melee attack." } },
+        { pieces = 3, effects = { { kind = "proc", trigger = "hit", chance = 3, energy = 18 } }, text = { enUS = "3% chance on melee attack of restoring 18 energy." } },
         { pieces = 4, stats = { AttackPower = 14 }, text = { enUS = "+14 Attack Power." } },
     } },
     [143] = { name = { enUS = "Devilsaur Armor" }, bonuses = {
@@ -85,28 +85,28 @@ lib.Sets = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { SpellPower = 18 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 18." } },
         { pieces = 4, text = { enUS = "When struck in combat has a 2% chance of freezing the attacker in place for 3 sec. Can only occur once every 60 sec." } },
-        { pieces = 5, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "cast", chance = 5, mana = 200 } }, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
         { pieces = 6, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
     } },
     [182] = { name = { enUS = "Vestments of the Devout" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { SpellPower = 18 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 18." } },
-        { pieces = 4, text = { enUS = "When struck in combat has a 2% chance of shielding the wearer in a protective shield which will absorb 488 damage. Can only occur once every 60 sec." } },
-        { pieces = 5, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "struck", chance = 2, icd = 60, absorb = 488 } }, text = { enUS = "When struck in combat has a 2% chance of shielding the wearer in a protective shield which will absorb 488 damage. Can only occur once every 60 sec." } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "cast", chance = 5, mana = 200 } }, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
         { pieces = 6, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
     } },
     [183] = { name = { enUS = "Dreadmist Raiment" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { SpellPower = 18 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 18." } },
         { pieces = 4, text = { enUS = "When struck in combat has a 2% chance of causing the attacker to flee in terror for 2 sec. Can only occur once every 60 sec." } },
-        { pieces = 5, text = { enUS = "Your spellcasts have a 5% chance to heal you for 270 to 330." } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "cast", chance = 5, heal = 300 } }, text = { enUS = "Your spellcasts have a 5% chance to heal you for 270 to 330." } },
         { pieces = 6, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
     } },
     [184] = { name = { enUS = "Shadowcraft Armor" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { AttackPower = 30 }, text = { enUS = "+30 Attack Power." } },
         { pieces = 4, text = { enUS = "When struck in combat, has a 5% chance to remove a Snare effect from yourself. Can only occur once every 60 sec." } },
-        { pieces = 5, text = { enUS = "Chance on melee attack to restore 20 Energy." } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "hit", ppm = 0.8, energy = 20 } }, text = { enUS = "Chance on melee attack to restore 20 Energy." } },
         { pieces = 6, stats = { HP5 = 15 }, text = { enUS = "Restores 15 health per 5 sec." } },
     } },
     [185] = { name = { enUS = "Wildheart Raiment" }, bonuses = {
@@ -114,35 +114,35 @@ lib.Sets = {
         { pieces = 3, stats = { SpellPower = 18 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 18." } },
         { pieces = 3, stats = { AttackPower = 30 }, text = { enUS = "+30 Attack Power." } },
         { pieces = 4, text = { enUS = "When struck in combat, has a 5% chance to increase your movement speed by 10% for 8 sec. Can only occur once every 60 sec." } },
-        { pieces = 5, text = { enUS = "Chance on spellcast to restore 200 Mana, on melee attack to regenerate 20 Energy over 5 sec, and when struck by a melee attack to generate 10 Rage." } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "cast", ppm = 1, mana = 200 }, { kind = "proc", trigger = "hit", ppm = 1, energy = 20 }, { kind = "proc", trigger = "struck", ppm = 1, rage = 10 } }, text = { enUS = "Chance on spellcast to restore 200 Mana, on melee attack to regenerate 20 Energy over 5 sec, and when struck by a melee attack to generate 10 Rage." } },
         { pieces = 6, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
     } },
     [186] = { name = { enUS = "Beaststalker Armor" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { AttackPower = 30 }, text = { enUS = "+30 Attack Power." } },
         { pieces = 4, text = { enUS = "When struck in combat, has a 8% chance to remove a Root effect from yourself. Can only occur once every 60 sec." } },
-        { pieces = 5, text = { enUS = "Your melee and ranged autoattacks have a 5% chance to energize you for 200 mana." } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "hit", chance = 5, mana = 200 } }, text = { enUS = "Your melee and ranged autoattacks have a 5% chance to energize you for 200 mana." } },
         { pieces = 6, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
     } },
     [187] = { name = { enUS = "The Elements" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { SpellPower = 18 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 18." } },
         { pieces = 4, text = { enUS = "When struck in melee combat, has a 5% chance of Disarming the attacker for 4 sec. Can only occur once every 60 sec." } },
-        { pieces = 5, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "hit", stats = { SpellPower = 65 }, duration = 10, ppm = 1 }, { kind = "proc", trigger = "cast", stats = { SpellPower = 65 }, duration = 10, ppm = 1 } }, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
         { pieces = 6, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
     } },
     [188] = { name = { enUS = "Lightforge Armor" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { SpellPower = 18 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 18." } },
         { pieces = 4, text = { enUS = "When struck by a harmful spell, has a 7% chance of Silencing the caster for 3 sec. Can only occur once every 60 sec." } },
-        { pieces = 5, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "hit", stats = { SpellPower = 65 }, duration = 10, ppm = 1 }, { kind = "proc", trigger = "cast", stats = { SpellPower = 65 }, duration = 10, ppm = 1 } }, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
         { pieces = 6, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
     } },
     [189] = { name = { enUS = "Battlegear of Valor" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { Strength = 15 }, text = { enUS = "+15 Strength." } },
         { pieces = 4, text = { enUS = "When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec." } },
-        { pieces = 5, text = { enUS = "Chance on melee attack to heal for 88 to 132 and generate 10 Rage" } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "hit", ppm = 1, heal = 110, rage = 10 } }, text = { enUS = "Chance on melee attack to heal for 88 to 132 and generate 10 Rage" } },
         { pieces = 6, stats = { HP5 = 15 }, text = { enUS = "Restores 15 health per 5 sec." } },
     } },
     [201] = { name = { enUS = "Arcanist Regalia" }, bonuses = {
@@ -224,7 +224,7 @@ lib.Sets = {
     [216] = { name = { enUS = "The Ten Storms" }, bonuses = {
         { pieces = 3, text = { enUS = "Increases the amount healed by Chain Heal to targets beyond the first by 30%." } },
         { pieces = 5, stats = { Crit = 3 }, text = { enUS = "Improves your chance to get a critical strike with spells by 3%." } },
-        { pieces = 8, text = { enUS = "When you cast a Healing Wave or Lesser Healing Wave, there is a 25% chance the target also receives a free Lightning Shield that causes 50 Nature damage to attacker on hit." } },
+        { pieces = 8, effects = { { kind = "proc", trigger = "cast", chance = 25, damage = 50 } }, text = { enUS = "When you cast a Healing Wave or Lesser Healing Wave, there is a 25% chance the target also receives a free Lightning Shield that causes 50 Nature damage to attacker on hit." } },
     } },
     [217] = { name = { enUS = "Judgement Armor" }, bonuses = {
         { pieces = 3, text = { enUS = "Increases the radius of a Paladin's auras by 10." } },
@@ -592,7 +592,7 @@ lib.Sets = {
         { pieces = 3, text = { enUS = "5% increased damage from your summoned pets' melee attacks and damage spells." } },
     } },
     [501] = { name = { enUS = "Stormcaller's Garb" }, bonuses = {
-        { pieces = 3, text = { enUS = "Your Lightning Bolt, Chain Lightning, and Shock spells have a 20% chance to grant up to 50 Nature damage to spells for 8 sec." } },
+        { pieces = 3, effects = { { kind = "proc", trigger = "cast", stats = { NatureSpellPower = 50 }, duration = 8, chance = 20 } }, text = { enUS = "Your Lightning Bolt, Chain Lightning, and Shock spells have a 20% chance to grant up to 50 Nature damage to spells for 8 sec." } },
         { pieces = 5, text = { enUS = "-0 seconds on the casting time of your Chain Heal spell." } },
     } },
     [502] = { name = { enUS = "Gift of the Gathering Storm" }, bonuses = {
@@ -610,7 +610,7 @@ lib.Sets = {
         { pieces = 5, stats = { SpellPower = 71 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 71." } },
     } },
     [506] = { name = { enUS = "Battlegear of Eternal Justice" }, bonuses = {
-        { pieces = 3, text = { enUS = "20% chance to regain 100 mana when you cast a Judgement." } },
+        { pieces = 3, effects = { { kind = "proc", trigger = "hit", ppm = 1.2, mana = 100 } }, text = { enUS = "20% chance to regain 100 mana when you cast a Judgement." } },
     } },
     [507] = { name = { enUS = "Garments of the Oracle" }, bonuses = {
         { pieces = 3, text = { enUS = "20% chance that your heals on others will also heal you 10% of the amount healed." } },
@@ -628,13 +628,13 @@ lib.Sets = {
     } },
     [511] = { name = { enUS = "Battlegear of Heroism" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
-        { pieces = 4, text = { enUS = "Chance on melee attack to heal you for 88 to 132." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "hit", heal = 110 } }, text = { enUS = "Chance on melee attack to heal you for 88 to 132." } },
         { pieces = 6, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power." } },
         { pieces = 8, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
     } },
     [512] = { name = { enUS = "Darkmantle Armor" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
-        { pieces = 4, text = { enUS = "Chance on melee attack to restore 20 Energy." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "hit", energy = 20 } }, text = { enUS = "Chance on melee attack to restore 20 Energy." } },
         { pieces = 6, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power." } },
         { pieces = 8, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
     } },
@@ -647,7 +647,7 @@ lib.Sets = {
     } },
     [514] = { name = { enUS = "Vestments of the Virtuous" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
-        { pieces = 4, text = { enUS = "When struck in combat has a 2% chance of shielding the wearer in a protective shield which will absorb 488 damage. Can only occur once every 60 sec." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "struck", chance = 2, icd = 60, absorb = 488 } }, text = { enUS = "When struck in combat has a 2% chance of shielding the wearer in a protective shield which will absorb 488 damage. Can only occur once every 60 sec." } },
         { pieces = 6, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
         { pieces = 8, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
     } },
@@ -659,7 +659,7 @@ lib.Sets = {
     } },
     [516] = { name = { enUS = "Soulforge Armor" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
-        { pieces = 4, text = { enUS = "Chance on melee attack to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "hit", stats = { SpellPower = 65 }, duration = 10 } }, text = { enUS = "Chance on melee attack to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
         { pieces = 6, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power." } },
         { pieces = 8, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
     } },
@@ -706,7 +706,7 @@ lib.Sets = {
         { pieces = 8, text = { enUS = "When your health drops below 20%, for the next 5 seconds healing spells cast on you help you to Cheat Death, increasing healing done by up to 160." } },
     } },
     [524] = { name = { enUS = "Bonescythe Armor" }, bonuses = {
-        { pieces = 2, text = { enUS = "Your normal melee swings have a chance to Invigorate you, healing you for 90 to 110." } },
+        { pieces = 2, effects = { { kind = "proc", trigger = "hit", heal = 100 } }, text = { enUS = "Your normal melee swings have a chance to Invigorate you, healing you for 90 to 110." } },
         { pieces = 4, text = { enUS = "Your Backstab, Sinister Strike, and Hemorrhage critical hits cause you to regain 5 energy." } },
         { pieces = 6, text = { enUS = "Reduces the threat from your Backstab, Sinister Strike, Hemorrhage, and Eviscerate abilities." } },
         { pieces = 8, text = { enUS = "Your Eviscerate has a chance per combo point to reveal a flaw in your opponent's armor, granting a 100% critical hit chance for your next Backstab, Sinister Strike, or Hemorrhage." } },
@@ -715,12 +715,12 @@ lib.Sets = {
         { pieces = 2, text = { enUS = "Reduces the mana cost of your Renew spell by 12%." } },
         { pieces = 4, text = { enUS = "On Greater Heal critical hits, your target will gain Armor of Faith, absorbing up to 500 damage." } },
         { pieces = 6, text = { enUS = "Reduces the threat from your healing spells." } },
-        { pieces = 8, text = { enUS = "Each spell you cast can trigger an Epiphany, increasing your mana regeneration by 24 for 30 sec." } },
+        { pieces = 8, effects = { { kind = "proc", trigger = "cast", stats = { MP5 = 24 }, duration = 30, chance = 5 } }, text = { enUS = "Each spell you cast can trigger an Epiphany, increasing your mana regeneration by 24 for 30 sec." } },
     } },
     [526] = { name = { enUS = "Frostfire Regalia" }, bonuses = {
         { pieces = 2, text = { enUS = "Reduces cooldown on your Evocation by 1 minute." } },
         { pieces = 4, text = { enUS = "Gives your Mage Armor a chance when struck by a harmful spell to increase resistance against that school of magic by 35 for 30 sec." } },
-        { pieces = 6, text = { enUS = "Your damage spells have a chance to cause your target to take up to 200 increased damage from subsequent spells." } },
+        { pieces = 6, effects = { { kind = "proc", trigger = "cast", chance = 20, damage = 163 } }, text = { enUS = "Your damage spells have a chance to cause your target to take up to 200 increased damage from subsequent spells." } },
         { pieces = 8, text = { enUS = "Your damage spells have a chance to displace you, causing the next spell cast to generate no threat." } },
     } },
     [527] = { name = { enUS = "The Earthshatterer" }, bonuses = {
@@ -743,7 +743,7 @@ lib.Sets = {
     } },
     [530] = { name = { enUS = "Cryptstalker Armor" }, bonuses = {
         { pieces = 2, text = { enUS = "Increases the duration of your Rapid Fire by 4 secs." } },
-        { pieces = 4, text = { enUS = "Increases Attack Power by 50 for both you and your pet." } },
+        { pieces = 4, stats = { AttackPower = 50 }, text = { enUS = "Increases Attack Power by 50 for both you and your pet." } },
         { pieces = 6, text = { enUS = "Your ranged critical hits cause an Adrenaline Rush, granting you 50 mana." } },
         { pieces = 8, text = { enUS = "Reduces the mana cost of your Multi-Shot and Aimed Shot by 20." } },
     } },
@@ -1105,13 +1105,13 @@ lib.Sets = {
     [1666] = { name = { enUS = "Wildheart Raiment" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
         { pieces = 4, stats = { AttackPower = 40, HealingPower = 44, SpellPower = 23 }, text = { enUS = "+40 Attack Power, up to 23 increased damage from spells, and up to 44 increased healing from spells." } },
-        { pieces = 6, text = { enUS = "Chance on spellcast to restore 200 Mana, on melee attack to regenerate 20 Energy over 5 sec, and when struck by a melee attack to generate 10 Rage." } },
+        { pieces = 6, effects = { { kind = "proc", trigger = "cast", ppm = 1, mana = 200 }, { kind = "proc", trigger = "hit", ppm = 1, energy = 20 }, { kind = "proc", trigger = "struck", ppm = 1, rage = 10 } }, text = { enUS = "Chance on spellcast to restore 200 Mana, on melee attack to regenerate 20 Energy over 5 sec, and when struck by a melee attack to generate 10 Rage." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
     [1667] = { name = { enUS = "Feralheart Raiment" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
-        { pieces = 4, text = { enUS = "Chance on spellcast to restore 200 Mana, on melee attack to regenerate 20 Energy over 5 sec, and when struck by a melee attack to generate 10 Rage." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "cast", ppm = 1, mana = 200 }, { kind = "proc", trigger = "hit", ppm = 1, energy = 20 }, { kind = "proc", trigger = "struck", ppm = 1, rage = 10 } }, text = { enUS = "Chance on spellcast to restore 200 Mana, on melee attack to regenerate 20 Energy over 5 sec, and when struck by a melee attack to generate 10 Rage." } },
         { pieces = 5, text = { enUS = "When struck in combat, has a 5% chance to increase your movement speed by 10% for 8 sec. Can only occur once every 60 sec." } },
         { pieces = 6, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
         { pieces = 6, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power." } },
@@ -1119,98 +1119,98 @@ lib.Sets = {
     [1668] = { name = { enUS = "Beaststalker Armor" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
         { pieces = 4, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power." } },
-        { pieces = 6, text = { enUS = "Your melee and ranged autoattacks have a 5% chance to energize you for 200 mana." } },
+        { pieces = 6, effects = { { kind = "proc", trigger = "hit", chance = 5, mana = 200 } }, text = { enUS = "Your melee and ranged autoattacks have a 5% chance to energize you for 200 mana." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
     [1669] = { name = { enUS = "Beastmaster Armor" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
-        { pieces = 4, text = { enUS = "Your melee and ranged autoattacks have a 5% chance to energize you for 200 mana." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "hit", chance = 5, mana = 200 } }, text = { enUS = "Your melee and ranged autoattacks have a 5% chance to energize you for 200 mana." } },
         { pieces = 5, text = { enUS = "When struck in combat, has a 8% chance to remove a Root effect from yourself. Can only occur once every 60 sec." } },
         { pieces = 6, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power." } },
     } },
     [1670] = { name = { enUS = "Magister's Regalia" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
         { pieces = 4, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
-        { pieces = 6, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
+        { pieces = 6, effects = { { kind = "proc", trigger = "cast", chance = 5, mana = 200 } }, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
     [1671] = { name = { enUS = "Sorcerer's Regalia" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
-        { pieces = 4, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "cast", chance = 5, mana = 200 } }, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
         { pieces = 5, text = { enUS = "When struck in combat has a 2% chance of freezing the attacker in place for 3 sec. Can only occur once every 60 sec." } },
         { pieces = 6, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
     } },
     [1672] = { name = { enUS = "Lightforge Armor" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
         { pieces = 4, stats = { AttackPower = 40, HealingPower = 40 }, text = { enUS = "+40 Attack Power and up to 40 increased healing from spells." } },
-        { pieces = 6, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
+        { pieces = 6, effects = { { kind = "proc", trigger = "hit", stats = { SpellPower = 65 }, duration = 10 } }, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
     [1673] = { name = { enUS = "Soulforge Armor" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
-        { pieces = 4, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "hit", stats = { SpellPower = 65 }, duration = 10, ppm = 1 }, { kind = "proc", trigger = "cast", stats = { SpellPower = 65 }, duration = 10, ppm = 1 } }, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
         { pieces = 5, text = { enUS = "When struck by a harmful spell, has a 7% chance of Silencing the caster for 3 sec. Can only occur once every 60 sec." } },
         { pieces = 6, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
     } },
     [1674] = { name = { enUS = "Vestments of the Devout" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
         { pieces = 4, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
-        { pieces = 6, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
+        { pieces = 6, effects = { { kind = "proc", trigger = "cast", chance = 5, mana = 200 } }, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
     [1675] = { name = { enUS = "Vestments of the Virtuous" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
-        { pieces = 4, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
-        { pieces = 5, text = { enUS = "When struck in combat has a 2% chance of shielding the wearer in a protective shield which will absorb 488 damage. Can only occur once every 60 sec." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "cast", chance = 5, mana = 200 } }, text = { enUS = "Your spellcasts have a 5% chance to energize you for 200 mana." } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "struck", chance = 2, icd = 60, absorb = 488 } }, text = { enUS = "When struck in combat has a 2% chance of shielding the wearer in a protective shield which will absorb 488 damage. Can only occur once every 60 sec." } },
         { pieces = 6, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
     } },
     [1676] = { name = { enUS = "Darkmantle Armor" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { HP5 = 15 }, text = { enUS = "Restores 15 health per 5 sec." } },
-        { pieces = 4, text = { enUS = "Chance on melee attack to restore 20 Energy." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "hit", ppm = 0.8, energy = 20 } }, text = { enUS = "Chance on melee attack to restore 20 Energy." } },
         { pieces = 5, text = { enUS = "When struck in combat, has a 5% chance to remove a Snare effect from yourself. Can only occur once every 60 sec." } },
         { pieces = 6, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power." } },
     } },
     [1677] = { name = { enUS = "Shadowcraft Armor" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
         { pieces = 4, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power." } },
-        { pieces = 6, text = { enUS = "Chance on melee attack to restore 20 Energy." } },
+        { pieces = 6, effects = { { kind = "proc", trigger = "hit", energy = 20 } }, text = { enUS = "Chance on melee attack to restore 20 Energy." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
     [1678] = { name = { enUS = "The Elements" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
         { pieces = 4, stats = { AttackPower = 40, HealingPower = 44, SpellPower = 23 }, text = { enUS = "+40 Attack Power, up to 23 increased damage from spells, and up to 44 increased healing from spells." } },
-        { pieces = 6, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
+        { pieces = 6, effects = { { kind = "proc", trigger = "hit", stats = { SpellPower = 65 }, duration = 10 } }, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
     [1679] = { name = { enUS = "The Five Thunders" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
-        { pieces = 4, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "hit", stats = { SpellPower = 65 }, duration = 10, ppm = 1 }, { kind = "proc", trigger = "cast", stats = { SpellPower = 65 }, duration = 10, ppm = 1 } }, text = { enUS = "Chance on melee autoattack and spellcast to increase your damage and healing done by magical spells and effects by up to 65 for 10 sec." } },
         { pieces = 5, text = { enUS = "When struck in melee combat, has a 5% chance of Disarming the attacker for 4 sec. Can only occur once every 60 sec." } },
         { pieces = 6, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
     } },
     [1680] = { name = { enUS = "Dreadmist Raiment" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
         { pieces = 4, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
-        { pieces = 6, text = { enUS = "Your spellcasts have a 5% chance to heal you for 270 to 330." } },
+        { pieces = 6, effects = { { kind = "proc", trigger = "cast", chance = 5, heal = 300 } }, text = { enUS = "Your spellcasts have a 5% chance to heal you for 270 to 330." } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
     [1681] = { name = { enUS = "Deathmist Raiment" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { MP5 = 8 }, text = { enUS = "Restores 8 mana per 5 sec." } },
-        { pieces = 4, text = { enUS = "Your spellcasts have a 5% chance to heal you for 270 to 330." } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "cast", chance = 5, heal = 300 } }, text = { enUS = "Your spellcasts have a 5% chance to heal you for 270 to 330." } },
         { pieces = 5, text = { enUS = "When struck in combat has a 2% chance of causing the attacker to flee in terror for 2 sec. Can only occur once every 60 sec." } },
         { pieces = 6, stats = { SpellPower = 23 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 23." } },
     } },
     [1682] = { name = { enUS = "Battlegear of Valor" }, bonuses = {
         { pieces = 2, stats = { Armor = 200 }, text = { enUS = "+200 Armor." } },
         { pieces = 4, stats = { AttackPower = 40 }, text = { enUS = "+40 Attack Power." } },
-        { pieces = 6, text = { enUS = "Chance on melee attack to heal for 88 to 132 and generate 10 Rage" } },
+        { pieces = 6, effects = { { kind = "proc", trigger = "hit", heal = 110, rage = 10 } }, text = { enUS = "Chance on melee attack to heal for 88 to 132 and generate 10 Rage" } },
         { pieces = 8, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
     } },
     [1698] = { name = { enUS = "Cenarion Eclipse" }, bonuses = {
@@ -1601,13 +1601,13 @@ lib.Sets = {
     [1778] = { name = { enUS = "Battlegear of Heroism" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 8, FireResist = 8, FrostResist = 8, NatureResist = 8, ShadowResist = 8 }, text = { enUS = "+8 All Resistances." } },
         { pieces = 3, stats = { HP5 = 15 }, text = { enUS = "Restores 15 health per 5 sec." } },
-        { pieces = 4, text = { enUS = "Chance on melee attack to heal for 88 to 132 and generate 10 Rage" } },
+        { pieces = 4, effects = { { kind = "proc", trigger = "hit", ppm = 1, heal = 110, rage = 10 } }, text = { enUS = "Chance on melee attack to heal for 88 to 132 and generate 10 Rage" } },
         { pieces = 5, text = { enUS = "When struck in combat, has a 10% chance to remove a Disarm effect from yourself. Can only occur once every 60 sec." } },
         { pieces = 6, stats = { Strength = 20 }, text = { enUS = "+20 Strength." } },
     } },
     [1779] = { name = { enUS = "Core Hound's Call" }, bonuses = {
         { pieces = 2, text = { enUS = "Small chance on melee hit to call forth a Core Hound for 1 min." } },
-        { pieces = 3, text = { enUS = "Small chance on melee hit to call forth the Spirit of Magmadar to assist you in battle. Increasing your attack speed by 10% for 20 sec." } },
+        { pieces = 3, effects = { { kind = "proc", trigger = "hit", stats = { Haste = 10 }, duration = 20 } }, text = { enUS = "Small chance on melee hit to call forth the Spirit of Magmadar to assist you in battle. Increasing your attack speed by 10% for 20 sec." } },
     } },
     [1780] = { name = { enUS = "Shard of the Gods" }, bonuses = {
         { pieces = 2, stats = { HealingPower = 55 }, text = { enUS = "Increases healing done by spells and effects by up to 55." } },
@@ -1659,7 +1659,7 @@ lib.Sets = {
     } },
     [1789] = { name = { enUS = "Volcanic Armor" }, bonuses = {
         { pieces = 2, stats = { FireResist = 10 }, text = { enUS = "+10 Fire Resistance." } },
-        { pieces = 3, text = { enUS = "5% chance of dealing 30 to 50 Fire damage on a successful melee attack." } },
+        { pieces = 3, effects = { { kind = "proc", trigger = "hit", chance = 5, damage = 40 } }, text = { enUS = "5% chance of dealing 30 to 50 Fire damage on a successful melee attack." } },
     } },
     [1790] = { name = { enUS = "Blue Dragon Mail" }, bonuses = {
         { pieces = 2, stats = { ArcaneResist = 4, FireResist = 4, FrostResist = 4, NatureResist = 4, ShadowResist = 4 }, text = { enUS = "+4 All Resistances." } },
@@ -1696,7 +1696,7 @@ lib.Sets = {
     } },
     [1800] = { name = { enUS = "The Twin Blades of Hakkari" }, bonuses = {
         { pieces = 2, text = { enUS = "Increased Swords +3." } },
-        { pieces = 2, text = { enUS = "2% chance on melee hit to gain 1 extra attack." } },
+        { pieces = 2, effects = { { kind = "proc", trigger = "hit", chance = 2, extraAttacks = 1 } }, text = { enUS = "2% chance on melee hit to gain 1 extra attack." } },
     } },
     [1801] = { name = { enUS = "Eclipse of Stormrage" }, bonuses = {
         { pieces = 2, text = { enUS = "Increases the damage done and damage radius of Starfall's stars and Hurricane by 25%." } },
@@ -2269,7 +2269,7 @@ lib.Sets = {
     [1968] = { name = { enUS = "Blessed Plate" }, bonuses = {
         { pieces = 2, stats = { ShadowResist = 10 }, text = { enUS = "+10 Shadow Resistance." } },
         { pieces = 3, stats = { Strength = 20 }, text = { enUS = "+20 Strength." } },
-        { pieces = 4, text = { enUS = "All party members within 30 yds are blessed, restoring 20 health every 5 sec." } },
+        { pieces = 4, stats = { HP5 = 20 }, text = { enUS = "All party members within 30 yds are blessed, restoring 20 health every 5 sec." } },
         { pieces = 5, stats = { Hit = 2 }, text = { enUS = "Improves your chance to hit by 2.0%." } },
         { pieces = 6, stats = { HolySpellPower = 29 }, text = { enUS = "Increases damage done by Holy spells and effects by up to 29." } },
     } },
@@ -2280,7 +2280,7 @@ lib.Sets = {
         { pieces = 6, stats = { HealingPower = 22 }, text = { enUS = "Increases healing done by spells and effects by up to 22 and damage done by spells and effects by up to 8." } },
     } },
     [2071] = { name = { enUS = "Teachings of the Furbolgs" }, bonuses = {
-        { pieces = 2, text = { enUS = "Your attacks have a chance to increase your Attack Power by 40 and your healing spells have a chance to increase your Intellect by 20 for 15 sec." } },
+        { pieces = 2, effects = { { kind = "proc", trigger = "hit", stats = { AttackPower = 40 }, duration = 15, chance = 10 } }, text = { enUS = "Your attacks have a chance to increase your Attack Power by 40 and your healing spells have a chance to increase your Intellect by 20 for 15 sec." } },
     } },
     [2072] = { name = { enUS = "Champion's Investiture" }, bonuses = {
         { pieces = 2, stats = { HealingPower = 44, SpellPower = 15 }, text = { enUS = "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects." } },
@@ -2533,10 +2533,10 @@ lib.Sets = {
     } },
     [2130] = { name = { enUS = "Rider of the Plaguelands" }, bonuses = {
         { pieces = 2, text = { enUS = "Increases movement speed while mounted by 5% in Eastern and Western Plaguelands." } },
-        { pieces = 3, text = { enUS = "Chance on melee attack to lash the target, inflicting 140 Shadow damage." } },
+        { pieces = 3, effects = { { kind = "proc", trigger = "hit", chance = 15, damage = 140 } }, text = { enUS = "Chance on melee attack to lash the target, inflicting 140 Shadow damage." } },
     } },
     [2131] = { name = { enUS = "Partners in Crime" }, bonuses = {
-        { pieces = 2, text = { enUS = "Chance on melee swing to become Angry, increasing Strength by 50 for 10 sec." } },
+        { pieces = 2, effects = { { kind = "proc", trigger = "hit", stats = { Strength = 50 }, duration = 10 } }, text = { enUS = "Chance on melee swing to become Angry, increasing Strength by 50 for 10 sec." } },
         { pieces = 2, stats = { Strength = 22 }, text = { enUS = "+22 Strength." } },
     } },
     [2132] = { name = { enUS = "Blessing of Kalimdor" }, bonuses = {
@@ -2564,7 +2564,7 @@ lib.Sets = {
         { pieces = 2, stats = { FireResist = 10 }, text = { enUS = "+10 Fire Resistance." } },
         { pieces = 3, stats = { Stamina = 15 }, text = { enUS = "+15 Stamina." } },
         { pieces = 4, text = { enUS = "Increased Swords +1." } },
-        { pieces = 5, text = { enUS = "Melee attacks have a chance to increase your Critical Strike chance by 2% for 20 sec. This effect is doubled in swamps." } },
+        { pieces = 5, effects = { { kind = "proc", trigger = "hit", stats = { Crit = 2 }, duration = 20, ppm = 1 } }, text = { enUS = "Melee attacks have a chance to increase your Critical Strike chance by 2% for 20 sec. This effect is doubled in swamps." } },
     } },
     [2138] = { name = { enUS = "Arcanist Regalia" }, bonuses = {
         { pieces = 3, stats = { SpellPower = 18 }, text = { enUS = "Increases damage and healing done by magical spells and effects by up to 18." } },

@@ -72,3 +72,54 @@ module.exports = {
   278218: [{ match: /chance to strike again/, set: { chance: 4 },
     why: 'Rumination: 50% of the misses, about 8% of the swings of a two-hander at a raid boss' }],
 };
+
+// Set bonuses that are procs (Data/Sets.lua, lib.Sets[setID].bonuses[].effects), keyed by set ID:
+// each entry matches the bonus of `pieces` pieces by its English text and either sets fields on
+// the one effect parse.js reads from it (`set`, as above) or replaces what the text gives with its
+// own effects (`effects`: one text that is several procs). A proc rate wowsims knows
+// (wowsims-sets.json) fills in a lone proc without one; the rates below come from wowsims's
+// spell data where it has none there.
+const WILDHEART_ENERGIZE = [
+  { kind: 'proc', trigger: 'cast', ppm: 1, mana: 200 },
+  { kind: 'proc', trigger: 'hit', ppm: 1, energy: 20 },
+  { kind: 'proc', trigger: 'struck', ppm: 1, rage: 10 },
+];
+const WILDHEART_WHY = 'wowsims 450608: 1 proc a minute on casts that cost mana (200 mana, 27782), on landed white ' +
+  'swings (20 energy over 5 sec, 27784) and on melee swings taken (10 rage, 27783)';
+// "Chance on melee autoattack and spellcast": a melee spec fires it with swings, a caster with spells
+const SPELL_POWER_65 = [
+  { kind: 'proc', trigger: 'hit', ppm: 1, duration: 10, stats: { SpellPower: 65 } },
+  { kind: 'proc', trigger: 'cast', ppm: 1, duration: 10, stats: { SpellPower: 65 } },
+];
+const SPELL_POWER_65_WHY = 'wowsims 450625 / 450626 (Crusader\'s Wrath, The Furious Storm): 1 proc a minute on ' +
+  'landed white swings and on casts that cost mana; +65 spell damage and healing for 10 sec';
+
+module.exports.sets = {
+  // ---------------------------------------------------------- dungeon sets 1 and their Forever reissues
+  185: [{ pieces: 5, match: /Chance on spellcast to restore/, effects: WILDHEART_ENERGIZE, why: WILDHEART_WHY }],
+  1667: [{ pieces: 4, match: /Chance on spellcast to restore/, effects: WILDHEART_ENERGIZE, why: WILDHEART_WHY }],
+  1666: [{ pieces: 6, match: /Chance on spellcast to restore/, effects: WILDHEART_ENERGIZE, why: WILDHEART_WHY }],
+  187: [{ pieces: 5, match: /Chance on melee autoattack and spellcast/, effects: SPELL_POWER_65, why: SPELL_POWER_65_WHY }],
+  188: [{ pieces: 5, match: /Chance on melee autoattack and spellcast/, effects: SPELL_POWER_65, why: SPELL_POWER_65_WHY }],
+  1673: [{ pieces: 4, match: /Chance on melee autoattack and spellcast/, effects: SPELL_POWER_65, why: SPELL_POWER_65_WHY }],
+  1679: [{ pieces: 4, match: /Chance on melee autoattack and spellcast/, effects: SPELL_POWER_65, why: SPELL_POWER_65_WHY }],
+
+  // ---------------------------------------------------------- other sets
+  65: [{ pieces: 2, match: /lowers their armor by 100/, set: { stats: { ArmorPenetration: 100 } },
+    why: "Spider's Kiss: the target's armor 100 lower for 10 sec, a debuff of its own that stacks with the raid's (wowsims)" }],
+  2071: [{ pieces: 2, match: /increase your Attack Power by 40/,
+    effects: [{ kind: 'proc', trigger: 'hit', chance: 10, duration: 15, stats: { AttackPower: 40 } }],
+    why: 'Teachings of the Furbolgs: only the attack power half procs in game (no effect of 1294087 casts the ' +
+      'Intellect half, wowsims); 10% chance (wowsims setBonusProcRates)' }],
+
+  // ---------------------------------------------------------- class sets
+  506: [{ pieces: 3, match: /when you cast a Judgement/,
+    effects: [{ kind: 'proc', trigger: 'hit', ppm: 1.2, mana: 100 }],
+    why: 'Battlegear of Eternal Justice: Retribution and Protection, who fight in melee (the hit trigger), judge ' +
+      'about every 10 sec; 20% of 6 Judgements a minute is 1.2 procs' }],
+  525: [{ pieces: 8, match: /Epiphany/, set: { stats: { MP5: 24 } },
+    why: 'Vestments of Faith: Epiphany (28804) is 24 mana per 5 sec for 30 sec; 5% of casts (wowsims setBonusProcRates)' }],
+  526: [{ pieces: 6, match: /take up to 200 increased damage/, set: { damage: 163 },
+    why: 'Frostfire Regalia: the next spell that hits the target takes up to 200 more at its own coefficient, ' +
+      'about 163 for Frostbolt (0.814); 20% of damage spells (wowsims setBonusProcRates)' }],
+};

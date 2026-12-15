@@ -62,15 +62,40 @@ local function SetFromID(itemSetID, localName)
     if not set then return nil end
     local key = (localName and localName ~= "") and localName or LFID:GetSetName(itemSetID) or ("Set " .. itemSetID)
     if not GSI_SetBonus.Sets[key] and not GSI_SetBonus._dbDefs[key] then
-        local thresholds = {}
+        -- A threshold for every bonus, stats or not: a bonus without stats
+        -- may still be worth something (its procs in effects, or a hand-made
+        -- value in GSI_Overrides.Sets; ScoreThresholdEffects)
+        local thresholds, effects = {}, nil
         for _, b in ipairs(set.bonuses or {}) do
-            if b.stats then
-                thresholds[b.pieces] = LFID.AddStats(thresholds[b.pieces] or {}, b.stats)
+            thresholds[b.pieces] = LFID.AddStats(thresholds[b.pieces] or {}, b.stats)
+            if b.effects then
+                effects = effects or {}
+                local list = effects[b.pieces] or {}
+                for _, e in ipairs(b.effects) do list[#list + 1] = e end
+                effects[b.pieces] = list
             end
         end
-        GSI_SetBonus._dbDefs[key] = { type = "wowhead", setID = itemSetID, thresholds = thresholds }
+        GSI_SetBonus._dbDefs[key] = { type = "wowhead", setID = itemSetID, thresholds = thresholds, effects = effects }
     end
     return key
+end
+
+-- The client's name of an item set
+local function ClientSetName(itemSetID)
+    if C_Item and C_Item.GetItemSetInfo then
+        local setInfo = C_Item.GetItemSetInfo(itemSetID)
+        if setInfo and type(setInfo) == "table" and setInfo.name then return setInfo.name end
+    elseif GetItemSetInfo then
+        return GetItemSetInfo(itemSetID)
+    end
+    return nil
+end
+
+-- The player's class, and the active spec unless one is given
+local function ClassAndSpec(class, specIndex)
+    class = class or (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
+    specIndex = specIndex or (GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex()) or 1
+    return class, specIndex
 end
 
 -- ------------------------------------------------------------
@@ -185,13 +210,7 @@ function GSI_SetBonus:GetSetNameFromLink(itemLink)
 
     -- 1. Native WoW ItemSetID
     if itemSetID and itemSetID > 0 then
-        local setName = nil
-        if C_Item and C_Item.GetItemSetInfo then
-            local setInfo = C_Item.GetItemSetInfo(itemSetID)
-            if setInfo and type(setInfo) == "table" and setInfo.name then setName = setInfo.name end
-        elseif GetItemSetInfo then
-            setName = GetItemSetInfo(itemSetID)
-        end
+        local setName = ClientSetName(itemSetID)
         -- A known set by its ID, whatever the client's language
         local known = SetFromID(itemSetID, setName)
         if known then
@@ -345,6 +364,50 @@ function GSI_SetBonus:ScoreThresholdStats(thStats, weights, role)
     return score
 end
 
+-- What a set's bonus at one piece count does beyond its stats, as score for
+-- a class and spec: the hand-made value (GSI_Overrides.Sets) where the bonus
+-- has one, else its procs (LibForeverItemData), of which those the spec
+-- fires count (triggers, GSI_ItemScore:EffectTriggers).
+function GSI_SetBonus:ScoreThresholdEffects(def, pieces, weights, role, class, specIndex, triggers)
+    if not def or not def.setID or not weights or not GSI_ItemScore then return 0 end
+    local value = GSI_Overrides and GSI_Overrides.GetSetValue
+        and GSI_Overrides:GetSetValue(def.setID, pieces, class, specIndex)
+    if value ~= nil then
+        return value and GSI_ItemScore:GetHandMadeValueScore(value, weights, role) or 0
+    end
+    local effects = def.effects and def.effects[pieces]
+    if not effects or not GSI_ItemScore.GetEffectListScore then return 0 end
+    if not triggers and GSI_ItemScore.EffectTriggers then
+        triggers = GSI_ItemScore:EffectTriggers(class, specIndex, role, nil)
+    end
+    return GSI_ItemScore:GetEffectListScore(effects, weights, role, triggers)
+end
+
+-- The score of what the active bonuses of { [setName] = pieceCount } do
+-- beyond their stats (ScoreThresholdEffects), with piece limits; class and
+-- spec default to the player's
+function GSI_SetBonus:GetActiveSetEffectScore(setCounts, weights, role, class, specIndex)
+    if not setCounts or not weights then return 0 end
+    class, specIndex = ClassAndSpec(class, specIndex)
+    local triggers = GSI_ItemScore and GSI_ItemScore.EffectTriggers
+        and GSI_ItemScore:EffectTriggers(class, specIndex, role, nil)
+    local score = 0
+    for setName, count in pairs(setCounts) do
+        if count and count >= 2 then
+            local def = self:GetSetDefinition(setName)
+            if def and def.setID and def.thresholds then
+                local n = def.maxEquipped and math.min(count, def.maxEquipped) or count
+                for pieces in pairs(def.thresholds) do
+                    if n >= pieces then
+                        score = score + self:ScoreThresholdEffects(def, pieces, weights, role, class, specIndex, triggers)
+                    end
+                end
+            end
+        end
+    end
+    return score
+end
+
 -- Returns the active bonus stats given a table of { [setName] = pieceCount }
 -- Takes variable limits (maxEquipped) into account
 function GSI_SetBonus:GetActiveSetBonusStats(setCounts)
@@ -387,6 +450,7 @@ function GSI_SetBonus:GetActiveSetBonusScore(setup, weights, role)
     for _, thStats in ipairs(activeThresholds) do
         score = score + self:ScoreThresholdStats(thStats, weights, role)
     end
+    score = score + self:GetActiveSetEffectScore(setCounts, weights, role)
 
     return math.floor(score * 100 + 0.5) / 100
 end
@@ -394,7 +458,8 @@ end
 -- Returns threshold progression info for an item:
 -- count (the set's pieces worn besides the inspected item, and besides the piece it would replace),
 -- countWithItem, isItemEquipped, replacesSetPiece, maxEquipped, nextThreshold, nextStats, nextScoreDelta
-function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, role)
+-- (the next bonus's stats and what it does beyond them, for class and specIndex: the player's by default)
+function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, role, class, specIndex)
     local rawSetName = self:GetSetNameFromLink(itemLink)
     if not rawSetName then return nil end
 
@@ -490,6 +555,8 @@ function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, r
     local nextScoreDelta = 0
     if nextStats then
         nextScoreDelta = self:ScoreThresholdStats(nextStats, weights, role)
+        class, specIndex = ClassAndSpec(class, specIndex)
+        nextScoreDelta = nextScoreDelta + self:ScoreThresholdEffects(def, nextThreshold, weights, role, class, specIndex)
     end
 
     return {
@@ -505,10 +572,60 @@ function GSI_SetBonus:GetThresholdProgression(itemLink, currentSetup, weights, r
     }
 end
 
--- Single item set bonus evaluator (preview)
-function GSI_SetBonus:GetSetBonusScore(itemLink, weights, role)
+-- What one more piece of the set with this item set ID is worth: the bonus it
+-- completes with the set's pieces worn in other slots (its stats and what it
+-- does beyond them, for class and specIndex: the player's by default), as the
+-- full score counts it. For the Recommendations tab's quick sum, which knows
+-- its candidates by item ID and catalog entry, not by link. slots: the
+-- inventory slots the piece goes in; as in GetThresholdProgression, a piece
+-- of the set in every one of them is replaced, and the item itself (itemID)
+-- worn is not counted. 0 when the piece completes no bonus.
+function GSI_SetBonus:GetNextPieceScoreByID(itemSetID, itemID, slots, weights, role, class, specIndex)
+    if not itemSetID or not weights then return 0 end
+    local localName = ClientSetName(itemSetID)
+    local key = SetFromID(itemSetID, localName) or localName
+    if not key or key == "" then return 0 end
+    local def, canonical = self:GetSetDefinition(key)
+    if not def or not def.thresholds then return 0 end
+    local setName = canonical or key
+
+    self:EnsureEquippedSetsUpdated()
+    local count = self._equippedSets[setName] or 0
+    if count > 0 then
+        local links = self._equippedSetLinks or {}
+        local replaced = slots and #slots > 0
+        for _, slotID in ipairs(slots or {}) do
+            local eq = links[slotID]
+            if not (eq and eq.setName == setName) then
+                replaced = false
+                break
+            end
+        end
+        if not replaced and itemID then
+            for _, eq in pairs(links) do
+                if eq.setName == setName and eq.itemID == itemID then
+                    replaced = true
+                    break
+                end
+            end
+        end
+        if replaced then count = count - 1 end
+    end
+
+    -- bonuses count from two pieces on (GetActiveSetBonusThresholds), within the set's piece limit
+    local pieces = count + 1
+    local stats = def.thresholds[pieces]
+    if pieces < 2 or not stats or (def.maxEquipped and pieces > def.maxEquipped) then return 0 end
+    class, specIndex = ClassAndSpec(class, specIndex)
+    return self:ScoreThresholdStats(stats, weights, role)
+        + self:ScoreThresholdEffects(def, pieces, weights, role, class, specIndex)
+end
+
+-- Single item set bonus evaluator (preview); specIndex: the spec scored for
+-- (the active one by default)
+function GSI_SetBonus:GetSetBonusScore(itemLink, weights, role, specIndex)
     if not itemLink then return 0 end
-    local prog = self:GetThresholdProgression(itemLink, nil, weights, role)
+    local prog = self:GetThresholdProgression(itemLink, nil, weights, role, nil, specIndex)
     if not prog then return 0 end
 
     -- If this set has reached its maximum allowed piece limit (e.g. 1 for crafted tier sets)
