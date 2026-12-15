@@ -69,7 +69,11 @@ threat sims do not measure; healing power as a third of spell power, GSI's
 rule for damage specs; hit and expertise as points `{ total %, weight }` that
 `GSI_Config:ApplySimWeights` (`Weights/Profiles_Core.lua`) places on the
 profile's caps. A weight the sim reads below 0 goes in as 0. Stats in a
-profile's `handMade` are left out, so the hand-made value stays. Profiles are
+profile's `handMade` are left out, so the hand-made value stays. A healer with
+a `throughput` share in `config.json` takes the mix of its two sims, the
+mana-paced one and the one with mana to spare, by that share
+(`tools/simweights/README.md`, "Healers"); its result keeps both, so a new
+share needs only `update.js`, no sim. Profiles are
 written in `config.json`'s order. The file's `meta` is the run most profiles
 come from; a profile from another run carries its own `meta`.
 

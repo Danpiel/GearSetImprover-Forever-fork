@@ -2,7 +2,8 @@
 // one sim setup — the spec's template (buffs, debuffs, consumables, class options, the encounter), then the
 // wowsims site's own build, rotation, talents and pre-raid gear set for that spec, a race without weapon or stat
 // racials, the targets of an AoE profile — and sims its stat weights (EP), plus the value of hit below and above
-// the cap. The result (JSON) goes through tools/weights/update.js into Weights/Profiles_Sim.lua.
+// the cap, and for a healer with a throughput share its weights again with mana to spare. The result (JSON) goes
+// through tools/weights/update.js into Weights/Profiles_Sim.lua.
 //
 //	simweights -wowsims <checkout> [-config config.json] [-out sim-weights.json] [-only id,id] [-epci 0.05] [-dry]
 //
@@ -91,6 +92,19 @@ type Profile struct {
 	// Other GSI profiles that take this sim's weights as they are: a healer's AoE profile, as the healing sim (a
 	// raid of dummies, the healer on random members) is raid healing for both
 	Also []string `json:"also"`
+	// A healer's share (0 to 1) of the sim with mana to spare in its weights. The healer's own sim paces its mana
+	// and spends all of it, so it values what adds mana; the healer is simmed a second time with so much mana that
+	// pacing never holds a cast back, which values what makes heals bigger or sooner. tools/weights/update.js mixes
+	// the two by this share. 0: no second sim.
+	Throughput float64 `json:"throughput"`
+}
+
+// Measured is one sim's stat weights: a healer's sim with mana to spare (Result.Throughput)
+type Measured struct {
+	Value      float64            `json:"value"` // the HPS
+	EP         map[string]float64 `json:"ep"`
+	CI         map[string]float64 `json:"ci"`
+	Iterations int                `json:"iterations"`
 }
 
 type Result struct {
@@ -98,10 +112,11 @@ type Result struct {
 	Name       string                `json:"name"`
 	Metric     string                `json:"metric"`
 	Reference  string                `json:"reference"`
-	Value      float64               `json:"value"`          // the setup's DPS, TPS or HPS
-	EP         map[string]float64    `json:"ep"`             // GSI keys and units: rating stats per 1%, weapon DPS per point
-	CI         map[string]float64    `json:"ci"`             // the 90% ± of each, in the same units
-	Caps       map[string][]CapPoint `json:"caps,omitempty"` // capped stats (GSI keys) measured at up to three points
+	Value      float64               `json:"value"`                // the setup's DPS, TPS or HPS
+	EP         map[string]float64    `json:"ep"`                   // GSI keys and units: rating stats per 1%, weapon DPS per point
+	CI         map[string]float64    `json:"ci"`                   // the 90% ± of each, in the same units
+	Caps       map[string][]CapPoint `json:"caps,omitempty"`       // capped stats (GSI keys) measured at up to three points
+	Throughput *Measured             `json:"throughput,omitempty"` // a healer's sim with mana to spare (Profile.Throughput)
 	HitKind    string                `json:"hitKind,omitempty"`
 	Iterations int                   `json:"iterations"`
 	Setup      SetupInfo             `json:"setup"`
@@ -243,6 +258,11 @@ func main() {
 					if sv, ok := proto.Stat_value[c.Stat]; ok {
 						sheet += fmt.Sprintf(", %s %.0f (%.1f%%)", gsiKey(c.Stat), at(st.GetStats(), sv), pctOf(st, proto.Stat(sv), hitKindOf(p)))
 					}
+				}
+			}
+			if p.Throughput > 0 {
+				if st, err := sheetOf(manaToSpare(req)); err == nil {
+					sheet += fmt.Sprintf(", %.0f%% with mana to spare (%.0f mana)", p.Throughput*100, at(st.GetStats(), int32(proto.Stat_StatMana)))
 				}
 			}
 		}
@@ -422,6 +442,9 @@ func buildRequest(p Profile) (*proto.RaidSimRequest, SetupInfo, []string, error)
 	var notes []string
 	if k := hitKindOf(p); k != "melee" && k != "ranged" && k != "spell" {
 		return nil, info, nil, fmt.Errorf("unknown hit %q: melee, ranged or spell", k)
+	}
+	if p.Throughput < 0 || p.Throughput > 1 || (p.Throughput > 0 && p.Metric != "hps") {
+		return nil, info, nil, fmt.Errorf("throughput %v: a healer's share, 0 to 1", p.Throughput)
 	}
 	data, err := os.ReadFile(filepath.Join(baseDir, "templates", p.Template+".json"))
 	if err != nil {
@@ -748,27 +771,33 @@ func withBonus(req *proto.RaidSimRequest, stat proto.Stat, delta float64) *proto
 
 func round2(v float64) float64 { return math.Round(v*100) / 100 }
 
-func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error {
-	group, ok := cfg.Groups[p.Group]
-	if !ok {
-		return fmt.Errorf("unknown group %s", p.Group)
-	}
-	stats, pseudo, err := statsOf(append(append([]string{}, group.Stats...), group.Pseudo...))
-	if err != nil {
-		return err
-	}
-	refV, ok := proto.Stat_value[p.Reference]
-	if !ok {
-		return fmt.Errorf("unknown reference %s", p.Reference)
-	}
-	ref := proto.Stat(refV)
+// throughputMana is the mana a healer's sim with mana to spare adds: far more than a fight spends, so the mana left
+// stays above the pacing line (full at the pull, empty at the end, 10% under it) and no cast waits, and Spirit, MP5
+// and the mana of Intellect add nothing to the healing
+const throughputMana = 1e6
 
-	// the setup's own DPS, TPS or HPS, for the report
+// manaToSpare is a healer's setup with throughputMana more mana and without incoming damage, where the wowsims has
+// it (Raid.target_dummy_damage, on the healing fork): heals that only fill the health hits take away would put a
+// cap on the healing a sim of how much a healer can heal measures. The field is found by name, so the tool still
+// builds against a wowsims without it.
+func manaToSpare(req *proto.RaidSimRequest) *proto.RaidSimRequest {
+	r := withBonus(req, proto.Stat_StatMana, throughputMana)
+	raid := r.Raid.ProtoReflect()
+	if fd := raid.Descriptor().Fields().ByName("target_dummy_damage"); fd != nil {
+		raid.Clear(fd)
+	}
+	return r
+}
+
+// measure sims the setup's own DPS, TPS or HPS (for the report) and the stat weights of the profile's group: the
+// EP in GSI keys and units against the reference stat, each one's 90% ±, and the most iterations a stat took
+func measure(cfg *Config, p Profile, req *proto.RaidSimRequest, stats []proto.Stat, pseudo []proto.PseudoStat, ref proto.Stat) (Measured, error) {
+	var res Measured
 	base := googleProto.Clone(req).(*proto.RaidSimRequest)
 	base.SimOptions = &proto.SimOptions{Iterations: int32(cfg.Iterations), RandomSeed: cfg.Seed}
 	sr := core.RunRaidSimConcurrent(base)
 	if sr.GetError() != nil {
-		return fmt.Errorf("sim: %s", sr.GetError().GetMessage())
+		return res, fmt.Errorf("sim: %s", sr.GetError().GetMessage())
 	}
 	m := sr.GetRaidMetrics().GetParties()[0].GetPlayers()[0]
 	res.Value = round2(m.GetDps().GetAvg())
@@ -781,12 +810,12 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 
 	out, err := runEP(epRequest(cfg, p, req, stats, pseudo, ref))
 	if err != nil {
-		return err
+		return res, err
 	}
 	// wowsims reads every EP of a metric as 0 when the reference stat's own weight cannot be told from 0: a
 	// result, not weights
 	if d := out.GetDroppedMetrics(); len(d) > 0 {
-		return fmt.Errorf("the reference stat %s changed nothing (%v): no weights", p.Reference, d)
+		return res, fmt.Errorf("the reference stat %s changed nothing (%v): no weights", p.Reference, d)
 	}
 	v := values(out, p.Metric)
 	res.EP, res.CI = map[string]float64{}, map[string]float64{}
@@ -810,6 +839,36 @@ func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error
 	}
 	for _, n := range out.GetSampleCounts().GetStats() {
 		res.Iterations = max(res.Iterations, int(n))
+	}
+	return res, nil
+}
+
+func weigh(cfg *Config, p Profile, req *proto.RaidSimRequest, res *Result) error {
+	group, ok := cfg.Groups[p.Group]
+	if !ok {
+		return fmt.Errorf("unknown group %s", p.Group)
+	}
+	stats, pseudo, err := statsOf(append(append([]string{}, group.Stats...), group.Pseudo...))
+	if err != nil {
+		return err
+	}
+	refV, ok := proto.Stat_value[p.Reference]
+	if !ok {
+		return fmt.Errorf("unknown reference %s", p.Reference)
+	}
+	ref := proto.Stat(refV)
+
+	m, err := measure(cfg, p, req, stats, pseudo, ref)
+	if err != nil {
+		return err
+	}
+	res.Value, res.EP, res.CI, res.Iterations = m.Value, m.EP, m.CI, m.Iterations
+	if p.Throughput > 0 {
+		t, err := measure(cfg, p, manaToSpare(req), stats, pseudo, ref)
+		if err != nil {
+			return fmt.Errorf("with mana to spare: %w", err)
+		}
+		res.Throughput = &t
 	}
 
 	// Hit and expertise are weighed only above the set's own value (the next points): a set at the cap reads about 0,

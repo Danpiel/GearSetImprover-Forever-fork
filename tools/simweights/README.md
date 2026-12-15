@@ -131,9 +131,31 @@ priest's Holy and Discipline builds. Their setups are the fork's own
 - **4 minutes** (`"duration": 240` in the config, over the setups' 3), a
   raid boss's length: the longer the fight, the more of the mana is
   regeneration rather than the pool.
+- **Mana to spare.** A sim where mana decides values only mana: Restoration
+  Druid on run 49391408856 read Spirit 3.18, Intellect 2.02, MP5 4.70 and
+  haste 1.18 per 1% (its hand-made profile: 0.65, 0.60, 1.35 and 11.5), so
+  GSI traded 650 healing power for 478 and spirit. A raid healer is also held
+  back by cast time and by heals that land on full health, where only bigger
+  or sooner heals help. So each healer with a `throughput` share in the config
+  is simmed a second time with 1,000,000 mana more (`throughputMana`): the
+  mana left never falls near the pacing line, no cast waits, and Spirit, MP5
+  and the mana of Intellect add nothing, while healing power, crit, haste and
+  what Spirit heals itself (the druid's Bloom) count. Incoming damage, where
+  the wowsims has it (`target_dummy_damage`), is left out of this sim: heals
+  capped by the damage to heal would weigh nothing. The result keeps both
+  sims, and `tools/weights/update.js` mixes their weights by the share:
+  `(1 - share) × mana-paced + share × mana to spare`. Both count against
+  healing power, which makes every heal bigger by about the same part in
+  both sims, so the mix weighs each stat by what it adds to the healing in
+  each. The share is 0.5 for every healer: no sim here measures how much of a
+  raid healer's fight is held back by mana and how much by cast time, so
+  half and half is a judgment, not a measurement; a new share needs only
+  `update.js`. The rotations are the paced ones in both sims: Discipline's
+  casts no filler between Penance and Renews, so its haste with mana to spare
+  stays low.
 - **Weights:** HPS against healing power (1.00): intellect, spirit, healing
-  power, crit and haste per 1%, MP5. The sim heals the raid, not a tank, so a
-  healer's AoE profile (`also`) takes the same weights.
+  power, crit and haste per 1%, MP5, from each sim. The sim heals the raid,
+  not a tank, so a healer's AoE profile (`also`) takes the same weights.
 - **Race** without a healing racial (Tauren druids and shamans, Dwarf
   paladins, Undead priests): GSI adds a Human's spirit itself.
 
