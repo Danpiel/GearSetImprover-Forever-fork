@@ -3,11 +3,15 @@
 -- Evaluates permanent Classic / Forever weapon, armor, and ZG/Libram
 -- enchantments by SpellItemEnchantment ID (ItemLink enchantID field).
 -- Cross-checked against ForeverEnchant/Data/Recipes.lua and Classic DBC IDs.
+-- The enchantments this table does not know are scored by the stats
+-- LibForeverItemData's Data/Enchants.lua has for them (wowsims/forever).
 -- ============================================================
 
 GSI_EnchantBonus = {}
 
--- Known SpellItemEnchantment IDs -> stat contributions
+local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant or function() return nil end
+
+-- Known SpellItemEnchantment IDs -> stat contributions (hand-made: they win over the generated stats)
 GSI_EnchantBonus.KnownEnchants = {
     -- Weapons & Scopes
     [1900] = { Strength = 25 },                    -- Crusader (+100 Str proc, ~25% uptime)
@@ -149,31 +153,66 @@ function GSI_EnchantBonus:GetEnchantIDFromLink(itemLink)
     return enchantID and tonumber(enchantID) or nil
 end
 
--- Calculates the score contribution of the item's enchant for the given spec and mode
-function GSI_EnchantBonus:GetEnchantScore(itemLink, overrideSpecIndex, overrideMode)
-    local enchantID = self:GetEnchantIDFromLink(itemLink)
-    if not enchantID or enchantID == 0 then return 0 end
+-- What the generated enchantments give (LibForeverItemData's Data/Enchants.lua: wowsims/forever's enchantments),
+-- nil where the library is not loaded. Tables from load: reading them builds nothing.
+local function GeneratedStats()
+    local lib = LibStub and LibStub("LibForeverItemData-1.0", true)
+    return lib and lib.EnchantStats
+end
 
-    local enchantStats = self.KnownEnchants[enchantID]
-    if not enchantStats then
-        return 0
+-- What an enchantment gives: the hand-made values above where there are some (procs as stats, health as stamina),
+-- else the generated ones; and whether they are hand-made. A flat damage bonus on a weapon's hits counts as weapon
+-- DPS by the speed of the weapon it is on (itemLink; a usual speed where that is not known).
+function GSI_EnchantBonus:GetEnchantStats(enchantID, itemLink)
+    if not enchantID or enchantID == 0 then return nil end
+    local known = self.KnownEnchants[enchantID]
+    if known then return known, true end
+    local stats = GeneratedStats()
+    local s = stats and stats[enchantID]
+    if not s or not s.wd then return s, false end
+    local out = {}
+    for k, v in pairs(s) do
+        if k ~= "wd" then out[k] = v end
     end
+    local loc = itemLink and select(4, GetItemInfoInstant(itemLink))
+    local info = itemLink and GSI_ItemScore and GSI_ItemScore.GetWeaponInfo and GSI_ItemScore:GetWeaponInfo(itemLink)
+    local speed = info and info.speed
+    if not speed or speed <= 0 then speed = (loc == "INVTYPE_2HWEAPON") and 3.5 or 2.6 end
+    local key = (loc == "INVTYPE_RANGED" or loc == "INVTYPE_RANGEDRIGHT") and "RangedDPS" or "WeaponDamage"
+    out[key] = (out[key] or 0) + s.wd / speed
+    return out, false
+end
+
+-- An enchantment's score for the spec and mode (the item it is on: itemLink, for a weapon's speed)
+function GSI_EnchantBonus:ScoreEnchant(enchantID, itemLink, overrideSpecIndex, overrideMode)
+    local enchantStats, handMade = self:GetEnchantStats(enchantID, itemLink)
+    if not enchantStats then return 0 end
 
     local weights = GSI_StatWeights and GSI_StatWeights:GetWeights(overrideSpecIndex, overrideMode) or {}
+    local healer = GSI_StatWeights and GSI_StatWeights.GetRole
+        and GSI_StatWeights:GetRole(overrideSpecIndex, overrideMode) == "healer"
     local score = 0
 
     for stat, value in pairs(enchantStats) do
+        local w = weights[stat]
+        local skip = false
         -- Chest +100 Mana: only use Mana if Mana isn't already weighted alongside Intellect fallback
         if enchantID == 1893 and stat == "Intellect" and (weights.Mana or 0) > 0 then
             -- Skip Intellect proxy when Mana itself has an explicit weight (e.g. Arcane Mage)
-        else
-            local w = weights[stat]
-            -- Universal "+Spell Power" enchants (2504, 2544, 2587, 2588, 2589, 2605, 2721) benefit healers via HealingPower
-            if stat == "SpellPower" and self.UniversalSPEnchants[enchantID]
-               and GSI_StatWeights and GSI_StatWeights.GetRole
-               and GSI_StatWeights:GetRole(overrideSpecIndex, overrideMode) == "healer" then
+            skip = true
+        elseif stat == "SpellPower" and healer then
+            if handMade then
+                -- Universal "+Spell Power" enchants (2504, 2544, 2587, 2588, 2589, 2605, 2721) benefit healers via HealingPower
+                if self.UniversalSPEnchants[enchantID] then w = weights.HealingPower or 1.0 end
+            elseif enchantStats.HealingPower then
+                -- a generated healing enchantment carries its healing apart: its smaller spell damage does not heal
+                skip = true
+            else
+                -- spell damage and healing alike, generated: healing for a healer
                 w = weights.HealingPower or 1.0
             end
+        end
+        if not skip then
             if w == nil then
                 w = (GSI_Config and GSI_Config.TertiaryWeights and GSI_Config.TertiaryWeights[stat]) or 0
             end
@@ -182,4 +221,9 @@ function GSI_EnchantBonus:GetEnchantScore(itemLink, overrideSpecIndex, overrideM
     end
 
     return score
+end
+
+-- Calculates the score contribution of the item's enchant for the given spec and mode
+function GSI_EnchantBonus:GetEnchantScore(itemLink, overrideSpecIndex, overrideMode)
+    return self:ScoreEnchant(self:GetEnchantIDFromLink(itemLink), itemLink, overrideSpecIndex, overrideMode)
 end

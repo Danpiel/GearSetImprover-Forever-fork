@@ -981,6 +981,58 @@ local function run(locale, style)
                         runTimers()
                         if P:IsRunning() then problem("the search for the best set goes on in another slot's list") end
                     end)
+                    -- The enchantments: their entry in the slot list shows a row for each item worn that takes
+                    -- one, with the best for the spec, where it comes from and a tooltip; an enchantment costs its
+                    -- reagents, at the auction price Auctionator saw where that is lower, else at a vendor's
+                    try("the enchantments", function()
+                        local A = rawget(_G, "GSI_EnchantAdvisor")
+                        local lib = LibStub("LibForeverItemData-1.0", true)
+                        -- kept as text until the picks are first shown (the scores read lib.EnchantStats only)
+                        if lib and rawget(lib, "Enchants") then problem("the enchantment list was built before the picks were shown") end
+                        if not (lib and lib.EnchantStats) then problem("the enchantment stats are not loaded") end
+                        local data = lib and lib.Enchants
+                        if not (A and data) then problem("the enchantment data is not loaded") return end
+                        local button
+                        for _, b in ipairs(frame.slotButtons or {}) do if b.slot.ench then button = b end end
+                        if not button then problem("the slot list has no entry for the enchantments") return end
+                        button:GetScript("OnClick")(button, "LeftButton")
+                        runTimers()
+                        local row
+                        for _, r in ipairs(frame.rows or {}) do
+                            if r:IsShown() and r.ench then row = r; break end
+                        end
+                        if not row then
+                            problem("the enchantments show no row: " .. tostring(frame.status:GetText()))
+                            return
+                        end
+                        if not (row.sources and row.sources[1]) then problem("an enchantment row does not say where it comes from") end
+                        row:GetScript("OnEnter")(row)
+                        row:GetScript("OnLeave")(row)
+                        local x
+                        for _, e in ipairs(data.list) do
+                            if e.r and not e.item and #e.r >= 4 then x = e; break end
+                        end
+                        if not x then problem("no enchanting recipe has reagents") return end
+                        local count, vendorTotal, allVendor = 0, 0, true
+                        for i = 1, #x.r - 1, 2 do
+                            count = count + x.r[i + 1]
+                            local v = data.vendor[x.r[i]]
+                            if v then vendorTotal = vendorTotal + v * x.r[i + 1] else allVendor = false end
+                        end
+                        local cost = A:Cost(x)
+                        if not (cost and cost.total == vendorTotal and cost.complete == allVendor) then
+                            problem("without Auctionator an enchantment does not cost what vendors ask for its reagents")
+                        end
+                        rawset(_G, "Auctionator", { API = { v1 = { GetAuctionPriceByItemID = function() return 1 end } } })
+                        cost = A:Cost(x)
+                        rawset(_G, "Auctionator", nil)
+                        if not (cost and cost.complete and cost.total == count) then
+                            problem("an enchantment does not cost its reagents at Auctionator's prices")
+                        end
+                        -- back to the slot the tab opened on, for the clicks below
+                        frame.slotButtons[1]:GetScript("OnClick")(frame.slotButtons[1], "LeftButton")
+                        runTimers()
+                    end)
                 end
             end
             runTimers()

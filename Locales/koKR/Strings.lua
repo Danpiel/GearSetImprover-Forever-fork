@@ -1315,3 +1315,27 @@ GSI_AddTranslations("koKR", {
     ["Ctrl+C copies it. In wowsims: Import, then JSON."] = "Ctrl+C로 복사합니다. wowsims: Import, 그다음 JSON.",
     ["The best set is not planned yet."] = "최적 세트가 아직 계획되지 않았습니다.",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Enchants"] = "마법부여",
+    ["Enchanting trainer (%s)"] = "마법부여 기술 전문가 (%s)",
+    ["Enchanting trainer"] = "마법부여 기술 전문가",
+    ["On the item now"] = "현재 아이템에 적용됨",
+    ["Nothing"] = "없음",
+    ["%+.1f to the item's score"] = "아이템 점수 %+.1f",
+    ["Auction house"] = "경매장",
+    ["Reagents"] = "재료",
+    ["Total"] = "합계",
+    ["Reagents sold only at the auction house get a price with Auctionator, once it has scanned."] = "경매장에서만 파는 재료는 Auctionator가 검색한 뒤에 가격이 표시됩니다.",
+    ["A ? is a reagent Auctionator has no price for yet: scan the auction house with it."] = "?는 Auctionator에 아직 가격이 없는 재료입니다: Auctionator로 경매장을 검색하세요.",
+    ["Where the formula comes from"] = "제조법 획득처",
+    ["Also good"] = "다른 좋은 선택",
+    ["The enchantment data is not loaded: restart the game client after updating GearSetImprover."] = "마법부여 데이터가 로드되지 않았습니다: GearSetImprover를 업데이트한 뒤 게임 클라이언트를 다시 시작하세요.",
+    ["Enchantment #%d"] = "마법부여 #%d",
+    ["On it already"] = "이미 적용됨",
+    ["Enchantments: %d of your %d items that take one can get a better one."] = "마법부여: 아이템 %d개에 더 좋은 마법부여를 할 수 있습니다 (마법부여 가능한 아이템 %d개 중).",
+    ["Reagents at the price Auctionator last saw."] = "Auctionator가 마지막으로 본 가격의 재료입니다.",
+    ["Without Auctionator only the reagents vendors sell have a price."] = "Auctionator가 없으면 상인이 파는 재료만 가격이 있습니다.",
+})

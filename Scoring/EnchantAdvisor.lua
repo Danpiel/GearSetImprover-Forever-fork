@@ -1,0 +1,232 @@
+-- ============================================================
+-- GearSetImprover - EnchantAdvisor.lua (WoW Forever)
+-- The enchantments that fit the gear worn, best first by the spec's weights,
+-- and what they cost by their reagents. The enchantments, what each goes on,
+-- its reagents and where it is learnt: LibForeverItemData's Data/Enchants.lua
+-- (generated from wowsims/forever and LibForeverProfessions). Prices: the
+-- auction house as Auctionator last scanned it, where Auctionator is loaded,
+-- and what vendors ask for the reagents they sell.
+-- ============================================================
+
+GSI_EnchantAdvisor = {}
+local A = GSI_EnchantAdvisor
+
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo or function() return nil end
+local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant or function() return nil end
+
+local CALLER = "GearSetImprover" -- the add-on name Auctionator's API asks for
+
+-- The slots an enchantment can go on, in the character window's order
+A.SLOTS = { 1, 2, 3, 15, 5, 9, 10, 7, 8, 16, 17, 18 }
+
+-- wowsims ItemType of an equip location
+local TYPE_OF = {
+    INVTYPE_HEAD = 1, INVTYPE_NECK = 2, INVTYPE_SHOULDER = 3, INVTYPE_CLOAK = 4, INVTYPE_CHEST = 5,
+    INVTYPE_ROBE = 5, INVTYPE_WRIST = 6, INVTYPE_HAND = 7, INVTYPE_WAIST = 8, INVTYPE_LEGS = 9, INVTYPE_FEET = 10,
+    INVTYPE_WEAPON = 13, INVTYPE_WEAPONMAINHAND = 13, INVTYPE_WEAPONOFFHAND = 13, INVTYPE_2HWEAPON = 13,
+    INVTYPE_SHIELD = 13, INVTYPE_HOLDABLE = 13, INVTYPE_RANGED = 14, INVTYPE_RANGEDRIGHT = 14,
+}
+-- Weapon subclasses (item class 2): a staff; the ranged weapons a scope goes on (bow, gun, crossbow)
+local STAFF = 10
+local SCOPED = { [2] = true, [3] = true, [18] = true }
+
+-- The enchantments (LibForeverItemData's Data/Enchants.lua). Text until first read, so only the enchantment picks
+-- call this: the first call makes the tables.
+local function Data()
+    local lib = LibStub and LibStub("LibForeverItemData-1.0", true)
+    return lib and lib.Enchants
+end
+
+function A:HasData()
+    return Data() ~= nil
+end
+
+-- The data's names of creatures, zones, quests and factions, for the source lines (the catalog's layout)
+function A:Names()
+    return Data()
+end
+
+-- Whether an enchantment goes on an item: its kinds of item, and the weapons, shields and off-hand items its
+-- enchant type allows (sub: the weapon subclass)
+local function Fits(x, loc, sub)
+    local t = TYPE_OF[loc]
+    if not t then return false end
+    local ok = false
+    for _, v in ipairs(x.t) do
+        if v == t then ok = true; break end
+    end
+    if not ok then return false end
+    local et = x.et or 0
+    if t == 13 then
+        if loc == "INVTYPE_SHIELD" then return et == 2 end
+        if loc == "INVTYPE_HOLDABLE" then return et == 5 end
+        if et == 1 then return loc == "INVTYPE_2HWEAPON" end
+        if et == 4 then return sub == STAFF end
+        return et == 0
+    end
+    if t == 14 then return SCOPED[sub or -1] or false end
+    return true
+end
+
+local function ClassOK(x, classID)
+    if not x.c then return true end
+    for _, c in ipairs(x.c) do
+        if c == classID then return true end
+    end
+    return false
+end
+
+-- An enchantment an item puts on asks the item's level of the player (the client's where it has the item, else the
+-- data's)
+local function LevelOK(x, level)
+    if not x.item then return true end
+    local req = select(5, GetItemInfo(x.item))
+    if type(req) ~= "number" or req <= 0 then req = x.lv or 0 end
+    return req <= level
+end
+
+-- The enchantments that fit the item worn in a slot, best first: { { x = entry, score, gain }, ... }; the score of
+-- the enchantment on the item now, its enchant ID (0: none) and the item's link. nil when nothing is worn there or
+-- the data is not loaded.
+function A:Options(slotID, overrideSpecIndex, overrideMode)
+    local link = GetInventoryItemLink("player", slotID)
+    local data = Data()
+    local EB = GSI_EnchantBonus
+    if not (link and data and EB) then return nil end
+    local _, _, _, loc, _, classID, sub = GetItemInfoInstant(link)
+    if not loc then return nil end
+    local current = EB:GetEnchantIDFromLink(link) or 0
+    local now = current > 0 and EB:ScoreEnchant(current, link, overrideSpecIndex, overrideMode) or 0
+    local _, _, myClass = UnitClass("player")
+    local level = UnitLevel("player") or 60
+    -- one option an enchant ID: the same enchantment from several recipes (Forever added its own for some) is the
+    -- one easiest to learn, from a trainer before a formula someone has seen somewhere
+    local out, seen = {}, {}
+    for _, x in ipairs(data.list) do
+        if Fits(x, loc, classID == 2 and sub or nil) and ClassOK(x, myClass) and LevelOK(x, level) then
+            local o = seen[x.e]
+            if not o then
+                local score = EB:ScoreEnchant(x.e, link, overrideSpecIndex, overrideMode)
+                o = { x = x, score = score, gain = score - now }
+                seen[x.e] = o
+                if score > 0 then out[#out + 1] = o end
+            elseif (x.tr ~= nil and o.x.tr == nil) or (o.x.tr == nil and x.src ~= nil and o.x.src == nil) then
+                o.x = x
+            end
+        end
+    end
+    -- equal scores keep one order: the enchantment on the item first, then the effect ID
+    table.sort(out, function(a, b)
+        if a.score ~= b.score then return a.score > b.score end
+        if (a.x.e == current) ~= (b.x.e == current) then return a.x.e == current end
+        return a.x.e < b.x.e
+    end)
+    return out, now, current, link
+end
+
+-- The entry of an enchant ID that fits a slot's item (for the name of the enchantment on it now), or any entry of it
+function A:Entry(enchantID, slotID)
+    local data = Data()
+    if not (data and enchantID and enchantID > 0) then return nil end
+    local link = slotID and GetInventoryItemLink("player", slotID)
+    local loc, sub
+    if link then
+        local _, _, _, l, _, classID, s = GetItemInfoInstant(link)
+        loc, sub = l, classID == 2 and s or nil
+    end
+    local any
+    for _, x in ipairs(data.list) do
+        if x.e == enchantID then
+            if not loc or Fits(x, loc, sub) then return x end
+            any = any or x
+        end
+    end
+    return any
+end
+
+-- An enchantment's name in the client's language: its enchanting spell's or its item's, else the English one
+function A:Name(x)
+    if x.sp and C_Spell and C_Spell.GetSpellName then
+        local ok, n = pcall(C_Spell.GetSpellName, x.sp)
+        if ok and type(n) == "string" and n ~= "" then return n end
+    end
+    if x.item then
+        local n = GetItemInfo(x.item)
+        if n then return n end
+    end
+    return x.n
+end
+
+function A:Icon(x)
+    if x.item then
+        local icon = select(5, GetItemInfoInstant(x.item))
+        if icon then return icon end
+    end
+    if x.sp and C_Spell and C_Spell.GetSpellTexture then
+        local ok, icon = pcall(C_Spell.GetSpellTexture, x.sp)
+        if ok and icon then return icon end
+    end
+    return "Interface\\Icons\\Trade_Engraving"
+end
+
+-- ------------------------------------------------------------
+-- Prices
+-- ------------------------------------------------------------
+
+local function Auctionator()
+    local api = _G.Auctionator and _G.Auctionator.API and _G.Auctionator.API.v1
+    if api and type(api.GetAuctionPriceByItemID) == "function" then return api end
+    return nil
+end
+
+function A:HasAuctionPrices()
+    return Auctionator() ~= nil
+end
+
+-- What one of an item costs, in copper, and where that comes from ("ah": Auctionator's last scan, "vendor"): the
+-- lower of the two where both are known; nil where neither is
+function A:UnitPrice(itemID)
+    local api = Auctionator()
+    local ah
+    if api then
+        local ok, p = pcall(api.GetAuctionPriceByItemID, CALLER, itemID)
+        if ok and type(p) == "number" and p > 0 then ah = p end
+    end
+    local data = Data()
+    local vendor = data and data.vendor[itemID]
+    if not vendor and api and type(api.GetVendorPriceByItemID) == "function" then
+        local ok, p = pcall(api.GetVendorPriceByItemID, CALLER, itemID)
+        if ok and type(p) == "number" and p > 0 then vendor = p end
+    end
+    if ah and (not vendor or ah < vendor) then return ah, "ah" end
+    if vendor then return vendor, "vendor" end
+    return nil
+end
+
+-- What an enchantment takes: { total = copper, complete = every part priced, parts = { { id, count, unit, from } } }.
+-- One an item puts on costs the item where the auction house has it (item = true, no parts), else what makes it.
+-- nil where neither the item nor any reagent is known.
+function A:Cost(x)
+    if x.item then
+        local p, from = self:UnitPrice(x.item)
+        if p then return { total = p, complete = true, parts = {}, item = true, from = from } end
+    end
+    local r = x.r
+    if not r then return nil end
+    local total, complete, parts = 0, true, {}
+    for i = 1, #r - 1, 2 do
+        local id, n = r[i], r[i + 1]
+        local unit, from = self:UnitPrice(id)
+        parts[#parts + 1] = { id = id, count = n, unit = unit, from = from }
+        if unit then total = total + unit * n else complete = false end
+    end
+    return { total = total, complete = complete, parts = parts }
+end
+
+-- Asks the client for the items an enchantment names (its item, the reagents), for their names in the tooltip
+function A:RequestItems(x)
+    if not (C_Item and C_Item.RequestLoadItemDataByID) then return end
+    if x.item then pcall(C_Item.RequestLoadItemDataByID, x.item) end
+    local r = x.r or {}
+    for i = 1, #r - 1, 2 do pcall(C_Item.RequestLoadItemDataByID, r[i]) end
+end

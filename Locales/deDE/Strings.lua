@@ -695,3 +695,27 @@ GSI_AddTranslations("deDE", {
     ["Ctrl+C copies it. In wowsims: Import, then JSON."] = "Strg+C kopiert es. In wowsims: Import, dann JSON.",
     ["The best set is not planned yet."] = "Das beste Set ist noch nicht geplant.",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Tab_Recs.lua
+    ["Enchants"] = "Verzauberungen",
+    ["Enchanting trainer (%s)"] = "Verzauberkunstlehrer (%s)",
+    ["Enchanting trainer"] = "Verzauberkunstlehrer",
+    ["On the item now"] = "Jetzt auf dem Gegenstand",
+    ["Nothing"] = "Nichts",
+    ["%+.1f to the item's score"] = "%+.1f für die Wertung des Gegenstands",
+    ["Auction house"] = "Auktionshaus",
+    ["Reagents"] = "Reagenzien",
+    ["Total"] = "Gesamt",
+    ["Reagents sold only at the auction house get a price with Auctionator, once it has scanned."] = "Reagenzien, die es nur im Auktionshaus gibt, bekommen mit Auctionator einen Preis, sobald es gescannt hat.",
+    ["A ? is a reagent Auctionator has no price for yet: scan the auction house with it."] = "Ein ? ist ein Reagenz, für das Auctionator noch keinen Preis hat: scanne das Auktionshaus damit.",
+    ["Where the formula comes from"] = "Woher die Formel kommt",
+    ["Also good"] = "Auch gut",
+    ["The enchantment data is not loaded: restart the game client after updating GearSetImprover."] = "Die Verzauberungsdaten sind nicht geladen: starte den Spielclient nach dem Update von GearSetImprover neu.",
+    ["Enchantment #%d"] = "Verzauberung #%d",
+    ["On it already"] = "Schon darauf",
+    ["Enchantments: %d of your %d items that take one can get a better one."] = "Verzauberungen: %d deiner %d verzauberbaren Gegenstände können eine bessere bekommen.",
+    ["Reagents at the price Auctionator last saw."] = "Reagenzien zum Preis, den Auctionator zuletzt gesehen hat.",
+    ["Without Auctionator only the reagents vendors sell have a price."] = "Ohne Auctionator haben nur Reagenzien von Händlern einen Preis.",
+})
