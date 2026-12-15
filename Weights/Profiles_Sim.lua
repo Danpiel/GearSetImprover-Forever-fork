@@ -211,45 +211,45 @@ GSI_Config.SimWeights = {
             spellHit = false,
             points = { AvoidanceReduction = { { 0.0, 6.28 }, { 8.0, 0.00 } }, Hit = { { 2.0, 6.70 }, { 4.0, 6.81 }, { 14.0, 0.00 } } },
         },
-        ["druide_wiederherstellung"] = { -- Restoration Druid: HPS 1011.08 (run 49391408856, wowsims c49ced4)
-            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-14", run = "49391408856", epCi = 0.05 },
-            weights = { Intellect = 2.02, Spirit = 3.18, HealingPower = 1.00, Crit = 11.36, Haste = 1.18, MP5 = 4.70 },
+        ["druide_wiederherstellung"] = { -- Restoration Druid: HPS 1011.08, 2178.35 with mana to spare (50% of the weights) (run 49532765304, wowsims c49ced4)
+            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-15", run = "49532765304", epCi = 0.05 },
+            weights = { Intellect = 1.13, Spirit = 1.80, HealingPower = 1.00, Crit = 11.52, Haste = 7.09, MP5 = 2.35 },
         },
-        ["druide_wiederherstellung_aoe"] = { -- Restoration Druid: HPS 1011.08 (run 49391408856, wowsims c49ced4)
-            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-14", run = "49391408856", epCi = 0.05 },
-            weights = { Intellect = 2.02, Spirit = 3.18, HealingPower = 1.00, Crit = 11.36, Haste = 1.18, MP5 = 4.70 },
+        ["druide_wiederherstellung_aoe"] = { -- Restoration Druid: HPS 1011.08, 2178.35 with mana to spare (50% of the weights) (run 49532765304, wowsims c49ced4)
+            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-15", run = "49532765304", epCi = 0.05 },
+            weights = { Intellect = 1.13, Spirit = 1.80, HealingPower = 1.00, Crit = 11.52, Haste = 7.09, MP5 = 2.35 },
         },
-        ["schamane_wiederherstellung"] = { -- Restoration Shaman: HPS 646.91 (run 49391408856, wowsims c49ced4)
-            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-14", run = "49391408856", epCi = 0.05 },
-            weights = { Intellect = 2.71, Spirit = 1.33, HealingPower = 1.00, Crit = 14.94, Haste = 4.51, MP5 = 3.46 },
+        ["schamane_wiederherstellung"] = { -- Restoration Shaman: HPS 646.91, 962.24 with mana to spare (50% of the weights) (run 49532765304, wowsims c49ced4)
+            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-15", run = "49532765304", epCi = 0.05 },
+            weights = { Intellect = 1.43, Spirit = 0.67, HealingPower = 1.00, Crit = 9.43, Haste = 6.58, MP5 = 1.72 },
         },
-        ["schamane_wiederherstellung_aoe"] = { -- Restoration Shaman: HPS 646.91 (run 49391408856, wowsims c49ced4)
-            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-14", run = "49391408856", epCi = 0.05 },
-            weights = { Intellect = 2.71, Spirit = 1.33, HealingPower = 1.00, Crit = 14.94, Haste = 4.51, MP5 = 3.46 },
+        ["schamane_wiederherstellung_aoe"] = { -- Restoration Shaman: HPS 646.91, 962.24 with mana to spare (50% of the weights) (run 49532765304, wowsims c49ced4)
+            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-15", run = "49532765304", epCi = 0.05 },
+            weights = { Intellect = 1.43, Spirit = 0.67, HealingPower = 1.00, Crit = 9.43, Haste = 6.58, MP5 = 1.72 },
         },
-        ["paladin_heilig"] = { -- Holy Paladin: HPS 248.59 (run 49391408856, wowsims c49ced4)
-            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-14", run = "49391408856", epCi = 0.05 },
-            weights = { Intellect = 1.57, Spirit = 0.74, HealingPower = 1.00, Crit = 13.24, Haste = 19.69, MP5 = 3.53 },
+        ["paladin_heilig"] = { -- Holy Paladin: HPS 248.59, 767.03 with mana to spare (50% of the weights) (run 49532765304, wowsims c49ced4)
+            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-15", run = "49532765304", epCi = 0.05 },
+            weights = { Intellect = 0.97, Spirit = 0.37, HealingPower = 1.00, Crit = 15.58, Haste = 15.75, MP5 = 1.77 },
         },
-        ["paladin_heilig_aoe"] = { -- Holy Paladin: HPS 248.59 (run 49391408856, wowsims c49ced4)
-            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-14", run = "49391408856", epCi = 0.05 },
-            weights = { Intellect = 1.57, Spirit = 0.74, HealingPower = 1.00, Crit = 13.24, Haste = 19.69, MP5 = 3.53 },
+        ["paladin_heilig_aoe"] = { -- Holy Paladin: HPS 248.59, 767.03 with mana to spare (50% of the weights) (run 49532765304, wowsims c49ced4)
+            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-15", run = "49532765304", epCi = 0.05 },
+            weights = { Intellect = 0.97, Spirit = 0.37, HealingPower = 1.00, Crit = 15.58, Haste = 15.75, MP5 = 1.77 },
         },
-        ["priester_heilig"] = { -- Holy Priest: HPS 576.11 (run 49391408856, wowsims c49ced4)
-            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-14", run = "49391408856", epCi = 0.05 },
-            weights = { Intellect = 1.74, Spirit = 1.32, HealingPower = 1.00, Crit = 6.82, Haste = 0.00, MP5 = 3.62 },
+        ["priester_heilig"] = { -- Holy Priest: HPS 576.11, 1114.40 with mana to spare (50% of the weights) (run 49532765304, wowsims c49ced4)
+            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-15", run = "49532765304", epCi = 0.05 },
+            weights = { Intellect = 0.94, Spirit = 0.84, HealingPower = 1.00, Crit = 6.82, Haste = 3.09, MP5 = 1.83 },
         },
-        ["priester_heilig_aoe"] = { -- Holy Priest: HPS 576.11 (run 49391408856, wowsims c49ced4)
-            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-14", run = "49391408856", epCi = 0.05 },
-            weights = { Intellect = 1.74, Spirit = 1.32, HealingPower = 1.00, Crit = 6.82, Haste = 0.00, MP5 = 3.62 },
+        ["priester_heilig_aoe"] = { -- Holy Priest: HPS 576.11, 1114.40 with mana to spare (50% of the weights) (run 49532765304, wowsims c49ced4)
+            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-15", run = "49532765304", epCi = 0.05 },
+            weights = { Intellect = 0.94, Spirit = 0.84, HealingPower = 1.00, Crit = 6.82, Haste = 3.09, MP5 = 1.83 },
         },
-        ["priester_disziplin"] = { -- Discipline Priest: HPS 464.99 (run 49391408856, wowsims c49ced4)
-            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-14", run = "49391408856", epCi = 0.05 },
-            weights = { Intellect = 1.55, Spirit = 0.79, HealingPower = 1.00, Crit = 5.76, Haste = 0.00, MP5 = 2.33 },
+        ["priester_disziplin"] = { -- Discipline Priest: HPS 464.99, 592.83 with mana to spare (50% of the weights) (run 49532765304, wowsims c49ced4)
+            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-15", run = "49532765304", epCi = 0.05 },
+            weights = { Intellect = 0.84, Spirit = 0.41, HealingPower = 1.00, Crit = 5.93, Haste = 0.00, MP5 = 1.17 },
         },
-        ["priester_disziplin_aoe"] = { -- Discipline Priest: HPS 464.99 (run 49391408856, wowsims c49ced4)
-            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-14", run = "49391408856", epCi = 0.05 },
-            weights = { Intellect = 1.55, Spirit = 0.79, HealingPower = 1.00, Crit = 5.76, Haste = 0.00, MP5 = 2.33 },
+        ["priester_disziplin_aoe"] = { -- Discipline Priest: HPS 464.99, 592.83 with mana to spare (50% of the weights) (run 49532765304, wowsims c49ced4)
+            meta = { wowsims = "c49ced47ac8b263b726b729143b8a4d938b257af", wowsimsDate = "2026-12-14", date = "2026-12-15", run = "49532765304", epCi = 0.05 },
+            weights = { Intellect = 0.84, Spirit = 0.41, HealingPower = 1.00, Crit = 5.93, Haste = 0.00, MP5 = 1.17 },
         },
     },
 }

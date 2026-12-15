@@ -554,9 +554,10 @@
    "value": 1011.08,
    "ep": {"Crit":11.36,"Haste":1.18,"HealingPower":1,"Intellect":2.02,"MP5":4.7,"Spirit":3.18},
    "ci": {"Crit":0.33,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Spirit":0.05},
+   "throughput": {"value":2178.35,"ep":{"Crit":11.68,"Haste":12.99,"HealingPower":1,"Intellect":0.24,"MP5":0,"Spirit":0.42},"ci":{"Crit":0.24,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Spirit":0.05},"iterations":19600},
    "iterations": 30600,
    "setup": {"template":"druid_restoration","files":["druid/restoration/defaults.siml"],"race":"RaceTauren","talents":"05302001--0553005153113251","rotation":"","gear":[252561,18723,14139,18510,10020,18525,12554,14553,18682,275609,275983,16058,18470,272439,18717,0,22398],"targets":1,"duration":240},
-   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-14","run":"49391408856","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-15","run":"49532765304","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "druide_wiederherstellung_aoe": {
    "name": "Restoration Druid",
@@ -565,10 +566,11 @@
    "value": 1011.08,
    "ep": {"Crit":11.36,"Haste":1.18,"HealingPower":1,"Intellect":2.02,"MP5":4.7,"Spirit":3.18},
    "ci": {"Crit":0.33,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Spirit":0.05},
+   "throughput": {"value":2178.35,"ep":{"Crit":11.68,"Haste":12.99,"HealingPower":1,"Intellect":0.24,"MP5":0,"Spirit":0.42},"ci":{"Crit":0.24,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Spirit":0.05},"iterations":19600},
    "iterations": 30600,
    "setup": {"template":"druid_restoration","files":["druid/restoration/defaults.siml"],"race":"RaceTauren","talents":"05302001--0553005153113251","rotation":"","gear":[252561,18723,14139,18510,10020,18525,12554,14553,18682,275609,275983,16058,18470,272439,18717,0,22398],"targets":1,"duration":240},
    "notes": ["the weights of druide_wiederherstellung: the same sim"],
-   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-14","run":"49391408856","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-15","run":"49532765304","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schamane_wiederherstellung": {
    "name": "Restoration Shaman",
@@ -577,9 +579,10 @@
    "value": 646.91,
    "ep": {"Crit":14.94,"Haste":4.51,"HealingPower":1,"Intellect":2.71,"MP5":3.46,"Spirit":1.33},
    "ci": {"Crit":0.69,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Spirit":0.05},
+   "throughput": {"value":962.24,"ep":{"Crit":3.91,"Haste":8.65,"HealingPower":1,"Intellect":0.14,"MP5":-0.03,"Spirit":0},"ci":{"Crit":0.69,"Haste":0.5,"HealingPower":0,"Intellect":0.04,"MP5":0.03,"Spirit":0},"iterations":7000},
    "iterations": 18200,
    "setup": {"template":"shaman_restoration","files":["shaman/restoration/defaults.siml"],"race":"RaceTauren","talents":"--5533523315513151","rotation":"","gear":[252561,18723,14139,18510,10020,13969,18527,14553,12945,275609,275983,16058,272439,18471,18717,0,272431],"targets":1,"duration":240},
-   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-14","run":"49391408856","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-15","run":"49532765304","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schamane_wiederherstellung_aoe": {
    "name": "Restoration Shaman",
@@ -588,10 +591,11 @@
    "value": 646.91,
    "ep": {"Crit":14.94,"Haste":4.51,"HealingPower":1,"Intellect":2.71,"MP5":3.46,"Spirit":1.33},
    "ci": {"Crit":0.69,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Spirit":0.05},
+   "throughput": {"value":962.24,"ep":{"Crit":3.91,"Haste":8.65,"HealingPower":1,"Intellect":0.14,"MP5":-0.03,"Spirit":0},"ci":{"Crit":0.69,"Haste":0.5,"HealingPower":0,"Intellect":0.04,"MP5":0.03,"Spirit":0},"iterations":7000},
    "iterations": 18200,
    "setup": {"template":"shaman_restoration","files":["shaman/restoration/defaults.siml"],"race":"RaceTauren","talents":"--5533523315513151","rotation":"","gear":[252561,18723,14139,18510,10020,13969,18527,14553,12945,275609,275983,16058,272439,18471,18717,0,272431],"targets":1,"duration":240},
    "notes": ["the weights of schamane_wiederherstellung: the same sim"],
-   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-14","run":"49391408856","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-15","run":"49532765304","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "paladin_heilig": {
    "name": "Holy Paladin",
@@ -600,9 +604,10 @@
    "value": 248.59,
    "ep": {"Crit":13.24,"Haste":19.69,"HealingPower":1,"Intellect":1.57,"MP5":3.53,"Spirit":0.74},
    "ci": {"Crit":0.7,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Spirit":0.05},
+   "throughput": {"value":767.03,"ep":{"Crit":17.91,"Haste":11.8,"HealingPower":1,"Intellect":0.37,"MP5":0,"Spirit":0},"ci":{"Crit":0.7,"Haste":0.5,"HealingPower":0,"Intellect":0.04,"MP5":0,"Spirit":0},"iterations":3400},
    "iterations": 31600,
    "setup": {"template":"paladin_holy","files":["paladin/holy/defaults.siml"],"race":"RaceDwarf","talents":"55325215222121251-5","rotation":"","gear":[12633,15856,12625,272413,16726,16722,250554,250574,16728,16725,22681,272406,272439,11811,20648,276754,272436],"targets":1,"duration":240},
-   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-14","run":"49391408856","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-15","run":"49532765304","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "paladin_heilig_aoe": {
    "name": "Holy Paladin",
@@ -611,10 +616,11 @@
    "value": 248.59,
    "ep": {"Crit":13.24,"Haste":19.69,"HealingPower":1,"Intellect":1.57,"MP5":3.53,"Spirit":0.74},
    "ci": {"Crit":0.7,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Spirit":0.05},
+   "throughput": {"value":767.03,"ep":{"Crit":17.91,"Haste":11.8,"HealingPower":1,"Intellect":0.37,"MP5":0,"Spirit":0},"ci":{"Crit":0.7,"Haste":0.5,"HealingPower":0,"Intellect":0.04,"MP5":0,"Spirit":0},"iterations":3400},
    "iterations": 31600,
    "setup": {"template":"paladin_holy","files":["paladin/holy/defaults.siml"],"race":"RaceDwarf","talents":"55325215222121251-5","rotation":"","gear":[12633,15856,12625,272413,16726,16722,250554,250574,16728,16725,22681,272406,272439,11811,20648,276754,272436],"targets":1,"duration":240},
    "notes": ["the weights of paladin_heilig: the same sim"],
-   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-14","run":"49391408856","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-15","run":"49532765304","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_heilig": {
    "name": "Holy Priest",
@@ -623,9 +629,10 @@
    "value": 576.11,
    "ep": {"Crit":6.82,"Haste":-1.1,"HealingPower":1,"Intellect":1.74,"MP5":3.62,"Spirit":1.32},
    "ci": {"Crit":0.26,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Spirit":0.05},
+   "throughput": {"value":1114.4,"ep":{"Crit":6.82,"Haste":7.27,"HealingPower":1,"Intellect":0.14,"MP5":0.04,"Spirit":0.36},"ci":{"Crit":0.18,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Spirit":0.05},"iterations":6400},
    "iterations": 24600,
    "setup": {"template":"priest_healer","files":["priest/healer/defaults.siml","priest/healer/builds/holy.siml"],"race":"RaceUndead","talents":"00500502103-33505003030121531","rotation":"","gear":[14140,22149,14139,19527,10020,254061,254095,19047,14137,275609,275740,275738,10659,272439,249454,0,249385],"targets":1,"duration":240},
-   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-14","run":"49391408856","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-15","run":"49532765304","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_heilig_aoe": {
    "name": "Holy Priest",
@@ -634,10 +641,11 @@
    "value": 576.11,
    "ep": {"Crit":6.82,"Haste":-1.1,"HealingPower":1,"Intellect":1.74,"MP5":3.62,"Spirit":1.32},
    "ci": {"Crit":0.26,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Spirit":0.05},
+   "throughput": {"value":1114.4,"ep":{"Crit":6.82,"Haste":7.27,"HealingPower":1,"Intellect":0.14,"MP5":0.04,"Spirit":0.36},"ci":{"Crit":0.18,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Spirit":0.05},"iterations":6400},
    "iterations": 24600,
    "setup": {"template":"priest_healer","files":["priest/healer/defaults.siml","priest/healer/builds/holy.siml"],"race":"RaceUndead","talents":"00500502103-33505003030121531","rotation":"","gear":[14140,22149,14139,19527,10020,254061,254095,19047,14137,275609,275740,275738,10659,272439,249454,0,249385],"targets":1,"duration":240},
    "notes": ["the weights of priester_heilig: the same sim"],
-   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-14","run":"49391408856","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-15","run":"49532765304","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_disziplin": {
    "name": "Discipline Priest",
@@ -646,9 +654,10 @@
    "value": 464.99,
    "ep": {"Crit":5.76,"Haste":0,"HealingPower":1,"Intellect":1.55,"MP5":2.33,"Spirit":0.79},
    "ci": {"Crit":0.17,"Haste":0,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Spirit":0.05},
+   "throughput": {"value":592.83,"ep":{"Crit":6.1,"Haste":0,"HealingPower":1,"Intellect":0.12,"MP5":0.01,"Spirit":0.02},"ci":{"Crit":0.16,"Haste":0,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Spirit":0.05},"iterations":4400},
    "iterations": 2000,
    "setup": {"template":"priest_healer","files":["priest/healer/defaults.siml","priest/healer/builds/disc.siml"],"race":"RaceUndead","talents":"005005031330011531-335020030301","rotation":"","gear":[14140,22149,14139,19527,10020,254061,254095,19047,14137,275609,275740,275738,10659,272439,249454,0,249385],"targets":1,"duration":240},
-   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-14","run":"49391408856","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-15","run":"49532765304","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_disziplin_aoe": {
    "name": "Discipline Priest",
@@ -657,10 +666,11 @@
    "value": 464.99,
    "ep": {"Crit":5.76,"Haste":0,"HealingPower":1,"Intellect":1.55,"MP5":2.33,"Spirit":0.79},
    "ci": {"Crit":0.17,"Haste":0,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Spirit":0.05},
+   "throughput": {"value":592.83,"ep":{"Crit":6.1,"Haste":0,"HealingPower":1,"Intellect":0.12,"MP5":0.01,"Spirit":0.02},"ci":{"Crit":0.16,"Haste":0,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Spirit":0.05},"iterations":4400},
    "iterations": 2000,
    "setup": {"template":"priest_healer","files":["priest/healer/defaults.siml","priest/healer/builds/disc.siml"],"race":"RaceUndead","talents":"005005031330011531-335020030301","rotation":"","gear":[14140,22149,14139,19527,10020,254061,254095,19047,14137,275609,275740,275738,10659,272439,249454,0,249385],"targets":1,"duration":240},
    "notes": ["the weights of priester_disziplin: the same sim"],
-   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-14","run":"49391408856","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"c49ced47ac8b263b726b729143b8a4d938b257af","wowsimsDate":"2026-12-14","date":"2026-12-15","run":"49532765304","epCi":0.05,"repo":"Danpiel/forever"}
   }
  }
 }
