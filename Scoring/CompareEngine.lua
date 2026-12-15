@@ -501,7 +501,11 @@ local function BestPairScore(setupObjs, partnerSlot, itemLink, class, specIndex,
             }
         end
     end
-    table.sort(tries, function(a, b) return a.score > b.score end)
+    -- equal scores in one order (the link), so the same comparison gives the same partner every time
+    table.sort(tries, function(a, b)
+        if a.score ~= b.score then return a.score > b.score end
+        return a.link < b.link
+    end)
 
     local saved = setupObjs[partnerSlot]
     local best = nil

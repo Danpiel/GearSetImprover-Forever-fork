@@ -1899,7 +1899,14 @@ function GSI_OptimizationEngine:ScanBags(overrideSpecIndex, overrideMode)
     end
 
     for _, slotID in ipairs(self.EQUIP_SLOTS) do
-        table.sort(candidatesBySlot[slotID], function(a, b) return (a.score or 0) > (b.score or 0) end)
+        -- equal scores keep the bags' order: table.sort is not stable, and with two items of one score the
+        -- suggestion would change from one scan to the next
+        table.sort(candidatesBySlot[slotID], function(a, b)
+            local sa, sb = a.score or 0, b.score or 0
+            if sa ~= sb then return sa > sb end
+            if a.bag ~= b.bag then return a.bag < b.bag end
+            return a.slot < b.slot
+        end)
     end
 
     self.lastScanStats = { totalScanned = totalScanned, equippableFound = equippableFound, bankFound = bankFound }
