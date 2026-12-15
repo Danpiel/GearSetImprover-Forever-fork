@@ -145,12 +145,14 @@ number (summons, stuns, slows) are worth nothing.
 
 Set bonuses count in `SetBonus` for every piece count the set has a bonus at,
 so a partial set is scored like a whole one, in the optimizer
-(`EvaluateSetup`, and through it the Recommendations tab) and in the next
-piece's tooltip line. A bonus's stats count as an item's stats; its procs
-(`effects` on a bonus in `LibForeverItemData`'s `Sets.lua`) like gear procs,
-with the triggers of the spec; a bonus that changes a class ability (a
-cooldown, a cost, a percent on one spell) by its hand-made value per spec in
-`GSI_Overrides.Sets`: percent damage or healing, resources per second, or
+(`EvaluateSetup`, and through it the Recommendations tab's score) and in the
+next piece's tooltip line. The tab's quick first pick adds the bonus a
+candidate would complete with the pieces worn (`GetNextPieceScoreByID`, by the
+set ID the catalog keeps for each piece). A bonus's stats count as an item's
+stats; its procs (`effects` on a bonus in `LibForeverItemData`'s `Sets.lua`)
+like gear procs, with the triggers of the spec; a bonus that changes a class
+ability (a cooldown, a cost, a percent on one spell) by its hand-made value per
+spec in `GSI_Overrides.Sets`: percent damage or healing, resources per second, or
 stat equivalents, each with the reasoning behind its number. A bonus with
 neither is worth nothing.
 

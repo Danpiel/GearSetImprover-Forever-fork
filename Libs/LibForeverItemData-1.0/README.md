@@ -12,9 +12,10 @@ WoW Forever item data as a standalone library:
   same in any client language.
 
 - a catalog of all gear that can be had in WoW Forever (`lib.Catalog`), with
-  slot, level, stats and sources (drop: boss and zone, quest, vendor, craft,
-  reputation, PvP), from wowsims/forever: the classic raids Forever has not
-  opened are left out, loot of raids that open on a date carries the date.
+  slot, level, stats, item set and sources (drop: boss and zone, quest,
+  vendor, craft, reputation, PvP), from wowsims/forever: the classic raids
+  Forever has not opened are left out, loot of raids that open on a date
+  carries the date.
 
 Trinkets live in the sibling library LibForeverTrinketData-1.0.
 

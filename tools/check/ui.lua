@@ -1085,6 +1085,49 @@ local function run(locale, style)
     end)
     GSI_OptimizationEngine:ResetCache()
 
+    -- The Recommendations tab's quick sum knows its candidates by catalog entry: a piece of a set by its set
+    -- ID adds the bonus it completes with the pieces worn in other slots, as the full score counts it; a
+    -- piece that takes a slot of the same set, or is worn already, does not count itself
+    try("the next piece of a set by its set ID", function()
+        local fury = 2
+        local mode = GSI_StatWeights:ResolveActiveMode("WARRIOR", fury)
+        local weights = GSI_StatWeights:GetWeights(fury, mode)
+        local role = GSI_StatWeights:GetRole(fury, mode)
+        local WORN = { [1] = true, [3] = true, [5] = true, [7] = true }
+        local function gloryID(slot) return SET_ITEM + 2102 * 100 + slot end
+        GetInventoryItemLink = function(unit, slot)
+            if WORN[slot] then return fakeLink(gloryID(slot)) end
+            return wornLink(unit, slot)
+        end
+        GetInventoryItemID = function(unit, slot)
+            if WORN[slot] then return gloryID(slot) end
+            return wornID(unit, slot)
+        end
+        GSI_SetBonus._equippedSetsDirty = true
+        local function byID(slots, itemID)
+            return GSI_SetBonus:GetNextPieceScoreByID(2102, itemID, slots, weights, role, "WARRIOR", fury)
+        end
+        local bloodrage = GSI_ItemScore:GetHandMadeValueScore(GSI_Overrides:GetSetValue(2102, 5, "WARRIOR", fury), weights, role)
+        local fifth = byID({ 8 }, gloryID(8))
+        assert(math.abs(fifth - bloodrage) < 0.01,
+            string.format("the fifth piece by set ID adds %.2f, its bonus is worth %.2f", fifth, bloodrage))
+        local def = GSI_SetBonus:GetSetDefinition(GSI_SetBonus:GetSetNameFromLink(fakeLink(gloryID(1))))
+        local fourth = GSI_SetBonus:ScoreThresholdStats(def.thresholds[4], weights, role)
+            + GSI_SetBonus:ScoreThresholdEffects(def, 4, weights, role, "WARRIOR", fury)
+        assert(fourth > 0, "Battlegear of Glory 4 (+24 Attack Power) is worth nothing to Fury")
+        assert(math.abs(byID({ 1 }, gloryID(51)) - fourth) < 0.01,
+            "a piece in place of one of its own set counts that piece as well")
+        assert(math.abs(byID({ 8 }, gloryID(1)) - fourth) < 0.01, "a piece worn counts itself")
+        assert(byID({ 8 }, gloryID(8)) == fifth, "the same piece scores differently twice")
+        local found = false
+        for _, e in pairs(LibStub("LibForeverItemData-1.0").Catalog.items) do
+            if e.set == 2102 then found = true break end
+        end
+        assert(found, "no catalog item is a piece of Battlegear of Glory")
+    end)
+    GetInventoryItemLink, GetInventoryItemID = wornLink, wornID
+    GSI_SetBonus._equippedSetsDirty = true
+
     stage = label .. " commands"
     for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "whatsnew", "changelog", "credits", "settings", "rating" }) do
         try("/gsi " .. cmd, function() GSI_UI:HandleSlashCommand(cmd) end)
