@@ -236,7 +236,8 @@ results give. Hand-made numbers have one home each and no copy: profiles in
 At load `Profiles_Sim.lua` calls `GSI_Config:ApplySimWeights`: each simmed stat
 replaces the hand-made weight of its profile, and the points measured for hit
 and expertise are placed on the profile's caps. Healer profiles are simmed on
-a fork of wowsims with healing sims (`tools/simweights/README.md`). Tank
+a fork of wowsims with healing sims, twice: with their mana paced and with mana
+to spare, and their weights mix the two (`tools/simweights/README.md`). Tank
 survival profiles and AoE profiles without a rotation stay hand-made.
 
 ## Other generated data

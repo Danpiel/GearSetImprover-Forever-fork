@@ -67,7 +67,7 @@ function takeStats(sim, file) {
   for (const p of sim.profiles) {
     if (p.error || !p.ep) { problems.push(`${file}: ${p.id} failed in the run (${p.error || 'no weights'}): its earlier result is kept`); continue; }
     const kept = {};
-    for (const k of ['name', 'metric', 'reference', 'value', 'ep', 'ci', 'caps', 'hitKind', 'iterations', 'setup', 'notes']) if (p[k] !== undefined) kept[k] = p[k];
+    for (const k of ['name', 'metric', 'reference', 'value', 'ep', 'ci', 'caps', 'throughput', 'hitKind', 'iterations', 'setup', 'notes']) if (p[k] !== undefined) kept[k] = p[k];
     kept.source = source;
     results.stats.profiles[p.id] = kept;
     n++;
@@ -141,6 +141,32 @@ for (const p of config.profiles || []) {
 }
 const kept = (id, k) => !!(handMade[id] && handMade[id].stats.has(k));
 
+// A healer's share of its sim with mana to spare (config.json "throughput"); its AoE profile ("also") takes the same
+const throughputShare = {};
+for (const p of config.profiles || []) if (p.throughput > 0) for (const id of [p.id, ...(p.also || [])]) throughputShare[id] = p.throughput;
+// The share a profile's weights take from its sim with mana to spare: 0 without one in its result (a run from
+// before that sim, or a profile without a share)
+const shareOf = (id, p) => (p.throughput && p.throughput.ep && throughputShare[id]) || 0;
+// A profile's EP and their ±. A healer's sim paces its mana and spends all of it, so its weights value what adds
+// mana (Intellect, Spirit, MP5) and next to nothing what only casts sooner (haste); its sim with mana to spare
+// values only what makes heals bigger or sooner. Its weights mix the two by its share. Both count against healing
+// power (1.00), which makes every heal bigger by about the same part in both sims, so the mix weighs each stat by
+// what it adds to the healing in each. The ± of the mix: the two sims' as independent.
+function epOf(id, p) {
+  const s = shareOf(id, p);
+  if (!s) return p.ep || {};
+  const m = p.ep || {}, t = p.throughput.ep, out = {};
+  for (const k of new Set([...Object.keys(m), ...Object.keys(t)])) out[k] = Math.round(((1 - s) * (m[k] || 0) + s * (t[k] || 0)) * 100) / 100;
+  return out;
+}
+function ciOf(id, p) {
+  const s = shareOf(id, p);
+  if (!s) return p.ci || {};
+  const m = p.ci || {}, t = p.throughput.ci || {}, out = {};
+  for (const k of new Set([...Object.keys(m), ...Object.keys(t)])) out[k] = Math.round(Math.hypot((1 - s) * (m[k] || 0), s * (t[k] || 0)) * 100) / 100;
+  return out;
+}
+
 const SKIP = new Set(['Stamina', 'Armor', 'Defense', 'Dodge', 'Parry', 'Block', 'BlockValue', 'FlatWeaponDamage']);
 const ORDER = ['Strength', 'Agility', 'Intellect', 'Spirit', 'AttackPower', 'RangedAttackPower', 'SpellPower', 'HealingPower',
   'ArcaneSpellPower', 'FireSpellPower', 'FrostSpellPower', 'HolySpellPower', 'NatureSpellPower', 'ShadowSpellPower', 'Hit', 'Crit',
@@ -158,21 +184,21 @@ const floor0 = v => Math.max(v, 0);
 // The weights, without the capped stats measured at points: ApplySimWeights sets those from the points.
 function weightsOf(id, p) {
   const w = {};
-  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k) && !(p.caps && p.caps[k]) && !kept(id, k)) w[k] = floor0(v);
+  for (const [k, v] of Object.entries(epOf(id, p))) if (!SKIP.has(k) && !(p.caps && p.caps[k]) && !kept(id, k)) w[k] = floor0(v);
   // GSI's rule for damage specs: healing counts a third of spell damage
   if (typeof w.SpellPower === 'number') w.HealingPower = Math.round(w.SpellPower / 3 * 100) / 100;
   return w;
 }
 function floored(id, p) {
   const out = [];
-  for (const [k, v] of Object.entries(p.ep || {})) if (!SKIP.has(k) && v < 0 && !(p.caps && p.caps[k]) && !kept(id, k)) out.push(`${k} ${num(v)}`);
+  for (const [k, v] of Object.entries(epOf(id, p))) if (!SKIP.has(k) && v < 0 && !(p.caps && p.caps[k]) && !kept(id, k)) out.push(`${k} ${num(v)}`);
   for (const [k, pts] of Object.entries(p.caps || {})) if (!kept(id, k)) for (const x of pts) if (x.w < 0) out.push(`${k} at ${pct(x.pct)}% ${num(x.w)}`);
   return out;
 }
 // every ± of a profile per rating point: the EP's and the cap points'
-function intervals(p) {
+function intervals(id, p) {
   const out = [];
-  for (const [k, v] of Object.entries(p.ci || {})) if (!SKIP.has(k)) out.push([k, perPoint(k, v)]);
+  for (const [k, v] of Object.entries(ciOf(id, p))) if (!SKIP.has(k)) out.push([k, perPoint(k, v)]);
   for (const [k, pts] of Object.entries(p.caps || {})) for (const x of pts) if (x.run !== 'set') out.push([`${k} at ${pct(x.pct)}%`, perPoint(k, x.ci)]);
   return out.sort((a, b) => b[1] - a[1]);
 }
@@ -227,7 +253,9 @@ GSI_Config.SimWeights = {
     const w = weightsOf(id, p);
     const keys = Object.keys(w).sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
     const own = sourceKey(p.source) !== sourceKey(main);
-    lua += `        ["${id}"] = { -- ${p.name}: ${p.metric.toUpperCase()} ${num(p.value)}${own ? ` (run ${p.source.run}, wowsims ${p.source.wowsims.slice(0, 7)})` : ''}\n`;
+    const share = shareOf(id, p);
+    const spare = share ? `, ${num(p.throughput.value)} with mana to spare (${Math.round(share * 100)}% of the weights)` : '';
+    lua += `        ["${id}"] = { -- ${p.name}: ${p.metric.toUpperCase()} ${num(p.value)}${spare}${own ? ` (run ${p.source.run}, wowsims ${p.source.wowsims.slice(0, 7)})` : ''}\n`;
     if (own) lua += `            meta = ${luaMeta(p.source)},\n`;
     lua += `            weights = { ${keys.map(k => `${k} = ${num(w[k])}`).join(', ')} },\n`;
     const caps = Object.entries(p.caps || {}).filter(([k]) => !kept(id, k));
@@ -332,28 +360,34 @@ function buildReport() {
   md += '|---|---|---|---|---|---|---|---|---|---|---|---|---|\n';
   const over = [], low = [];
   const runOf = p => `${p.source.run} (${p.source.repo ? p.source.repo + ' ' : ''}${p.source.wowsims.slice(0, 7)})`;
-  const healers = [];
+  const healers = [], unmixed = [];
   for (const [id, p] of list) {
     const e = p.ep;
     const f = k => (typeof e[k] === 'number' ? num(e[k]) : '');
     const capped = k => kept(id, k) ? `hand-made${typeof e[k] === 'number' ? ` (sim ${num(e[k])})` : ''}`
       : (p.caps && p.caps[k]) ? p.caps[k].map(x => `${pct(x.pct)}%: ${num(x.w)}`).join('<br>') : f(k);
-    const iv = intervals(p);
+    const iv = intervals(id, p);
     const worst = iv.length ? iv[0] : ['', 0];
     if (worst[1] > (p.source.epCi || epCi) + 1e-9) over.push(`\`${id}\` ${worst[0]} ±${num(worst[1])}`);
     const fl = floored(id, p);
     if (fl.length) low.push(`\`${id}\` ${fl.join(', ')}`);
     if (p.metric === 'hps') {
-      healers.push(`| ${p.name} (\`${id}\`) | ${num(p.value)} | ${(p.setup || {}).duration || ''} s | ${f('Intellect')} | ${f('Spirit')} | ${f('MP5')} | ${f('Crit')} | ${f('Haste')} | ${num(worst[1])} ${worst[0]} | ${p.iterations} | ${runOf(p)} |\n`);
+      // with a sim with mana to spare: the mix, then (mana-paced / with mana to spare)
+      const s = shareOf(id, p), mix = epOf(id, p), t = s ? p.throughput : null;
+      const h = k => (typeof e[k] !== 'number' ? '' : s ? `${num(mix[k])} (${f(k)} / ${num(t.ep[k] || 0)})` : f(k));
+      if (!s && throughputShare[id]) unmixed.push(`\`${id}\``);
+      healers.push(`| ${p.name} (\`${id}\`) | ${num(p.value)}${s ? ` / ${num(t.value)}` : ''} | ${(p.setup || {}).duration || ''} s | ${s ? `${Math.round(s * 100)}%` : ''} | ${h('Intellect')} | ${h('Spirit')} | ${h('MP5')} | ${h('Crit')} | ${h('Haste')} | ${num(worst[1])} ${worst[0]} | ${s ? Math.max(p.iterations, t.iterations) : p.iterations} | ${runOf(p)} |\n`);
       continue;
     }
     md += `| ${p.name} (\`${id}\`) | ${p.metric.toUpperCase()} ${num(p.value)} | ${capped('Hit')} | ${f('Crit')} | ${f('Haste')} | ${capped('AvoidanceReduction')} | ${f('WeaponDamage')} | ${f('WeaponDamageOH')} | ${f('RangedDPS')} | ${f('WeaponSkill')} | ${num(worst[1])} ${worst[0]} | ${p.iterations} | ${runOf(p)} |\n`;
   }
   if (healers.length) {
-    md += '\nHealers: HPS of the mana-paced raid healing sim, against healing power (1.00).\n\n';
-    md += '| Profile | HPS | Fight | Intellect | Spirit | MP5 | Crit | Haste | Largest ± per point | Iterations | Run |\n';
-    md += '|---|---|---|---|---|---|---|---|---|---|---|\n';
+    md += '\nHealers, against healing power (1.00): HPS of the mana-paced raid healing sim and, after the slash, of the same sim with mana to spare.';
+    md += ' The weights mix the two by the share of the sim with mana to spare; each shows the mix, then (mana-paced / with mana to spare).\n\n';
+    md += '| Profile | HPS | Fight | Mana to spare | Intellect | Spirit | MP5 | Crit | Haste | Largest ± per point | Iterations | Run |\n';
+    md += '|---|---|---|---|---|---|---|---|---|---|---|---|\n';
     md += healers.join('');
+    if (unmixed.length) md += `\nWith a share of the sim with mana to spare in config.json but none in their result (a run from before it), so the mana-paced weights alone: ${unmixed.join(', ')}.\n`;
   }
   md += `\nOver the ± target (the run reached its iteration ceiling, or wowsims's three top-up passes, first): ${over.length ? over.join('; ') : 'none'}.\n`;
   md += `\nRead below 0 and put into the addon as 0: ${low.length ? low.join('; ') : 'none'}.\n`;
