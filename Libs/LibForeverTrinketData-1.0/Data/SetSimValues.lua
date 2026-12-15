@@ -11,7 +11,690 @@
 local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
 if not lib then return end
 lib.SetSimValues = {
-    date = "",
+    wowsims = "c49ced4",
+    date = "2026-12-15",
     specs = {
+        druid_balance = { ref = "SpellPower", iterations = 5000, sets = {
+            [81] = { [3] = 22.3, [5] = 10.2 }, -- The Postmaster
+            [121] = { [5] = 18.2 }, -- Cadaverous Garb
+            [122] = { [2] = 5.5, [3] = 3, [5] = 22.4 }, -- Necropile Raiment
+            [143] = { [2] = 20 }, -- Devilsaur Armor
+            [144] = { [2] = 19.6 }, -- Ironfeather Armor
+            [162] = { [2] = 1.6 }, -- Embrace of the Viper
+            [181] = { [3] = 17.7, [5] = 2.9, [6] = 0.6 }, -- Magister's Regalia
+            [182] = { [3] = 17.7, [5] = 2.5, [6] = 0.3 }, -- Vestments of the Devout
+            [183] = { [3] = 17.7, [6] = 1.1 }, -- Dreadmist Raiment
+            [185] = { [3] = 17.7, [5] = 1.8, [6] = 0.6 }, -- Wildheart Raiment
+            [472] = { [3] = 9 }, -- The Highlander's Will
+            [473] = { [3] = 9.2 }, -- The Highlander's Intent
+            [485] = { [3] = 9.2 }, -- The Defiler's Intent
+            [488] = { [3] = 9 }, -- The Defiler's Will
+            [539] = { [2] = 14.8 }, -- Champion's Refuge
+            [551] = { [2] = 14.8 }, -- Lieutenant Commander's Refuge
+            [1667] = { [3] = 0.8, [4] = 1.9, [6] = 22.8 }, -- Feralheart Raiment
+            [1972] = { [3] = 0.5, [6] = 7.6 }, -- Stormcloth Regalia
+            [2076] = { [6] = 14.4 }, -- Warlord's Refuge
+            [2077] = { [6] = 14.4 }, -- Field Marshal's Refuge
+            [2078] = { [6] = 22.5 }, -- Field Marshal's Wildhide
+            [2079] = { [6] = 22.5 }, -- Warlord's Wildhide
+            [2080] = { [2] = 22.8 }, -- Champion's Wildhide
+            [2081] = { [2] = 22.8 }, -- Lieutenant Commander's Wildhide
+            [2112] = { [2] = 0.5, [4] = 8.8 }, -- Grovekeeper Raiment
+            [2114] = { [2] = 10.3, [4] = 14.1, [5] = 26 }, -- Grovekeeper Eclipse
+            [2115] = { [2] = 8.7 }, -- Grovekeeper Ferocity
+            [2133] = { [3] = 1.6, [4] = 0 }, -- Rotmender's Raiment
+            [2134] = { [3] = 0.5, [4] = 0.5, [5] = 5.5 }, -- Violet Sorcerer's Vestments
+        } },
+        druid_feralbear = { ref = "AttackPower", iterations = 5000, sets = {
+            [81] = { [5] = 21.2 }, -- The Postmaster
+            [121] = { [3] = 10, [5] = 47.8 }, -- Cadaverous Garb
+            [122] = { [2] = 10.8, [3] = 0.4 }, -- Necropile Raiment
+            [141] = { [3] = 12.8 }, -- Volcanic Armor
+            [142] = { [2] = 6.2, [4] = 15 }, -- Stormshroud Armor
+            [143] = { [2] = 44.2 }, -- Devilsaur Armor
+            [162] = { [2] = 0, [3] = 10.1 }, -- Embrace of the Viper
+            [183] = { [5] = 0.7 }, -- Dreadmist Raiment
+            [184] = { [3] = 31.2 }, -- Shadowcraft Armor
+            [185] = { [3] = 30, [4] = 0, [5] = 0.2 }, -- Wildheart Raiment
+            [261] = { [3] = 17.1 }, -- Spirit of Eskhandar
+            [381] = { [2] = 40.3, [6] = -3 }, -- Lieutenant Commander's Sanctuary
+            [382] = { [2] = 40.3, [6] = -3 }, -- Champion's Sanctuary
+            [397] = { [2] = 1.6, [6] = 41.8 }, -- Field Marshal's Sanctuary
+            [398] = { [2] = 1.6, [6] = 41.8 }, -- Warlord's Sanctuary
+            [471] = { [2] = 0.4, [3] = 16 }, -- The Highlander's Purpose
+            [472] = { [2] = 0.3, [3] = 0.1 }, -- The Highlander's Will
+            [473] = { [2] = 0.8, [3] = 0.1 }, -- The Highlander's Intent
+            [485] = { [2] = 0.8, [3] = 0.1 }, -- The Defiler's Intent
+            [486] = { [2] = 0.4, [3] = 16 }, -- The Defiler's Purpose
+            [488] = { [2] = 0.3, [3] = 0.1 }, -- The Defiler's Will
+            [539] = { [6] = -5.2 }, -- Champion's Refuge
+            [551] = { [6] = -5.2 }, -- Lieutenant Commander's Refuge
+            [1667] = { [4] = 0.1, [5] = 0, [6] = 41.1 }, -- Feralheart Raiment
+            [2071] = { [2] = 30.1 }, -- Teachings of the Furbolgs
+            [2076] = { [2] = 2.2 }, -- Warlord's Refuge
+            [2077] = { [2] = 2.2 }, -- Field Marshal's Refuge
+            [2078] = { [2] = 2.1 }, -- Field Marshal's Wildhide
+            [2079] = { [2] = 2.1 }, -- Warlord's Wildhide
+            [2080] = { [6] = -3.7 }, -- Champion's Wildhide
+            [2081] = { [6] = -3.7 }, -- Lieutenant Commander's Wildhide
+            [2113] = { [2] = -2.5, [4] = 50.5, [5] = -6.6 }, -- Grovekeeper Rage
+            [2114] = { [2] = 20.2 }, -- Grovekeeper Eclipse
+            [2115] = { [2] = 20.8, [4] = 25 }, -- Grovekeeper Ferocity
+            [2131] = { [2] = 49.6 }, -- Partners in Crime
+            [2133] = { [3] = 0 }, -- Rotmender's Raiment
+            [2134] = { [5] = -0.1 }, -- Violet Sorcerer's Vestments
+            [2136] = { [3] = 2, [5] = 17.4 }, -- Defias Enforcer's Garb
+        } },
+        druid_feralcat = { ref = "AttackPower", iterations = 5000, sets = {
+            [81] = { [5] = 14.1 }, -- The Postmaster
+            [121] = { [3] = 10, [5] = 30.7 }, -- Cadaverous Garb
+            [122] = { [2] = 7.1, [3] = 0.5 }, -- Necropile Raiment
+            [141] = { [3] = 27.6 }, -- Volcanic Armor
+            [142] = { [2] = 13.6, [3] = 56.9, [4] = 15.2 }, -- Stormshroud Armor
+            [143] = { [2] = 28.5 }, -- Devilsaur Armor
+            [161] = { [4] = 19 }, -- Defias Leather
+            [162] = { [2] = 1.9, [3] = 10.1 }, -- Embrace of the Viper
+            [181] = { [5] = 0, [6] = 0.1 }, -- Magister's Regalia
+            [182] = { [5] = 0, [6] = 0 }, -- Vestments of the Devout
+            [183] = { [6] = 0.1 }, -- Dreadmist Raiment
+            [184] = { [3] = 31.1, [5] = 22.8 }, -- Shadowcraft Armor
+            [185] = { [3] = 30, [5] = 26.8, [6] = 0 }, -- Wildheart Raiment
+            [261] = { [3] = 21.1 }, -- Spirit of Eskhandar
+            [381] = { [2] = 40.3 }, -- Lieutenant Commander's Sanctuary
+            [382] = { [2] = 40.3 }, -- Champion's Sanctuary
+            [397] = { [6] = 41.5 }, -- Field Marshal's Sanctuary
+            [398] = { [6] = 41.5 }, -- Warlord's Sanctuary
+            [471] = { [3] = 24.5 }, -- The Highlander's Purpose
+            [486] = { [3] = 24.5 }, -- The Defiler's Purpose
+            [1667] = { [3] = 0.2, [4] = 25.1, [6] = 41.1 }, -- Feralheart Raiment
+            [1972] = { [3] = 0.8 }, -- Stormcloth Regalia
+            [2071] = { [2] = 35.4 }, -- Teachings of the Furbolgs
+            [2112] = { [2] = 0.1 }, -- Grovekeeper Raiment
+            [2113] = { [4] = 17.9 }, -- Grovekeeper Rage
+            [2114] = { [2] = 13.4 }, -- Grovekeeper Eclipse
+            [2115] = { [2] = 4.1, [4] = 24.9, [5] = 39.8 }, -- Grovekeeper Ferocity
+            [2131] = { [2] = 54.2 }, -- Partners in Crime
+            [2133] = { [3] = 1.7, [4] = 0 }, -- Rotmender's Raiment
+            [2134] = { [3] = 0.4, [4] = 0, [5] = 1.7 }, -- Violet Sorcerer's Vestments
+            [2136] = { [5] = 19.1 }, -- Defias Enforcer's Garb
+        } },
+        druid_restoration = { ref = "HealingPower", iterations = 5000, sets = {
+            [81] = { [3] = 23.8 }, -- The Postmaster
+            [122] = { [5] = 24.7 }, -- Necropile Raiment
+            [144] = { [2] = 21 }, -- Ironfeather Armor
+            [162] = { [2] = 30 }, -- Embrace of the Viper
+            [181] = { [3] = 19, [5] = 54.8, [6] = 38.8 }, -- Magister's Regalia
+            [182] = { [3] = 19.1, [5] = 50.3, [6] = 35.6 }, -- Vestments of the Devout
+            [183] = { [3] = 18.5, [5] = 11.1, [6] = 40 }, -- Dreadmist Raiment
+            [185] = { [3] = 19, [5] = 26.5, [6] = 35.4 }, -- Wildheart Raiment
+            [472] = { [3] = 10.8 }, -- The Highlander's Will
+            [473] = { [3] = 11 }, -- The Highlander's Intent
+            [485] = { [3] = 11 }, -- The Defiler's Intent
+            [488] = { [3] = 10.8 }, -- The Defiler's Will
+            [539] = { [2] = 43.7 }, -- Champion's Refuge
+            [551] = { [2] = 43.7 }, -- Lieutenant Commander's Refuge
+            [1667] = { [3] = 41.6, [4] = 29.2, [6] = 25.1 }, -- Feralheart Raiment
+            [1972] = { [3] = 21.2, [6] = 21 }, -- Stormcloth Regalia
+            [2076] = { [6] = 45.9 }, -- Warlord's Refuge
+            [2077] = { [6] = 45.9 }, -- Field Marshal's Refuge
+            [2078] = { [6] = 23.4 }, -- Field Marshal's Wildhide
+            [2079] = { [6] = 23.4 }, -- Warlord's Wildhide
+            [2080] = { [2] = 22.7 }, -- Champion's Wildhide
+            [2081] = { [2] = 22.7 }, -- Lieutenant Commander's Wildhide
+            [2112] = { [2] = 33.3, [4] = 29.2, [5] = 12.3 }, -- Grovekeeper Raiment
+            [2114] = { [4] = 15.1 }, -- Grovekeeper Eclipse
+            [2115] = { [2] = -1.1 }, -- Grovekeeper Ferocity
+            [2133] = { [3] = 27.2, [4] = 21 }, -- Rotmender's Raiment
+            [2134] = { [3] = 33.1 }, -- Violet Sorcerer's Vestments
+        } },
+        hunter_dps = { ref = "RangedAttackPower", iterations = 5000, sets = {
+            [1] = { [3] = 41.4, [4] = -1, [5] = 60 }, -- The Gladiator
+            [81] = { [3] = 3.7, [5] = 66.8 }, -- The Postmaster
+            [121] = { [3] = 20.2, [5] = 137 }, -- Cadaverous Garb
+            [122] = { [2] = 33.2, [5] = 3.6 }, -- Necropile Raiment
+            [123] = { [2] = 20.6, [3] = 9.6, [5] = 89.6 }, -- Bloodmail Regalia
+            [141] = { [3] = 14.7 }, -- Volcanic Armor
+            [142] = { [2] = 7.4, [4] = 29.8 }, -- Stormshroud Armor
+            [143] = { [2] = 74.4 }, -- Devilsaur Armor
+            [144] = { [2] = 3.2 }, -- Ironfeather Armor
+            [161] = { [4] = 4.6 }, -- Defias Leather
+            [162] = { [2] = 22.8, [3] = 20.3 }, -- Embrace of the Viper
+            [163] = { [5] = 63.5 }, -- Chain of the Scarlet Crusade
+            [181] = { [3] = 2.9, [6] = 0 }, -- Magister's Regalia
+            [182] = { [3] = 2.9, [6] = 0 }, -- Vestments of the Devout
+            [183] = { [3] = 2.9, [6] = 0.1 }, -- Dreadmist Raiment
+            [184] = { [3] = 62.2 }, -- Shadowcraft Armor
+            [185] = { [3] = 63.9, [5] = 0, [6] = 0 }, -- Wildheart Raiment
+            [186] = { [3] = 61.7, [5] = 0.1, [6] = 0 }, -- Beaststalker Armor
+            [187] = { [3] = 2.9, [5] = 0.9, [6] = 0 }, -- The Elements
+            [361] = { [2] = 109.7 }, -- Champion's Pursuit
+            [362] = { [2] = 109.7 }, -- Lieutenant Commander's Pursuit
+            [395] = { [6] = 101.4 }, -- Field Marshal's Pursuit
+            [396] = { [6] = 101.4 }, -- Warlord's Pursuit
+            [469] = { [3] = 59.9 }, -- The Highlander's Determination
+            [470] = { [3] = 1.9 }, -- The Highlander's Fortitude
+            [471] = { [3] = 60.3 }, -- The Highlander's Purpose
+            [472] = { [3] = 1.9 }, -- The Highlander's Will
+            [473] = { [3] = 1.9 }, -- The Highlander's Intent
+            [483] = { [3] = 59.9 }, -- The Defiler's Determination
+            [484] = { [3] = 60 }, -- The Defiler's Fortitude
+            [485] = { [3] = 1.9 }, -- The Defiler's Intent
+            [486] = { [3] = 60.3 }, -- The Defiler's Purpose
+            [488] = { [3] = 1.9 }, -- The Defiler's Will
+            [489] = { [2] = 68.5, [3] = 119.7 }, -- Black Dragon Mail
+            [490] = { [2] = 0, [3] = 0 }, -- Green Dragon Mail
+            [491] = { [3] = 4.5 }, -- Blue Dragon Mail
+            [1669] = { [3] = 0, [4] = 0, [6] = 81.7 }, -- Beastmaster Armor
+            [1972] = { [3] = 0, [6] = 1.2 }, -- Stormcloth Regalia
+            [2071] = { [2] = 58.6 }, -- Teachings of the Furbolgs
+            [2101] = { [2] = 32.6, [3] = 8.8, [4] = 50.6, [5] = 11.6 }, -- Wildstalker Armor
+            [2131] = { [2] = 27.9 }, -- Partners in Crime
+            [2133] = { [3] = 22.6 }, -- Rotmender's Raiment
+            [2134] = { [3] = 0 }, -- Violet Sorcerer's Vestments
+            [2136] = { [5] = 44.6 }, -- Defias Enforcer's Garb
+        } },
+        mage_dps = { ref = "SpellPower", iterations = 5000, sets = {
+            [81] = { [3] = 22.5, [5] = 15.2 }, -- The Postmaster
+            [122] = { [2] = 7.1, [3] = 15.5, [5] = 22.3 }, -- Necropile Raiment
+            [181] = { [3] = 17.5, [5] = 16.5, [6] = 3.1 }, -- Magister's Regalia
+            [182] = { [3] = 17.6, [5] = 10, [6] = 1.2 }, -- Vestments of the Devout
+            [183] = { [3] = 17.4, [5] = 2.8, [6] = 5 }, -- Dreadmist Raiment
+            [343] = { [2] = 22.6 }, -- Lieutenant Commander's Regalia
+            [387] = { [6] = 21.7 }, -- Warlord's Regalia
+            [388] = { [6] = 21.7 }, -- Field Marshal's Regalia
+            [473] = { [3] = 10.2 }, -- The Highlander's Intent
+            [485] = { [3] = 10.2 }, -- The Defiler's Intent
+            [520] = { [3] = 11.7, [5] = 22.3 }, -- Ironweave Battlesuit
+            [546] = { [2] = 22.6 }, -- Champion's Regalia
+            [1671] = { [3] = 2.3, [4] = 15.4, [6] = 22.7 }, -- Sorcerer's Regalia
+            [1972] = { [3] = 4.5, [6] = 7.4 }, -- Stormcloth Regalia
+            [2098] = { [2] = 14.7, [4] = 14.1, [5] = 23.8 }, -- Manaflare Regalia
+            [2133] = { [3] = 9.2, [4] = 1.4 }, -- Rotmender's Raiment
+            [2134] = { [3] = 4.9, [5] = 8.4 }, -- Violet Sorcerer's Vestments
+        } },
+        paladin_holy = { ref = "HealingPower", iterations = 5000, sets = {
+            [1] = { [5] = 9.9 }, -- The Gladiator
+            [81] = { [3] = 23 }, -- The Postmaster
+            [122] = { [5] = 24.1 }, -- Necropile Raiment
+            [123] = { [5] = 19.2 }, -- Bloodmail Regalia
+            [144] = { [2] = 20.7 }, -- Ironfeather Armor
+            [162] = { [2] = 14.9 }, -- Embrace of the Viper
+            [181] = { [3] = 19.7, [5] = 121.7, [6] = 24.7 }, -- Magister's Regalia
+            [182] = { [3] = 19.5, [5] = 114.3, [6] = 25.7 }, -- Vestments of the Devout
+            [183] = { [3] = 18.9, [5] = 31.8, [6] = 22.5 }, -- Dreadmist Raiment
+            [185] = { [3] = 19.3, [5] = 58.1, [6] = 22.9 }, -- Wildheart Raiment
+            [186] = { [6] = 21.3 }, -- Beaststalker Armor
+            [187] = { [3] = 18.8, [5] = 7.7, [6] = 21.4 }, -- The Elements
+            [188] = { [3] = 16.9, [5] = 6.6, [6] = 22.9 }, -- Lightforge Armor
+            [321] = { [6] = 10.9 }, -- Imperial Plate
+            [401] = { [2] = 44.1 }, -- Lieutenant Commander's Aegis
+            [402] = { [6] = 48.3 }, -- Field Marshal's Aegis
+            [470] = { [3] = 12.7 }, -- The Highlander's Fortitude
+            [472] = { [3] = 12.9 }, -- The Highlander's Will
+            [473] = { [3] = 13.1 }, -- The Highlander's Intent
+            [485] = { [3] = 13.1 }, -- The Defiler's Intent
+            [488] = { [3] = 12.9 }, -- The Defiler's Will
+            [490] = { [2] = 8.9, [3] = 75.1 }, -- Green Dragon Mail
+            [491] = { [3] = 29.7 }, -- Blue Dragon Mail
+            [1673] = { [3] = 23.5, [4] = 7.8, [6] = 25.2 }, -- Soulforge Armor
+            [1972] = { [3] = 7.6, [6] = 20.7 }, -- Stormcloth Regalia
+            [2082] = { [2] = 44.1 }, -- Champion's Aegis
+            [2083] = { [6] = 48.3 }, -- Warlord's Aegis
+            [2084] = { [2] = 22.8 }, -- Champion's Vindication
+            [2085] = { [6] = 22.6 }, -- Warlord's Vindication
+            [2086] = { [2] = 22.8 }, -- Lieutenant Commander's Vindication
+            [2087] = { [6] = 22.6 }, -- Field Marshal's Vindication
+            [2106] = { [2] = 20.3 }, -- Justice Battlegear
+            [2107] = { [2] = 5.3, [4] = 28.8, [5] = -3.8 }, -- Justice Armor
+            [2133] = { [3] = 14, [4] = 17.9 }, -- Rotmender's Raiment
+            [2134] = { [3] = 6.9 }, -- Violet Sorcerer's Vestments
+        } },
+        paladin_protection = { ref = "SpellPower", iterations = 5000, sets = {
+            [1] = { [3] = 4.2, [4] = 7, [5] = 10.1 }, -- The Gladiator
+            [81] = { [3] = 22.2, [5] = 21.9 }, -- The Postmaster
+            [121] = { [3] = 2.1, [4] = 0, [5] = 14.6 }, -- Cadaverous Garb
+            [122] = { [2] = 3.7, [3] = 0.9, [4] = 0, [5] = 22.3 }, -- Necropile Raiment
+            [123] = { [2] = 2.1, [3] = 7.1, [4] = 0, [5] = 16.1 }, -- Bloodmail Regalia
+            [124] = { [2] = -0.5, [3] = 9.1, [4] = 0, [5] = 38.8 }, -- Deathbone Guardian
+            [141] = { [3] = 6.1 }, -- Volcanic Armor
+            [142] = { [2] = 2.5, [4] = 3.1 }, -- Stormshroud Armor
+            [143] = { [2] = 15.1 }, -- Devilsaur Armor
+            [144] = { [2] = 19.5 }, -- Ironfeather Armor
+            [162] = { [2] = 0, [3] = 2.1 }, -- Embrace of the Viper
+            [163] = { [2] = 0, [4] = 18.1, [5] = 7.5 }, -- Chain of the Scarlet Crusade
+            [181] = { [3] = 17.2, [5] = 0.4, [6] = -0.4 }, -- Magister's Regalia
+            [182] = { [2] = 0, [3] = 17.2, [5] = 0.4, [6] = -0.1 }, -- Vestments of the Devout
+            [183] = { [2] = 0, [3] = 17.2, [5] = 0.7, [6] = -0.2 }, -- Dreadmist Raiment
+            [184] = { [2] = 0, [3] = 6.4 }, -- Shadowcraft Armor
+            [185] = { [2] = 0, [3] = 23.4, [5] = 0.6, [6] = -0.1 }, -- Wildheart Raiment
+            [186] = { [2] = 0, [3] = 6.4, [5] = 1.8, [6] = -0.2 }, -- Beaststalker Armor
+            [187] = { [2] = 0, [3] = 17.2, [5] = 13.7, [6] = -0.3 }, -- The Elements
+            [188] = { [2] = 0, [3] = 17.4, [5] = 13.7, [6] = -0.3 }, -- Lightforge Armor
+            [189] = { [2] = 0, [3] = 6.7, [5] = 0.3 }, -- Battlegear of Valor
+            [321] = { [2] = -2.5, [3] = 20.2, [5] = 8.9, [6] = 10.3 }, -- Imperial Plate
+            [401] = { [2] = 14.5 }, -- Lieutenant Commander's Aegis
+            [402] = { [6] = 14.3 }, -- Field Marshal's Aegis
+            [467] = { [3] = 9.2 }, -- The Highlander's Resolution
+            [468] = { [3] = 9.2 }, -- The Highlander's Resolve
+            [469] = { [3] = 9 }, -- The Highlander's Determination
+            [470] = { [3] = 1.7 }, -- The Highlander's Fortitude
+            [471] = { [3] = 9.1 }, -- The Highlander's Purpose
+            [472] = { [3] = 1.7 }, -- The Highlander's Will
+            [473] = { [3] = 1.7 }, -- The Highlander's Intent
+            [483] = { [3] = 9 }, -- The Defiler's Determination
+            [484] = { [3] = 9 }, -- The Defiler's Fortitude
+            [485] = { [3] = 1.7 }, -- The Defiler's Intent
+            [486] = { [3] = 9.1 }, -- The Defiler's Purpose
+            [487] = { [3] = 9.2 }, -- The Defiler's Resolution
+            [488] = { [3] = 1.7 }, -- The Defiler's Will
+            [489] = { [2] = 7.4, [3] = 18 }, -- Black Dragon Mail
+            [490] = { [2] = 0, [3] = -0.5 }, -- Green Dragon Mail
+            [491] = { [3] = 27.4 }, -- Blue Dragon Mail
+            [1673] = { [2] = 0, [3] = -0.3, [4] = 14, [6] = 22.4 }, -- Soulforge Armor
+            [1968] = { [2] = 0, [3] = 9.1, [4] = 0, [5] = 42.1, [6] = 28 }, -- Blessed Plate
+            [1972] = { [3] = 0, [6] = 7.6 }, -- Stormcloth Regalia
+            [2071] = { [2] = 6.3 }, -- Teachings of the Furbolgs
+            [2082] = { [2] = 14.5 }, -- Champion's Aegis
+            [2083] = { [6] = 14.3 }, -- Warlord's Aegis
+            [2084] = { [2] = 22.3 }, -- Champion's Vindication
+            [2085] = { [6] = 22.2 }, -- Warlord's Vindication
+            [2086] = { [2] = 22.3 }, -- Lieutenant Commander's Vindication
+            [2087] = { [6] = 22.2 }, -- Field Marshal's Vindication
+            [2106] = { [2] = -4.3, [4] = 5.1, [5] = 27.9 }, -- Justice Battlegear
+            [2107] = { [2] = 0, [4] = 8.6 }, -- Justice Armor
+            [2108] = { [2] = -2.5, [4] = 24.9 }, -- Justice Battleplate
+            [2130] = { [3] = 5.3 }, -- Rider of the Plaguelands
+            [2131] = { [2] = 10.9 }, -- Partners in Crime
+            [2133] = { [2] = 0, [3] = 0.1, [4] = 0 }, -- Rotmender's Raiment
+            [2134] = { [3] = 0, [4] = 0, [5] = 0.1 }, -- Violet Sorcerer's Vestments
+            [2135] = { [2] = 0, [3] = -1.2, [4] = 4, [5] = 0.1 }, -- Krol'dok Battlegear
+            [2136] = { [4] = 6.2, [5] = 6.8 }, -- Defias Enforcer's Garb
+        } },
+        paladin_retribution = { ref = "AttackPower", iterations = 5000, sets = {
+            [1] = { [3] = 19.2, [4] = 48.3, [5] = 35.5 }, -- The Gladiator
+            [81] = { [3] = 41.5, [5] = 69 }, -- The Postmaster
+            [121] = { [3] = 9.8, [5] = 135.9 }, -- Cadaverous Garb
+            [122] = { [2] = 34.9, [3] = 2.3, [5] = 43.9 }, -- Necropile Raiment
+            [123] = { [2] = 10.1, [3] = 16.6, [5] = 54.5 }, -- Bloodmail Regalia
+            [124] = { [5] = 97.1 }, -- Deathbone Guardian
+            [141] = { [3] = 19.3 }, -- Volcanic Armor
+            [142] = { [2] = 9.8, [4] = 14.2 }, -- Stormshroud Armor
+            [143] = { [2] = 78.9 }, -- Devilsaur Armor
+            [144] = { [2] = 38.2 }, -- Ironfeather Armor
+            [161] = { [4] = 11.1 }, -- Defias Leather
+            [162] = { [2] = 14.6, [3] = 9.8 }, -- Embrace of the Viper
+            [163] = { [5] = 66.3 }, -- Chain of the Scarlet Crusade
+            [181] = { [3] = 33.2, [5] = 0, [6] = 0 }, -- Magister's Regalia
+            [182] = { [3] = 33.2, [5] = 0, [6] = -0.1 }, -- Vestments of the Devout
+            [183] = { [3] = 33.1, [6] = 0 }, -- Dreadmist Raiment
+            [184] = { [3] = 29.1 }, -- Shadowcraft Armor
+            [185] = { [3] = 61.1, [5] = 0, [6] = -0.1 }, -- Wildheart Raiment
+            [186] = { [3] = 28.7, [5] = 0, [6] = 0 }, -- Beaststalker Armor
+            [187] = { [3] = 33.2, [5] = 26.6, [6] = 0 }, -- The Elements
+            [188] = { [3] = 33.7, [5] = 26.6, [6] = 0.1 }, -- Lightforge Armor
+            [189] = { [3] = 33.9 }, -- Battlegear of Valor
+            [321] = { [3] = 69.2, [5] = 46.9, [6] = 36.3 }, -- Imperial Plate
+            [401] = { [2] = 27.8 }, -- Lieutenant Commander's Aegis
+            [402] = { [6] = 27.2 }, -- Field Marshal's Aegis
+            [467] = { [3] = 32.4 }, -- The Highlander's Resolution
+            [468] = { [3] = 32.6 }, -- The Highlander's Resolve
+            [469] = { [3] = 31.8 }, -- The Highlander's Determination
+            [470] = { [3] = 3.3 }, -- The Highlander's Fortitude
+            [471] = { [3] = 32.2 }, -- The Highlander's Purpose
+            [472] = { [3] = 3.3 }, -- The Highlander's Will
+            [473] = { [3] = 3.4 }, -- The Highlander's Intent
+            [483] = { [3] = 31.8 }, -- The Defiler's Determination
+            [484] = { [3] = 31.7 }, -- The Defiler's Fortitude
+            [485] = { [3] = 3.4 }, -- The Defiler's Intent
+            [486] = { [3] = 32.2 }, -- The Defiler's Purpose
+            [487] = { [3] = 32.4 }, -- The Defiler's Resolution
+            [488] = { [3] = 3.3 }, -- The Defiler's Will
+            [489] = { [2] = 70.5, [3] = 66.8 }, -- Black Dragon Mail
+            [490] = { [2] = 0, [3] = 0 }, -- Green Dragon Mail
+            [491] = { [3] = 53 }, -- Blue Dragon Mail
+            [1673] = { [3] = 0, [4] = 25.8, [6] = 42.3 }, -- Soulforge Armor
+            [1968] = { [3] = 44.7, [5] = 142.8, [6] = 44 }, -- Blessed Plate
+            [1972] = { [3] = 0, [6] = 14.4 }, -- Stormcloth Regalia
+            [2071] = { [2] = 26.5 }, -- Teachings of the Furbolgs
+            [2082] = { [2] = 27.8 }, -- Champion's Aegis
+            [2083] = { [6] = 27.2 }, -- Warlord's Aegis
+            [2084] = { [2] = 42.8 }, -- Champion's Vindication
+            [2085] = { [6] = 42.5 }, -- Warlord's Vindication
+            [2086] = { [2] = 42.8 }, -- Lieutenant Commander's Vindication
+            [2087] = { [6] = 42.5 }, -- Field Marshal's Vindication
+            [2106] = { [2] = 21, [4] = 23.4, [5] = 71.1 }, -- Justice Battlegear
+            [2107] = { [2] = 0, [4] = 16.8 }, -- Justice Armor
+            [2108] = { [4] = 64 }, -- Justice Battleplate
+            [2131] = { [2] = 52.8 }, -- Partners in Crime
+            [2133] = { [3] = 14.4 }, -- Rotmender's Raiment
+            [2134] = { [3] = 0, [4] = 0, [5] = 5.3 }, -- Violet Sorcerer's Vestments
+            [2136] = { [5] = 37.6 }, -- Defias Enforcer's Garb
+        } },
+        priest_dps = { ref = "SpellPower", iterations = 5000, sets = {
+            [81] = { [3] = 22.7, [5] = 11.6 }, -- The Postmaster
+            [122] = { [2] = 6, [3] = 4.9, [5] = 23.1 }, -- Necropile Raiment
+            [181] = { [3] = 17.9, [5] = 5.6, [6] = 1.5 }, -- Magister's Regalia
+            [182] = { [3] = 17.9, [5] = 5.2, [6] = 0.2 }, -- Vestments of the Devout
+            [183] = { [3] = 17.9, [6] = 2.2 }, -- Dreadmist Raiment
+            [344] = { [2] = 22.9, [6] = 1 }, -- Lieutenant Commander's Raiment
+            [389] = { [2] = 1.1, [6] = 22.7 }, -- Field Marshal's Raiment
+            [390] = { [2] = 1.1, [6] = 22.7 }, -- Warlord's Raiment
+            [473] = { [2] = 0.2, [3] = 13.3 }, -- The Highlander's Intent
+            [485] = { [2] = 0.2, [3] = 13.3 }, -- The Defiler's Intent
+            [520] = { [3] = 12.2, [5] = 23.3 }, -- Ironweave Battlesuit
+            [549] = { [2] = 22.9, [6] = 1 }, -- Champion's Raiment
+            [1675] = { [3] = 1.9, [4] = 3.1, [6] = 23 }, -- Vestments of the Virtuous
+            [1972] = { [3] = 0.6, [6] = 7.7 }, -- Stormcloth Regalia
+            [2072] = { [2] = 15, [6] = 1.1 }, -- Champion's Investiture
+            [2073] = { [2] = 1.1, [6] = 14.7 }, -- Warlord's Investiture
+            [2074] = { [2] = 1.1, [6] = 14.7 }, -- Field Marshal's Investiture
+            [2075] = { [2] = 15, [6] = 1.1 }, -- Lieutenant Commander's Investiture
+            [2104] = { [2] = 0.1, [4] = 9 }, -- Vestments of Conviction
+            [2105] = { [2] = 10.1, [4] = 14.4, [5] = 7.1 }, -- Raiments of Conviction
+            [2133] = { [3] = 2.7 }, -- Rotmender's Raiment
+            [2134] = { [3] = 0.2, [4] = 0.7, [5] = 6.1 }, -- Violet Sorcerer's Vestments
+        } },
+        priest_healer = { ref = "HealingPower", iterations = 5000, sets = {
+            [81] = { [3] = 24.1 }, -- The Postmaster
+            [122] = { [5] = 24.2 }, -- Necropile Raiment
+            [181] = { [3] = 19.3, [5] = 68.4, [6] = 19.3 }, -- Magister's Regalia
+            [182] = { [3] = 19.6, [5] = 74.1, [6] = 29.8 }, -- Vestments of the Devout
+            [183] = { [3] = 18.8, [5] = 15.7, [6] = 31.4 }, -- Dreadmist Raiment
+            [344] = { [2] = 23.9 }, -- Lieutenant Commander's Raiment
+            [389] = { [6] = 25.5 }, -- Field Marshal's Raiment
+            [390] = { [6] = 25.5 }, -- Warlord's Raiment
+            [473] = { [3] = 6.7 }, -- The Highlander's Intent
+            [485] = { [3] = 6.7 }, -- The Defiler's Intent
+            [520] = { [5] = 24.5 }, -- Ironweave Battlesuit
+            [549] = { [2] = 23.9 }, -- Champion's Raiment
+            [1675] = { [3] = 47.8, [4] = 79.8, [6] = 29.1 }, -- Vestments of the Virtuous
+            [1972] = { [3] = 12.5, [6] = 22.1 }, -- Stormcloth Regalia
+            [2072] = { [2] = 45.6 }, -- Champion's Investiture
+            [2073] = { [6] = 47.7 }, -- Warlord's Investiture
+            [2074] = { [6] = 47.7 }, -- Field Marshal's Investiture
+            [2075] = { [2] = 45.6 }, -- Lieutenant Commander's Investiture
+            [2104] = { [2] = 7.6, [4] = 30.8, [5] = 7.7 }, -- Vestments of Conviction
+            [2105] = { [4] = 14.9 }, -- Raiments of Conviction
+            [2133] = { [3] = 27.9, [4] = 18.1 }, -- Rotmender's Raiment
+            [2134] = { [3] = 8.8 }, -- Violet Sorcerer's Vestments
+        } },
+        rogue_dps = { ref = "AttackPower", iterations = 5000, sets = {
+            [81] = { [5] = 16.1 }, -- The Postmaster
+            [121] = { [3] = 9.1, [5] = 42.6 }, -- Cadaverous Garb
+            [122] = { [2] = 9 }, -- Necropile Raiment
+            [141] = { [3] = 21.6 }, -- Volcanic Armor
+            [142] = { [2] = 11.2, [3] = 79.9, [4] = 13.6 }, -- Stormshroud Armor
+            [143] = { [2] = 35.9 }, -- Devilsaur Armor
+            [161] = { [4] = 13.1 }, -- Defias Leather
+            [162] = { [3] = 9.2 }, -- Embrace of the Viper
+            [184] = { [3] = 28.4, [5] = 60.2 }, -- Shadowcraft Armor
+            [185] = { [3] = 27.7, [5] = 64.3 }, -- Wildheart Raiment
+            [221] = { [6] = 17.5 }, -- Garb of Thero-shan
+            [261] = { [3] = 19.9 }, -- Spirit of Eskhandar
+            [348] = { [2] = 38.7 }, -- Lieutenant Commander's Vestments
+            [393] = { [6] = 36.7 }, -- Warlord's Vestments
+            [394] = { [6] = 36.7 }, -- Field Marshal's Vestments
+            [471] = { [3] = 18.2 }, -- The Highlander's Purpose
+            [472] = { [3] = 2.4 }, -- The Highlander's Will
+            [473] = { [3] = 2.4 }, -- The Highlander's Intent
+            [485] = { [3] = 2.4 }, -- The Defiler's Intent
+            [486] = { [3] = 18.2 }, -- The Defiler's Purpose
+            [488] = { [3] = 2.4 }, -- The Defiler's Will
+            [522] = { [2] = 38.7 }, -- Champion's Vestments
+            [1676] = { [4] = 63, [6] = 38.6 }, -- Darkmantle Armor
+            [2071] = { [2] = 36.4 }, -- Teachings of the Furbolgs
+            [2099] = { [2] = 18.3, [4] = 23.6, [5] = 19.6 }, -- Grimstitch Armor
+            [2130] = { [3] = 8.7 }, -- Rider of the Plaguelands
+            [2131] = { [2] = 23.6 }, -- Partners in Crime
+            [2136] = { [4] = 11.6, [5] = 28 }, -- Defias Enforcer's Garb
+        } },
+        shaman_elemental = { ref = "SpellPower", iterations = 5000, sets = {
+            [1] = { [5] = 7.6 }, -- The Gladiator
+            [81] = { [3] = 22, [5] = 12.7 }, -- The Postmaster
+            [121] = { [5] = 23 }, -- Cadaverous Garb
+            [122] = { [2] = 6.2, [3] = 8.2, [5] = 22.2 }, -- Necropile Raiment
+            [123] = { [5] = 11.6 }, -- Bloodmail Regalia
+            [143] = { [2] = 24.8 }, -- Devilsaur Armor
+            [144] = { [2] = 19.5 }, -- Ironfeather Armor
+            [162] = { [2] = 1.7 }, -- Embrace of the Viper
+            [163] = { [5] = 11.8 }, -- Chain of the Scarlet Crusade
+            [181] = { [3] = 17.5, [5] = 0, [6] = 0 }, -- Magister's Regalia
+            [182] = { [3] = 17.5, [5] = 0, [6] = 0 }, -- Vestments of the Devout
+            [183] = { [3] = 17.5, [5] = 1.7, [6] = 0 }, -- Dreadmist Raiment
+            [185] = { [3] = 17.5, [5] = 0, [6] = 0 }, -- Wildheart Raiment
+            [186] = { [6] = 0 }, -- Beaststalker Armor
+            [187] = { [3] = 17.5, [5] = 9.2, [6] = 0 }, -- The Elements
+            [261] = { [3] = 8.1 }, -- Spirit of Eskhandar
+            [301] = { [4] = 2 }, -- Champion's Earthshaker
+            [386] = { [3] = 2 }, -- Warlord's Earthshaker
+            [470] = { [3] = 8.2 }, -- The Highlander's Fortitude
+            [472] = { [3] = 8.2 }, -- The Highlander's Will
+            [473] = { [3] = 8.4 }, -- The Highlander's Intent
+            [485] = { [3] = 8.4 }, -- The Defiler's Intent
+            [488] = { [3] = 8.2 }, -- The Defiler's Will
+            [489] = { [2] = 12.1 }, -- Black Dragon Mail
+            [490] = { [2] = 0, [3] = 0.1 }, -- Green Dragon Mail
+            [491] = { [3] = 27.2 }, -- Blue Dragon Mail
+            [1679] = { [3] = 0.1, [4] = 9.3, [6] = 22.7 }, -- The Five Thunders
+            [1972] = { [3] = 0, [6] = 7.4 }, -- Stormcloth Regalia
+            [2088] = { [4] = 2 }, -- Lieutenant Commander's Earthshaker
+            [2089] = { [3] = 2 }, -- Field Marshal's Earthshaker
+            [2090] = { [2] = 14.7, [4] = 2 }, -- Champion's Wartide
+            [2091] = { [3] = 2, [6] = 14.3 }, -- Warlord's Wartide
+            [2092] = { [2] = 14.7, [4] = 2 }, -- Lieutenant Commander's Wartide
+            [2093] = { [3] = 2, [6] = 14.3 }, -- Field Marshal's Wartide
+            [2094] = { [2] = 22.7, [4] = 2.1 }, -- Champion's Thunderfist
+            [2095] = { [3] = 2.1, [6] = 22.2 }, -- Warlord's Thunderfist
+            [2096] = { [2] = 22.7, [4] = 2.1 }, -- Lieutenant Commander's Thunderfist
+            [2097] = { [3] = 2.1, [6] = 22.2 }, -- Field Marshal's Thunderfist
+            [2109] = { [2] = 0, [4] = 8.6 }, -- The Spiritcaller
+            [2110] = { [2] = 12.2 }, -- The Spiritcaller's Rage
+            [2111] = { [2] = 13.1, [4] = 14, [5] = 3.7 }, -- The Spiritcaller's Storm
+            [2133] = { [3] = 1.6 }, -- Rotmender's Raiment
+            [2134] = { [3] = 0, [4] = 0, [5] = 6 }, -- Violet Sorcerer's Vestments
+        } },
+        shaman_enhancement = { ref = "AttackPower", iterations = 5000, sets = {
+            [1] = { [3] = 19.5, [4] = 48.2, [5] = 42.8 }, -- The Gladiator
+            [81] = { [3] = 36.3, [5] = 70.8 }, -- The Postmaster
+            [121] = { [3] = 9.7, [5] = 144.4 }, -- Cadaverous Garb
+            [122] = { [3] = 5.2, [5] = 36.7 }, -- Necropile Raiment
+            [123] = { [2] = 9.9, [3] = 20.2, [5] = 63.5 }, -- Bloodmail Regalia
+            [141] = { [3] = 17.8 }, -- Volcanic Armor
+            [142] = { [2] = 11.2, [4] = 14.3 }, -- Stormshroud Armor
+            [143] = { [2] = 75.2 }, -- Devilsaur Armor
+            [144] = { [2] = 32.2 }, -- Ironfeather Armor
+            [161] = { [4] = 7.7 }, -- Defias Leather
+            [162] = { [2] = 30.4, [3] = 9.8 }, -- Embrace of the Viper
+            [163] = { [5] = 73.6 }, -- Chain of the Scarlet Crusade
+            [181] = { [3] = 28.9, [5] = 10.3, [6] = 3.1 }, -- Magister's Regalia
+            [182] = { [3] = 28.9, [5] = 10, [6] = 4.3 }, -- Vestments of the Devout
+            [183] = { [3] = 28.8, [6] = 9.7 }, -- Dreadmist Raiment
+            [184] = { [3] = 29.9 }, -- Shadowcraft Armor
+            [185] = { [3] = 57.6, [5] = 7.7, [6] = 5.6 }, -- Wildheart Raiment
+            [186] = { [3] = 29.7, [5] = 30.9, [6] = 10.7 }, -- Beaststalker Armor
+            [187] = { [3] = 28.8, [5] = 26.9, [6] = 12.8 }, -- The Elements
+            [301] = { [2] = 39.1, [4] = 14.5 }, -- Champion's Earthshaker
+            [386] = { [3] = 14.1, [6] = 37.7 }, -- Warlord's Earthshaker
+            [469] = { [3] = 26.6 }, -- The Highlander's Determination
+            [470] = { [3] = 14.6 }, -- The Highlander's Fortitude
+            [471] = { [3] = 26.1 }, -- The Highlander's Purpose
+            [472] = { [3] = 14.4 }, -- The Highlander's Will
+            [473] = { [3] = 14.5 }, -- The Highlander's Intent
+            [483] = { [3] = 26.6 }, -- The Defiler's Determination
+            [484] = { [3] = 26.2 }, -- The Defiler's Fortitude
+            [485] = { [3] = 14.5 }, -- The Defiler's Intent
+            [486] = { [3] = 26.1 }, -- The Defiler's Purpose
+            [488] = { [3] = 14.4 }, -- The Defiler's Will
+            [489] = { [3] = 58.5 }, -- Black Dragon Mail
+            [490] = { [2] = 4.8, [3] = 28.7 }, -- Green Dragon Mail
+            [491] = { [3] = 44.9 }, -- Blue Dragon Mail
+            [1679] = { [3] = 19.4, [4] = 26.5, [6] = 37.4 }, -- The Five Thunders
+            [1972] = { [3] = 7.8, [6] = 12.1 }, -- Stormcloth Regalia
+            [2071] = { [2] = 24 }, -- Teachings of the Furbolgs
+            [2088] = { [2] = 39.1, [4] = 14.5 }, -- Lieutenant Commander's Earthshaker
+            [2089] = { [3] = 14.1, [6] = 37.7 }, -- Field Marshal's Earthshaker
+            [2090] = { [2] = 24, [4] = 14.4 }, -- Champion's Wartide
+            [2091] = { [3] = 14.5, [6] = 23.4 }, -- Warlord's Wartide
+            [2092] = { [2] = 24, [4] = 14.4 }, -- Lieutenant Commander's Wartide
+            [2093] = { [3] = 14.5, [6] = 23.4 }, -- Field Marshal's Wartide
+            [2094] = { [2] = 36.9, [4] = 14.2 }, -- Champion's Thunderfist
+            [2095] = { [3] = 13.6, [6] = 36.2 }, -- Warlord's Thunderfist
+            [2096] = { [2] = 36.9, [4] = 14.2 }, -- Lieutenant Commander's Thunderfist
+            [2097] = { [3] = 13.6, [6] = 36.2 }, -- Field Marshal's Thunderfist
+            [2109] = { [2] = 3.8, [4] = 14.4 }, -- The Spiritcaller
+            [2110] = { [2] = 25.6, [4] = 23, [5] = 68.2 }, -- The Spiritcaller's Rage
+            [2111] = { [4] = 22.4 }, -- The Spiritcaller's Storm
+            [2131] = { [2] = 48.7 }, -- Partners in Crime
+            [2133] = { [3] = 30.5, [4] = 9.6 }, -- Rotmender's Raiment
+            [2134] = { [3] = 5, [4] = 3.4, [5] = 14.3 }, -- Violet Sorcerer's Vestments
+            [2136] = { [5] = 42.1 }, -- Defias Enforcer's Garb
+        } },
+        shaman_restoration = { ref = "HealingPower", iterations = 5000, sets = {
+            [1] = { [5] = 10.6 }, -- The Gladiator
+            [81] = { [3] = 24.6 }, -- The Postmaster
+            [122] = { [5] = 25 }, -- Necropile Raiment
+            [123] = { [5] = 18.6 }, -- Bloodmail Regalia
+            [144] = { [2] = 21.4 }, -- Ironfeather Armor
+            [162] = { [2] = 31.7 }, -- Embrace of the Viper
+            [181] = { [3] = 19.7, [5] = 54.9, [6] = 25.7 }, -- Magister's Regalia
+            [182] = { [3] = 19.6, [5] = 54.1, [6] = 26.5 }, -- Vestments of the Devout
+            [183] = { [3] = 19, [5] = 14.4, [6] = 23.9 }, -- Dreadmist Raiment
+            [185] = { [3] = 19.3, [5] = 40.1, [6] = 22.1 }, -- Wildheart Raiment
+            [186] = { [6] = 14.7 }, -- Beaststalker Armor
+            [187] = { [3] = 18.8, [5] = 7.2, [6] = 19.5 }, -- The Elements
+            [470] = { [3] = 13.7 }, -- The Highlander's Fortitude
+            [472] = { [3] = 13.6 }, -- The Highlander's Will
+            [473] = { [3] = 13.4 }, -- The Highlander's Intent
+            [485] = { [3] = 13.4 }, -- The Defiler's Intent
+            [488] = { [3] = 13.6 }, -- The Defiler's Will
+            [490] = { [2] = 8.2, [3] = 72.3 }, -- Green Dragon Mail
+            [491] = { [3] = 30.5 }, -- Blue Dragon Mail
+            [1679] = { [3] = 23.3, [4] = 7.9, [6] = 26.4 }, -- The Five Thunders
+            [1972] = { [3] = 7.6, [6] = 20.7 }, -- Stormcloth Regalia
+            [2090] = { [2] = 43.7 }, -- Champion's Wartide
+            [2091] = { [6] = 46.8 }, -- Warlord's Wartide
+            [2092] = { [2] = 43.7 }, -- Lieutenant Commander's Wartide
+            [2093] = { [6] = 46.8 }, -- Field Marshal's Wartide
+            [2094] = { [2] = 22.9 }, -- Champion's Thunderfist
+            [2095] = { [6] = 24.4 }, -- Warlord's Thunderfist
+            [2096] = { [2] = 22.9 }, -- Lieutenant Commander's Thunderfist
+            [2097] = { [6] = 24.4 }, -- Field Marshal's Thunderfist
+            [2109] = { [2] = 10.2, [4] = 29.5, [5] = 5.8 }, -- The Spiritcaller
+            [2110] = { [2] = 11.2 }, -- The Spiritcaller's Rage
+            [2111] = { [4] = 15.2 }, -- The Spiritcaller's Storm
+            [2133] = { [3] = 33.9, [4] = 17 }, -- Rotmender's Raiment
+            [2134] = { [3] = 12.3 }, -- Violet Sorcerer's Vestments
+        } },
+        warlock_dps = { ref = "SpellPower", iterations = 5000, sets = {
+            [81] = { [3] = 22.3, [5] = 12.8 }, -- The Postmaster
+            [122] = { [2] = 6.1, [3] = 6.6, [5] = 22.8 }, -- Necropile Raiment
+            [181] = { [3] = 17.9, [5] = 7.7, [6] = 2.2 }, -- Magister's Regalia
+            [182] = { [3] = 17.9, [5] = 6.9, [6] = 2.2 }, -- Vestments of the Devout
+            [183] = { [3] = 17.8, [5] = 1.3, [6] = 1.9 }, -- Dreadmist Raiment
+            [345] = { [2] = 22.8, [4] = -0.5 }, -- Champion's Threads
+            [346] = { [2] = 22.8, [4] = -0.5 }, -- Lieutenant Commander's Threads
+            [391] = { [3] = -1.1, [6] = 22.6 }, -- Warlord's Threads
+            [392] = { [3] = -1.1, [6] = 22.6 }, -- Field Marshal's Threads
+            [473] = { [3] = 7.2 }, -- The Highlander's Intent
+            [485] = { [3] = 7.2 }, -- The Defiler's Intent
+            [520] = { [3] = 5.5, [5] = 22.9 }, -- Ironweave Battlesuit
+            [1681] = { [3] = 1.8, [4] = 1.2, [6] = 23.3 }, -- Deathmist Raiment
+            [1972] = { [3] = 1.3, [6] = 7.7 }, -- Stormcloth Regalia
+            [2100] = { [2] = 12, [4] = 14.5, [5] = 11.9 }, -- Demonheart Raiment
+            [2133] = { [3] = 3, [4] = 1.4 }, -- Rotmender's Raiment
+            [2134] = { [3] = 1.6, [4] = 0.8, [5] = 4.5 }, -- Violet Sorcerer's Vestments
+        } },
+        warrior_dps = { ref = "AttackPower", iterations = 5000, sets = {
+            [1] = { [3] = 19.3, [4] = 83.6, [5] = 37.9 }, -- The Gladiator
+            [81] = { [5] = 32.3 }, -- The Postmaster
+            [121] = { [3] = 9.4, [5] = 34.1 }, -- Cadaverous Garb
+            [122] = { [2] = 12.6 }, -- Necropile Raiment
+            [123] = { [2] = 9.8, [3] = 32.2, [5] = 56.2 }, -- Bloodmail Regalia
+            [124] = { [5] = 58.7 }, -- Deathbone Guardian
+            [141] = { [3] = 26.9 }, -- Volcanic Armor
+            [142] = { [2] = 14.1, [4] = 14 }, -- Stormshroud Armor
+            [143] = { [2] = 39.3 }, -- Devilsaur Armor
+            [161] = { [4] = 25.4 }, -- Defias Leather
+            [162] = { [3] = 9.4 }, -- Embrace of the Viper
+            [163] = { [5] = 33 }, -- Chain of the Scarlet Crusade
+            [184] = { [3] = 29.5 }, -- Shadowcraft Armor
+            [185] = { [3] = 28.1 }, -- Wildheart Raiment
+            [186] = { [3] = 29.1 }, -- Beaststalker Armor
+            [189] = { [3] = 30.5, [5] = 16.8 }, -- Battlegear of Valor
+            [261] = { [3] = 40.4 }, -- Spirit of Eskhandar
+            [281] = { [2] = 38.4 }, -- Champion's Battlegear
+            [282] = { [2] = 38.4 }, -- Lieutenant Commander's Battlegear
+            [321] = { [3] = 17.8, [5] = 39.5, [6] = 34.9 }, -- Imperial Plate
+            [383] = { [6] = 36.9 }, -- Warlord's Battlegear
+            [384] = { [6] = 36.9 }, -- Field Marshal's Battlegear
+            [467] = { [3] = 39 }, -- The Highlander's Resolution
+            [468] = { [3] = 38.9 }, -- The Highlander's Resolve
+            [469] = { [3] = 39 }, -- The Highlander's Determination
+            [470] = { [3] = 0.4 }, -- The Highlander's Fortitude
+            [471] = { [3] = 39.1 }, -- The Highlander's Purpose
+            [472] = { [3] = 0.4 }, -- The Highlander's Will
+            [473] = { [3] = 0.4 }, -- The Highlander's Intent
+            [483] = { [3] = 39 }, -- The Defiler's Determination
+            [484] = { [3] = 38.1 }, -- The Defiler's Fortitude
+            [485] = { [3] = 0.4 }, -- The Defiler's Intent
+            [486] = { [3] = 39.1 }, -- The Defiler's Purpose
+            [487] = { [3] = 39 }, -- The Defiler's Resolution
+            [488] = { [3] = 0.4 }, -- The Defiler's Will
+            [489] = { [2] = 16.2, [3] = 67.8 }, -- Black Dragon Mail
+            [1778] = { [4] = 17.7, [6] = 40.6 }, -- Battlegear of Heroism
+            [1968] = { [3] = 41.2, [5] = 49.4 }, -- Blessed Plate
+            [2071] = { [2] = 32.6 }, -- Teachings of the Furbolgs
+            [2102] = { [2] = 27.8, [4] = 24.2, [5] = 0.6 }, -- Battlegear of Glory
+            [2103] = { [4] = 38.9 }, -- Battleplate of Glory
+            [2130] = { [3] = 14 }, -- Rider of the Plaguelands
+            [2131] = { [2] = 47 }, -- Partners in Crime
+            [2136] = { [5] = 48.2 }, -- Defias Enforcer's Garb
+        } },
+        warrior_protection = { ref = "AttackPower", iterations = 5000, sets = {
+            [1] = { [3] = 20.5, [4] = 22.3, [5] = 21.2 }, -- The Gladiator
+            [81] = { [5] = 38.9 }, -- The Postmaster
+            [121] = { [3] = 9.9, [5] = 78.8 }, -- Cadaverous Garb
+            [122] = { [2] = 19.7 }, -- Necropile Raiment
+            [123] = { [2] = 10.1, [3] = 7.1, [5] = 30.4 }, -- Bloodmail Regalia
+            [124] = { [2] = -4.3, [5] = 137.9 }, -- Deathbone Guardian
+            [141] = { [3] = 10.9 }, -- Volcanic Armor
+            [142] = { [2] = 5.6, [4] = 14.8 }, -- Stormshroud Armor
+            [143] = { [2] = 82 }, -- Devilsaur Armor
+            [162] = { [3] = 10 }, -- Embrace of the Viper
+            [163] = { [4] = 18.8, [5] = 40.2 }, -- Chain of the Scarlet Crusade
+            [184] = { [3] = 30.9 }, -- Shadowcraft Armor
+            [185] = { [3] = 29.9, [5] = 7.6 }, -- Wildheart Raiment
+            [186] = { [3] = 30.5 }, -- Beaststalker Armor
+            [189] = { [3] = 32.1, [5] = 5.4 }, -- Battlegear of Valor
+            [261] = { [3] = 20.4 }, -- Spirit of Eskhandar
+            [281] = { [2] = 40.2, [6] = 0.1 }, -- Champion's Battlegear
+            [282] = { [2] = 40.2, [6] = 0.1 }, -- Lieutenant Commander's Battlegear
+            [321] = { [2] = -5.2, [3] = 40.7, [5] = 46.7, [6] = 21.3 }, -- Imperial Plate
+            [383] = { [2] = 0, [6] = 41.5 }, -- Warlord's Battlegear
+            [384] = { [2] = 0, [6] = 41.5 }, -- Field Marshal's Battlegear
+            [467] = { [2] = 0.1, [3] = 21 }, -- The Highlander's Resolution
+            [468] = { [2] = 0.1, [3] = 21 }, -- The Highlander's Resolve
+            [469] = { [2] = 0, [3] = 21.1 }, -- The Highlander's Determination
+            [470] = { [2] = 0, [3] = 0.1 }, -- The Highlander's Fortitude
+            [471] = { [2] = -0.2, [3] = 20.8 }, -- The Highlander's Purpose
+            [472] = { [2] = 0.1, [3] = 0.1 }, -- The Highlander's Will
+            [473] = { [2] = 0, [3] = 0.1 }, -- The Highlander's Intent
+            [483] = { [2] = 0, [3] = 21.1 }, -- The Defiler's Determination
+            [484] = { [2] = 0, [3] = 20.4 }, -- The Defiler's Fortitude
+            [485] = { [2] = 0, [3] = 0.1 }, -- The Defiler's Intent
+            [486] = { [2] = -0.2, [3] = 20.8 }, -- The Defiler's Purpose
+            [487] = { [2] = 0.1, [3] = 21 }, -- The Defiler's Resolution
+            [488] = { [2] = 0.1, [3] = 0.1 }, -- The Defiler's Will
+            [489] = { [2] = 41.8, [3] = 43.5 }, -- Black Dragon Mail
+            [1778] = { [4] = 5, [6] = 47.5 }, -- Battlegear of Heroism
+            [1968] = { [3] = 44.9, [4] = 0, [5] = 84 }, -- Blessed Plate
+            [2071] = { [2] = 25.6 }, -- Teachings of the Furbolgs
+            [2102] = { [2] = 7.5, [4] = 27.1, [5] = 3.4 }, -- Battlegear of Glory
+            [2103] = { [2] = -4.8, [4] = 90.5 }, -- Battleplate of Glory
+            [2130] = { [3] = 5.3 }, -- Rider of the Plaguelands
+            [2131] = { [2] = 50.8 }, -- Partners in Crime
+            [2135] = { [2] = 0, [3] = -3.5, [4] = 13.5, [5] = 0.1 }, -- Krol'dok Battlegear
+            [2136] = { [3] = 0, [5] = 18.2 }, -- Defias Enforcer's Garb
+        } },
     },
 }
