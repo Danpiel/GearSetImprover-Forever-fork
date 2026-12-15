@@ -42,6 +42,7 @@ local ItemBaseCache = {}
 local BaselineCapCache = {}
 local SetBonusStatsCache = {}
 local SetBonusThresholdsCache = {}
+local SetBonusEffectCache = {}
 local UniqueInfoCache = {}
 local UniqueInfoCount = 0
 local MAX_UNIQUE_CACHE = 1000
@@ -73,6 +74,7 @@ local function SyncCacheRevision()
         BaselineCapCache = {}
         SetBonusStatsCache = {}
         SetBonusThresholdsCache = {}
+        SetBonusEffectCache = {}
         LastTooltipRevision = rev
     end
 end
@@ -742,6 +744,7 @@ function GSI_OptimizationEngine:ResetCache()
     BaselineCapCache = {}
     SetBonusStatsCache = {}
     SetBonusThresholdsCache = {}
+    SetBonusEffectCache = {}
     self._cacheVersion = (self._cacheVersion or 1) + 1
     self.isStopped = false
     if GSI_CompareEngine and GSI_CompareEngine.ResetCache then
@@ -810,11 +813,8 @@ local function GetCanonicalSetName(rawSetName)
     return rawSetName
 end
 
-local function GetCachedSetBonusStats(setCounts)
-    if not GSI_SetBonus or not GSI_SetBonus.GetActiveSetBonusStats then
-        return nil
-    end
-
+-- The cache key of { [setName] = pieceCount }, or nil when no set has two pieces
+local function SetCountsKey(setCounts)
     local keys = {}
     local anyThreshold = false
     for sName, count in pairs(setCounts) do
@@ -832,7 +832,18 @@ local function GetCachedSetBonusStats(setCounts)
     for _, sName in ipairs(keys) do
         table.insert(parts, sName .. "=" .. tostring(setCounts[sName]))
     end
-    local cacheKey = table.concat(parts, ";")
+    return table.concat(parts, ";")
+end
+
+local function GetCachedSetBonusStats(setCounts)
+    if not GSI_SetBonus or not GSI_SetBonus.GetActiveSetBonusStats then
+        return nil
+    end
+
+    local cacheKey = SetCountsKey(setCounts)
+    if not cacheKey then
+        return nil
+    end
 
     local cached = SetBonusStatsCache[cacheKey]
     if cached then
@@ -849,24 +860,10 @@ local function GetCachedSetBonusThresholds(setCounts)
         return nil
     end
 
-    local keys = {}
-    local anyThreshold = false
-    for sName, count in pairs(setCounts) do
-        if count and count >= 2 then
-            anyThreshold = true
-        end
-        table.insert(keys, sName)
-    end
-    if not anyThreshold then
+    local cacheKey = SetCountsKey(setCounts)
+    if not cacheKey then
         return nil
     end
-
-    table.sort(keys)
-    local parts = {}
-    for _, sName in ipairs(keys) do
-        table.insert(parts, sName .. "=" .. tostring(setCounts[sName]))
-    end
-    local cacheKey = table.concat(parts, ";")
 
     local cached = SetBonusThresholdsCache[cacheKey]
     if cached then
@@ -876,6 +873,26 @@ local function GetCachedSetBonusThresholds(setCounts)
     local activeThresholds = GSI_SetBonus:GetActiveSetBonusThresholds(setCounts) or {}
     SetBonusThresholdsCache[cacheKey] = activeThresholds
     return activeThresholds
+end
+
+-- The score of what the active set bonuses do beyond their stats (procs, class
+-- abilities: GSI_SetBonus:GetActiveSetEffectScore) for a spec and mode
+local function GetCachedSetEffectScore(setCounts, weights, role, class, specIndex, effectiveMode)
+    if not GSI_SetBonus or not GSI_SetBonus.GetActiveSetEffectScore then
+        return 0
+    end
+    local cacheKey = SetCountsKey(setCounts)
+    if not cacheKey then
+        return 0
+    end
+    cacheKey = cacheKey .. "|" .. tostring(class) .. ":" .. tostring(specIndex) .. ":" .. tostring(effectiveMode)
+    local cached = SetBonusEffectCache[cacheKey]
+    if cached then
+        return cached
+    end
+    local score = GSI_SetBonus:GetActiveSetEffectScore(setCounts, weights, role, class, specIndex, effectiveMode) or 0
+    SetBonusEffectCache[cacheKey] = score
+    return score
 end
 
 -- Computes total stats across an equipment setup (respecting 2H/DW consistency and active set bonuses)
@@ -1763,6 +1780,9 @@ function GSI_OptimizationEngine:EvaluateSetup(setup, overrideSpecIndex, override
                 end
             end
         end
+
+        -- What the bonuses do beyond stats: procs, changed class abilities
+        totalScore = totalScore + GetCachedSetEffectScore(setCounts, weights, role, class, specIndex, effectiveMode)
 
         if GSI_SetBonus.GetMaxEquipped then
             for setName, count in pairs(setCounts) do

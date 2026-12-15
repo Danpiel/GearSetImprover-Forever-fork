@@ -164,6 +164,8 @@ for (const it of db.items.sort((a, b) => a.id - b.id)) {
   if (it.armorType) e += `,a=${it.armorType}`;
   if (it.classAllowlist) e += `,c={${it.classAllowlist.join(',')}}`;
   if (dps) e += `,dps=${dps}`;
+  // the item set it belongs to (LibForeverItemData Sets), so the tab counts the bonus a candidate would complete
+  if (it.setId) e += `,set=${it.setId}`;
   if (opens) { e += `,o=${opens}`; dated++; }
   const keys = Object.keys(out).sort();
   if (keys.length) e += ',s={' + keys.map(k => `${k}=${out[k]}`).join(',') + '}';
@@ -181,8 +183,8 @@ const lua = `-- LibForeverItemData-1.0: the gear that can be had in WoW Forever
 -- items[itemID] = { t = wowsims ItemType (1 head ... 12 trinket, 13 weapon,
 --   14 ranged), q = quality, r = required level, l = item level, h = hand type
 --   (1 main, 2 one, 3 off, 4 two hand), w / rw = weapon / ranged type, a = armor
---   type, c = { class IDs } of class items, dps, o = time its raid opens,
---   s = { stats, GearSetImprover keys }, src = { sources } }
+--   type, c = { class IDs } of class items, dps, set = item set ID (lib.Sets),
+--   o = time its raid opens, s = { stats, GearSetImprover keys }, src = { sources } }
 -- Sources: {"d", npc, zone} drop, {"q", quest, zone, side} quest, {"v", npc,
 --   zone, side} vendor, {"c", profession, spell} craft, {"r", faction, standing,
 --   side} reputation, {"p"} PvP; side 1 Alliance, 2 Horde, 0 both. English
