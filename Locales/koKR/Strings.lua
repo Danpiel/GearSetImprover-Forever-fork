@@ -1275,3 +1275,32 @@ GSI_AddTranslations("koKR", {
     ["Wish list: %s dropped!"] = "위시리스트: %s 드롭!",
     ["Your wish list is empty: click the star of an item in Gear to get to add it."] = "위시리스트가 비어 있습니다: '획득할 장비'에서 아이템의 별을 클릭해 추가하세요.",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Best set"] = "최적 세트",
+    ["wowsims"] = "wowsims",
+    ["Export to wowsims"] = "wowsims로 내보내기",
+    ["The best set as wowsims' JSON, to copy and paste in wowsims under Import > JSON."] = "최적 세트를 wowsims JSON으로 내보냅니다. 복사해서 wowsims의 Import > JSON에 붙여 넣으세요.",
+    ["Put the set on the wish list"] = "세트를 위시리스트에 추가",
+    ["Every item of the best set that you do not have yet goes on your wish list."] = "최적 세트 중 아직 없는 아이템이 모두 위시리스트에 추가됩니다.",
+    ["Plan again"] = "다시 계획",
+    ["The set is planned anew from the gear you wear and the sources ticked."] = "착용 중인 장비와 선택한 획득처로 세트를 다시 계획합니다.",
+    ["Unlock the slot"] = "슬롯 고정 해제",
+    ["Lock the slot"] = "슬롯 고정",
+    ["A locked slot keeps this item, and the rest of the set is planned around it."] = "고정된 슬롯은 이 아이템을 유지하고, 나머지 세트는 이에 맞춰 계획됩니다.",
+    ["You wear it"] = "착용 중",
+    ["Planning the best set..."] = "최적 세트 계획 중...",
+    ["Planning the best set: loading items, %d of %d..."] = "최적 세트 계획 중: 아이템 불러오는 중, %d / %d...",
+    ["Planning the best set: scoring items, %d of %d..."] = "최적 세트 계획 중: 아이템 점수 계산 중, %d / %d...",
+    ["Planning the best set: trying the combinations..."] = "최적 세트 계획 중: 조합 시도 중...",
+    ["Best set: %.1f, %+.1f over what you wear (%+.0f%%). From gear: hit %.1f%%, crit %.1f%%."] = "최적 세트: %.1f, 착용 장비 대비 %+.1f (%+.0f%%). 장비 기준: 적중 %.1f%%, 치명타 %.1f%%.",
+    ["Defense +%d."] = "방어 +%d.",
+    ["The best set could not be planned."] = "최적 세트를 계획하지 못했습니다.",
+    ["The two-hand weapon takes both hands"] = "양손 무기가 두 손을 모두 차지합니다",
+    ["No item for this slot"] = "이 슬롯에 맞는 아이템 없음",
+    ["%d items of the best set are on your wish list now."] = "최적 세트의 아이템 %d개가 위시리스트에 추가되었습니다.",
+    ["Ctrl+C copies it. In wowsims: Import, then JSON."] = "Ctrl+C로 복사합니다. wowsims: Import, 그다음 JSON.",
+    ["The best set is not planned yet."] = "최적 세트가 아직 계획되지 않았습니다.",
+})

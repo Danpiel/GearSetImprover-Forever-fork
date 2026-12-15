@@ -46,11 +46,14 @@ local SLOTS = {
     { id = 16, label = L["Main Hand"], types = { [13] = true }, hands = { [1] = true, [2] = true, [4] = true } },
     { id = 17, label = L["Off Hand"],  types = { [13] = true }, hands = { [3] = true }, dualWield = true },
     { id = 18, label = L["Ranged"],    types = { [14] = true } },
-    -- not a slot: the items of the wish list (Features/WishList.lua), from every slot
+    -- not slots: the best whole set (Scoring/SetPlanner.lua), and the items of the wish list
+    -- (Features/WishList.lua) from every slot
+    { id = "plan", label = L["Best set"], plan = true },
     { id = "wish", label = L["Wish list"], wish = true },
 }
 
 local STAR = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"
+local PLAN_ICON = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Chest"
 
 -- Source kinds for the filter, ticked freely; "all" ticks or clears every one, "world": the catalog knows no source
 -- (world drops, BoE)
@@ -379,9 +382,11 @@ end
 -- ------------------------------------------------------------
 
 local scoreCache = {}
+local scoreGen = 0 -- counts the resets: a best set planned before the last one is planned again
 
 local function ClearScores()
     wipe(scoreCache)
+    scoreGen = scoreGen + 1
 end
 GSI_UI.ClearRecommendationScores = ClearScores
 
@@ -700,6 +705,43 @@ function GSI_UI:DrawRecommendations(parent)
     end)
     parent.wishAH, parent.wishTrack = ah, track
     parent.wishFilters = { ah, track }
+
+    -- In the best set: plan again, put the set on the wish list, export it for wowsims (beside the filters, which
+    -- choose where its items come from)
+    local function ToolButton(texture, text, width, tip, sub, onClick)
+        local b = CreateFrame("Button", nil, filters, BACKDROP_TEMPLATE)
+        b:SetSize(width, 24)
+        self:SkinButton(b, text or "", "SECONDARY")
+        if texture then
+            b.tex = b:CreateTexture(nil, "OVERLAY")
+            b.tex:SetSize(16, 16)
+            b.tex:SetPoint("CENTER")
+            b.tex:SetTexture(texture)
+        end
+        b:SetScript("OnClick", onClick)
+        b:SetScript("OnEnter", function(btn)
+            GameTooltip:SetOwner(btn, "ANCHOR_BOTTOM")
+            GameTooltip:AddLine(tip, 1, 1, 1)
+            GameTooltip:AddLine(sub, 0.8, 0.8, 0.8, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:Hide()
+        return b
+    end
+    local sim = ToolButton(nil, L["wowsims"], 78, L["Export to wowsims"],
+        L["The best set as wowsims' JSON, to copy and paste in wowsims under Import > JSON."],
+        function() GSI_UI:ExportPlanToWowsims() end)
+    sim:SetPoint("TOPRIGHT", filters, "TOPRIGHT", 0, 0)
+    local wishAll = ToolButton(STAR, nil, 28, L["Put the set on the wish list"],
+        L["Every item of the best set that you do not have yet goes on your wish list."],
+        function() GSI_UI:WishPlan() end)
+    wishAll:SetPoint("RIGHT", sim, "LEFT", -4, 0)
+    local replan = ToolButton("Interface\\Buttons\\UI-RefreshButton", nil, 28, L["Plan again"],
+        L["The set is planned anew from the gear you wear and the sources ticked."],
+        function() GSI_UI:StartPlan(parent) end)
+    replan:SetPoint("RIGHT", wishAll, "LEFT", -4, 0)
+    parent.planFilters = { replan, wishAll, sim }
     GSI_UI._recsFrame = parent
 
     local status = self:CreateText(parent, "SMALL", "", "LEFT")
@@ -782,16 +824,36 @@ local function Row(parent, i)
     r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     r.name = GSI_UI:CreateText(r, "BODY", "", "LEFT")
     r.name:SetPoint("TOPLEFT", r.iconFrame, "TOPRIGHT", 8, -1)
-    r.name:SetPoint("RIGHT", r, "RIGHT", -142, 0)
+    r.name:SetPoint("RIGHT", r, "RIGHT", -164, 0)
     r.name:SetWordWrap(false)
     r.src = GSI_UI:CreateText(r, "SMALL", "", "LEFT")
     r.src:SetPoint("BOTTOMLEFT", r.iconFrame, "BOTTOMRIGHT", 8, 1)
-    r.src:SetPoint("RIGHT", r, "RIGHT", -142, 0)
+    r.src:SetPoint("RIGHT", r, "RIGHT", -164, 0)
     r.src:SetWordWrap(false)
     r.delta = GSI_UI:CreateText(r, "VALUE", "", "RIGHT")
-    r.delta:SetPoint("TOPRIGHT", r, "TOPRIGHT", -32, -4)
+    r.delta:SetPoint("TOPRIGHT", r, "TOPRIGHT", -54, -4)
     r.note = GSI_UI:CreateText(r, "SMALL", "", "RIGHT")
-    r.note:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", -32, 5)
+    r.note:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", -54, 5)
+    -- The lock (the best set only): the slot keeps this item, the rest of the set is planned around it
+    local lock = CreateFrame("Button", nil, r)
+    lock:SetSize(16, 16)
+    lock:SetPoint("RIGHT", r, "RIGHT", -32, 0)
+    lock.tex = lock:CreateTexture(nil, "ARTWORK")
+    lock.tex:SetAllPoints()
+    lock.tex:SetTexture("Interface\\AddOns\\GearSetImprover\\Textures\\Icons\\ic_lock.tga")
+    lock:SetScript("OnClick", function()
+        if r.planSlot and GSI_UI.TogglePlanLock then GSI_UI:TogglePlanLock(r.planSlot, r.id) end
+    end)
+    lock:SetScript("OnEnter", function(self)
+        r.hl:Show()
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(r.locked and L["Unlock the slot"] or L["Lock the slot"], 1, 1, 1)
+        GameTooltip:AddLine(L["A locked slot keeps this item, and the rest of the set is planned around it."], 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    lock:SetScript("OnLeave", function() r.hl:Hide(); GameTooltip:Hide() end)
+    lock:Hide()
+    r.lock = lock
     -- The star: on the wish list or not
     local star = CreateFrame("Button", nil, r)
     star:SetSize(18, 18)
@@ -829,7 +891,7 @@ local function Row(parent, i)
         self.hl:Show()
         if not self.id then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetHyperlink("item:" .. self.id)
+        GameTooltip:SetHyperlink(self.link or ("item:" .. self.id))
         if self.sources and #self.sources > 0 then
             GameTooltip:AddLine(" ")
             GameTooltip:AddLine(L["Where it comes from"], 1, 0.82, 0)
@@ -844,7 +906,7 @@ local function Row(parent, i)
     r:SetScript("OnLeave", function(self) self.hl:Hide(); GameTooltip:Hide() end)
     r:SetScript("OnClick", function(self)
         if not self.id then return end
-        local _, link = GetItemInfo(self.id)
+        local _, link = GetItemInfo(self.link or self.id)
         link = link or ("item:" .. self.id)
         if IsModifiedClick and IsModifiedClick("CHATLINK") and ChatEdit_InsertLink then
             ChatEdit_InsertLink(link)
@@ -871,7 +933,8 @@ end
 function GSI_UI:RefreshWishStar(r)
     if not (r and r.star) then return end
     local on = GSI_WishList and r.id and GSI_WishList:Has(r.id)
-    r.star:SetShown(GSI_WishList ~= nil and r.id ~= nil)
+    -- an item worn (the best set keeps it) needs no wish
+    r.star:SetShown(GSI_WishList ~= nil and r.id ~= nil and not r.worn)
     if r.star.tex.SetDesaturated then r.star.tex:SetDesaturated(not on) end
     r.star.tex:SetAlpha(on and 1 or 0.3)
 end
@@ -882,10 +945,17 @@ local function RefreshStars(parent)
     end
 end
 
--- The wish list's controls and the slot list's entry for it
-local function RefreshWishControls(parent, wish)
+-- The controls of the view on screen: a slot's list and the best set have the source filters, the best set its
+-- own buttons besides, the wish list the auction house search and the on-screen list
+local function ViewOf(slot)
+    return (slot.wish and "wish") or (slot.plan and "plan") or "slot"
+end
+
+local function RefreshViewControls(parent, view)
     local WL = GSI_WishList
+    local wish = view == "wish"
     for _, w in ipairs(parent.slotFilters or {}) do w:SetShown(not wish) end
+    for _, w in ipairs(parent.planFilters or {}) do w:SetShown(view == "plan") end
     for _, w in ipairs(parent.wishFilters or {}) do w:SetShown(wish and WL ~= nil) end
     if parent.wishTrack and WL then parent.wishTrack:SetChecked(WL:IsTrackerShown()) end
     if parent.wishAH and WL then
@@ -915,8 +985,320 @@ function GSI_UI:OnWishListChanged()
         self:UpdateRecommendations(parent, true)
     else
         RefreshStars(parent)
-        RefreshWishControls(parent, false)
+        RefreshViewControls(parent, ViewOf(SlotByID(State().slot)))
     end
+end
+
+-- ------------------------------------------------------------
+-- The best set (Scoring/SetPlanner.lua): the whole set out of the gear the filters let in and the gear worn
+-- ------------------------------------------------------------
+
+-- The candidates a slot gives the search, best by the quick sum first (trinkets and ranged items: all of them)
+local PLAN_RAW = { default = 20, [11] = 30, [16] = 40, [17] = 30 }
+-- wowsims' item slots, in their order (ItemSlot: head ... ranged)
+local WOWSIMS_ORDER = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 }
+
+-- The slots locked in the best set, per character and spec: { [slotID] = itemID }
+local function PlanLocks()
+    local db = GearSetImproverDB
+    if type(db) ~= "table" then return {} end
+    if type(db.planLocks) ~= "table" then db.planLocks = {} end
+    local guid = UnitGUID and UnitGUID("player")
+    local key = (type(guid) == "string" and guid ~= "") and guid or "?"
+    local spec = tostring((GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex()) or 1)
+    db.planLocks[key] = db.planLocks[key] or {}
+    db.planLocks[key][spec] = db.planLocks[key][spec] or {}
+    return db.planLocks[key][spec]
+end
+
+-- What a best set was planned from: the score resets (gear, level, talents, weights) and the filters
+local function PlanSig(st)
+    local hidden = {}
+    for _, v in ipairs(KINDS) do
+        if st.hideKinds[v[1]] then hidden[#hidden + 1] = v[1] end
+    end
+    return table.concat({ scoreGen, st.level, st.hideLater and 1 or 0, table.concat(hidden, ",") }, ":")
+end
+
+-- The item IDs of every slot, from the catalog with the tab's filters; runs inside the search, a slot at a time
+local function PlanGather(st)
+    return function()
+        local ids = {}
+        for _, slot in ipairs(SLOTS) do
+            if slot.types then
+                local list = Collect(slot, st)
+                local keep = (slot.types[12] or slot.types[14]) and #list or (PLAN_RAW[slot.id] or PLAN_RAW.default)
+                local out = {}
+                for i = 1, math.min(#list, keep) do out[i] = list[i].id end
+                ids[slot.id] = out
+                if slot.also then ids[slot.also] = out end
+                GSI_SetPlanner.Step()
+            end
+        end
+        return ids
+    end
+end
+
+-- Where an item of the set comes from, as lines
+local function PlanSourceLines(parent, o)
+    if o.worn then return { L["You wear it"] } end
+    local cat, lfl = parent.planCat, parent.planLfl
+    local lines = {}
+    local e = cat and cat.items[o.id]
+    for _, s in ipairs(e and OwnSources(ItemSources(e, o.id, lfl), PlayerFaction()) or {}) do
+        lines[#lines + 1] = SourceText(cat, s, lfl)
+    end
+    if #lines == 0 then lines[1] = L["World drop or unknown source"] end
+    return lines
+end
+
+function GSI_UI:DrawPlan(parent)
+    if State().slot ~= "plan" or not parent.rows then return end
+    local T = self.THEME
+    local plan = parent.plan
+    if parent.planning then
+        local p = parent.planProgress
+        local text = L["Planning the best set..."]
+        if p and p[1] == "load" then
+            text = string.format(L["Planning the best set: loading items, %d of %d..."], p[2], p[3])
+        elseif p and p[1] == "score" then
+            text = string.format(L["Planning the best set: scoring items, %d of %d..."], p[2], p[3])
+        elseif p and p[1] == "search" then
+            text = L["Planning the best set: trying the combinations..."]
+        end
+        parent.status:SetText(text)
+    elseif plan then
+        local gain = plan.score - plan.base
+        local pct = plan.base > 0 and gain / plan.base * 100 or 0
+        local s = plan.stats or {}
+        local text = string.format(L["Best set: %.1f, %+.1f over what you wear (%+.0f%%). From gear: hit %.1f%%, crit %.1f%%."],
+            plan.score, gain, pct, s.Hit or 0, s.Crit or 0)
+        local role = GSI_StatWeights and GSI_StatWeights.GetRole and GSI_StatWeights:GetRole()
+        if role == "tank" and (s.Defense or 0) > 0 then
+            text = text .. " " .. string.format(L["Defense +%d."], s.Defense)
+        end
+        parent.status:SetText(text)
+    else
+        parent.status:SetText(parent.planFailed and L["The best set could not be planned."]
+            or L["Planning the best set..."])
+    end
+    if not plan then
+        for _, r in ipairs(parent.rows) do r:Hide() end
+        parent.child:SetHeight(10)
+        return
+    end
+
+    local locks = PlanLocks()
+    local y = 0
+    for i, slotID in ipairs(GSI_SetPlanner.SLOTS) do
+        local o = plan.setup[slotID]
+        local r = Row(parent, i)
+        r:ClearAllPoints()
+        r:SetPoint("TOPLEFT", 0, -y)
+        r.planSlot, r.wishSlot, r.opens = slotID, slotID, nil
+        r.locked = locks[slotID] ~= nil
+        r.note:SetText(SlotLabel(slotID) or "")
+        if o then
+            r.id, r.link, r.worn = o.id, o.link, o.worn
+            local name, _, quality = GetItemInfo(o.link)
+            r.icon:SetTexture(select(5, GetItemInfoInstant(o.link)))
+            r.name:SetText(name or ("#" .. o.id))
+            local qc = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality or 1]
+            if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
+            local lines = PlanSourceLines(parent, o)
+            r.sources = (not o.worn) and lines or nil
+            r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
+            local w = plan.worn and plan.worn[slotID]
+            local d = (o.score or 0) - (w and w.score or 0)
+            if o.worn then
+                r.delta:SetText("")
+            elseif d > 0.05 then
+                r.delta:SetText(string.format("|cff33ff33%+.1f|r", d))
+            else
+                r.delta:SetText(string.format("|cff888888%+.1f|r", d))
+            end
+            r.lock:Show()
+            if r.locked then
+                r.lock.tex:SetVertexColor(T.warning[1], T.warning[2], T.warning[3], 1)
+            else
+                r.lock.tex:SetVertexColor(0.7, 0.7, 0.7, 0.35)
+            end
+        else
+            r.id, r.link, r.worn, r.sources = nil, nil, nil, nil
+            r.icon:SetTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot")
+            local mh = plan.setup[16]
+            r.name:SetText((slotID == 17 and mh and mh.loc == "INVTYPE_2HWEAPON") and L["The two-hand weapon takes both hands"]
+                or L["No item for this slot"])
+            r.name:SetTextColor(unpack(T.textMuted))
+            r.src:SetText("")
+            r.delta:SetText("")
+            r.lock:Hide()
+        end
+        r:Show()
+        y = y + 42
+    end
+    for i = #GSI_SetPlanner.SLOTS + 1, #parent.rows do parent.rows[i]:Hide() end
+    parent.child:SetHeight(math.max(y, 10))
+    RefreshStars(parent)
+end
+
+-- Plans the set anew; the set on screen stays until the new one is ready
+function GSI_UI:StartPlan(parent)
+    parent = parent or self._recsFrame
+    if not (parent and parent.rows and GSI_SetPlanner) then return end
+    local sig = PlanSig(State())
+    parent.planning, parent.planningSig, parent.planProgress, parent.planFailed = true, sig, nil, nil
+    GSI_SetPlanner:Start(PlanGather(State()), PlanLocks(), function(phase, done, total)
+        parent.planProgress = { phase, done, total }
+        -- the status line follows a few times a second
+        if not parent.planTick then
+            parent.planTick = true
+            C_Timer.After(0.25, function()
+                parent.planTick = nil
+                if parent:IsVisible() and parent.planning then GSI_UI:DrawPlan(parent) end
+            end)
+        end
+    end, function(result)
+        -- a failed search is not tried again until something changes (the button plans again)
+        parent.planning, parent.planSig = nil, sig
+        if result then parent.plan = result else parent.planFailed = true end
+        if parent:IsVisible() then GSI_UI:DrawPlan(parent) end
+    end)
+    self:DrawPlan(parent)
+end
+
+-- The best set on screen: planned when it is first opened and again when the filters, the gear, the level, the
+-- talents or the weights changed since (one plan for a burst of changes)
+function GSI_UI:UpdatePlanner(parent, cat, lfl)
+    parent.planCat, parent.planLfl = cat, lfl
+    if parent.drawnSlot ~= "plan" then
+        for _, r in ipairs(parent.rows) do r:Hide() end
+        parent.drawnSlot, parent.drawnSig = "plan", nil
+        parent.candidates, parent.candidateSlot = nil, nil
+    end
+    local have = parent.planning and parent.planningSig or parent.planSig
+    if have ~= PlanSig(State()) and not parent.planQueued then
+        parent.planQueued = true
+        C_Timer.After(0.3, function()
+            parent.planQueued = nil
+            if parent:IsVisible() and State().slot == "plan" then GSI_UI:StartPlan(parent) end
+        end)
+    end
+    self:DrawPlan(parent)
+end
+
+function GSI_UI:TogglePlanLock(slotID, id)
+    local locks = PlanLocks()
+    if locks[slotID] then
+        locks[slotID] = nil
+    elseif id then
+        locks[slotID] = id
+    end
+    local parent = self._recsFrame
+    if parent then
+        self:DrawPlan(parent)
+        self:StartPlan(parent)
+    end
+end
+
+-- Every item of the best set the character does not have yet goes on the wish list
+function GSI_UI:WishPlan()
+    local parent = self._recsFrame
+    local plan = parent and parent.plan
+    local WL = GSI_WishList
+    if not (plan and WL) then return end
+    local added = 0
+    for _, slotID in ipairs(GSI_SetPlanner.SLOTS) do
+        local o = plan.setup[slotID]
+        if o and not o.worn and not WL:Has(o.id) then
+            if WL:Add(o.id, { slot = slotID, src = PlanSourceLines(parent, o) }) then added = added + 1 end
+        end
+    end
+    print("|cffffcc00GearSetImprover|r: " .. string.format(L["%d items of the best set are on your wish list now."], added))
+end
+
+-- A box with text to copy (Ctrl+C), built when it is first needed
+local copyBox
+local function ShowCopyBox(title, text)
+    if not copyBox then
+        local T = GSI_UI.THEME
+        local f = CreateFrame("Frame", "GSI_PlanExportFrame", UIParent, BACKDROP_TEMPLATE)
+        f:SetSize(470, 108)
+        f:SetPoint("CENTER", UIParent, "CENTER", 0, 120)
+        f:SetFrameStrata("FULLSCREEN_DIALOG")
+        f:SetFrameLevel(600)
+        f:SetClampedToScreen(true)
+        f:EnableMouse(true)
+        f:SetMovable(true)
+        f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving)
+        f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        GSI_UI:SkinFrame(f, "dialog")
+        f.title = GSI_UI:CreateText(f, "TITLE", "", "LEFT")
+        f.title:SetPoint("TOPLEFT", 16, -16)
+        f.hint = GSI_UI:CreateText(f, "SMALL", L["Ctrl+C copies it. In wowsims: Import, then JSON."], "LEFT")
+        f.hint:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -5)
+        f.hint:SetPoint("RIGHT", f, "RIGHT", -16, 0)
+        local eb = CreateFrame("EditBox", nil, f, BACKDROP_TEMPLATE)
+        eb:SetSize(438, 26)
+        eb:SetPoint("TOPLEFT", f.hint, "BOTTOMLEFT", 0, -10)
+        eb:SetFont(GSI_UI:GetFontPath(), 11, "")
+        eb:SetTextInsets(6, 6, 0, 0)
+        GSI_UI:SkinFrame(eb)
+        if eb.SetBackdropColor then eb:SetBackdropColor(unpack(T.bgInput)) end
+        if eb.SetTextColor then eb:SetTextColor(1, 1, 1, 1) end
+        eb:SetAutoFocus(false)
+        eb:SetMaxLetters(0)
+        eb:SetScript("OnEscapePressed", function() f:Hide() end)
+        -- the text stays what it is: typing puts it back, selected
+        eb:SetScript("OnTextChanged", function(self, user)
+            if user then
+                self:SetText(f.text or "")
+                self:HighlightText()
+            end
+        end)
+        eb:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+        f.eb = eb
+        local close = CreateFrame("Button", nil, f, BACKDROP_TEMPLATE)
+        close:SetSize(22, 22)
+        close:SetPoint("TOPRIGHT", -6, -6)
+        close:SetText("X")
+        GSI_UI:SkinButton(close, true)
+        close:SetScript("OnClick", function() f:Hide() end)
+        if GSI_UI.RegisterModalForEscape then GSI_UI:RegisterModalForEscape(f) end
+        copyBox = f
+    end
+    copyBox.title:SetText(title)
+    copyBox.text = text
+    copyBox.eb:SetText(text)
+    copyBox:Show()
+    copyBox.eb:SetFocus()
+    copyBox.eb:HighlightText()
+end
+
+-- The best set as wowsims' gear JSON ({"items":[...]} in wowsims' slot order; the enchant of an item worn)
+function GSI_UI:ExportPlanToWowsims()
+    local parent = self._recsFrame
+    local plan = parent and parent.plan
+    if not plan then
+        print("|cffffcc00GearSetImprover|r: " .. L["The best set is not planned yet."])
+        return
+    end
+    local items = {}
+    for i, slotID in ipairs(WOWSIMS_ORDER) do
+        local o = plan.setup[slotID]
+        if o then
+            local enchant = o.worn and tonumber(o.link:match("item:%d+:(%d+)") or "") or nil
+            if enchant and enchant > 0 then
+                items[i] = string.format('{"id":%d,"enchant":%d}', o.id, enchant)
+            else
+                items[i] = string.format('{"id":%d}', o.id)
+            end
+        else
+            items[i] = "{}"
+        end
+    end
+    ShowCopyBox(L["Export to wowsims"], '{"items":[' .. table.concat(items, ",") .. "]}")
 end
 
 -- recollect: the slot or a filter changed (else only scores that arrived are drawn)
@@ -936,6 +1318,8 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
             b.icon:SetTexture(STAR)
             local count = GSI_WishList and GSI_WishList:Count() or 0
             b.text:SetText(count > 0 and string.format("%s (%d)", b.slot.label, count) or b.slot.label)
+        elseif b.slot.plan then
+            b.icon:SetTexture(PLAN_ICON)
         else
             local link = GetInventoryItemLink("player", b.slot.id)
             local icon = link and select(5, GetItemInfoInstant(link))
@@ -944,7 +1328,7 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
     end
     for _, fb in ipairs(parent.filterButtons or {}) do fb:Refresh() end
     local wish = slot.wish and true or false
-    RefreshWishControls(parent, wish)
+    RefreshViewControls(parent, ViewOf(slot))
 
     local cat = LFID() and LFID().Catalog
     if not cat then
@@ -953,6 +1337,16 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         return
     end
     local lfl = LFL()
+
+    if slot.plan then
+        return self:UpdatePlanner(parent, cat, lfl)
+    end
+    -- another view: a search under way for the best set is not wanted any more (the set planned before stays for
+    -- when the view comes back)
+    if GSI_SetPlanner and GSI_SetPlanner:IsRunning() then
+        GSI_SetPlanner:Stop()
+        parent.planning = nil
+    end
 
     if recollect or not parent.candidates or parent.candidateSlot ~= slot.id then
         -- Another slot: its rows go at once. The same slot scored again (gear, talents, weights): the rows stay
@@ -1061,6 +1455,8 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 0, -y)
         r.id, r.opens, r.wishSlot = c.id, c.opens, c.wishSlot
+        r.link, r.worn, r.planSlot, r.locked = nil, nil, nil, nil
+        r.lock:Hide()
         local name, _, quality = GetItemInfo(c.id)
         local _, _, _, _, icon = GetItemInfoInstant(c.id)
         r.icon:SetTexture(icon)

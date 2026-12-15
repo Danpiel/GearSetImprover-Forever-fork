@@ -16,7 +16,7 @@ from it, and a release is cut from it.
 | `GearSetImprover.lua` | Entry point: events, slash commands, starts the modules on `PLAYER_LOGIN`. | yes |
 | `Core/` | Foundation: logging, item-data availability, configuration and defaults, class and spec metadata, talents. | yes |
 | `Weights/` | What stats and effects are worth: hand-made profiles, simmed weights, racials, item overrides. Data, almost no logic. | yes |
-| `Scoring/` | The engines: active weights, tooltip parsing, caps, enchants, sockets, set bonuses, item score, set optimization, comparison. | yes |
+| `Scoring/` | The engines: active weights, tooltip parsing, caps, enchants, sockets, set bonuses, item score, set optimization, comparison, the best set to get. | yes |
 | `Features/` | What the player sees or triggers outside the main window: tooltip lines, bag and merchant overlays, toasts, minimap button, equipping, macros, spec sets, clean-up, the wish list. | yes |
 | `UI/` | The main window: design system (`UI_Shared.lua`), shell, tabs (the settings are one of them), modals. | yes |
 | `Locales/` | Translations of the addon's own texts, one folder per language (`Locales/README.md`). | yes |
@@ -69,7 +69,9 @@ race, talents), `TooltipScanner` (stats from tooltips in any client language),
 tooltip line is kept), `CapMath` (hit and expertise caps and tiers), `EnchantBonus`,
 `SocketBonus`, `SetBonus`, `ItemScore` (one item's score),
 `OptimizationEngine` (the best set across slots), `CompareEngine` (an item
-against what is worn).
+against what is worn), `SetPlanner` (the best whole set out of gear not owned
+yet, for Gear to get: a search over the candidates of every slot, a few
+milliseconds a frame, scored as one set with caps and set bonuses).
 
 **Features**: `TooltipHook`, `ItemOverlay`, `UpgradeToast`, `MinimapButton`,
 `SideTab`, `MerchantOverlay`, `JunkTab`, `EquipManager`, `MacroPresets`,

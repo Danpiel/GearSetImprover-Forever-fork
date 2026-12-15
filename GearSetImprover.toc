@@ -97,6 +97,7 @@ Scoring\CapMath.lua
 Scoring\ItemScore.lua
 Scoring\OptimizationEngine.lua
 Scoring\CompareEngine.lua
+Scoring\SetPlanner.lua
 Features\TooltipHook.lua
 UI\UI_Shared.lua
 UI\UI_Style.lua

@@ -1275,3 +1275,32 @@ GSI_AddTranslations("zhTW", {
     ["Wish list: %s dropped!"] = "願望清單：%s 掉落了！",
     ["Your wish list is empty: click the star of an item in Gear to get to add it."] = "願望清單是空的：在「待取得」中點擊物品的星號即可加入。",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("zhTW", {
+    -- UI/UI_Tab_Recs.lua
+    ["Best set"] = "最佳套裝",
+    ["wowsims"] = "wowsims",
+    ["Export to wowsims"] = "匯出到 wowsims",
+    ["The best set as wowsims' JSON, to copy and paste in wowsims under Import > JSON."] = "以 wowsims 的 JSON 格式匯出最佳套裝，複製後在 wowsims 的 Import > JSON 中貼上。",
+    ["Put the set on the wish list"] = "將套裝加入願望清單",
+    ["Every item of the best set that you do not have yet goes on your wish list."] = "最佳套裝中你還沒有的物品都會加入願望清單。",
+    ["Plan again"] = "重新規劃",
+    ["The set is planned anew from the gear you wear and the sources ticked."] = "根據你穿戴的裝備和勾選的來源重新規劃套裝。",
+    ["Unlock the slot"] = "解鎖此欄位",
+    ["Lock the slot"] = "鎖定此欄位",
+    ["A locked slot keeps this item, and the rest of the set is planned around it."] = "鎖定的欄位保留此物品，套裝的其餘部分圍繞它來規劃。",
+    ["You wear it"] = "已穿戴",
+    ["Planning the best set..."] = "正在規劃最佳套裝...",
+    ["Planning the best set: loading items, %d of %d..."] = "正在規劃最佳套裝：載入物品，%d / %d...",
+    ["Planning the best set: scoring items, %d of %d..."] = "正在規劃最佳套裝：為物品評分，%d / %d...",
+    ["Planning the best set: trying the combinations..."] = "正在規劃最佳套裝：嘗試各種組合...",
+    ["Best set: %.1f, %+.1f over what you wear (%+.0f%%). From gear: hit %.1f%%, crit %.1f%%."] = "最佳套裝：%.1f，比目前穿戴 %+.1f（%+.0f%%）。來自裝備：命中 %.1f%%，致命一擊 %.1f%%。",
+    ["Defense +%d."] = "防禦 +%d。",
+    ["The best set could not be planned."] = "無法規劃最佳套裝。",
+    ["The two-hand weapon takes both hands"] = "雙手武器佔用雙手",
+    ["No item for this slot"] = "此欄位沒有物品",
+    ["%d items of the best set are on your wish list now."] = "最佳套裝中的 %d 件物品已加入願望清單。",
+    ["Ctrl+C copies it. In wowsims: Import, then JSON."] = "按 Ctrl+C 複製。在 wowsims 中：Import，然後 JSON。",
+    ["The best set is not planned yet."] = "最佳套裝尚未規劃。",
+})
