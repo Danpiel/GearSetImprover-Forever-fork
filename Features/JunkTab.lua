@@ -722,7 +722,12 @@ local function ScanBagsForJunk(target)
         end
     end
 
-    table.sort(junkItems, function(a, b) return a.delta > b.delta end)
+    -- equal deltas keep the bags' order: table.sort is not stable, and the list is made again on every scan
+    table.sort(junkItems, function(a, b)
+        if a.delta ~= b.delta then return a.delta > b.delta end
+        if a.bagID ~= b.bagID then return a.bagID < b.bagID end
+        return a.slotID < b.slotID
+    end)
     return junkItems
 end
 function GSI_UI:ScanBagsForJunk()
