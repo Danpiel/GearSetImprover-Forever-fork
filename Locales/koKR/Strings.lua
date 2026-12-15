@@ -1231,3 +1231,17 @@ GSI_AddTranslations("koKR", {
     ["Several bosses"] = "여러 우두머리",
     ["Trash mobs"] = "일반 몬스터",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("koKR", {
+    -- Features/TooltipHook.lua
+    ["%.1f damage per second"] = "초당 피해 %.1f",
+    ["%.1f healing per second"] = "초당 치유 %.1f",
+    ["%.1f absorbed per second"] = "초당 흡수 %.1f",
+    ["%.1f mana per second"] = "초당 마나 %.1f",
+    ["%.1f rage per second"] = "초당 분노 %.1f",
+    ["%.1f energy per second"] = "초당 기력 %.1f",
+    ["%.1f extra attacks per minute"] = "분당 추가 공격 %.1f회",
+    ["wowsims sim"] = "wowsims 시뮬레이션",
+    ["stats up %d%% of the time"] = "능력치 유지율 %d%%",
+})

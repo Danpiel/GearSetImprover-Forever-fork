@@ -20,7 +20,7 @@ from it, and a release is cut from it.
 | `Features/` | What the player sees or triggers outside the main window: tooltip lines, bag and merchant overlays, toasts, minimap button, equipping, macros, spec sets, clean-up. | yes |
 | `UI/` | The main window: design system (`UI_Shared.lua`), shell, tabs (the settings are one of them), modals. | yes |
 | `Locales/` | Translations of the addon's own texts, one folder per language (`Locales/README.md`). | yes |
-| `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog), `LibForeverTrinketData-1.0` (trinkets, simmed values, BiS lists), `LibForeverLoot` (dungeons, raids, their bosses and what each drops, with the chances players saw: a copy of a release of its own repository), `LibStub`. | yes, with their licences, without READMEs |
+| `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog), `LibForeverTrinketData-1.0` (trinkets, the Use and proc effects of other gear, simmed values, BiS lists), `LibForeverLoot` (dungeons, raids, their bosses and what each drops, with the chances players saw: a copy of a release of its own repository), `LibStub`. | yes, with their licences, without READMEs |
 | `Fonts/`, `Textures/` | Assets the code names. | yes |
 | `tools/` | Development only: checks, the weights tool, the sim tool, data generators, localization, release packer. | no |
 | `docs/` | This page. | no |
@@ -127,6 +127,20 @@ LibForeverItemData (stats by ID, sets) ───────┤
 LibForeverTrinketData (effects, sim values) ──┘
 ```
 
+Use and proc effects are averaged into a rate over a fight by
+`LibForeverTrinketData` (a Use every cooldown, a proc every PPM or chance per
+hit, cast or hit taken, its internal cooldown as a floor) and valued by
+`ItemScore` in the profile's own points: damage per second as attack or spell
+power, healing as healing power for healers and as survival for the others,
+mana as MP5, stats up part of the time as that share of the stats. This holds
+for trinkets (`lib.Trinkets`) and for the other gear (`lib.Gear`). A gear
+proc counts only for the specs that make its trigger: weapon hits for the specs
+that fight with that weapon (a ranged one only for hunters, a melee one not for
+Beast Mastery and Marksmanship), spell casts for casters and healers, hits
+taken for tanks; healers and simmed trinkets get no damage. An item in
+`Weights/Overrides.lua` takes its override instead, and effects without a
+number (summons, stuns, slows) are worth nothing.
+
 ## What loads, and what it costs
 
 The client compiles and runs every file the TOC lists at login, and keeps what
@@ -139,6 +153,10 @@ they build in memory until logout. So the load is a budget:
   `LibForeverLoot` is the exception, being another repository's library: its
   `Data/Names.lua` holds the dungeons' and bosses' names in every language and
   keeps only the client's once it has run.
+- **The other gear's effects are numbers only.** `LibForeverTrinketData`'s
+  `Data/Gear.lua` (epic and better gear of level 50 and up, about 40 items)
+  keeps the item names and effect texts as comments, so it needs no locale
+  file and takes about 20 KB.
 - **The gear catalog is text until it is read.** `LibForeverItemData`'s catalog
   of all obtainable gear takes about 5 MB as tables and is used by one tab
   (Recommendations). `Data/Catalog.lua` keeps it as a string; the first read of
@@ -156,7 +174,7 @@ Data in memory after load, measured headless in Lua 5.1
 |---|---|---|
 | before this layout (every language, catalog as tables) | about 11 MB | about 11 MB |
 | now, English client | 3.6 MB | 8.9 MB |
-| now, Russian client | 4.3 MB | 9.6 MB |
+| now, Russian client | 4.4 MB | 9.7 MB |
 
 When adding data: generated tables go into a library's `Data/`, texts in
 another language into its `Locales/` file with the bracket, and anything large
@@ -192,6 +210,7 @@ survival profiles and AoE profiles without a rotation stay hand-made.
 |---|---|---|
 | `Libs/LibForeverItemData-1.0/Data/Sets.lua`, `Data/Locales/Sets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips (cache filled by `fetch.js`) |
 | `Libs/LibForeverTrinketData-1.0/Data/Trinkets.lua`, `Data/Locales/Trinkets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips, `wowsims-trinkets.json`, `manual.js` |
+| `Libs/LibForeverTrinketData-1.0/Data/Gear.lua` | `tools/forever-data/build.js` | the English Wowhead tooltips of the items in `gear-ids.txt` (from the catalog: `build.js --gear-ids`), `wowsims-gear.json` (`build.js --wowsims <db.json>`), `manual.js` |
 | `Libs/LibForeverItemData-1.0/Data/Items.lua` | `tools/forever-data/items.js` | wowsims/forever `db.json` |
 | `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json`; the open raids' bosses and their drops from LibForeverLoot's `dataset/forever-loot.json` (a release tag of https://github.com/Danpiel/LibForeverLoot) |
 | `Libs/LibForeverTrinketData-1.0/Data/BiS.lua` | `tools/forever-data/bis.js` | Wowhead Best in Slot guides |

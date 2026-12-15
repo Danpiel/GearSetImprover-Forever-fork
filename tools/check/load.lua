@@ -7,8 +7,8 @@
 -- profiles (Weights\Profiles_*.lua). The other modules need the game's API and are only syntax-checked
 -- (luac -p, luacheck). Checked for each language:
 --   * every file the TOC lists for it loads without an error;
---   * the libraries are filled (sets, item stats, trinkets, simmed values, the bosses' loot) and the gear
---     catalog is still text until something reads lib.Catalog, then becomes tables;
+--   * the libraries are filled (sets, item stats, trinkets, other gear's effects, simmed values, the bosses'
+--     loot) and the gear catalog is still text until something reads lib.Catalog, then becomes tables;
 --   * only English and the client's language are in memory (and its fallback: esES for esMX);
 --   * every simmed profile (Weights\Profiles_Sim.lua) is a profile the addon has and was applied to it,
 --     every spec and mode maps to a profile, and every weight is a number that is not negative;
@@ -130,6 +130,31 @@ local function check(locale)
     if not next(items.Sets) then fail(locale, "LibForeverItemData: no sets") end
     if not next(items.Items) then fail(locale, "LibForeverItemData: no item stats") end
     if not next(trinkets.Trinkets) then fail(locale, "LibForeverTrinketData: no trinkets") end
+    -- other gear's effects (Data\Gear.lua): Use and procs with numbers the score reads, no text, no trinket
+    if type(trinkets.Gear) ~= "table" or not next(trinkets.Gear) then
+        fail(locale, "LibForeverTrinketData: no gear effects")
+    else
+        local TRIGGERS = { hit = true, cast = true, struck = true }
+        for id, g in pairs(trinkets.Gear) do
+            local where = "LibForeverTrinketData gear " .. tostring(id)
+            if trinkets.Trinkets[id] then fail(locale, where .. " is a trinket too") end
+            if type(g.effects) ~= "table" or not g.effects[1] then fail(locale, where .. " has no effects") end
+            for _, e in ipairs(g.effects or {}) do
+                if e.kind ~= "use" and e.kind ~= "proc" then fail(locale, where .. ": kind " .. tostring(e.kind)) end
+                if e.kind == "proc" and not TRIGGERS[e.trigger] then fail(locale, where .. ": trigger " .. tostring(e.trigger)) end
+                if e.text ~= nil then fail(locale, where .. " holds a text") end
+                for k, v in pairs(e) do
+                    if k == "stats" then
+                        for stat, x in pairs(v) do
+                            if not finite(x) then fail(locale, where .. " " .. tostring(stat) .. " is not a number") end
+                        end
+                    elseif k ~= "kind" and k ~= "trigger" and not finite(v) then
+                        fail(locale, where .. " " .. tostring(k) .. " is not a number")
+                    end
+                end
+            end
+        end
+    end
     for _, key in ipairs({ "SimValues", "RelicSimValues" }) do
         local sv = trinkets[key]
         if type(sv) ~= "table" or type(sv.specs) ~= "table" or not next(sv.specs) then

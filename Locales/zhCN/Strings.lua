@@ -1231,3 +1231,17 @@ GSI_AddTranslations("zhCN", {
     ["Several bosses"] = "多个首领",
     ["Trash mobs"] = "小怪",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("zhCN", {
+    -- Features/TooltipHook.lua
+    ["%.1f damage per second"] = "每秒伤害 %.1f",
+    ["%.1f healing per second"] = "每秒治疗 %.1f",
+    ["%.1f absorbed per second"] = "每秒吸收 %.1f",
+    ["%.1f mana per second"] = "每秒法力值 %.1f",
+    ["%.1f rage per second"] = "每秒怒气 %.1f",
+    ["%.1f energy per second"] = "每秒能量 %.1f",
+    ["%.1f extra attacks per minute"] = "每分钟额外攻击 %.1f 次",
+    ["wowsims sim"] = "wowsims 模拟",
+    ["stats up %d%% of the time"] = "属性效果 %d%% 时间生效",
+})
