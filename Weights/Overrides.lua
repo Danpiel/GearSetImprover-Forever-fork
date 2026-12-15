@@ -9,7 +9,7 @@
 -- healerOnly = true: the effect adds healing only, so every spec but the
 -- healers' scores 0. Healing is valued as ItemScore's TRINKET_VALUE does:
 -- 1 healing per second = 3.5 healing power.
--- An effect against one kind of foe (context Undead, Dragonkin, ...) scores
+-- An effect against one kind of foe (context Undead) scores
 -- 0: it pays off only while that foe is the target, and counted it ranked
 -- such an item above ones that help in every fight. Its entry stays for the
 -- tooltip line that names the effect. The tooltip scan and the item and
@@ -97,12 +97,6 @@ GSI_Overrides.Database = {
         reason = "Equip: +7 Sword/Axe/Dagger Skill (Flat Stat Conversion - parsed from tooltip)",
         profiles = { WARRIOR = 65.0, ROGUE = 50.0, DEFAULT = 45.0 }
     },
-    [13143] = {
-        name = "Mark of the Chosen",
-        version = "0.9.0",
-        reason = "Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)",
-        profiles = { WARRIOR = 35.0, DRUID = 38.0, PALADIN = 35.0, DEFAULT = 25.0 }
-    },
     [19379] = {
         name = "Neltharion's Tear",
         version = "0.9.0",
@@ -141,14 +135,6 @@ GSI_Overrides.Database = {
         context = "Undead",
         profiles = { DEFAULT = 0.0 }
     },
-    [18205] = {
-        name = "Dragon's Blood Necklace",
-        version = "0.9.0",
-        reason = "Equip: Increases defense and attack power against Dragonkin",
-        situational = true,
-        context = "Dragonkin",
-        profiles = { DEFAULT = 0.0 }
-    },
     [12590] = {
         name = "Felstriker",
         version = "1.4.0",
@@ -180,20 +166,6 @@ GSI_Overrides.Database = {
         situational = true,
         context = "Raid",
         profiles = { PALADIN = 35.0, SHAMAN = 38.0, WARRIOR = 32.0, HUNTER = 28.0, DEFAULT = 30.0 }
-    },
-    [17068] = {
-        name = "Deathbringer",
-        version = "1.4.0",
-        meleeHitProc = true,
-        reason = "Proc: ~1 PPM Shadow Bolt for 110-140 Shadow Damage",
-        profiles = { WARRIOR = 24.0, ROGUE = 22.0, SHAMAN = 24.0, DEFAULT = 20.0 }
-    },
-    [17075] = {
-        name = "Vis'kag the Bloodletter",
-        version = "1.4.0",
-        meleeHitProc = true,
-        reason = "Proc: ~1 PPM Fatal Wound for 240 Physical Damage",
-        profiles = { WARRIOR = 28.0, ROGUE = 28.0, PALADIN = 22.0, DEFAULT = 24.0 }
     },
     [18816] = {
         name = "Perdition's Blade",
