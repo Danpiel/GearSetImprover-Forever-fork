@@ -35,7 +35,7 @@ const OPENS_QUESTS = {};
 
 // Forever's tier 1 tokens: wowsims ItemType of the piece they buy (1 head, 3 shoulder, 5 chest, 10 feet) and the
 // classes that share them (wowsims Class: 1 warrior, 2 paladin, 3 hunter, 4 rogue, 5 priest, 7 shaman, 8 mage,
-// 9 warlock, 11 druid). A token buys its slot's piece of each tier set of those classes, at the tokens' item level.
+// 9 warlock, 11 druid). A token buys its slot's piece of each tier set of those classes.
 const HARBINGER = [1, 7, 9], SENTINEL = [2, 4, 5], WARDEN = [3, 8, 11];
 const TOKENS = {
   279031: [1, WARDEN], 279032: [1, SENTINEL], 279033: [1, HARBINGER], // Corrupted Helm of the ...
@@ -43,7 +43,9 @@ const TOKENS = {
   279024: [5, WARDEN], 279025: [5, SENTINEL], 279026: [5, HARBINGER], // Corrupted Chestguard of the ...
   279040: [10, WARDEN], 279041: [10, SENTINEL], 279042: [10, HARBINGER], // Corrupted Boots of the ...
 };
-const TIER_SETS = [2098, 2115], TOKEN_LEVEL = 65;
+// The pieces are of item level 65 to 72 by slot (a few of a slot can differ from the rest); the same sets' pieces of
+// item level 60 in those slots are not the tokens'.
+const TIER_SETS = [2098, 2115], TOKEN_MIN_LEVEL = 65;
 
 // wowsims Stat index -> [GearSetImprover stat key, rating per percent]
 const STATS = {
@@ -67,7 +69,7 @@ const use = (kind, id, name) => { if (id && name && !used[kind].has(id)) used[ki
 const tierPieces = id => {
   const [type, classes] = TOKENS[id];
   return db.items.filter(it => it.type === type && it.setId >= TIER_SETS[0] && it.setId <= TIER_SETS[1] &&
-    it.scalingOptions && it.scalingOptions['0'] && it.scalingOptions['0'].ilvl === TOKEN_LEVEL &&
+    it.scalingOptions && it.scalingOptions['0'] && it.scalingOptions['0'].ilvl >= TOKEN_MIN_LEVEL &&
     (it.classAllowlist || []).some(c => classes.includes(c))).map(it => it.id);
 };
 

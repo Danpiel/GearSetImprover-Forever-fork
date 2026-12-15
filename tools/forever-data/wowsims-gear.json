@@ -15,14 +15,14 @@
      }
     },
     "proc": {
-     "ppm": 1.05
+     "ppm": 1
     }
    }
   ],
   "procRate": {
    "kind": 1,
-   "rate": 1.05,
-   "status": 3
+   "rate": 1,
+   "status": 1
   }
  },
  {
@@ -120,14 +120,14 @@
     "buffName": "Focus (18803)",
     "effectDurationMs": 4000,
     "proc": {
-     "ppm": 1.15
+     "ppm": 1
     }
    }
   ],
   "procRate": {
    "kind": 1,
-   "rate": 1.15,
-   "status": 3
+   "rate": 1,
+   "status": 1
   }
  },
  {
@@ -462,14 +462,14 @@
     "buffId": 1305398,
     "buffName": "Shadow Bolt (1305398)",
     "proc": {
-     "ppm": 1
+     "ppm": 2
     }
    }
   ],
   "procRate": {
    "kind": 1,
-   "rate": 1,
-   "status": 5
+   "rate": 2,
+   "status": 3
   }
  },
  {
@@ -480,14 +480,14 @@
     "buffId": 1305394,
     "buffName": "Fatal Wound (1305394)",
     "proc": {
-     "ppm": 0.6
+     "ppm": 0.95
     }
    }
   ],
   "procRate": {
    "kind": 1,
-   "rate": 0.6,
-   "status": 5
+   "rate": 0.95,
+   "status": 1
   }
  },
  {
@@ -517,14 +517,14 @@
     "buffName": "Eskhandar's Rake (22639)",
     "effectDurationMs": 5000,
     "proc": {
-     "ppm": 1
+     "ppm": 2.1
     }
    }
   ],
   "procRate": {
    "kind": 1,
-   "rate": 1,
-   "status": 5
+   "rate": 2.1,
+   "status": 3
   }
  },
  {
@@ -536,14 +536,14 @@
     "buffName": "Eskhandar's Rage (22640)",
     "effectDurationMs": 6000,
     "proc": {
-     "ppm": 1
+     "ppm": 1.5
     }
    }
   ],
   "procRate": {
    "kind": 1,
-   "rate": 1,
-   "status": 5
+   "rate": 1.5,
+   "status": 1
   }
  },
  {
@@ -558,13 +558,21 @@
      "0": {
       "stats": {
        "14": 30,
+       "22": 13,
        "38": 300
       }
      }
     },
-    "proc": {}
+    "proc": {
+     "ppm": 2
+    }
    }
-  ]
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 2,
+   "status": 1
+  }
  },
  {
   "id": 18538,
@@ -574,14 +582,14 @@
     "buffId": 1302354,
     "buffName": "Treant Slayer (1302354)",
     "proc": {
-     "ppm": 1.8
+     "ppm": 2.05
     }
    }
   ],
   "procRate": {
    "kind": 1,
-   "rate": 1.8,
-   "status": 3
+   "rate": 2.05,
+   "status": 1
   }
  },
  {
@@ -1115,9 +1123,16 @@
    {
     "buffId": 1306622,
     "buffName": "Rotcleaver (1306622)",
-    "proc": {}
+    "proc": {
+     "ppm": 2
+    }
    }
-  ]
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 2,
+   "status": 1
+  }
  },
  {
   "id": 278218,
@@ -1142,13 +1157,13 @@
     "buffId": 1306765,
     "buffName": "Storm Shot (1306765)",
     "proc": {
-     "ppm": 2
+     "ppm": 1.95
     }
    }
   ],
   "procRate": {
    "kind": 1,
-   "rate": 2,
+   "rate": 1.95,
    "status": 3
   }
  },
@@ -1159,9 +1174,16 @@
    {
     "buffId": 1306933,
     "buffName": "Yjn'raathma, Sword of the Still Wind (1306933)",
-    "proc": {}
+    "proc": {
+     "ppm": 2.05
+    }
    }
-  ]
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 2.05,
+   "status": 3
+  }
  },
  {
   "id": 278229,
@@ -1174,7 +1196,12 @@
      "icdMs": 1000
     }
    }
-  ]
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 2.1,
+   "status": 3
+  }
  },
  {
   "id": 278236,
@@ -1354,9 +1381,16 @@
    {
     "buffId": 1307696,
     "buffName": "Skyshatter (1307696)",
-    "proc": {}
+    "proc": {
+     "ppm": 3.1
+    }
    }
-  ]
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 3.1,
+   "status": 3
+  }
  },
  {
   "id": 278480,
@@ -1453,9 +1487,16 @@
       }
      }
     },
-    "proc": {}
+    "proc": {
+     "ppm": 2
+    }
    }
-  ]
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 2,
+   "status": 1
+  }
  },
  {
   "id": 278929,
@@ -1584,14 +1625,14 @@
     "buffId": 1307940,
     "buffName": "Light in the Dark (1307940)",
     "proc": {
-     "ppm": 1.7
+     "ppm": 1.5
     }
    }
   ],
   "procRate": {
    "kind": 1,
-   "rate": 1.7,
-   "status": 3
+   "rate": 1.5,
+   "status": 1
   }
  },
  {
@@ -1602,9 +1643,16 @@
     "buffId": 1308463,
     "buffName": "Split (1308463)",
     "effectDurationMs": 5000,
-    "proc": {}
+    "proc": {
+     "ppm": 2.1
+    }
    }
-  ]
+  ],
+  "procRate": {
+   "kind": 1,
+   "rate": 2.1,
+   "status": 3
+  }
  },
  {
   "id": 280209,

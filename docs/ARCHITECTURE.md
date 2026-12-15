@@ -245,7 +245,7 @@ survival profiles and AoE profiles without a rotation stay hand-made.
 | File | Made by | From |
 |---|---|---|
 | `Libs/LibForeverItemData-1.0/Data/Sets.lua`, `Data/Locales/Sets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips (cache filled by `fetch.js`); the procs' rates from `wowsims-sets.json` (`build.js --wowsims <db.json>`) and `manual.js` |
-| `Libs/LibForeverTrinketData-1.0/Data/Trinkets.lua`, `Data/Locales/Trinkets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips, `wowsims-trinkets.json`, `manual.js` |
+| `Libs/LibForeverTrinketData-1.0/Data/Trinkets.lua`, `Data/Locales/Trinkets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips, `wowsims-trinkets.json` (`build.js --wowsims <db.json>`), `manual.js` |
 | `Libs/LibForeverTrinketData-1.0/Data/Gear.lua` | `tools/forever-data/build.js` | the English Wowhead tooltips of the items in `gear-ids.txt` (from the catalog: `build.js --gear-ids`), `wowsims-gear.json` (`build.js --wowsims <db.json>`), `manual.js` |
 | `Libs/LibForeverItemData-1.0/Data/Items.lua` | `tools/forever-data/items.js` | wowsims/forever `db.json` |
 | `Libs/LibForeverItemData-1.0/Data/Enchants.lua` | `tools/forever-data/enchants.js` | wowsims/forever `db.json` (what each enchantment gives and goes on, where its formula or item comes from); LibForeverProfessions' `dataset/forever-professions.json` (a release tag of https://github.com/Danpiel/LibForeverProfessions: the enchanting recipes, their reagents, trainers' and vendors' prices) |

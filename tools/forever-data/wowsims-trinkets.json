@@ -929,9 +929,9 @@
   "name": "Shard of the Scale",
   "quality": 4,
   "reqLvl": 60,
-  "ilvl": 65,
+  "ilvl": 68,
   "stats": {
-   "31": 10
+   "31": 8
   },
   "unique": true,
   "itemEffects": [
@@ -3345,6 +3345,7 @@
   "stats": {
    "33": 15
   },
+  "unique": true,
   "itemEffects": [
    {
     "buffId": 1318930,
@@ -5149,10 +5150,9 @@
   "name": "Bark of the Scale",
   "quality": 4,
   "reqLvl": 60,
-  "ilvl": 65,
+  "ilvl": 72,
   "stats": {
-   "35": 20,
-   "39": 15
+   "35": 15
   },
   "unique": true,
   "itemEffects": [
@@ -5170,7 +5170,7 @@
   "name": "Wild God's Favor",
   "quality": 4,
   "reqLvl": 60,
-  "ilvl": 65,
+  "ilvl": 72,
   "stats": {
    "35": 20
   }
@@ -5180,11 +5180,12 @@
   "name": "The Hanging Thread",
   "quality": 4,
   "reqLvl": 60,
-  "ilvl": 65,
+  "ilvl": 68,
   "stats": {
+   "2": 10,
    "14": 30,
    "15": 30,
-   "36": 20
+   "36": 15
   },
   "unique": true,
   "itemEffects": [
@@ -5409,7 +5410,7 @@
   "name": "Wild God's Blessing",
   "quality": 4,
   "reqLvl": 60,
-  "ilvl": 65,
+  "ilvl": 72,
   "stats": {
    "35": 20
   }
