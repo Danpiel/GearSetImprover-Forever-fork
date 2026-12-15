@@ -16,6 +16,13 @@ WoW Forever item data as a standalone library:
   reputation, PvP), from wowsims/forever: the classic raids Forever has not
   opened are left out, loot of raids that open on a date carries the date.
 
+- the enchantments that can be had in WoW Forever: what each gives, in the
+  stat keys above (`lib.EnchantStats`, tables from load), and (`lib.Enchants`,
+  text until first read, like the catalog) what each goes on, its enchanting
+  recipe or the item that puts it on, the reagents, a trainer's price and where
+  the formula comes from, from wowsims/forever and LibForeverProfessions (MIT);
+  with the prices vendors ask for reagents.
+
 Trinkets live in the sibling library LibForeverTrinketData-1.0.
 
 ## Use in another addon
@@ -73,6 +80,7 @@ in `third_party/wowsims`):
 ```
 node items.js <wowsims>/assets/database/db.json
 node catalog.js <wowsims>/assets/database/db.json
+node enchants.js <wowsims>/assets/database/db.json <LibForeverProfessions>/dataset/forever-professions.json
 ```
 
 `catalog.js` writes `Data/Catalog.lua`; its list of raids not in Forever and

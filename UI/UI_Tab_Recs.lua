@@ -46,14 +46,16 @@ local SLOTS = {
     { id = 16, label = L["Main Hand"], types = { [13] = true }, hands = { [1] = true, [2] = true, [4] = true } },
     { id = 17, label = L["Off Hand"],  types = { [13] = true }, hands = { [3] = true }, dualWield = true },
     { id = 18, label = L["Ranged"],    types = { [14] = true } },
-    -- not slots: the best whole set (Scoring/SetPlanner.lua), and the items of the wish list
-    -- (Features/WishList.lua) from every slot
+    -- not slots: the best whole set (Scoring/SetPlanner.lua), the best enchantments for the gear worn
+    -- (Scoring/EnchantAdvisor.lua), and the items of the wish list (Features/WishList.lua) from every slot
     { id = "plan", label = L["Best set"], plan = true },
+    { id = "ench", label = L["Enchants"], ench = true },
     { id = "wish", label = L["Wish list"], wish = true },
 }
 
 local STAR = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"
 local PLAN_ICON = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Chest"
+local ENCH_ICON = "Interface\\Icons\\Trade_Engraving"
 
 -- Source kinds for the filter, ticked freely; "all" ticks or clears every one, "world": the catalog knows no source
 -- (world drops, BoE)
@@ -889,6 +891,13 @@ local function Row(parent, i)
     r.star = star
     r:SetScript("OnEnter", function(self)
         self.hl:Show()
+        -- a row of its own kind (an enchantment) draws its own tooltip
+        if self.tip then
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            self.tip(self, GameTooltip)
+            GameTooltip:Show()
+            return
+        end
         if not self.id then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetHyperlink(self.link or ("item:" .. self.id))
@@ -948,13 +957,13 @@ end
 -- The controls of the view on screen: a slot's list and the best set have the source filters, the best set its
 -- own buttons besides, the wish list the auction house search and the on-screen list
 local function ViewOf(slot)
-    return (slot.wish and "wish") or (slot.plan and "plan") or "slot"
+    return (slot.wish and "wish") or (slot.plan and "plan") or (slot.ench and "ench") or "slot"
 end
 
 local function RefreshViewControls(parent, view)
     local WL = GSI_WishList
     local wish = view == "wish"
-    for _, w in ipairs(parent.slotFilters or {}) do w:SetShown(not wish) end
+    for _, w in ipairs(parent.slotFilters or {}) do w:SetShown(view == "slot" or view == "plan") end
     for _, w in ipairs(parent.planFilters or {}) do w:SetShown(view == "plan") end
     for _, w in ipairs(parent.wishFilters or {}) do w:SetShown(wish and WL ~= nil) end
     if parent.wishTrack and WL then parent.wishTrack:SetChecked(WL:IsTrackerShown()) end
@@ -1095,7 +1104,7 @@ function GSI_UI:DrawPlan(parent)
         local r = Row(parent, i)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 0, -y)
-        r.planSlot, r.wishSlot, r.opens = slotID, slotID, nil
+        r.planSlot, r.wishSlot, r.opens, r.tip = slotID, slotID, nil, nil
         r.locked = locks[slotID] ~= nil
         r.note:SetText(SlotLabel(slotID) or "")
         if o then
@@ -1301,6 +1310,164 @@ function GSI_UI:ExportPlanToWowsims()
     ShowCopyBox(L["Export to wowsims"], '{"items":[' .. table.concat(items, ",") .. "]}")
 end
 
+-- ------------------------------------------------------------
+-- Enchantments (Scoring/EnchantAdvisor.lua): the best one for each item worn, and what it costs by its reagents
+-- ------------------------------------------------------------
+
+-- The client's own coin letters, where it has no coin icons to show
+local G_SYM = _G.GOLD_AMOUNT_SYMBOL or "g"
+local S_SYM = _G.SILVER_AMOUNT_SYMBOL or "s"
+local C_SYM = _G.COPPER_AMOUNT_SYMBOL or "c"
+
+-- Copper as the client shows money, to the silver above a gold
+local function Money(copper)
+    copper = math.floor((copper or 0) + 0.5)
+    if copper >= 10000 then copper = math.floor(copper / 100 + 0.5) * 100 end
+    local coins = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString
+    local s = coins and coins(copper)
+    if type(s) == "string" and s ~= "" then return s end
+    s = GetMoneyString and GetMoneyString(copper)
+    if type(s) == "string" and s ~= "" then return s end
+    local g, si, c = math.floor(copper / 10000), math.floor(copper % 10000 / 100), copper % 100
+    if g > 0 then return string.format("%d%s %d%s", g, G_SYM, si, S_SYM) end
+    if si > 0 then return string.format("%d%s %d%s", si, S_SYM, c, C_SYM) end
+    return string.format("%d%s", c, C_SYM)
+end
+
+-- What an enchantment costs, as text: the total of what is priced, "+?" where a reagent has no price; nil where
+-- nothing is priced
+local function CostText(cost)
+    if not (cost and cost.total > 0) then return nil end
+    return Money(cost.total) .. (cost.complete and "" or " |cff888888+?|r")
+end
+
+-- Where an enchantment comes from: the trainer, where its formula or its item comes from (LibForeverLoot's drops of
+-- it first, as in the slots' lists), what makes the item
+local function EnchantSourceLines(x, lfl)
+    local lines = {}
+    if x.tr then
+        lines[1] = x.tr > 0 and string.format(L["Enchanting trainer (%s)"], Money(x.tr)) or L["Enchanting trainer"]
+    end
+    local names = GSI_EnchantAdvisor:Names()
+    local all = ItemSources({ src = x.src }, x.fi or x.item, lfl)
+    for _, s in ipairs(OwnSources(all, PlayerFaction()) or {}) do
+        lines[#lines + 1] = SourceText(names, s, lfl)
+    end
+    if #lines == 0 then lines[1] = L["World drop or unknown source"] end
+    return lines
+end
+
+-- An enchantment row's tooltip: the enchantment, what is on the item now, the reagents and their prices, where it
+-- comes from, the next best ones
+local function EnchantTip(r, tt)
+    local A, o = GSI_EnchantAdvisor, r.ench
+    local x = o.x
+    if x.item then
+        tt:SetHyperlink("item:" .. x.item)
+    elseif not (x.sp and tt.SetSpellByID and pcall(tt.SetSpellByID, tt, x.sp)) then
+        tt:AddLine(A:Name(x), 1, 1, 1)
+    end
+    tt:AddLine(" ")
+    tt:AddDoubleLine(L["On the item now"], r.nowName or L["Nothing"], 1, 0.82, 0, 1, 1, 1)
+    if o.gain > 0.05 then tt:AddLine(string.format(L["%+.1f to the item's score"], o.gain), 0.2, 1, 0.2) end
+    local cost = A:Cost(x)
+    if cost and cost.item then
+        tt:AddDoubleLine(L["Auction house"], Money(cost.total), 1, 0.82, 0, 1, 1, 1)
+    elseif x.r then
+        tt:AddLine(L["Reagents"], 1, 0.82, 0)
+        for _, p in ipairs(cost and cost.parts or {}) do
+            local name = GetItemInfo(p.id) or ("#" .. p.id)
+            local price = p.unit and Money(p.unit * p.count) or "|cff888888?|r"
+            tt:AddDoubleLine(string.format("%d x %s", p.count, name), price, 0.9, 0.9, 0.9, 1, 1, 1)
+        end
+        if cost and cost.total > 0 then
+            tt:AddDoubleLine(L["Total"], CostText(cost), 1, 1, 1, 1, 1, 1)
+        end
+    end
+    if not A:HasAuctionPrices() then
+        tt:AddLine(L["Reagents sold only at the auction house get a price with Auctionator, once it has scanned."], 0.6, 0.6, 0.6, true)
+    elseif cost and not cost.complete then
+        tt:AddLine(L["A ? is a reagent Auctionator has no price for yet: scan the auction house with it."], 0.6, 0.6, 0.6, true)
+    end
+    tt:AddLine(" ")
+    tt:AddLine(x.fi and L["Where the formula comes from"] or L["Where it comes from"], 1, 0.82, 0)
+    for _, line in ipairs(r.sources or {}) do tt:AddLine(line, 0.9, 0.9, 0.9, true) end
+    if r.others and #r.others > 0 then
+        tt:AddLine(" ")
+        tt:AddLine(L["Also good"], 1, 0.82, 0)
+        for _, a in ipairs(r.others) do
+            tt:AddDoubleLine(string.format("%s  |cff33ff33%+.1f|r", A:Name(a.x), a.gain), CostText(A:Cost(a.x)) or "",
+                0.9, 0.9, 0.9, 1, 1, 1)
+        end
+    end
+end
+
+-- The enchantments on screen: a row for each item worn that takes one, with the best for the spec (the one on it,
+-- when nothing beats it)
+function GSI_UI:UpdateEnchants(parent, lfl)
+    local A = GSI_EnchantAdvisor
+    if parent.drawnSlot ~= "ench" then
+        for _, r in ipairs(parent.rows) do r:Hide() end
+        parent.drawnSlot, parent.drawnSig = "ench", nil
+        parent.candidates, parent.candidateSlot = nil, nil
+    end
+    if not (A and A:HasData()) then
+        parent.status:SetText(L["The enchantment data is not loaded: restart the game client after updating GearSetImprover."])
+        for _, r in ipairs(parent.rows) do r:Hide() end
+        parent.child:SetHeight(10)
+        return
+    end
+    local y, n, better = 0, 0, 0
+    for _, slotID in ipairs(A.SLOTS) do
+        local opts, _, current = A:Options(slotID)
+        if opts and #opts > 0 then
+            local best = opts[1]
+            n = n + 1
+            local r = Row(parent, n)
+            r:ClearAllPoints()
+            r:SetPoint("TOPLEFT", 0, -y)
+            r.id, r.link, r.worn, r.planSlot, r.locked, r.opens, r.wishSlot = nil, nil, nil, nil, nil, nil, nil
+            r.lock:Hide()
+            r.ench, r.tip = best, EnchantTip
+            local now = current and current > 0 and A:Entry(current, slotID)
+            r.nowName = (now and A:Name(now)) or ((current or 0) > 0 and string.format(L["Enchantment #%d"], current)) or nil
+            r.others = {}
+            for i = 2, math.min(#opts, 5) do r.others[#r.others + 1] = opts[i] end
+            A:RequestItems(best.x)
+            r.icon:SetTexture(A:Icon(best.x))
+            r.name:SetText(A:Name(best.x))
+            local qc = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[best.x.q or 1]
+            if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
+            local lines = EnchantSourceLines(best.x, lfl)
+            r.sources = lines
+            r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
+            local note = SlotLabel(slotID) or ""
+            if best.gain > 0.05 then
+                better = better + 1
+                r.delta:SetText(string.format("|cff33ff33%+.1f|r", best.gain))
+                local cost = CostText(A:Cost(best.x))
+                if cost then note = note .. "  " .. cost end
+            else
+                r.delta:SetText("|cff888888-|r")
+                note = note .. "  " .. L["On it already"]
+            end
+            r.note:SetText(note)
+            r:Show()
+            y = y + 42
+        end
+    end
+    for i = n + 1, #parent.rows do parent.rows[i]:Hide() end
+    parent.child:SetHeight(math.max(y, 10))
+    local text = string.format(L["Enchantments: %d of your %d items that take one can get a better one."], better, n)
+    if A:HasAuctionPrices() then
+        text = text .. " " .. L["Reagents at the price Auctionator last saw."]
+    else
+        text = text .. " " .. L["Without Auctionator only the reagents vendors sell have a price."]
+    end
+    parent.status:SetText(text)
+    RefreshStars(parent)
+end
+
 -- recollect: the slot or a filter changed (else only scores that arrived are drawn)
 function GSI_UI:UpdateRecommendations(parent, recollect)
     if not parent or not parent.rows then return end
@@ -1320,6 +1487,8 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
             b.text:SetText(count > 0 and string.format("%s (%d)", b.slot.label, count) or b.slot.label)
         elseif b.slot.plan then
             b.icon:SetTexture(PLAN_ICON)
+        elseif b.slot.ench then
+            b.icon:SetTexture(ENCH_ICON)
         else
             local link = GetInventoryItemLink("player", b.slot.id)
             local icon = link and select(5, GetItemInfoInstant(link))
@@ -1329,6 +1498,17 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
     for _, fb in ipairs(parent.filterButtons or {}) do fb:Refresh() end
     local wish = slot.wish and true or false
     RefreshViewControls(parent, ViewOf(slot))
+
+    -- another view: a search under way for the best set is not wanted any more (the set planned before stays for
+    -- when the view comes back)
+    if not slot.plan and GSI_SetPlanner and GSI_SetPlanner:IsRunning() then
+        GSI_SetPlanner:Stop()
+        parent.planning = nil
+    end
+    -- the enchantments need no gear catalog
+    if slot.ench then
+        return self:UpdateEnchants(parent, LFL())
+    end
 
     local cat = LFID() and LFID().Catalog
     if not cat then
@@ -1340,12 +1520,6 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
 
     if slot.plan then
         return self:UpdatePlanner(parent, cat, lfl)
-    end
-    -- another view: a search under way for the best set is not wanted any more (the set planned before stays for
-    -- when the view comes back)
-    if GSI_SetPlanner and GSI_SetPlanner:IsRunning() then
-        GSI_SetPlanner:Stop()
-        parent.planning = nil
     end
 
     if recollect or not parent.candidates or parent.candidateSlot ~= slot.id then
@@ -1455,7 +1629,7 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 0, -y)
         r.id, r.opens, r.wishSlot = c.id, c.opens, c.wishSlot
-        r.link, r.worn, r.planSlot, r.locked = nil, nil, nil, nil
+        r.link, r.worn, r.planSlot, r.locked, r.tip = nil, nil, nil, nil, nil
         r.lock:Hide()
         local name, _, quality = GetItemInfo(c.id)
         local _, _, _, _, icon = GetItemInfoInstant(c.id)

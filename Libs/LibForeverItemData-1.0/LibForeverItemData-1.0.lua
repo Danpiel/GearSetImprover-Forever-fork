@@ -16,7 +16,9 @@
 -- only on a client of that language ("... [AllowLoadTextLocale ruRU]", see
 -- README.md), so a client keeps English and its own language in memory and
 -- not all eleven. Data\Catalog.lua holds the catalog as text, and lib.Catalog
--- makes its tables the first time it is read.
+-- makes its tables the first time it is read; Data\Enchants.lua keeps what
+-- enchantments give as tables (lib.EnchantStats) and the rest as text
+-- (lib.Enchants, the same way).
 --
 -- Stat keys: Strength Agility Stamina Intellect Spirit Armor Defense Dodge
 -- Parry Block BlockValue AttackPower RangedAttackPower FeralAttackPower
@@ -40,6 +42,13 @@
 --                                               sources (layout in Data\Catalog.lua);
 --                                               built on first read, nil without
 --                                               Data\Catalog.lua
+--   lib.EnchantStats[enchantID]              -> { stat = value } an enchantment
+--                                               gives (wd: flat weapon damage)
+--   lib.Enchants                             -> the enchantments that can be had:
+--                                               what they go on, recipes, reagents
+--                                               and sources (layout in
+--                                               Data\Enchants.lua); built on first
+--                                               read like lib.Catalog
 --   lib:AddSetTexts(locale, rows)            -> for Data\Locales\Sets_<locale>.lua
 --   lib.DATA_DATE, lib.LOCALES
 --
@@ -47,7 +56,7 @@
 -- whose files were loaded.
 -- ============================================================
 
-local MAJOR, MINOR = "LibForeverItemData-1.0", 2
+local MAJOR, MINOR = "LibForeverItemData-1.0", 3
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -55,24 +64,26 @@ lib.Sets = lib.Sets or {}
 lib.Items = lib.Items or {}
 lib.LOCALES = { "enUS", "deDE", "ruRU", "frFR", "esES", "esMX", "ptBR", "itIT", "koKR", "zhCN", "zhTW" }
 
--- lib.Catalog: Data\Catalog.lua leaves the catalog as text in lib.CatalogSource; the first read of
--- lib.Catalog turns it into tables and drops the text. An addon that never reads it pays for the text
--- only (about a tenth of the tables). A build the client cuts short (its time limit for scripts in
--- combat) keeps the text, so the next read builds it; text that is not Lua is dropped.
+-- lib.Catalog and lib.Enchants: their data files leave them as text in lib.<name>Source; the first
+-- read of lib.<name> turns it into tables and drops the text. An addon that never reads them pays for
+-- the text only (about a tenth of the tables). A build the client cuts short (its time limit for
+-- scripts in combat) keeps the text, so the next read builds it; text that is not Lua is dropped.
+local BUILT_ON_READ = { Catalog = "CatalogSource", Enchants = "EnchantsSource" }
 setmetatable(lib, { __index = function(self, key)
-    if key ~= "Catalog" then return nil end
-    local source = rawget(self, "CatalogSource")
+    local sourceKey = BUILT_ON_READ[key]
+    if not sourceKey then return nil end
+    local source = rawget(self, sourceKey)
     if type(source) ~= "string" or not loadstring then return nil end
-    local chunk = loadstring(source, "=LibForeverItemData-1.0 Catalog")
+    local chunk = loadstring(source, "=LibForeverItemData-1.0 " .. key)
     if not chunk then
-        rawset(self, "CatalogSource", nil)
+        rawset(self, sourceKey, nil)
         return nil
     end
-    local ok, catalog = pcall(chunk)
-    if not ok or type(catalog) ~= "table" then return nil end
-    rawset(self, "CatalogSource", nil)
-    rawset(self, "Catalog", catalog)
-    return catalog
+    local ok, data = pcall(chunk)
+    if not ok or type(data) ~= "table" then return nil end
+    rawset(self, sourceKey, nil)
+    rawset(self, key, data)
+    return data
 end })
 
 local function ClientLocale()

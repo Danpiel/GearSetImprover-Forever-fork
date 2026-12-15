@@ -42,6 +42,9 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
 * **Best set to get:**
   **Best set** in **Gear to get** plans the whole set you can get with the sources ticked: every slot together, with hit and defense caps and set bonuses, and each item where it comes from. Lock a slot to keep its item and plan the rest around it, put the whole set on your wish list with one click, or copy it as JSON for [wowsims](https://github.com/wowsims/forever) (Import > JSON).
 
+* **Enchants:**
+  **Enchants** in **Gear to get** shows, for each item you wear that takes an enchantment, the best one for your spec: how much it adds over what is on it now, where the formula comes from (trainer, vendor, drop, quest, reputation) and what its reagents cost. Prices come from Auctionator's last scan of the auction house (reagents vendors sell are priced without it). The tooltip lists each reagent with its price and the next best enchantments.
+
 * **Slot Locking:**
   Both layouts have a lock icon for each slot. Click it to cycle between unlocked (gray), locked for the current build (orange), and locked for all builds (red). A lock is bound to the item in the slot when it is set; a build lock keeps targeting that same item when you switch specializations and suggests it again when available, even if it scores lower for the newly active build. It does not silently transfer to a different item equipped later. The specific locked-item suggestion can be equipped directly; other locked slots are not changed by **Equip All**. In the list layout, click the item to open or close its bag-items dropdown, and click a listed item to equip it.
 

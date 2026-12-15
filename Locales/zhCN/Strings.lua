@@ -1304,3 +1304,27 @@ GSI_AddTranslations("zhCN", {
     ["Ctrl+C copies it. In wowsims: Import, then JSON."] = "按 Ctrl+C 复制。在 wowsims 中：Import，然后 JSON。",
     ["The best set is not planned yet."] = "最佳套装尚未规划。",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Tab_Recs.lua
+    ["Enchants"] = "附魔",
+    ["Enchanting trainer (%s)"] = "附魔训练师（%s）",
+    ["Enchanting trainer"] = "附魔训练师",
+    ["On the item now"] = "物品当前附魔",
+    ["Nothing"] = "无",
+    ["%+.1f to the item's score"] = "物品评分 %+.1f",
+    ["Auction house"] = "拍卖行",
+    ["Reagents"] = "材料",
+    ["Total"] = "合计",
+    ["Reagents sold only at the auction house get a price with Auctionator, once it has scanned."] = "只在拍卖行出售的材料在 Auctionator 扫描后才有价格。",
+    ["A ? is a reagent Auctionator has no price for yet: scan the auction house with it."] = "? 表示 Auctionator 还没有价格的材料：请用它扫描拍卖行。",
+    ["Where the formula comes from"] = "配方来源",
+    ["Also good"] = "其他好选择",
+    ["The enchantment data is not loaded: restart the game client after updating GearSetImprover."] = "附魔数据未加载：更新 GearSetImprover 后请重启游戏客户端。",
+    ["Enchantment #%d"] = "附魔 #%d",
+    ["On it already"] = "已附魔",
+    ["Enchantments: %d of your %d items that take one can get a better one."] = "附魔：有 %d 件物品可以换更好的附魔（共 %d 件可附魔物品）。",
+    ["Reagents at the price Auctionator last saw."] = "材料按 Auctionator 最近看到的价格计算。",
+    ["Without Auctionator only the reagents vendors sell have a price."] = "没有 Auctionator 时只有商人出售的材料有价格。",
+})

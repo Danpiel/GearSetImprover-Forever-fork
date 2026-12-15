@@ -1,0 +1,206 @@
+#!/usr/bin/env node
+// Builds Libs/LibForeverItemData-1.0/Data/Enchants.lua: the enchantments that can be had in WoW Forever, what each
+// gives and goes on, what it takes and where it is learnt, for GearSetImprover's enchant scores and the enchant
+// picks of its Gear to get tab.
+// What an enchantment gives, what it goes on and where its formula or item comes from: wowsims/forever's item
+// database (MIT). Phase 1 is what can be had now: the enchantments of the raids Forever has not opened (Zul'Gurub,
+// Naxxramas, Ahn'Qiraj) are phase 2 there. The enchanting recipes, their reagents, the trainers' and vendors'
+// prices: LibForeverProfessions' dataset (https://github.com/Danpiel/LibForeverProfessions, MIT; from the game's
+// tables, EG Link by Efficient Games, CC BY 4.0, and AllTheThings, MIT).
+//   node enchants.js <wowsims checkout>/assets/database/db.json <LibForeverProfessions>/dataset/forever-professions.json
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const OUT = path.join(__dirname, '..', '..', 'Libs', 'LibForeverItemData-1.0', 'Data', 'Enchants.lua');
+const [src, profSrc] = process.argv.slice(2);
+if (!src || !profSrc) {
+  console.error('usage: node enchants.js <wowsims>/assets/database/db.json <LibForeverProfessions>/dataset/forever-professions.json');
+  process.exit(2);
+}
+const db = JSON.parse(fs.readFileSync(src, 'utf8'));
+const prof = JSON.parse(fs.readFileSync(profSrc, 'utf8'));
+const today = new Date().toISOString().slice(0, 10);
+
+// wowsims Stat index -> [GearSetImprover stat key, rating per percent] (as catalog.js reads items); 29 Health counts
+// as Stamina (10 health a point), 30 Mana as Mana
+const STATS = {
+  0: ['Strength'], 1: ['Agility'], 2: ['Stamina'], 3: ['Intellect'], 13: ['Spirit'],
+  6: ['ArcaneSpellPower'], 7: ['FireSpellPower'], 8: ['FrostSpellPower'], 9: ['HolySpellPower'],
+  10: ['NatureSpellPower'], 11: ['ShadowSpellPower'], 12: ['SpellPenetration'],
+  16: ['FeralAttackPower'], 17: ['Hit', 10], 18: ['Crit', 14], 19: ['Haste', 10],
+  20: ['ArmorPenetration'], 21: ['AvoidanceReduction', 10], 22: ['Defense'], 23: ['Block', 5],
+  24: ['BlockValue'], 25: ['Dodge', 12], 26: ['Parry', 15], 27: ['Armor'], 28: ['Armor'], 29: ['Stamina', 10],
+  30: ['Mana'], 31: ['MP5'],
+  32: ['ArcaneResist'], 33: ['FireResist'], 34: ['FrostResist'], 35: ['NatureResist'], 36: ['ShadowResist'],
+};
+const PSEUDO = { 4: 'Dodge', 5: 'Parry', 12: 'Hit', 13: 'Hit', 14: 'Crit', 15: 'Crit', 16: 'Block', 20: 'Haste', 22: 'Haste', 27: 'AvoidanceReduction' };
+const r3 = v => Math.round(v * 1000) / 1000;
+
+function Stats(e) {
+  const st = e.stats || [], out = {};
+  const add = (k, v) => { if (v) out[k] = r3((out[k] || 0) + v); };
+  st.forEach((v, i) => { const m = STATS[i]; if (m && v) add(m[0], v / (m[1] || 1)); });
+  const ap = st[14] || 0, rap = st[15] || 0;
+  add('AttackPower', ap);
+  if (rap > ap) add('RangedAttackPower', rap - ap);
+  const heal = st[4] || 0, dmg = st[5] || 0;
+  add('SpellPower', dmg);
+  if (heal > dmg) add('HealingPower', heal);
+  const ps = e.pseudoStats || [], best = {};
+  for (const [i, k] of Object.entries(PSEUDO)) if (ps[i]) best[k] = Math.max(best[k] || 0, ps[i]);
+  for (const [k, v] of Object.entries(best)) add(k, v);
+  if (e.weaponDamage) out.wd = r3(e.weaponDamage);
+  return out;
+}
+
+// LibForeverProfessions: the enchanting recipes by spell, the recipes by the item they make, the formulas' sources
+const recipeBySpell = new Map(), recipeByItem = new Map();
+for (const p of prof.professions) {
+  for (const r of p.recipes) {
+    if (p.id === 333 && r.slot) recipeBySpell.set(r.spell, r);
+    if (r.item && !recipeByItem.has(r.item)) recipeByItem.set(r.item, Object.assign({ prof: p.id }, r));
+  }
+}
+const lfpNpc = id => prof.npcs[String(id)] && prof.npcs[String(id)].name;
+const lfpQuest = id => prof.quests[String(id)];
+
+const zoneName = new Map(db.zones.map(z => [z.id, z.name]));
+const npcName = new Map((db.npcs || []).map(n => [n.id, n.name]));
+const factionName = new Map((db.factions || []).map(f => [f.id, f.name]));
+const used = { npc: new Map(), zone: new Map(), quest: new Map(), faction: new Map() };
+const use = (kind, id, name) => { if (id && name && !used[kind].has(id)) used[kind].set(id, name); return id || 0; };
+const q = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+
+// The sources of a formula or of the item that puts an enchantment on, as the catalog writes them
+function Sources(e, recipe) {
+  const parts = [];
+  for (const s of e.sources || []) {
+    const k = Object.keys(s)[0], v = s[k];
+    const zone = v && v.zoneId > 0 ? zoneName.get(v.zoneId) : '';
+    // a drop with neither a creature nor a zone is a world drop: no source the tab can name
+    if (k === 'drop' && !v.npcId && !(v.zoneId > 0)) continue;
+    if (k === 'drop') parts.push(`{"d",${use('npc', v.npcId, npcName.get(v.npcId) || v.otherName)},${use('zone', v.zoneId, zone)}}`);
+    else if (k === 'quest') parts.push(`{"q",${use('quest', v.id, v.name)},${v.zoneId > 0 ? use('zone', v.zoneId, zone) : 0},${v.faction || 0}}`);
+    else if (k === 'soldBy') parts.push(`{"v",${use('npc', v.npcId, v.npcName)},${use('zone', v.zoneId, zone)},${v.faction || 0}}`);
+    else if (k === 'crafted') parts.push(`{"c",${v.profession || 0},${v.spellId || 0}}`);
+    else if (k === 'rep') parts.push(`{"r",${use('faction', v.repFactionId, factionName.get(v.repFactionId))},${v.repLevel || 0},${v.factionId || 0}}`);
+  }
+  // a formula wowsims has no source of: the vendors and quests LibForeverProfessions knows (no zone: its places are
+  // map IDs, not the zones the catalog names)
+  if (!parts.length && recipe && recipe.recipe_item) {
+    for (const s of prof.recipe_items[String(recipe.recipe_item)] || []) {
+      if (s[0] === 'v' && lfpNpc(s[1])) parts.push(`{"v",${use('npc', s[1], lfpNpc(s[1]))},0,0}`);
+      else if (s[0] === 'q' && lfpQuest(s[1])) {
+        const qd = lfpQuest(s[1]);
+        parts.push(`{"q",${use('quest', s[1], qd.title)},0,${qd.side || 0}}`);
+      } else if (s[0] === 'd' && lfpNpc(s[1])) parts.push(`{"d",${use('npc', s[1], lfpNpc(s[1]))},0}`);
+    }
+  }
+  return parts;
+}
+
+const reagents = list => (list || []).map(([id, n]) => `${id},${n}`).join(',');
+const stats = new Map();
+let list = '', n = 0, fromRecipe = 0, fromItem = 0, priced = 0;
+const reagentIDs = new Set();
+const sorted = db.enchants.filter(e => (e.phase || 1) <= 1).sort((a, b) => a.effectId - b.effectId || a.type - b.type);
+for (const e of sorted) {
+  const s = Stats(e);
+  if (Object.keys(s).length && !stats.has(e.effectId)) stats.set(e.effectId, s);
+  // an enchanting recipe (its spell, or one of the spells that put the enchantment on), else the item that does
+  let recipe;
+  for (const sp of [e.spellId, ...(e.applySpellIds || [])]) if (sp && recipeBySpell.has(sp)) { recipe = recipeBySpell.get(sp); break; }
+  const types = [e.type, ...(e.extraTypes || [])];
+  let entry = `e=${e.effectId},n=${q(e.name)},t={${types.join(',')}}`;
+  if (e.enchantType) entry += `,et=${e.enchantType}`;
+  if (e.quality) entry += `,q=${e.quality}`;
+  if (e.classAllowlist && e.classAllowlist.length) entry += `,c={${e.classAllowlist.join(',')}}`;
+  let made;
+  if (recipe) {
+    fromRecipe++;
+    entry += `,sp=${recipe.spell},sk=${recipe.skill || 0}`;
+    if (recipe.recipe_item) entry += `,fi=${recipe.recipe_item}`;
+    if (recipe.trainer !== undefined) entry += `,tr=${recipe.trainer}`;
+    else if (recipe.auto) entry += ',tr=0';
+    made = recipe;
+  } else if (e.itemId) {
+    // armor kits, scopes, spikes, arcanums: the item, and what makes it where a profession does
+    fromItem++;
+    entry += `,item=${e.itemId}`;
+    if (e.lvl) entry += `,lv=${e.lvl}`;
+    made = recipeByItem.get(e.itemId);
+    if (made) entry += `,pr=${made.prof}`;
+  } else {
+    continue; // neither a recipe Forever has nor an item: nothing a player can get
+  }
+  if (made && made.reagents && made.reagents.length) {
+    entry += `,r={${reagents(made.reagents)}}`;
+    for (const [id] of made.reagents) reagentIDs.add(id);
+    priced++;
+  }
+  const parts = Sources(e, recipe);
+  if (!parts.length && !(recipe && (recipe.trainer !== undefined || recipe.auto))) {
+    // no source and no trainer: nothing says where it comes from now
+    if (!recipe) continue;
+  }
+  if (parts.length) entry += `,src={${parts.join(',')}}`;
+  list += `    {${entry}},\n`;
+  n++;
+}
+
+const vendor = [...reagentIDs].filter(id => prof.vendor_prices[String(id)]).sort((a, b) => a - b)
+  .map(id => `[${id}]=${prof.vendor_prices[String(id)]}`).join(',');
+const statLines = [...stats.entries()].sort((a, b) => a[0] - b[0]).map(([id, s]) =>
+  `  [${id}]={${Object.keys(s).sort().map(k => `${k}=${s[k]}`).join(',')}},`).join('\n');
+const names = kind => [...used[kind].entries()].sort((a, b) => a[0] - b[0]).map(([id, nm]) => `[${id}]=${q(nm)}`).join(',');
+
+// A long Lua string the text does not close early
+function LongString(t) {
+  let eq = '==';
+  while (t.includes(']' + eq + ']')) eq += '=';
+  return '[' + eq + '[' + t + ']' + eq + ']';
+}
+
+const lua = `-- LibForeverItemData-1.0: the enchantments that can be had in WoW Forever
+-- Generated by tools/forever-data/enchants.js from wowsims/forever's item
+-- database (MIT) and LibForeverProfessions' dataset (MIT; from the game's
+-- tables, EG Link by Efficient Games, CC BY 4.0, and AllTheThings, MIT), build
+-- ${prof.build}, on ${today}. Do not edit by hand.
+-- lib.EnchantStats[effect] = what an enchantment gives (GearSetImprover keys;
+--   wd: flat damage on the weapon's hits), for the enchantments that give
+--   stats. Tables: scores read it for every enchanted item.
+-- lib.Enchants: kept as text, as the catalog is (as tables it takes about
+--   250 KB and only the enchantment picks read it); its first read makes the
+--   tables (LibForeverItemData-1.0.lua).
+--   list = one entry an enchantment and the kind of item it goes on: e =
+--   effect (the link's enchant ID), n = English name, t = { wowsims ItemTypes
+--   it goes on: 1 head, 2 neck, 3 shoulder, 4 back, 5 chest, 6 wrist, 7 hands,
+--   9 legs, 10 feet, 13 weapon, 14 ranged }, et = wowsims EnchantType (1
+--   two-hand weapons, 2 shields, 3 armor kits, 4 staves, 5 held in off hand),
+--   q = quality, c = { class IDs }; an enchanting recipe: sp = its spell, sk =
+--   the skill, fi = the formula item, tr = a trainer's price in copper (0:
+--   learnt with the profession or price unknown); an item that puts it on:
+--   item, lv = its level, pr = the profession that makes it; r = { reagent,
+--   count, ... } of the recipe; src = where the formula or the item comes
+--   from, as the catalog's sources (Catalog.lua).
+--   vendor[item] = what a vendor asks for a reagent, in copper.
+local lib = LibStub and LibStub("LibForeverItemData-1.0", true)
+if not lib then return end
+lib.EnchantStats = {
+${statLines}
+}
+lib.Enchants = nil
+lib.EnchantsSource = ${LongString(`return {
+  npc = {${names('npc')}},
+  zone = {${names('zone')}},
+  quest = {${names('quest')}},
+  faction = {${names('faction')}},
+  vendor = {${vendor}},
+  list = {
+${list}  },
+}`)}
+`;
+fs.writeFileSync(OUT, lua);
+console.log(`Enchants.lua: ${n} enchantments (${fromRecipe} enchanting recipes, ${fromItem} items), ${priced} with reagents, ` +
+  `${stats.size} with stats, ${vendor ? vendor.split(',').length : 0} reagents vendors sell`);

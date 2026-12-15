@@ -1304,3 +1304,27 @@ GSI_AddTranslations("frFR", {
     ["Ctrl+C copies it. In wowsims: Import, then JSON."] = "Ctrl+C pour copier. Dans wowsims : Import, puis JSON.",
     ["The best set is not planned yet."] = "Le meilleur ensemble n'est pas encore calculé.",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("frFR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Enchants"] = "Enchantements",
+    ["Enchanting trainer (%s)"] = "Maître des enchantements (%s)",
+    ["Enchanting trainer"] = "Maître des enchantements",
+    ["On the item now"] = "Sur l'objet maintenant",
+    ["Nothing"] = "Rien",
+    ["%+.1f to the item's score"] = "%+.1f au score de l'objet",
+    ["Auction house"] = "Hôtel des ventes",
+    ["Reagents"] = "Composants",
+    ["Total"] = "Total",
+    ["Reagents sold only at the auction house get a price with Auctionator, once it has scanned."] = "Les composants vendus seulement à l'hôtel des ventes ont un prix avec Auctionator, une fois son scan fait.",
+    ["A ? is a reagent Auctionator has no price for yet: scan the auction house with it."] = "Un ? est un composant dont Auctionator n'a pas encore le prix : scannez l'hôtel des ventes avec lui.",
+    ["Where the formula comes from"] = "D'où vient la formule",
+    ["Also good"] = "Bien aussi",
+    ["The enchantment data is not loaded: restart the game client after updating GearSetImprover."] = "Les données d'enchantement ne sont pas chargées : redémarrez le client du jeu après la mise à jour de GearSetImprover.",
+    ["Enchantment #%d"] = "Enchantement n°%d",
+    ["On it already"] = "Déjà dessus",
+    ["Enchantments: %d of your %d items that take one can get a better one."] = "Enchantements : %d de vos %d objets enchantables peuvent en recevoir un meilleur.",
+    ["Reagents at the price Auctionator last saw."] = "Composants au dernier prix vu par Auctionator.",
+    ["Without Auctionator only the reagents vendors sell have a price."] = "Sans Auctionator, seuls les composants vendus par les marchands ont un prix.",
+})

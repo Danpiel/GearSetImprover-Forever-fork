@@ -393,3 +393,27 @@ GSI_AddTranslations("ruRU", {
     ["Ctrl+C copies it. In wowsims: Import, then JSON."] = "Ctrl+C — скопировать. В wowsims: Import, затем JSON.",
     ["The best set is not planned yet."] = "Лучший комплект ещё не подобран.",
 })
+
+-- Added 2026-12-15
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Recs.lua
+    ["Enchants"] = "Чары",
+    ["Enchanting trainer (%s)"] = "Учитель наложения чар (%s)",
+    ["Enchanting trainer"] = "Учитель наложения чар",
+    ["On the item now"] = "Сейчас на вещи",
+    ["Nothing"] = "Ничего",
+    ["%+.1f to the item's score"] = "%+.1f к оценке вещи",
+    ["Auction house"] = "Аукцион",
+    ["Reagents"] = "Реагенты",
+    ["Total"] = "Итого",
+    ["Reagents sold only at the auction house get a price with Auctionator, once it has scanned."] = "Реагенты, которые продаются только на аукционе, получают цену с Auctionator после его сканирования.",
+    ["A ? is a reagent Auctionator has no price for yet: scan the auction house with it."] = "? — реагент, для которого у Auctionator ещё нет цены: просканируйте им аукцион.",
+    ["Where the formula comes from"] = "Откуда формула",
+    ["Also good"] = "Тоже хорошо",
+    ["The enchantment data is not loaded: restart the game client after updating GearSetImprover."] = "Данные о чарах не загружены: перезапустите клиент игры после обновления GearSetImprover.",
+    ["Enchantment #%d"] = "Чары #%d",
+    ["On it already"] = "Уже наложены",
+    ["Enchantments: %d of your %d items that take one can get a better one."] = "Чары: %d из %d ваших вещей, на которые накладываются чары, можно улучшить.",
+    ["Reagents at the price Auctionator last saw."] = "Реагенты по последней цене из Auctionator.",
+    ["Without Auctionator only the reagents vendors sell have a price."] = "Без Auctionator цена есть только у реагентов, которые продают торговцы.",
+})

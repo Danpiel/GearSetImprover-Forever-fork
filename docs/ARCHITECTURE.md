@@ -16,11 +16,11 @@ from it, and a release is cut from it.
 | `GearSetImprover.lua` | Entry point: events, slash commands, starts the modules on `PLAYER_LOGIN`. | yes |
 | `Core/` | Foundation: logging, item-data availability, configuration and defaults, class and spec metadata, talents. | yes |
 | `Weights/` | What stats and effects are worth: hand-made profiles, simmed weights, racials, item overrides. Data, almost no logic. | yes |
-| `Scoring/` | The engines: active weights, tooltip parsing, caps, enchants, sockets, set bonuses, item score, set optimization, comparison, the best set to get. | yes |
+| `Scoring/` | The engines: active weights, tooltip parsing, caps, enchants, sockets, set bonuses, item score, set optimization, comparison, the best set to get, the best enchantments. | yes |
 | `Features/` | What the player sees or triggers outside the main window: tooltip lines, bag and merchant overlays, toasts, minimap button, equipping, macros, spec sets, clean-up, the wish list. | yes |
 | `UI/` | The main window: design system (`UI_Shared.lua`), shell, tabs (the settings are one of them), modals. | yes |
 | `Locales/` | Translations of the addon's own texts, one folder per language (`Locales/README.md`). | yes |
-| `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog), `LibForeverTrinketData-1.0` (trinkets, the Use and proc effects of other gear, simmed values, BiS lists), `LibForeverLoot` (dungeons, raids, their bosses and what each drops, with the chances players saw: a copy of a release of its own repository), `LibStub`. | yes, with their licences, without READMEs |
+| `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog, enchantments), `LibForeverTrinketData-1.0` (trinkets, the Use and proc effects of other gear, simmed values, BiS lists), `LibForeverLoot` (dungeons, raids, their bosses and what each drops, with the chances players saw: a copy of a release of its own repository), `LibStub`. | yes, with their licences, without READMEs |
 | `Fonts/`, `Textures/` | Assets the code names. | yes |
 | `tools/` | Development only: checks, the weights tool, the sim tool, data generators, localization, release packer. | no |
 | `docs/` | This page. | no |
@@ -66,12 +66,15 @@ weights laid over the hand-made ones at load), `RaceBonus` (racials),
 **Scoring**: `StatWeights` (the weights in force: profile, custom values,
 race, talents), `TooltipScanner` (stats from tooltips in any client language),
 `TooltipCache` (the scores' revision: the number the score caches follow; no
-tooltip line is kept), `CapMath` (hit and expertise caps and tiers), `EnchantBonus`,
+tooltip line is kept), `CapMath` (hit and expertise caps and tiers), `EnchantBonus`
+(what an enchantment gives: hand-made values, else the generated ones),
 `SocketBonus`, `SetBonus`, `ItemScore` (one item's score),
 `OptimizationEngine` (the best set across slots), `CompareEngine` (an item
 against what is worn), `SetPlanner` (the best whole set out of gear not owned
 yet, for Gear to get: a search over the candidates of every slot, a few
-milliseconds a frame, scored as one set with caps and set bonuses).
+milliseconds a frame, scored as one set with caps and set bonuses),
+`EnchantAdvisor` (the enchantments that fit the gear worn, best first, and
+what their reagents cost: Auctionator's last scan, vendors' prices).
 
 **Features**: `TooltipHook`, `ItemOverlay`, `UpgradeToast`, `MinimapButton`,
 `SideTab`, `MerchantOverlay`, `JunkTab`, `EquipManager`, `MacroPresets`,
@@ -168,7 +171,10 @@ they build in memory until logout. So the load is a budget:
   (Recommendations). `Data/Catalog.lua` keeps it as a string; the first read of
   `lib.Catalog` turns it into tables. `LibForeverLoot`'s bosses and their loot
   are tables from login (about 0.3 MB); its index of the bosses by item (about
-  0.3 MB more) is built on first use, when the tab opens.
+  0.3 MB more) is built on first use, when the tab opens. The enchantments
+  work the same way: what each gives (`lib.EnchantStats`, read by every score
+  of an enchanted item) is tables, the rest (`lib.Enchants`, about 250 KB as
+  tables) is text until the enchantment picks are first shown.
 - **Nothing in a release is unused.** The packer takes the TOC, the files it
   loads, the assets the code names and the licences of the libraries it loads,
   and fails on code no TOC line loads and on an asset no code names.
@@ -218,6 +224,7 @@ survival profiles and AoE profiles without a rotation stay hand-made.
 | `Libs/LibForeverTrinketData-1.0/Data/Trinkets.lua`, `Data/Locales/Trinkets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips, `wowsims-trinkets.json`, `manual.js` |
 | `Libs/LibForeverTrinketData-1.0/Data/Gear.lua` | `tools/forever-data/build.js` | the English Wowhead tooltips of the items in `gear-ids.txt` (from the catalog: `build.js --gear-ids`), `wowsims-gear.json` (`build.js --wowsims <db.json>`), `manual.js` |
 | `Libs/LibForeverItemData-1.0/Data/Items.lua` | `tools/forever-data/items.js` | wowsims/forever `db.json` |
+| `Libs/LibForeverItemData-1.0/Data/Enchants.lua` | `tools/forever-data/enchants.js` | wowsims/forever `db.json` (what each enchantment gives and goes on, where its formula or item comes from); LibForeverProfessions' `dataset/forever-professions.json` (a release tag of https://github.com/Danpiel/LibForeverProfessions: the enchanting recipes, their reagents, trainers' and vendors' prices) |
 | `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json`; the open raids' bosses and their drops from LibForeverLoot's `dataset/forever-loot.json` (a release tag of https://github.com/Danpiel/LibForeverLoot) |
 | `Libs/LibForeverTrinketData-1.0/Data/BiS.lua` | `tools/forever-data/bis.js` | Wowhead Best in Slot guides |
 | `Libs/LibForeverLoot/` (the whole folder) | `tools/forever-data/loot.js` | a release tag of [LibForeverLoot](https://github.com/Danpiel/LibForeverLoot), whose CI rebuilds it every day from the game's tables, EG Link and AllTheThings |
