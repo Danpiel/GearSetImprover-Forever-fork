@@ -1032,6 +1032,18 @@ GSI_AddTranslations("zhTW", {
     ["Effects that help the whole raid, such as lowering the target's armor or making it take more spell damage, count in the score. Bonuses against one kind of foe (Undead, Demons, Dragonkin) never count."] = "對整個團隊有幫助的效果，例如降低目標護甲或使其受到更多法術傷害，會計入評分。只對一種敵人（不死生物、惡魔、龍類）有效的加成從不計入。",
 })
 
+-- v2.2.0 what's new
+GSI_AddTranslations("zhTW", {
+    ["|cffffcc00Version 2.2.0 (Wish List, Best Set, Enchant Picks)|r"] = "|cffffcc00版本 2.2.0（願望清單、最佳套裝、附魔）|r",
+    ["|cff00ff00New:|r Gear to get has a wish list: click an item's star to add it. The list can stay on screen (/gsi wish); a wished item glows in the loot window when it drops and leaves the list once it is yours. At the auction house one button searches its items in Auctionator."] = "|cff00ff00新增：|r 待取得新增願望清單：點擊物品的星號即可加入。清單可以留在畫面上（/gsi wish）；願望物品掉落時會在拾取視窗中發光，到手後會移出清單。在拍賣場，一個按鈕即可在 Auctionator 中搜尋其中的物品。",
+    ["|cff00ff00New:|r Best set in Gear to get plans the whole set to get from every slot's candidates, scored as one set with caps and set bonuses. A lock keeps a slot's item; one button puts the set on the wish list."] = "|cff00ff00新增：|r 待取得中的最佳套裝會從每個欄位的候選中規劃整套裝備，並作為一整套評分，計入上限和套裝效果。鎖定可保留某個欄位的物品；一個按鈕可將整套加入願望清單。",
+    ["|cff00ff00New:|r Enchants in Gear to get lists the best enchantment for each item you wear, what it adds and what its reagents cost. Insight is worth healing power to healers now, most to Holy priests and Restoration druids."] = "|cff00ff00新增：|r 待取得中的附魔會列出每件已穿戴物品的最佳附魔、它帶來的提升以及材料價格。Insight 現在對治療者有治療強度價值，神聖牧師和恢復德魯伊最高。",
+    ["|cff00ff00New:|r Item icons show a glow by default. The mark (glow, chevrons, arrows) and the number are separate settings on the Rating display page, and upgrades come in three sizes with their own colours; a big one pulses."] = "|cff00ff00新增：|r 物品圖示預設顯示光暈。標記（光暈、V形標記、箭頭）和數字在評分顯示頁面中分別設定，提升分為三個等級，各有顏色；大提升會閃動。",
+    ["|cff00ff00Changed:|r Set bonuses come from the game's own set data, and bonuses without stats count: procs, and bonuses to class abilities valued for each spec. GSI no longer limits crafted sets to one piece."] = "|cff00ff00變更：|r 套裝效果來自遊戲本身的套裝資料，沒有屬性的效果也會計入：觸發效果和職業技能加成，按每個專精估值。GSI 不再把專業製作的套裝限制為一件。",
+    ["|cff00ff00Changed:|r The Use and proc effects of epic gear count, not only those of trinkets, and a tooltip line shows what an effect averages to. Taldramir's wisp counts for healers."] = "|cff00ff00變更：|r 史詩裝備的使用和觸發效果現在都會計入，不只是飾品；滑鼠提示中有一行顯示效果的平均價值。Taldramir 的小精靈對治療者計入。",
+    ["|cff00ff00Fix:|r Sell All confirms in the addon's own dialog, which ends an error with a controller. Items with equal scores keep their order in Gear to get."] = "|cff00ff00修正：|r 全部出售改在插件自己的對話框中確認，解決了使用手把時的錯誤。分數相同的物品在待取得中保持順序。",
+})
+
 -- v2.1.2 what's new
 GSI_AddTranslations("zhTW", {
     ["|cffffcc00Version 2.1.2 (Where Items Drop)|r"] = "|cffffcc00版本 2.1.2（物品掉落來源）|r",

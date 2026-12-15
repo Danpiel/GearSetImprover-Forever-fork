@@ -566,6 +566,16 @@ function GSI_UI:OpenChangelog()
     end
 
     local logText = table.concat({
+        L["|cffffcc00Version 2.2.0 (Wish List, Best Set, Enchant Picks)|r"],
+        "--------------------------------------------------",
+        L["|cff00ff00New:|r Gear to get has a wish list: click an item's star to add it. The list can stay on screen (/gsi wish); a wished item glows in the loot window when it drops and leaves the list once it is yours. At the auction house one button searches its items in Auctionator."],
+        L["|cff00ff00New:|r Best set in Gear to get plans the whole set to get from every slot's candidates, scored as one set with caps and set bonuses. A lock keeps a slot's item; one button puts the set on the wish list."],
+        L["|cff00ff00New:|r Enchants in Gear to get lists the best enchantment for each item you wear, what it adds and what its reagents cost. Insight is worth healing power to healers now, most to Holy priests and Restoration druids."],
+        L["|cff00ff00New:|r Item icons show a glow by default. The mark (glow, chevrons, arrows) and the number are separate settings on the Rating display page, and upgrades come in three sizes with their own colours; a big one pulses."],
+        L["|cff00ff00Changed:|r Set bonuses come from the game's own set data, and bonuses without stats count: procs, and bonuses to class abilities valued for each spec. GSI no longer limits crafted sets to one piece."],
+        L["|cff00ff00Changed:|r The Use and proc effects of epic gear count, not only those of trinkets, and a tooltip line shows what an effect averages to. Taldramir's wisp counts for healers."],
+        L["|cff00ff00Fix:|r Sell All confirms in the addon's own dialog, which ends an error with a controller. Items with equal scores keep their order in Gear to get."],
+        "",
         L["|cffffcc00Version 2.1.2 (Where Items Drop)|r"],
         "--------------------------------------------------",
         L["|cff00ff00New:|r Gear to get shows where an item drops, from LibForeverLoot: the boss, the dungeon or raid in your client's language, and how often players saw it drop. Items the library does not know keep the source they had."],
