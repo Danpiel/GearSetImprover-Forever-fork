@@ -1354,3 +1354,19 @@ GSI_AddTranslations("zhTW", {
     ["Dungeons"] = "地城",
     ["Open world"] = "野外",
 })
+
+-- Added 2026-12-16
+GSI_AddTranslations("zhTW", {
+    -- UI/UI_Tab_Recs.lua
+    ["Best enchantments"] = "最佳附魔",
+    ["For each item the enchantment that adds the most, whatever it costs."] = "為每件物品選擇提升最大的附魔，不計花費。",
+    ["Cheaper enchantments"] = "更便宜的附魔",
+    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "為每件物品選擇相對損失而言最省錢的附魔，至少保留最佳附魔一半的提升。沒有划算的便宜選擇時，保留最佳附魔。",
+    ["The best one"] = "最佳",
+    ["Cheaper"] = "更便宜",
+    ["%+.1f for %s"] = "%+.1f，花費 %s",
+    ["Saves %s, %.1f weaker than the best"] = "節省 %s，比最佳低 %.1f",
+    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "%d 件物品（共 %d 件）使用更便宜的附魔，其餘為最佳附魔。",
+    ["Nothing cheaper is worth it: these are the best enchantments."] = "沒有更便宜且划算的選擇：這些就是最佳附魔。",
+    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "選擇更便宜的附魔需要價格：請啟用 Auctionator 並用它掃描拍賣場。",
+})

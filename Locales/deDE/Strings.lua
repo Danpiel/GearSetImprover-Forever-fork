@@ -722,3 +722,19 @@ GSI_AddTranslations("deDE", {
     ["Dungeons"] = "Dungeons",
     ["Open world"] = "Offene Welt",
 })
+
+-- Added 2026-12-16
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Tab_Recs.lua
+    ["Best enchantments"] = "Beste Verzauberungen",
+    ["For each item the enchantment that adds the most, whatever it costs."] = "Für jeden Gegenstand die Verzauberung, die am meisten bringt, egal was sie kostet.",
+    ["Cheaper enchantments"] = "Günstigere Verzauberungen",
+    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "Für jeden Gegenstand die Verzauberung, die für das, was sie aufgibt, am meisten spart, mit mindestens der Hälfte des Gewinns der besten. Wo sich nichts Günstigeres lohnt, bleibt die beste.",
+    ["The best one"] = "Die beste",
+    ["Cheaper"] = "Günstiger",
+    ["%+.1f for %s"] = "%+.1f für %s",
+    ["Saves %s, %.1f weaker than the best"] = "Spart %s, %.1f schwächer als die beste",
+    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "Günstigere Verzauberungen für %d von %d Gegenständen, die besten für den Rest.",
+    ["Nothing cheaper is worth it: these are the best enchantments."] = "Nichts Günstigeres lohnt sich: Das sind die besten Verzauberungen.",
+    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Für günstigere Verzauberungen braucht es Preise: Lade Auctionator und scanne damit das Auktionshaus.",
+})
