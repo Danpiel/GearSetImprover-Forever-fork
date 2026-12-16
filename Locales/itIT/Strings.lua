@@ -1354,3 +1354,19 @@ GSI_AddTranslations("itIT", {
     ["Dungeons"] = "Spedizioni",
     ["Open world"] = "Mondo aperto",
 })
+
+-- Added 2026-12-16
+GSI_AddTranslations("itIT", {
+    -- UI/UI_Tab_Recs.lua
+    ["Best enchantments"] = "Incantamenti migliori",
+    ["For each item the enchantment that adds the most, whatever it costs."] = "Per ogni oggetto l'incantamento che aggiunge di più, qualunque sia il costo.",
+    ["Cheaper enchantments"] = "Incantamenti più economici",
+    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "Per ogni oggetto l'incantamento che fa risparmiare di più per quello che si perde, con almeno metà del guadagno del migliore. Dove niente di più economico conviene, resta il migliore.",
+    ["The best one"] = "Il migliore",
+    ["Cheaper"] = "Più economico",
+    ["%+.1f for %s"] = "%+.1f per %s",
+    ["Saves %s, %.1f weaker than the best"] = "Risparmi %s, %.1f in meno del migliore",
+    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "Incantamenti più economici per %d oggetti su %d, i migliori per gli altri.",
+    ["Nothing cheaper is worth it: these are the best enchantments."] = "Niente di più economico conviene: questi sono gli incantamenti migliori.",
+    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Per scegliere incantamenti più economici servono i prezzi: carica Auctionator e scansiona con esso la casa d'aste.",
+})

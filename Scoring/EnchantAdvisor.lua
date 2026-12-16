@@ -5,7 +5,9 @@
 -- its reagents and where it is learnt: LibForeverItemData's Data/Enchants.lua
 -- (generated from wowsims/forever and LibForeverProfessions). Prices: the
 -- auction house as Auctionator last scanned it, where Auctionator is loaded,
--- and what vendors ask for the reagents they sell.
+-- and what vendors ask for the reagents they sell. With prices there are two
+-- picks for an item: the best one, and a cheaper one that keeps at least half
+-- of its gain.
 -- ============================================================
 
 GSI_EnchantAdvisor = {}
@@ -221,6 +223,52 @@ function A:Cost(x)
         if unit then total = total + unit * n else complete = false end
     end
     return { total = total, complete = complete, parts = parts }
+end
+
+-- ------------------------------------------------------------
+-- The best pick and the cheaper one
+-- ------------------------------------------------------------
+
+A.MIN_GAIN = 0.05      -- a gain below this is none
+local MIN_SHARE = 0.5  -- the part of the best one's gain a cheaper pick has to keep
+local MIN_WORTH = 0.05 -- how much more of the price than of the gain a cheaper pick has to save
+
+-- What an option (Options) costs, looked up once
+function A:OptionCost(o)
+    if o.cost == nil then o.cost = self:Cost(o.x) or false end
+    return o.cost or nil
+end
+
+-- The picks for an item out of its options: the best one (of those that score the same the cheapest, where that is
+-- known), and the cheaper one: of the options with at least half of the best one's gain, the one with the largest
+-- share of that gain less its share of the best one's price. One with two thirds of the gain for a tenth of the
+-- price wins over one with nine tenths of the gain for half of it; Crusader for 15 gold stays, where Fiery Weapon
+-- would save 13 of them for two thirds of the gain. nil for the cheaper one where no option saves enough for what it
+-- gives up, and where the best one has no price. Where only some of the best one's reagents are priced it costs at
+-- least those: an option has to be cheaper than them, with every part of its own priced.
+function A:Picks(opts)
+    local best = opts and opts[1]
+    if not best or best.gain <= self.MIN_GAIN then return best, nil end
+    local cost = self:OptionCost(best)
+    for i = 2, #opts do
+        local o = opts[i]
+        if opts[1].score - o.score > 0.001 then break end
+        local c = self:OptionCost(o)
+        if c and c.complete and not (cost and cost.complete and cost.total <= c.total) then best, cost = o, c end
+    end
+    local price = cost and cost.total or 0
+    if price <= 0 then return best, nil end
+    local cheaper, worth = nil, MIN_WORTH
+    for _, o in ipairs(opts) do
+        if o ~= best and o.gain > self.MIN_GAIN and o.gain >= best.gain * MIN_SHARE then
+            local c = self:OptionCost(o)
+            if c and c.complete and c.total < price then
+                local v = o.gain / best.gain - c.total / price
+                if v > worth then cheaper, worth = o, v end
+            end
+        end
+    end
+    return best, cheaper
 end
 
 -- Asks the client for the items an enchantment names (its item, the reagents), for their names in the tooltip

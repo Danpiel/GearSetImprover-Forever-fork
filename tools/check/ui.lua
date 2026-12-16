@@ -1068,6 +1068,58 @@ local function run(locale, style)
                         if not (cost and cost.complete and cost.total == count) then
                             problem("an enchantment does not cost its reagents at Auctionator's prices")
                         end
+                        -- The two picks: the cheaper one keeps at least half of the gain and saves the most for what
+                        -- it gives up; none where nothing does, or where the best one has no price
+                        local function option(gain, gold, complete)
+                            local cost = gold and { total = gold * 10000, complete = complete ~= false, parts = {} } or false
+                            return { x = { e = 0, n = "?", t = {} }, score = gain, gain = gain, cost = cost }
+                        end
+                        local function picks(what, opts, best, cheaper)
+                            local b, c = A:Picks(opts)
+                            if b ~= opts[best] or c ~= opts[cheaper or 0] then problem("the enchantment picks are wrong: " .. what) end
+                        end
+                        picks("two thirds of the gain for a tenth of the price", { option(15, 200), option(14, 150), option(10, 14), option(3, 1) }, 1, 3)
+                        picks("less than half of the gain", { option(25, 15), option(9, 2) }, 1)
+                        picks("the cheapest of equal ones is the best", { option(16, 55), option(16, 2), option(9, 1.9) }, 2)
+                        picks("a best one without a price", { option(10), option(9, 1) }, 1)
+                        picks("a best one priced in part", { option(10, 5, false), option(9, 6), option(8, 1), option(8, 0, false) }, 1, 3)
+                        picks("the best one is on the item already", { option(0, 5), option(-2, 1) }, 1)
+                        -- and on screen: both sets' buttons with what they add and cost, the cheaper set's rows with
+                        -- what they save
+                        local best, cheaper = unpack(frame.enchFilters or {})
+                        if not (best and cheaper and best:IsShown() and cheaper:IsShown()) then
+                            problem("the buttons of the two sets of enchantments are not shown")
+                            return
+                        end
+                        -- dear reagents for the better ones: the price grows with the reagent's ID
+                        rawset(_G, "Auctionator", { API = { v1 = { GetAuctionPriceByItemID = function(_, id) return id * id end } } })
+                        local function total(set)
+                            set:GetScript("OnClick")(set, "LeftButton")
+                            runTimers()
+                            local gain, swapped = 0, 0
+                            for _, r in ipairs(frame.rows or {}) do
+                                if r:IsShown() and r.ench then
+                                    gain = gain + r.ench.gain
+                                    if r.cheaper then swapped = swapped + 1 end
+                                    r:GetScript("OnEnter")(r)
+                                    r:GetScript("OnLeave")(r)
+                                end
+                            end
+                            return gain, swapped
+                        end
+                        local cheapGain, swapped = total(cheaper)
+                        local bestGain, none = total(best)
+                        if swapped == 0 then problem("the cheaper set of enchantments has no cheaper one") end
+                        if none ~= 0 then problem("the best set of enchantments shows cheaper ones") end
+                        if not (cheapGain < bestGain and cheapGain >= bestGain / 2) then
+                            problem(string.format("the cheaper set of enchantments adds %.1f, the best one %.1f", cheapGain, bestGain))
+                        end
+                        if (best.sum:GetText() or "") == "" or best.sum:GetText() == cheaper.sum:GetText() then
+                            problem("the two sets of enchantments do not show what each adds and costs")
+                        end
+                        rawset(_G, "Auctionator", nil)
+                        total(cheaper)
+                        total(best)
                         -- back to the slot the tab opened on, for the clicks below
                         frame.slotButtons[1]:GetScript("OnClick")(frame.slotButtons[1], "LeftButton")
                         runTimers()

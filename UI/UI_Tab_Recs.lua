@@ -820,6 +820,38 @@ function GSI_UI:DrawRecommendations(parent)
         function() GSI_UI:StartPlan(parent) end)
     replan:SetPoint("RIGHT", wishAll, "LEFT", -4, 0)
     parent.planFilters = { replan, wishAll, sim }
+
+    -- In the enchantments: the best set of them or the cheaper one, with what each adds and costs under its button
+    local function EnchSetButton(set, text, tip, x)
+        local b = CreateFrame("Button", nil, filters, BACKDROP_TEMPLATE)
+        b:SetSize(240, 24)
+        b:SetPoint("TOPLEFT", filters, "TOPLEFT", x, 0)
+        self:SkinButton(b, text, "SECONDARY")
+        b.set, b.label = set, text
+        b.sum = self:CreateText(b, "SMALL", "", "CENTER")
+        b.sum:SetPoint("TOPLEFT", b, "BOTTOMLEFT", 0, -6)
+        b.sum:SetPoint("TOPRIGHT", b, "BOTTOMRIGHT", 0, -6)
+        b.sum:SetWordWrap(false)
+        b:SetScript("OnClick", function()
+            State().enchSet = set
+            GSI_UI:UpdateRecommendations(parent, false)
+        end)
+        b:SetScript("OnEnter", function(btn)
+            GameTooltip:SetOwner(btn, "ANCHOR_BOTTOM")
+            GameTooltip:AddLine(text, 1, 1, 1)
+            GameTooltip:AddLine(tip, 0.8, 0.8, 0.8, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:Hide()
+        return b
+    end
+    parent.enchFilters = {
+        EnchSetButton("best", L["Best enchantments"],
+            L["For each item the enchantment that adds the most, whatever it costs."], 0),
+        EnchSetButton("cheaper", L["Cheaper enchantments"],
+            L["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."], 246),
+    }
     GSI_UI._recsFrame = parent
 
     local status = self:CreateText(parent, "SMALL", "", "LEFT")
@@ -1031,7 +1063,7 @@ local function RefreshStars(parent)
 end
 
 -- The controls of the view on screen: a slot's list and the best set have the source filters, the best set its
--- own buttons besides, the wish list the auction house search and the on-screen list
+-- own buttons besides, the enchantments their two sets, the wish list the auction house search and the on-screen list
 local function ViewOf(slot)
     return (slot.wish and "wish") or (slot.plan and "plan") or (slot.ench and "ench") or "slot"
 end
@@ -1041,6 +1073,7 @@ local function RefreshViewControls(parent, view)
     local wish = view == "wish"
     for _, w in ipairs(parent.slotFilters or {}) do w:SetShown(view == "slot" or view == "plan") end
     for _, w in ipairs(parent.planFilters or {}) do w:SetShown(view == "plan") end
+    for _, w in ipairs(parent.enchFilters or {}) do w:SetShown(view == "ench") end
     for _, w in ipairs(parent.wishFilters or {}) do w:SetShown(wish and WL ~= nil) end
     if parent.wishTrack and WL then parent.wishTrack:SetChecked(WL:IsTrackerShown()) end
     if parent.wishAH and WL then
@@ -1388,7 +1421,8 @@ function GSI_UI:ExportPlanToWowsims()
 end
 
 -- ------------------------------------------------------------
--- Enchantments (Scoring/EnchantAdvisor.lua): the best one for each item worn, and what it costs by its reagents
+-- Enchantments (Scoring/EnchantAdvisor.lua): for each item worn the best one or a cheaper one, and what it costs by
+-- its reagents
 -- ------------------------------------------------------------
 
 -- The client's own coin letters, where it has no coin icons to show
@@ -1447,7 +1481,7 @@ local function EnchantTip(r, tt)
     tt:AddLine(" ")
     tt:AddDoubleLine(L["On the item now"], r.nowName or L["Nothing"], 1, 0.82, 0, 1, 1, 1)
     if o.gain > 0.05 then tt:AddLine(string.format(L["%+.1f to the item's score"], o.gain), 0.2, 1, 0.2) end
-    local cost = A:Cost(x)
+    local cost = A:OptionCost(o)
     if cost and cost.item then
         tt:AddDoubleLine(L["Auction house"], Money(cost.total), 1, 0.82, 0, 1, 1, 1)
     elseif x.r then
@@ -1469,18 +1503,29 @@ local function EnchantTip(r, tt)
     tt:AddLine(" ")
     tt:AddLine(x.fi and L["Where the formula comes from"] or L["Where it comes from"], 1, 0.82, 0)
     for _, line in ipairs(r.sources or {}) do tt:AddLine(line, 0.9, 0.9, 0.9, true) end
-    if r.others and #r.others > 0 then
+    local function Others(title, list)
+        if not list or #list == 0 then return end
         tt:AddLine(" ")
-        tt:AddLine(L["Also good"], 1, 0.82, 0)
-        for _, a in ipairs(r.others) do
-            tt:AddDoubleLine(string.format("%s  |cff33ff33%+.1f|r", A:Name(a.x), a.gain), CostText(A:Cost(a.x)) or "",
+        tt:AddLine(title, 1, 0.82, 0)
+        for _, a in ipairs(list) do
+            tt:AddDoubleLine(string.format("%s  |cff33ff33%+.1f|r", A:Name(a.x), a.gain), CostText(A:OptionCost(a)) or "",
                 0.9, 0.9, 0.9, 1, 1, 1)
         end
     end
+    -- the pick of the other set, where it is another one, then the next best ones
+    if r.otherPick then Others(r.cheaper and L["The best one"] or L["Cheaper"], { r.otherPick }) end
+    Others(L["Also good"], r.others)
 end
 
--- The enchantments on screen: a row for each item worn that takes one, with the best for the spec (the one on it,
--- when nothing beats it)
+-- What a set of enchantments adds to the score and costs, as text: "+42.5 for 12g 30s"
+local function SetSumText(sum)
+    local cost = CostText(sum)
+    if sum.gain <= 0 then return "" end
+    return cost and string.format(L["%+.1f for %s"], sum.gain, cost) or string.format("%+.1f", sum.gain)
+end
+
+-- The enchantments on screen: a row for each item worn that takes one, with the pick of the set chosen: the best for
+-- the spec (the one on it, when nothing beats it), or the cheaper one (the best, where nothing cheaper is worth it)
 function GSI_UI:UpdateEnchants(parent, lfl)
     local A = GSI_EnchantAdvisor
     if parent.drawnSlot ~= "ench" then
@@ -1494,12 +1539,30 @@ function GSI_UI:UpdateEnchants(parent, lfl)
         parent.child:SetHeight(10)
         return
     end
-    local y, n, better = 0, 0, 0
+    local cheapSet = State().enchSet == "cheaper"
+    -- what each set adds and costs ({ gain, total, complete }, the costs as A:Cost gives them)
+    local sums = {
+        best = { gain = 0, total = 0, complete = true },
+        cheaper = { gain = 0, total = 0, complete = true },
+    }
+    local function Count(sum, o)
+        local cost = A:OptionCost(o)
+        sum.gain = sum.gain + o.gain
+        sum.total = sum.total + (cost and cost.total or 0)
+        if not (cost and cost.complete) then sum.complete = false end
+    end
+    local y, n, better, swapped = 0, 0, 0, 0
     for _, slotID in ipairs(A.SLOTS) do
         local opts, _, current = A:Options(slotID)
         if opts and #opts > 0 then
-            local best = opts[1]
+            local top, cheaper = A:Picks(opts)
+            local best = cheapSet and cheaper or top
             n = n + 1
+            if top.gain > A.MIN_GAIN then
+                Count(sums.best, top)
+                Count(sums.cheaper, cheaper or top)
+                if cheaper then swapped = swapped + 1 end
+            end
             local r = Row(parent, n)
             r:ClearAllPoints()
             r:SetPoint("TOPLEFT", 0, -y)
@@ -1508,8 +1571,12 @@ function GSI_UI:UpdateEnchants(parent, lfl)
             r.ench, r.tip = best, EnchantTip
             local now = current and current > 0 and A:Entry(current, slotID)
             r.nowName = (now and A:Name(now)) or ((current or 0) > 0 and string.format(L["Enchantment #%d"], current)) or nil
+            r.cheaper = cheapSet and cheaper ~= nil
+            r.otherPick = cheaper and (cheapSet and top or cheaper) or nil
             r.others = {}
-            for i = 2, math.min(#opts, 5) do r.others[#r.others + 1] = opts[i] end
+            for _, o in ipairs(opts) do
+                if o ~= best and o ~= r.otherPick and #r.others < 4 then r.others[#r.others + 1] = o end
+            end
             A:RequestItems(best.x)
             r.icon:SetTexture(A:Icon(best.x))
             r.name:SetText(A:Name(best.x))
@@ -1517,12 +1584,19 @@ function GSI_UI:UpdateEnchants(parent, lfl)
             if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
             local lines = EnchantSourceLines(best.x, lfl)
             r.sources = lines
-            r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
+            if r.cheaper then
+                -- what it saves and gives up instead of where it comes from (the tooltip has that)
+                local was = A:OptionCost(top)
+                r.src:SetText(string.format(L["Saves %s, %.1f weaker than the best"],
+                    Money(was.total - A:OptionCost(best).total) .. (was.complete and "" or "+"), top.gain - best.gain))
+            else
+                r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
+            end
             local note = SlotLabel(slotID) or ""
-            if best.gain > 0.05 then
+            if best.gain > A.MIN_GAIN then
                 better = better + 1
                 r.delta:SetText(string.format("|cff33ff33%+.1f|r", best.gain))
-                local cost = CostText(A:Cost(best.x))
+                local cost = CostText(A:OptionCost(best))
                 if cost then note = note .. "  " .. cost end
             else
                 r.delta:SetText("|cff888888-|r")
@@ -1535,11 +1609,23 @@ function GSI_UI:UpdateEnchants(parent, lfl)
     end
     for i = n + 1, #parent.rows do parent.rows[i]:Hide() end
     parent.child:SetHeight(math.max(y, 10))
-    local text = string.format(L["Enchantments: %d of your %d items that take one can get a better one."], better, n)
-    if A:HasAuctionPrices() then
-        text = text .. " " .. L["Reagents at the price Auctionator last saw."]
+    for _, b in ipairs(parent.enchFilters or {}) do
+        self:SkinButton(b, b.label, (b.set == "cheaper") == cheapSet and "PRIMARY" or "SECONDARY")
+        b.sum:SetText(SetSumText(sums[b.set]))
+    end
+    local text
+    if not cheapSet then
+        text = string.format(L["Enchantments: %d of your %d items that take one can get a better one."], better, n)
+    elseif swapped > 0 then
+        text = string.format(L["Cheaper enchantments for %d of %d items, the best ones for the rest."], swapped, better)
+    elseif A:HasAuctionPrices() then
+        text = L["Nothing cheaper is worth it: these are the best enchantments."]
     else
-        text = text .. " " .. L["Without Auctionator only the reagents vendors sell have a price."]
+        text = L["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."]
+    end
+    if not cheapSet or swapped > 0 then
+        text = text .. " " .. (A:HasAuctionPrices() and L["Reagents at the price Auctionator last saw."]
+            or L["Without Auctionator only the reagents vendors sell have a price."])
     end
     parent.status:SetText(text)
     RefreshStars(parent)

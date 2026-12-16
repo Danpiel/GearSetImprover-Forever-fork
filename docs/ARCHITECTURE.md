@@ -76,8 +76,10 @@ whose worth depends on the class and talent tree, as Insight's, by spec),
 against what is worn), `SetPlanner` (the best whole set out of gear not owned
 yet, for Gear to get: a search over the candidates of every slot, a few
 milliseconds a frame, scored as one set with caps and set bonuses),
-`EnchantAdvisor` (the enchantments that fit the gear worn, best first, and
-what their reagents cost: Auctionator's last scan, vendors' prices).
+`EnchantAdvisor` (the enchantments that fit the gear worn, best first,
+what their reagents cost: Auctionator's last scan, vendors' prices, and the
+two picks for each item: the best one, and a cheaper one that keeps at least
+half of its gain).
 
 **Features**: `TooltipHook`, `ItemOverlay`, `UpgradeToast`, `MinimapButton`,
 `SideTab`, `MerchantOverlay`, `JunkTab`, `EquipManager`, `MacroPresets`,
