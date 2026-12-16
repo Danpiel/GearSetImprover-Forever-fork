@@ -1346,3 +1346,11 @@ GSI_AddTranslations("itIT", {
     ["Reagents at the price Auctionator last saw."] = "Reagenti all'ultimo prezzo visto da Auctionator.",
     ["Without Auctionator only the reagents vendors sell have a price."] = "Senza Auctionator hanno un prezzo solo i reagenti venduti dai mercanti.",
 })
+
+-- Added 2026-12-16
+GSI_AddTranslations("itIT", {
+    -- UI/UI_Tab_Recs.lua
+    ["Raids"] = "Incursioni",
+    ["Dungeons"] = "Spedizioni",
+    ["Open world"] = "Mondo aperto",
+})

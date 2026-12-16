@@ -852,6 +852,45 @@ local function run(locale, style)
                         if lines == 0 then problem("the list shows no item with its sources") end
                         if withChance == 0 then problem("no row shows a drop with the chance players saw") end
                     end)
+                    -- The source filter: raids and dungeons are kinds of their own, apart from the creatures out in
+                    -- the world. With one of them ticked every item has a drop of that kind, and it is the source the
+                    -- row names; what was chosen for drops before they were three kinds holds for all three
+                    try("the raid and dungeon filters", function()
+                        local db = rawget(_G, "GearSetImproverDB").recs
+                        local saved = db.hideKinds
+                        local KINDS = { "raid", "dungeon", "d", "q", "v", "c", "r", "p", "world" }
+                        -- this stand-in takes every newer item (an ID above 40000, the raids' loot among them) for
+                        -- a wand, which a warrior cannot use: the rules on that are left out meanwhile
+                        local usable = GSI_OptimizationEngine.IsItemUsableForPlayer
+                        GSI_OptimizationEngine.IsItemUsableForPlayer = function() return true end
+                        for _, only in ipairs({ "raid", "dungeon", "d" }) do
+                            db.hideKinds = {}
+                            for _, k in ipairs(KINDS) do if k ~= only then db.hideKinds[k] = true end end
+                            GSI_UI[tab.update](GSI_UI, frame, true)
+                            runTimers()
+                            if #(frame.candidates or {}) == 0 then problem("no item drops in: " .. only) end
+                            for _, c in ipairs(frame.candidates or {}) do
+                                local s = c.src and c.src[1]
+                                local kind = s and s.instance and s.instance.kind
+                                if not s or s[1] ~= "d" or (only ~= "d" and kind and kind ~= only) or (only == "d" and kind) then
+                                    problem(string.format("item %d is listed for \"%s\" and its first source is not one", c.id, only))
+                                    break
+                                end
+                            end
+                        end
+                        GSI_OptimizationEngine.IsItemUsableForPlayer = usable
+                        db.hideKinds, db.dropsSplit = { d = true }, nil
+                        GSI_UI[tab.update](GSI_UI, frame, true)
+                        if not (db.hideKinds.raid and db.hideKinds.dungeon) then problem("drops were hidden, and raids or dungeons are shown") end
+                        db.hideKinds, db.kind, db.dropsSplit = nil, "d", nil
+                        GSI_UI[tab.update](GSI_UI, frame, true)
+                        if db.hideKinds.raid or db.hideKinds.dungeon or db.hideKinds.d or not db.hideKinds.q then
+                            problem("only drops were shown, and the filter does not show raids, dungeons and the open world alone")
+                        end
+                        db.hideKinds = saved
+                        GSI_UI[tab.update](GSI_UI, frame, true)
+                        runTimers()
+                    end)
                     -- The wish list: a row's star puts its item on the list with the row's sources, the list's
                     -- entry in the slot list shows it, the on-screen list holds it, and the star takes it off
                     -- again. The bags of this stand-in hold one of every item, so they are emptied meanwhile.

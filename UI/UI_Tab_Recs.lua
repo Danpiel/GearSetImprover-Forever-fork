@@ -58,10 +58,11 @@ local STAR = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"
 local PLAN_ICON = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Chest"
 local ENCH_ICON = "Interface\\Icons\\Trade_Engraving"
 
--- Source kinds for the filter, ticked freely; "all" ticks or clears every one, "world": the catalog knows no source
--- (world drops, BoE)
+-- Source kinds for the filter, ticked freely; "all" ticks or clears every one. Drops are three kinds by where they
+-- drop (SourceKind): "raid", "dungeon" and "d", the creatures out in the world. "world": no creature or place is
+-- known (world drops, BoE)
 local KINDS = {
-    { "all", L["All sources"] }, { "d", L["Drop"] }, { "q", L["Quest"] }, { "v", L["Vendor"] },
+    { "all", L["All sources"] }, { "raid", L["Raids"] }, { "dungeon", L["Dungeons"] }, { "d", L["Open world"] }, { "q", L["Quest"] }, { "v", L["Vendor"] },
     { "c", L["Crafted"] }, { "r", L["Reputation"] }, { "p", L["PvP"] }, { "world", L["World drop"] },
 }
 local LEVELS = { { "mine", L["Up to my level"] }, { "plus5", L["Up to 5 levels above"] }, { "any", L["Any level"] } }
@@ -84,11 +85,16 @@ local function State()
         s.hideKinds = {}
         if s.kind and s.kind ~= "all" then
             for _, v in ipairs(KINDS) do
-                if v[1] ~= "all" and v[1] ~= s.kind then s.hideKinds[v[1]] = true end
+                if v[1] ~= "all" and v[1] ~= "raid" and v[1] ~= "dungeon" and v[1] ~= s.kind then s.hideKinds[v[1]] = true end
             end
         end
     end
     s.kind = nil
+    -- Drops were one kind ("d") before: raids and dungeons start as it was chosen
+    if not s.dropsSplit then
+        s.dropsSplit = true
+        if s.hideKinds.d then s.hideKinds.raid, s.hideKinds.dungeon = true, true end
+    end
     s.level = s.level or "mine"
     return s
 end
@@ -180,7 +186,9 @@ local function SourceText(cat, s, lfl)
     local k = s[1]
     if k == "d" then
         if s.boss and lfl then return LootText(lfl, s) end
-        return L["Drop"] .. ": " .. Join(cat.npc[s[2]], ZoneName(cat, s[3]))
+        local where = Join(cat.npc[s[2]], ZoneName(cat, s[3]))
+        if where == "" then return L["World drop or unknown source"] end
+        return L["Drop"] .. ": " .. where
     elseif k == "q" then
         return L["Quest"] .. ": " .. Join(QuestName(cat, s[2]), ZoneName(cat, s[3]))
     elseif k == "v" then
@@ -259,6 +267,48 @@ local function OwnSources(all, side)
         if not sSide or sSide == 0 or side == 0 or sSide == side then out[#out + 1] = s end
     end
     return out
+end
+
+-- The catalog's zones that are a dungeon or a raid: { [zone] = "dungeon" or "raid" }, the zones where a boss
+-- LibForeverLoot lists drops something. Made once, when a list is first filtered by its sources.
+local instanceZones
+local function InstanceZones(cat, lfl)
+    if instanceZones then return instanceZones end
+    local zones = {}
+    if lfl and lfl.GetBossByCreature then
+        for _, e in pairs(cat.items) do
+            for _, s in ipairs(e.src or {}) do
+                if s[1] == "d" and s[3] and not zones[s[3]] then
+                    local _, inst = lfl:GetBossByCreature(s[2])
+                    zones[s[3]] = inst and inst.kind
+                end
+            end
+        end
+    end
+    instanceZones = zones
+    return zones
+end
+
+-- The kind (KINDS) a source counts as: a drop by where it drops, the others by their own letter
+local function SourceKind(cat, s, lfl)
+    if s[1] ~= "d" then return s[1] end
+    if s.instance then return s.instance.kind end
+    local place = (s[3] or 0) ~= 0
+    if not place and not cat.npc[s[2]] then return "world" end
+    return place and InstanceZones(cat, lfl)[s[3]] or "d"
+end
+
+-- An item's sources with those of a ticked kind first, so that its row names one it is listed for; and whether it
+-- has one
+local function TickedFirst(cat, src, hide, lfl)
+    local out, rest = {}, {}
+    for _, s in ipairs(src) do
+        local into = hide[SourceKind(cat, s, lfl)] and rest or out
+        into[#into + 1] = s
+    end
+    local any = #out > 0
+    for _, s in ipairs(rest) do out[#out + 1] = s end
+    return out, any
 end
 
 -- The Use and proc effects of a piece of gear in the quick sum (GSI_ItemScore:GetGearEffectScore), for the spec
@@ -351,11 +401,7 @@ local function Collect(slot, st)
                 local src = OwnSources(all, side)
                 -- shown when any of its sources is of a ticked kind
                 local kindOK = allKinds or (not hide.world and not (all and #all > 0))
-                if not kindOK and src then
-                    for _, s in ipairs(src) do
-                        if not hide[s[1]] then kindOK = true; break end
-                    end
-                end
+                if not kindOK and src then src, kindOK = TickedFirst(cat, src, hide, lfl) end
                 -- every source of it belongs to the other faction: not for this character
                 if kindOK and not (all and #all > 0 and src and #src == 0) then
                     local usable = true
@@ -1084,7 +1130,8 @@ local function PlanSourceLines(parent, o)
     local cat, lfl = parent.planCat, parent.planLfl
     local lines = {}
     local e = cat and cat.items[o.id]
-    for _, s in ipairs(e and OwnSources(ItemSources(e, o.id, lfl), PlayerFaction()) or {}) do
+    local src = e and OwnSources(ItemSources(e, o.id, lfl), PlayerFaction())
+    for _, s in ipairs(src and TickedFirst(cat, src, State().hideKinds, lfl) or {}) do
         lines[#lines + 1] = SourceText(cat, s, lfl)
     end
     if #lines == 0 then lines[1] = L["World drop or unknown source"] end

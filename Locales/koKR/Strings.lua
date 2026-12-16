@@ -1346,3 +1346,11 @@ GSI_AddTranslations("koKR", {
     ["Reagents at the price Auctionator last saw."] = "Auctionator가 마지막으로 본 가격의 재료입니다.",
     ["Without Auctionator only the reagents vendors sell have a price."] = "Auctionator가 없으면 상인이 파는 재료만 가격이 있습니다.",
 })
+
+-- Added 2026-12-16
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Raids"] = "공격대",
+    ["Dungeons"] = "던전",
+    ["Open world"] = "야외",
+})

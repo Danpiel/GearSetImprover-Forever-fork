@@ -428,3 +428,11 @@ GSI_AddTranslations("ruRU", {
     ["Reagents at the price Auctionator last saw."] = "Реагенты по последней цене из Auctionator.",
     ["Without Auctionator only the reagents vendors sell have a price."] = "Без Auctionator цена есть только у реагентов, которые продают торговцы.",
 })
+
+-- Added 2026-12-16
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Recs.lua
+    ["Raids"] = "Рейды",
+    ["Dungeons"] = "Подземелья",
+    ["Open world"] = "Открытый мир",
+})
