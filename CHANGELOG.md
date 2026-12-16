@@ -1,3 +1,16 @@
+# GearSetImprover Forever v2.3.0
+
+### Merchant DE Filter, BetterBags & XLoot Overlays, Custom Tooltip Order
+
+* **Merchant Sell All skips disenchantable items:** By default, selling all obsolete gear at a merchant skips items that should be disenchanted instead (`not ShouldWarnBeforeDisenchant`). Hold **Shift** when clicking *Sell All* or confirming the dialog to sell all listed items anyway. Can be toggled off under *Settings -> Cleanup*.
+* **Disenchant & Macro priority:** The *Disenchant next* button and `GSI: DE Clean` macro now always process allowed (non-warned) disenchantable items first before touching warned items.
+* **BetterBags support:** Item rating overlays (percentages, arrows, chevrons, glow) now render on BetterBags item buttons and persist across bag reopen/collapse.
+* **Loot Roll & XLoot support:** Item rating overlays now appear on Blizzard `GroupLootFrame1..4` and `XLoot_Group` roll icons (anchored top-left on XLoot roll icons).
+* **Custom Tooltip Order:** Added a *Tooltip Order* sub-page under *Macros & Sets* to arrange the order of tooltip spec lines, with *Auto (active spec first)* enabled by default.
+* **Localization:** Updated all 9 supported locales (`deDE`, `esES`, `frFR`, `itIT`, `koKR`, `ptBR`, `ruRU`, `zhCN`, `zhTW`).
+
+---
+
 # GearSetImprover Forever v2.2.0
 
 ### Wish List, Best Set & Enchant Picks

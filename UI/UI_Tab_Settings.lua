@@ -452,6 +452,10 @@ local function BuildCleanupPage(page)
         L["A window docked to the merchant with the Clean-up list and 'Sell All'."],
         function() return Flag("merchantOverlayEnabled", true) end,
         function(v) GSI_UI:SetMerchantOverlayEnabled(v) end)
+    AddCheck(page, L["Skip disenchantable items when selling"],
+        L["When selling all at a merchant, skip items that should be disenchanted instead. Hold Shift to sell all items anyway."],
+        function() return Flag("sellSkipDisenchantable", true) end,
+        function(v) GSI_UI:SetSellSkipDisenchantable(v) end)
     AddCheck(page, L["Warn when disenchant value is lower"],
         L["Uses Simple Disenchant Tooltip (plus TSM/Auctionizer) to warn before disenchanting if expected value is below Vendor or AH price."],
         function() return Flag("deValueWarning", true) end,

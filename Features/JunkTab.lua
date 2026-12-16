@@ -735,19 +735,58 @@ function GSI_UI:SellCleanUpItem(item)
     return true
 end
 
-function GSI_UI:ExecuteSellAll()
+local function IsSellSkipDisenchantableEnabled()
+    if GearSetImproverDB and GearSetImproverDB.sellSkipDisenchantable ~= nil then
+        return GearSetImproverDB.sellSkipDisenchantable == true
+    end
+    if GSI_Config and GSI_Config.SellSkipDisenchantable ~= nil then
+        return GSI_Config.SellSkipDisenchantable == true
+    end
+    return true
+end
+
+local function ShouldKeepForDisenchant(item)
+    if not IsSellSkipDisenchantableEnabled() then return false end
+    if not HasDisenchantSpell() then return false end
+    if not item or not item.quality or item.quality < 2 or item.isWhiteGear then return false end
+    if GSI_UI.IsBagItemDisenchantable and not GSI_UI.IsBagItemDisenchantable(item.bagID, item.slotID) then
+        return false
+    end
+    if GSI_UI.ShouldWarnBeforeDisenchant and GSI_UI.ShouldWarnBeforeDisenchant(item) then
+        return false
+    end
+    return true
+end
+
+function GSI_UI:ExecuteSellAll(forceAll)
     local items = ScanBagsForJunk()
     if #items == 0 then return end
     if not (MerchantFrame and MerchantFrame:IsShown()) then
         print(L["|cffff4444GSI:|r Please open a merchant first!"])
         return
     end
+    local sellAll = forceAll or (IsShiftKeyDown and IsShiftKeyDown())
     local queue = {}
-    for _, item in ipairs(items) do table.insert(queue, item) end
+    local skippedDE = 0
+    for _, item in ipairs(items) do
+        if not sellAll and ShouldKeepForDisenchant(item) then
+            skippedDE = skippedDE + 1
+        else
+            table.insert(queue, item)
+        end
+    end
+    if #queue == 0 then
+        print(string.format(L["|cffffcc00GSI:|r 0 item(s) sold (%d kept for disenchanting). Hold Shift to sell all."], skippedDE))
+        return
+    end
     local soldCount = 0
     local function SellNext()
         if #queue == 0 then
-            print(string.format(L["|cffffcc00GSI:|r %d item(s) sold to merchant."], soldCount))
+            if skippedDE > 0 then
+                print(string.format(L["|cffffcc00GSI:|r %d item(s) sold to merchant (%d kept for disenchanting)."], soldCount, skippedDE))
+            else
+                print(string.format(L["|cffffcc00GSI:|r %d item(s) sold to merchant."], soldCount))
+            end
             if GSI_UI.activeTab == "JUNK" and GSI_UI.mainFrame then
                 local frame = GSI_UI.mainFrame.tabFrames and GSI_UI.mainFrame.tabFrames["JUNK"]
                 if frame then GSI_UI:UpdateJunkList(frame) end
@@ -792,6 +831,7 @@ end
 
 function GSI_UI:ConfirmSellAll()
     if not (MerchantFrame and MerchantFrame:IsShown()) then return end
+    local shiftHeld = (IsShiftKeyDown and IsShiftKeyDown()) and true or false
 
     local f = self.sellAllConfirm
     if not f then
@@ -833,7 +873,7 @@ function GSI_UI:ConfirmSellAll()
         _SkinButton(sellBtn, nil, "PRIMARY")
         sellBtn:SetScript("OnClick", function()
             f:Hide()
-            GSI_UI:ExecuteSellAll()
+            GSI_UI:ExecuteSellAll(f._forceSellAll)
         end)
 
         -- Without the merchant there is nothing left to confirm
@@ -845,6 +885,7 @@ function GSI_UI:ConfirmSellAll()
         self.sellAllConfirm = f
     end
 
+    f._forceSellAll = shiftHeld
     LayOutSellConfirm(f)
     f:Show()
     if f.Raise then f:Raise() end
@@ -1348,17 +1389,27 @@ local function IsBagItemDisenchantable(bagID, slotID)
     return true
 end
 
+GSI_UI.IsBagItemDisenchantable = IsBagItemDisenchantable
+
 function GSI_UI:GetDisenchantableItems()
     local items = ScanBagsForJunk()
-    local deList = {}
+    local preferred = {}
+    local warned = {}
     for _, item in ipairs(items) do
         if item.quality and item.quality >= 2 and not item.isWhiteGear then
             if not _sessionSkippedDE[item.link] and IsBagItemDisenchantable(item.bagID, item.slotID) then
-                table.insert(deList, item)
+                if ShouldWarnBeforeDisenchant(item) then
+                    table.insert(warned, item)
+                else
+                    table.insert(preferred, item)
+                end
             end
         end
     end
-    return deList
+    for _, item in ipairs(warned) do
+        table.insert(preferred, item)
+    end
+    return preferred
 end
 
 local function IsSpellOnCooldown(spellID)
@@ -1688,6 +1739,15 @@ function GSI_UI:SetDEWarnSoulboundAH(enabled)
     if not GearSetImproverDB then GearSetImproverDB = {} end
     GearSetImproverDB.deWarnSoulboundAH = val
     if GSI_Config then GSI_Config.DEWarnSoulboundAH = val end
+    RefreshSettingsTab()
+    RefreshCleanUpViews()
+end
+
+function GSI_UI:SetSellSkipDisenchantable(enabled)
+    local val = (enabled == true or enabled == 1)
+    if not GearSetImproverDB then GearSetImproverDB = {} end
+    GearSetImproverDB.sellSkipDisenchantable = val
+    if GSI_Config then GSI_Config.SellSkipDisenchantable = val end
     RefreshSettingsTab()
     RefreshCleanUpViews()
 end

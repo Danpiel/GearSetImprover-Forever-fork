@@ -337,6 +337,161 @@ local function DrawSetsPage(tab, page)
     tab.specCards = GSI_UI:DrawSpecCards(holder, page)
 end
 
+local function DrawTooltipOrderPage(tab, page)
+    local autoCheck = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
+    autoCheck:SetPoint("TOPLEFT", 14, -4)
+    autoCheck:SetSize(24, 24)
+    local autoLabel = GSI_UI:CreateText(page, "BODY", L["Auto (active spec first)"])
+    autoLabel:SetPoint("LEFT", autoCheck, "RIGHT", 6, 0)
+
+    local scroll = CreateFrame("ScrollFrame", "GSI_TooltipOrderScroll", page, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 16, -34)
+    scroll:SetPoint("BOTTOMRIGHT", -26, 12)
+    GSI_UI:SkinScrollBar(scroll)
+
+    local holder = CreateFrame("Frame", nil, scroll)
+    holder:SetSize(PAGE_WIDTH, 10)
+    scroll:SetScrollChild(holder)
+
+    local rows = {}
+
+    local function GetOrderedProfiles()
+        local _, playerClass = UnitClass("player")
+        local allAvailable = (GSI_UI.GetClassProfiles and GSI_UI:GetClassProfiles(playerClass)) or {}
+        if not GearSetImproverDB then GearSetImproverDB = {} end
+        if not GearSetImproverDB.tooltipProfileOrder then GearSetImproverDB.tooltipProfileOrder = {} end
+
+        local cfgProfiles = GearSetImproverDB.tooltipProfiles and GearSetImproverDB.tooltipProfiles[playerClass]
+        local available = {}
+        if cfgProfiles and type(cfgProfiles) == "table" then
+            for _, p in ipairs(allAvailable) do
+                if cfgProfiles[p.key] then
+                    available[#available + 1] = p
+                end
+            end
+        end
+        if #available == 0 then
+            available = allAvailable
+        end
+
+        local saved = GearSetImproverDB.tooltipProfileOrder[playerClass]
+        if not saved or #saved == 0 then
+            local list = {}
+            for _, p in ipairs(available) do list[#list + 1] = p end
+            return list, playerClass
+        end
+        local byKey = {}
+        for _, p in ipairs(available) do byKey[p.key] = p end
+        local list, seen = {}, {}
+        for _, k in ipairs(saved) do
+            if byKey[k] and not seen[k] then
+                list[#list + 1] = byKey[k]
+                seen[k] = true
+            end
+        end
+        for _, p in ipairs(available) do
+            if not seen[p.key] then
+                list[#list + 1] = p
+            end
+        end
+        return list, playerClass
+    end
+
+    local function SaveOrder(list, playerClass)
+        local keys = {}
+        for _, p in ipairs(list) do keys[#keys + 1] = p.key end
+        GearSetImproverDB.tooltipProfileOrder[playerClass] = keys
+    end
+
+    local function RefreshList()
+        for _, r in ipairs(rows) do r:Hide() end
+        local list, playerClass = GetOrderedProfiles()
+        local isAuto = not (GearSetImproverDB and GearSetImproverDB.tooltipProfileOrder and GearSetImproverDB.tooltipProfileOrder[playerClass] and #GearSetImproverDB.tooltipProfileOrder[playerClass] > 0)
+        autoCheck:SetChecked(isAuto)
+        local y = -4
+        for i, p in ipairs(list) do
+            local row = rows[i]
+            if not row then
+                row = CreateFrame("Frame", nil, holder, _G._BACKDROP_TEMPLATE)
+                row:SetSize(PAGE_WIDTH - 12, 28)
+                GSI_UI:SkinCard(row, 0.14, 0.14, 0.16, 0.7)
+
+                row._label = GSI_UI:CreateText(row, "BODY", "")
+                row._label:SetPoint("LEFT", 10, 0)
+                row._label:SetJustifyH("LEFT")
+
+                row._down = CreateFrame("Button", nil, row, _G._BACKDROP_TEMPLATE)
+                row._down:SetSize(24, 22)
+                row._down:SetPoint("RIGHT", -8, 0)
+                GSI_UI:SkinButton(row._down, nil, "SECONDARY")
+                local downTex = row._down:CreateTexture(nil, "ARTWORK")
+                downTex:SetSize(12, 12)
+                downTex:SetPoint("CENTER", 0, 0)
+                downTex:SetTexture("Interface\\AddOns\\GearSetImprover\\Textures\\OverlayChevron.png")
+                downTex:SetRotation(math.pi)
+
+                row._up = CreateFrame("Button", nil, row, _G._BACKDROP_TEMPLATE)
+                row._up:SetSize(24, 22)
+                row._up:SetPoint("RIGHT", row._down, "LEFT", -4, 0)
+                GSI_UI:SkinButton(row._up, nil, "SECONDARY")
+                local upTex = row._up:CreateTexture(nil, "ARTWORK")
+                upTex:SetSize(12, 12)
+                upTex:SetPoint("CENTER", 0, 0)
+                upTex:SetTexture("Interface\\AddOns\\GearSetImprover\\Textures\\OverlayChevron.png")
+
+                rows[i] = row
+            end
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 0, y)
+            row:Show()
+
+            local label
+            if p.specName and p.mode and p.mode ~= "" then
+                label = p.specName .. " " .. p.mode
+            else
+                label = p.label or p.key or ""
+            end
+            row._label:SetText(label)
+
+            row._up:SetEnabled(i > 1)
+            row._down:SetEnabled(i < #list)
+            row._up:SetScript("OnClick", function()
+                if i > 1 then
+                    list[i], list[i - 1] = list[i - 1], list[i]
+                    SaveOrder(list, playerClass)
+                    RefreshList()
+                end
+            end)
+            row._down:SetScript("OnClick", function()
+                if i < #list then
+                    list[i], list[i + 1] = list[i + 1], list[i]
+                    SaveOrder(list, playerClass)
+                    RefreshList()
+                end
+            end)
+
+            y = y - 32
+        end
+        holder:SetHeight(math.max(10, -y + 8))
+    end
+
+    autoCheck:SetScript("OnClick", function(self)
+        local _, playerClass = UnitClass("player")
+        if not GearSetImproverDB then GearSetImproverDB = {} end
+        if not GearSetImproverDB.tooltipProfileOrder then GearSetImproverDB.tooltipProfileOrder = {} end
+        if self:GetChecked() then
+            GearSetImproverDB.tooltipProfileOrder[playerClass] = nil
+        else
+            local list = GetOrderedProfiles()
+            SaveOrder(list, playerClass)
+        end
+        RefreshList()
+    end)
+
+    page:SetScript("OnShow", RefreshList)
+    RefreshList()
+end
+
 -- ---------------------------------------------------------------
 -- The tab: the title, the switch between the pages, a line that says
 -- what the open page is for, and the page
@@ -344,6 +499,7 @@ end
 local PAGES = {
     { id = "MACROS", label = L["Macros"], hint = L["A macro is a button for your action bar. One press puts on the best gear you have for its spec and mode and saves it as a set."], draw = DrawMacrosPage },
     { id = "SETS",   label = L["Sets"],   hint = L["A spec's set is saved gear that goes on when you switch to that spec. With several sets, GSI asks which one."], draw = DrawSetsPage },
+    { id = "ORDER",  label = L["Tooltip Order"], hint = L["Arrange the order in which spec values appear in item tooltips."], draw = DrawTooltipOrderPage },
 }
 
 -- Opens a page: its segment of the switch looks chosen, its line and its frame show. The choice

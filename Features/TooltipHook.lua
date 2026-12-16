@@ -519,6 +519,8 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                     or string.format("%.1f", newScore)
 
                 rows[#rows + 1] = {
+                    key = pInfo.key,
+                    idx = #rows + 1,
                     spec = specIdx,
                     mode = modeVal,
                     setName = vsSetName,
@@ -598,16 +600,31 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                 AddTipLine(left, 1, 1, 1, nil, isActive, right)
             end
 
-            local anyActive, anyOther = false, false
-            for _, r in ipairs(rows) do
-                if r.spec == activeSpecIndex then anyActive = true else anyOther = true end
-            end
-            for _, r in ipairs(rows) do
-                if r.spec == activeSpecIndex then RenderRow(r, true) end
-            end
-            if anyActive and anyOther then AddTipBlank() end
-            for _, r in ipairs(rows) do
-                if r.spec ~= activeSpecIndex then RenderRow(r, false) end
+            local customOrder = db.tooltipProfileOrder and db.tooltipProfileOrder[playerClass]
+            if customOrder and #customOrder > 0 then
+                local rank = {}
+                for i, k in ipairs(customOrder) do rank[k] = i end
+                table.sort(rows, function(a, b)
+                    local ra = (a.key and rank[a.key]) or (1000 + (a.idx or 0))
+                    local rb = (b.key and rank[b.key]) or (1000 + (b.idx or 0))
+                    if ra ~= rb then return ra < rb end
+                    return (a.idx or 0) < (b.idx or 0)
+                end)
+                for _, r in ipairs(rows) do
+                    RenderRow(r, r.spec == activeSpecIndex)
+                end
+            else
+                local anyActive, anyOther = false, false
+                for _, r in ipairs(rows) do
+                    if r.spec == activeSpecIndex then anyActive = true else anyOther = true end
+                end
+                for _, r in ipairs(rows) do
+                    if r.spec == activeSpecIndex then RenderRow(r, true) end
+                end
+                if anyActive and anyOther then AddTipBlank() end
+                for _, r in ipairs(rows) do
+                    if r.spec ~= activeSpecIndex then RenderRow(r, false) end
+                end
             end
             for _, h in ipairs(hintLines) do
                 AddTipLine(h, 1, 0.67, 0, true)

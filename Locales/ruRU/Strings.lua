@@ -427,28 +427,13 @@ GSI_AddTranslations("ruRU", {
     ["Enchantments: %d of your %d items that take one can get a better one."] = "Чары: %d из %d ваших вещей, на которые накладываются чары, можно улучшить.",
     ["Reagents at the price Auctionator last saw."] = "Реагенты по последней цене из Auctionator.",
     ["Without Auctionator only the reagents vendors sell have a price."] = "Без Auctionator цена есть только у реагентов, которые продают торговцы.",
-})
 
--- Added 2026-12-16
-GSI_AddTranslations("ruRU", {
-    -- UI/UI_Tab_Recs.lua
-    ["Raids"] = "Рейды",
-    ["Dungeons"] = "Подземелья",
-    ["Open world"] = "Открытый мир",
-})
-
--- Added 2026-12-16
-GSI_AddTranslations("ruRU", {
-    -- UI/UI_Tab_Recs.lua
-    ["Best enchantments"] = "Лучший набор чар",
-    ["For each item the enchantment that adds the most, whatever it costs."] = "Для каждой вещи — чары, которые дают больше всего, сколько бы они ни стоили.",
-    ["Cheaper enchantments"] = "Набор чар дешевле",
-    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "Для каждой вещи — чары, которые экономят больше всего за то, что теряется, и дают не меньше половины прироста лучших. Где ничего дешевле не выгодно, остаются лучшие.",
-    ["The best one"] = "Лучшие",
-    ["Cheaper"] = "Дешевле",
-    ["%+.1f for %s"] = "%+.1f за %s",
-    ["Saves %s, %.1f weaker than the best"] = "Дешевле на %s, слабее лучших на %.1f",
-    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "Чары дешевле — для %d из %d вещей, для остальных — лучшие.",
-    ["Nothing cheaper is worth it: these are the best enchantments."] = "Дешевле ничего выгодного нет: это лучшие чары.",
-    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Чтобы подобрать чары дешевле, нужны цены: включите Auctionator и просканируйте им аукцион.",
+    -- Customizations: Sell skip DE & Tooltip Order
+    ["Skip disenchantable items when selling"] = "Пропускать распыляемые предметы при продаже",
+    ["When selling all at a merchant, skip items that should be disenchanted instead. Hold Shift to sell all items anyway."] = "При продаже торговцу пропускает предметы для распыления. Удерживайте Shift, чтобы продать всё.",
+    ["|cffffcc00GSI:|r 0 item(s) sold (%d kept for disenchanting). Hold Shift to sell all."] = "|cffffcc00GSI:|r 0 предмет(ов) продано (%d оставлено для распыления). Удерживайте Shift, чтобы продать всё.",
+    ["|cffffcc00GSI:|r %d item(s) sold to merchant (%d kept for disenchanting)."] = "|cffffcc00GSI:|r %d предмет(ов) продано торговцу (%d оставлено для распыления).",
+    ["Tooltip Order"] = "Порядок в подсказке",
+    ["Arrange the order in which spec values appear in item tooltips."] = "Настройте порядок отображения значений специализаций в подсказках предметов.",
+    ["Auto (active spec first)"] = "Авто (активная специализация первой)",
 })

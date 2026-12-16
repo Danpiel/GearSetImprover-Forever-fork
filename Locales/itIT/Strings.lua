@@ -674,6 +674,7 @@ GSI_AddTranslations("itIT", {
     ["Default (Baseline)"] = "Predefinito (base)",
     ["Context"] = "Contesto",
     ["Undead"] = "Non Morti",
+    ["Dragonkin"] = "Draconidi",
     ["Raid"] = "Incursione",
     ["Proc: 2% chance on hit for 1 extra attack (Effect x Uptime = ~22 AP eq)"] = "Proc: 2% di probabilità al colpo per 1 attacco extra (Effetto x Uptime = ~22 PA eq.)",
     ["+2% Critical Strike Chance (Flat Stat Conversion - parsed from tooltip)"] = "+2% di probabilità di colpo critico (conversione fissa della statistica - letta dal tooltip)",
@@ -684,15 +685,19 @@ GSI_AddTranslations("itIT", {
     ["Proc: 2% on spell cast for 100% mana regen while casting for 15s (~28 MP5 eq)"] = "Proc: 2% al lancio di un incantesimo per il 100% di rigenerazione del mana durante il lancio per 15 s (~28 MP5 eq.)",
     ["On-Use: +75 AP for 60s (360s CD = 12.5 AP avg) + 9 HP/5 sec"] = "Su uso: +75 PA per 60 s (recupero 360 s = 12,5 PA in media) + 9 SP5",
     ["Equip: +7 Sword/Axe/Dagger Skill (Flat Stat Conversion - parsed from tooltip)"] = "Equipaggia: +7 Abilità con Spada/Ascia/Pugnale (conversione fissa della statistica - letta dal tooltip)",
+    ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "Proc: 2% di probabilità quando si è colpiti di ottenere +25 a tutte le statistiche per 60 s (uptime ~60% in combattimento)",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Equipaggia: +44 Danni/Guarigione magici e +2% di colpo con incantesimi (conversione fissa della statistica - letta dal tooltip)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Equipaggia: +9 MP5 e +66 Incantesimi di guarigione (conversione fissa della statistica - letta dal tooltip)",
     ["Equip: +78 Attack Power against Undead"] = "Equipaggia: +78 Potere d'attacco contro i Non Morti",
     ["Equip: +46 Spell Damage against Undead"] = "Equipaggia: +46 Danni magici contro i Non Morti",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Equipaggia: permette di raccogliere Pietre del Flagello dai Non Morti",
+    ["Equip: Increases defense and attack power against Dragonkin"] = "Equipaggia: aumenta difesa e potere d'attacco contro i Draconidi",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "Proc: ~3-4% di probabilità al colpo per 100% di critico e ignora Schivata/Parata nei prossimi 3 attacchi",
     ["Proc: ~11.8% chance on hit for +100 Armor Penetration (stacks 3x, 10s)"] = "Proc: ~11,8% di probabilità al colpo per +100 Penetrazione armatura (si somma 3 volte, 10 s)",
     ["Proc: ~1 PPM reduces target Armor by 200 (stacks 3x = -600 Armor raid debuff)"] = "Proc: ~1 PPM riduce l'armatura del bersaglio di 200 (si somma 3 volte = -600 di armatura, penalità di incursione)",
     ["Proc: ~2 PPM Spell Vulnerability (+15% Spell Damage taken by boss for 5s)"] = "Proc: ~2 PPM Vulnerabilità agli incantesimi (+15% di danni magici subiti dal boss per 5 s)",
+    ["Proc: ~1 PPM Shadow Bolt for 110-140 Shadow Damage"] = "Proc: ~1 PPM Dardo d'Ombra per 110-140 danni da Ombra",
+    ["Proc: ~1 PPM Fatal Wound for 240 Physical Damage"] = "Proc: ~1 PPM Ferita Fatale per 240 danni fisici",
     ["Proc: ~1.5 PPM Firebolt for 40-56 Fire Damage"] = "Proc: ~1,5 PPM Dardo di Fuoco per 40-56 danni da Fuoco",
     ["Proc: ~4% chance on hit to gain 1 extra attack"] = "Proc: ~4% di probabilità al colpo di ottenere 1 attacco extra",
     ["Proc: ~2% chance on hit to gain 1 extra attack"] = "Proc: ~2% di probabilità al colpo di ottenere 1 attacco extra",
@@ -1345,28 +1350,13 @@ GSI_AddTranslations("itIT", {
     ["Enchantments: %d of your %d items that take one can get a better one."] = "Incantamenti: %d dei tuoi %d oggetti incantabili possono averne uno migliore.",
     ["Reagents at the price Auctionator last saw."] = "Reagenti all'ultimo prezzo visto da Auctionator.",
     ["Without Auctionator only the reagents vendors sell have a price."] = "Senza Auctionator hanno un prezzo solo i reagenti venduti dai mercanti.",
-})
 
--- Added 2026-12-16
-GSI_AddTranslations("itIT", {
-    -- UI/UI_Tab_Recs.lua
-    ["Raids"] = "Incursioni",
-    ["Dungeons"] = "Spedizioni",
-    ["Open world"] = "Mondo aperto",
-})
-
--- Added 2026-12-16
-GSI_AddTranslations("itIT", {
-    -- UI/UI_Tab_Recs.lua
-    ["Best enchantments"] = "Incantamenti migliori",
-    ["For each item the enchantment that adds the most, whatever it costs."] = "Per ogni oggetto l'incantamento che aggiunge di più, qualunque sia il costo.",
-    ["Cheaper enchantments"] = "Incantamenti più economici",
-    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "Per ogni oggetto l'incantamento che fa risparmiare di più per quello che si perde, con almeno metà del guadagno del migliore. Dove niente di più economico conviene, resta il migliore.",
-    ["The best one"] = "Il migliore",
-    ["Cheaper"] = "Più economico",
-    ["%+.1f for %s"] = "%+.1f per %s",
-    ["Saves %s, %.1f weaker than the best"] = "Risparmi %s, %.1f in meno del migliore",
-    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "Incantamenti più economici per %d oggetti su %d, i migliori per gli altri.",
-    ["Nothing cheaper is worth it: these are the best enchantments."] = "Niente di più economico conviene: questi sono gli incantamenti migliori.",
-    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Per scegliere incantamenti più economici servono i prezzi: carica Auctionator e scansiona con esso la casa d'aste.",
+    -- Customizations: Sell skip DE & Tooltip Order
+    ["Skip disenchantable items when selling"] = "Salta gli oggetti disincantabili alla vendita",
+    ["When selling all at a merchant, skip items that should be disenchanted instead. Hold Shift to sell all items anyway."] = "Quando vendi tutto al mercante, salta gli oggetti da disincantare. Tieni premuto Shift per vendere tutto.",
+    ["|cffffcc00GSI:|r 0 item(s) sold (%d kept for disenchanting). Hold Shift to sell all."] = "|cffffcc00GSI:|r 0 oggetto/i venduto/i (%d tenuto/i per disincantare). Tieni premuto Shift per vendere tutto.",
+    ["|cffffcc00GSI:|r %d item(s) sold to merchant (%d kept for disenchanting)."] = "|cffffcc00GSI:|r %d oggetto/i venduto/i al mercante (%d tenuto/i per disincantare).",
+    ["Tooltip Order"] = "Ordine tooltip",
+    ["Arrange the order in which spec values appear in item tooltips."] = "Ordina la visualizzazione dei valori delle specializzazioni nei tooltip.",
+    ["Auto (active spec first)"] = "Auto (specializzazione attiva per prima)",
 })

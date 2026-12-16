@@ -229,6 +229,7 @@ GSI_Config.JunkIncludeWhiteGear = true
 GSI_Config.JunkIncludeUnusableGear = true
 GSI_Config.DEValueWarning = true
 GSI_Config.DEWarnSoulboundAH = false
+GSI_Config.SellSkipDisenchantable = true
 
 -- Default settings for Upgrade Toast notifications and overlays
 GSI_Config.EnableUpgradeToast = true

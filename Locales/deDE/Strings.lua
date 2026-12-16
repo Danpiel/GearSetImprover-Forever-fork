@@ -222,6 +222,7 @@ GSI_AddTranslations("deDE", {
     ["BiB Equip"] = "BiB anlegen",
     ["Context"] = "Kontext",
     ["Undead"] = "Untote",
+    ["Dragonkin"] = "Drachkin",
     ["Raid"] = "Schlachtzug",
     ["Proc: 2% chance on hit for 1 extra attack (Effect x Uptime = ~22 AP eq)"] = "Proc: 2 % Chance beim Treffer auf 1 zusätzlichen Angriff (Effekt x Uptime = ca. 22 AK-Äq.)",
     ["+2% Critical Strike Chance (Flat Stat Conversion - parsed from tooltip)"] = "+2 % Chance auf kritische Treffer (feste Stat-Umrechnung – aus dem Tooltip gelesen)",
@@ -232,15 +233,19 @@ GSI_AddTranslations("deDE", {
     ["Proc: 2% on spell cast for 100% mana regen while casting for 15s (~28 MP5 eq)"] = "Proc: 2 % beim Zaubern für 100 % Manaregeneration beim Zaubern für 15 Sek. (ca. 28 MP5-Äq.)",
     ["On-Use: +75 AP for 60s (360s CD = 12.5 AP avg) + 9 HP/5 sec"] = "Bei Benutzung: +75 AK für 60 Sek. (360 Sek. Abklingzeit = 12,5 AK im Schnitt) + 9 HP/5 Sek.",
     ["Equip: +7 Sword/Axe/Dagger Skill (Flat Stat Conversion - parsed from tooltip)"] = "Anlegen: +7 Fertigkeit Schwerter/Äxte/Dolche (feste Stat-Umrechnung – aus dem Tooltip gelesen)",
+    ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "Proc: 2 % Chance bei Treffern, +25 auf alle Werte für 60 Sek. zu erhalten (Uptime ca. 60 % im Kampf)",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "Anlegen: +44 Zauberschaden/Heilung und +2 % Zaubertreffer (feste Stat-Umrechnung – aus dem Tooltip gelesen)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "Anlegen: +9 MP5 und +66 Heilzauber (feste Stat-Umrechnung – aus dem Tooltip gelesen)",
     ["Equip: +78 Attack Power against Undead"] = "Anlegen: +78 Angriffskraft gegen Untote",
     ["Equip: +46 Spell Damage against Undead"] = "Anlegen: +46 Zauberschaden gegen Untote",
     ["Equip: Allows collecting Scourgestones from Undead"] = "Anlegen: Erlaubt das Sammeln von Geißelsteinen von Untoten",
+    ["Equip: Increases defense and attack power against Dragonkin"] = "Anlegen: Erhöht Verteidigung und Angriffskraft gegen Drachkin",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "Proc: ca. 3-4 % Chance beim Treffer auf 100 % Krit & Umgehung von Ausweichen/Parieren bei den nächsten 3 Angriffen",
     ["Proc: ~11.8% chance on hit for +100 Armor Penetration (stacks 3x, 10s)"] = "Proc: ca. 11,8 % Chance beim Treffer auf +100 Rüstungsdurchschlag (stapelt 3x, 10 Sek.)",
     ["Proc: ~1 PPM reduces target Armor by 200 (stacks 3x = -600 Armor raid debuff)"] = "Proc: ca. 1 PPM senkt die Rüstung des Ziels um 200 (stapelt 3x = -600 Rüstung als Schlachtzugs-Debuff)",
     ["Proc: ~2 PPM Spell Vulnerability (+15% Spell Damage taken by boss for 5s)"] = "Proc: ca. 2 PPM Zauberverwundbarkeit (+15 % erlittener Zauberschaden beim Boss für 5 Sek.)",
+    ["Proc: ~1 PPM Shadow Bolt for 110-140 Shadow Damage"] = "Proc: ca. 1 PPM Schattenblitz für 110-140 Schattenschaden",
+    ["Proc: ~1 PPM Fatal Wound for 240 Physical Damage"] = "Proc: ca. 1 PPM Tödliche Wunde für 240 körperlichen Schaden",
     ["Proc: ~1.5 PPM Firebolt for 40-56 Fire Damage"] = "Proc: ca. 1,5 PPM Feuerblitz für 40-56 Feuerschaden",
     ["Proc: ~4% chance on hit to gain 1 extra attack"] = "Proc: ca. 4 % Chance beim Treffer auf 1 zusätzlichen Angriff",
     ["Proc: ~2% chance on hit to gain 1 extra attack"] = "Proc: ca. 2 % Chance beim Treffer auf 1 zusätzlichen Angriff",
@@ -713,28 +718,13 @@ GSI_AddTranslations("deDE", {
     ["Enchantments: %d of your %d items that take one can get a better one."] = "Verzauberungen: %d deiner %d verzauberbaren Gegenstände können eine bessere bekommen.",
     ["Reagents at the price Auctionator last saw."] = "Reagenzien zum Preis, den Auctionator zuletzt gesehen hat.",
     ["Without Auctionator only the reagents vendors sell have a price."] = "Ohne Auctionator haben nur Reagenzien von Händlern einen Preis.",
-})
 
--- Added 2026-12-16
-GSI_AddTranslations("deDE", {
-    -- UI/UI_Tab_Recs.lua
-    ["Raids"] = "Schlachtzüge",
-    ["Dungeons"] = "Dungeons",
-    ["Open world"] = "Offene Welt",
-})
-
--- Added 2026-12-16
-GSI_AddTranslations("deDE", {
-    -- UI/UI_Tab_Recs.lua
-    ["Best enchantments"] = "Beste Verzauberungen",
-    ["For each item the enchantment that adds the most, whatever it costs."] = "Für jeden Gegenstand die Verzauberung, die am meisten bringt, egal was sie kostet.",
-    ["Cheaper enchantments"] = "Günstigere Verzauberungen",
-    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "Für jeden Gegenstand die Verzauberung, die für das, was sie aufgibt, am meisten spart, mit mindestens der Hälfte des Gewinns der besten. Wo sich nichts Günstigeres lohnt, bleibt die beste.",
-    ["The best one"] = "Die beste",
-    ["Cheaper"] = "Günstiger",
-    ["%+.1f for %s"] = "%+.1f für %s",
-    ["Saves %s, %.1f weaker than the best"] = "Spart %s, %.1f schwächer als die beste",
-    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "Günstigere Verzauberungen für %d von %d Gegenständen, die besten für den Rest.",
-    ["Nothing cheaper is worth it: these are the best enchantments."] = "Nichts Günstigeres lohnt sich: Das sind die besten Verzauberungen.",
-    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Für günstigere Verzauberungen braucht es Preise: Lade Auctionator und scanne damit das Auktionshaus.",
+    -- Customizations: Sell skip DE & Tooltip Order
+    ["Skip disenchantable items when selling"] = "Entzauberbare Gegenstände beim Verkaufen überspringen",
+    ["When selling all at a merchant, skip items that should be disenchanted instead. Hold Shift to sell all items anyway."] = "Überspringt beim Verkaufen beim Händler Gegenstände, die entzaubert werden sollen. Shift gedrückt halten, um trotzdem alle zu verkaufen.",
+    ["|cffffcc00GSI:|r 0 item(s) sold (%d kept for disenchanting). Hold Shift to sell all."] = "|cffffcc00GSI:|r 0 Gegenstände verkauft (%d zum Entzaubern behalten). Shift gedrückt halten, um alle zu verkaufen.",
+    ["|cffffcc00GSI:|r %d item(s) sold to merchant (%d kept for disenchanting)."] = "|cffffcc00GSI:|r %d Gegenstand/Gegenstände verkauft (%d zum Entzaubern behalten).",
+    ["Tooltip Order"] = "Tooltip-Reihenfolge",
+    ["Arrange the order in which spec values appear in item tooltips."] = "Lege die Reihenfolge fest, in der die Spezialisierungswerte im Tooltip erscheinen.",
+    ["Auto (active spec first)"] = "Auto (aktive Spezialisierung zuerst)",
 })

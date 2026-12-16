@@ -403,18 +403,23 @@ end
 local function LookOverlay(o)
     local kind = M:Get("mark")
     local size = tonumber(M:Get("arrowSize")) or 16
-    local anchor = M:Get("anchor") or "TOPRIGHT"
-    local numberAnchor = M:Get("numberAnchor") or "BOTTOMRIGHT"
-    local x, y = tonumber(M:Get("offsetX")) or 0, tonumber(M:Get("offsetY")) or 0
-    o.text:SetFont((GSI_UI and GSI_UI.FONT_PATH) or STANDARD_TEXT_FONT, tonumber(M:Get("fontSize")) or 12, "OUTLINE")
+    local anchor = o._xlootTopLeft and "TOPLEFT" or (M:Get("anchor") or "TOPRIGHT")
+    local numberAnchor = o._xlootTopLeft and "TOPLEFT" or (M:Get("numberAnchor") or "BOTTOMRIGHT")
+    local x = o._xlootTopLeft and -3 or (tonumber(M:Get("offsetX")) or 0)
+    local y = o._xlootTopLeft and 2 or (tonumber(M:Get("offsetY")) or 0)
+    local fontSize = tonumber(M:Get("fontSize")) or 12
+    if o._xlootTopLeft then fontSize = math.min(fontSize, 10) end
+    o.text:SetFont((GSI_UI and GSI_UI.FONT_PATH) or STANDARD_TEXT_FONT, fontSize, "OUTLINE")
     LayMarks(o, kind, size, anchor)
     local ix, iy = Inset(anchor)
+    if o._xlootTopLeft then ix, iy = 0, 0 end
     o.marks[1]:ClearAllPoints()
     o.marks[1]:SetPoint(anchor, o, anchor, ix + x, iy + y)
     -- a number in the same corner as the chevrons or arrows is placed beside them when painted
     o.textBeside = (kind == "arrow" or kind == "chevron") and numberAnchor == anchor
     if not o.textBeside then
         local nx, ny = Inset(numberAnchor)
+        if o._xlootTopLeft then nx, ny = 0, 0 end
         o.text:ClearAllPoints()
         o.text:SetPoint(numberAnchor, o, numberAnchor, nx + x, ny + y)
     end
@@ -547,6 +552,7 @@ end
 function M:ApplyLook()
     for _, o in ipairs(self.overlays or {}) do LookOverlay(o) end
     if self.baganatorRefresh then pcall(self.baganatorRefresh) end
+    if self.betterBagsRefresh then pcall(self.betterBagsRefresh) end
 end
 
 -- ------------------------------------------------------------
@@ -618,23 +624,56 @@ local function RefreshMerchant()
 end
 
 local function RefreshLoot()
-    if not (LootFrame and LootFrame:IsShown()) then return end
     local on = M:Get("loot")
-    -- Older loot window: LootButton1..4
-    for i = 1, (LOOTFRAME_NUMBUTTONS or 4) do
-        local b = _G["LootButton" .. i]
-        if b then
-            if on and b:IsShown() and b.slot then ShowFor(b, GetLootSlotLink(b.slot)) else HideOn(b) end
+    if LootFrame and LootFrame:IsShown() then
+        -- Older loot window: LootButton1..4
+        for i = 1, (LOOTFRAME_NUMBUTTONS or 4) do
+            local b = _G["LootButton" .. i]
+            if b then
+                if on and b:IsShown() and b.slot then ShowFor(b, GetLootSlotLink(b.slot)) else HideOn(b) end
+            end
+        end
+        -- Newer loot window: a ScrollBox of elements
+        local sb = LootFrame.ScrollBox
+        if sb and sb.ForEachFrame then
+            pcall(sb.ForEachFrame, sb, function(frame)
+                local slot = (frame.GetSlotIndex and frame:GetSlotIndex()) or frame.slotIndex
+                local btn = frame.Item or frame
+                if on and slot then ShowFor(btn, GetLootSlotLink(slot)) else HideOn(btn) end
+            end)
         end
     end
-    -- Newer loot window: a ScrollBox of elements
-    local sb = LootFrame.ScrollBox
-    if sb and sb.ForEachFrame then
-        pcall(sb.ForEachFrame, sb, function(frame)
-            local slot = (frame.GetSlotIndex and frame:GetSlotIndex()) or frame.slotIndex
-            local btn = frame.Item or frame
-            if on and slot then ShowFor(btn, GetLootSlotLink(slot)) else HideOn(btn) end
-        end)
+    -- Blizzard GroupLootFrames (loot rolls)
+    for i = 1, (_G.NUM_GROUP_LOOT_FRAMES or 4) do
+        local gf = _G["GroupLootFrame" .. i]
+        if gf and gf:IsShown() and gf.IconFrame then
+            if on and gf.rollID and _G.GetLootRollItemLink then
+                ShowFor(gf.IconFrame, _G.GetLootRollItemLink(gf.rollID))
+            else
+                HideOn(gf.IconFrame)
+            end
+        end
+    end
+    -- XLoot_Group (loot rolls)
+    local xlGroup = _G.XLootGroup or (_G.XLoot and _G.XLoot.GetModule and _G.XLoot:GetModule("Group", true))
+    local xlChildren = xlGroup and ((xlGroup.anchor and xlGroup.anchor.children) or (xlGroup.stack and xlGroup.stack.children))
+    if xlChildren then
+        for _, row in ipairs(xlChildren) do
+            local iconBtn = row.icon_frame or row.icon
+            if iconBtn then
+                local link = row.link or (row.rollid and _G.GetLootRollItemLink and _G.GetLootRollItemLink(row.rollid))
+                if on and row:IsShown() and link then
+                    ShowFor(iconBtn, link)
+                    local ov = iconBtn.GSIRatingOverlay
+                    if ov and not ov._xlootTopLeft then
+                        ov._xlootTopLeft = true
+                        LookOverlay(ov)
+                    end
+                else
+                    HideOn(iconBtn)
+                end
+            end
+        end
     end
 end
 
@@ -672,6 +711,7 @@ function M:RefreshNow()
         if not ok and GSI_Logger and GSI_Logger.Log then pcall(GSI_Logger.Log, GSI_Logger, "ItemOverlay: " .. tostring(err)) end
     end
     if self.baganatorRefresh then pcall(self.baganatorRefresh) end
+    if self.betterBagsRefresh then pcall(self.betterBagsRefresh) end
 end
 
 -- Coalesces the many bag and merchant updates, and the worker's progress, into one pass (marks are painted
@@ -759,6 +799,72 @@ local function RepaintEllesmereBags()
     if bank and bank.RefreshBank then bank:RefreshBank() end
 end
 
+local function RegisterBetterBags()
+    if M.betterBagsDone then return end
+    local AceAddon = LibStub and LibStub("AceAddon-3.0", true)
+    local bb = AceAddon and AceAddon:GetAddon("BetterBags", true)
+    local itemFrame = bb and bb.GetModule and bb:GetModule("ItemFrame", true)
+    if not (itemFrame and itemFrame.itemProto) then return end
+    M.betterBagsDone = true
+    M.betterBagsButtons = M.betterBagsButtons or setmetatable({}, { __mode = "k" })
+
+    local function UpdateBBButton(itemObj, ctx, data)
+        local decoration = itemObj.GetDecoration and itemObj:GetDecoration(ctx)
+        if not decoration then return end
+        M.betterBagsButtons[decoration] = itemObj
+        if not M:Get("enabled") or not M:Get("bags") then
+            HideOn(decoration)
+            return
+        end
+        local link = data and not data.isItemEmpty and data.itemInfo and data.itemInfo.itemLink
+        if link then
+            ShowFor(decoration, link)
+        else
+            HideOn(decoration)
+        end
+    end
+
+    hooksecurefunc(itemFrame.itemProto, "SetItemFromData", UpdateBBButton)
+    hooksecurefunc(itemFrame.itemProto, "ClearItem", function(itemObj, ctx)
+        local decoration = itemObj.GetDecoration and itemObj:GetDecoration(ctx)
+        if decoration then HideOn(decoration) end
+    end)
+    hooksecurefunc(itemFrame.itemProto, "SetFreeSlots", function(itemObj, ctx)
+        local decoration = itemObj.GetDecoration and itemObj:GetDecoration(ctx)
+        if decoration then HideOn(decoration) end
+    end)
+
+    M.betterBagsRefresh = function()
+        for decoration, itemObj in pairs(M.betterBagsButtons or {}) do
+            if itemObj and not itemObj.released and itemObj.currentData then
+                if not M:Get("enabled") or not M:Get("bags") then
+                    HideOn(decoration)
+                else
+                    local data = itemObj.currentData
+                    local link = data and not data.isItemEmpty and data.itemInfo and data.itemInfo.itemLink
+                    if link then
+                        ShowFor(decoration, link)
+                    else
+                        HideOn(decoration)
+                    end
+                end
+            else
+                HideOn(decoration)
+            end
+        end
+    end
+end
+
+local function RegisterXLootGroup()
+    if M.xlootGroupDone then return end
+    local xlGroup = _G.XLootGroup or (_G.XLoot and _G.XLoot.GetModule and _G.XLoot:GetModule("Group", true))
+    if not (xlGroup and xlGroup.START_LOOT_ROLL) then return end
+    M.xlootGroupDone = true
+    hooksecurefunc(xlGroup, "START_LOOT_ROLL", function()
+        C_Timer.After(0.05, function() M:Refresh() end)
+    end)
+end
+
 -- After the ratings changed (settings, gear, spec, weights): every window
 -- that paints its own slots repaints
 function M:Repaint()
@@ -769,6 +875,7 @@ function M:Repaint()
         M.repaintQueued = false
         pcall(RepaintEllesmereBags)
         if M.baganatorRefresh then pcall(M.baganatorRefresh) end
+        if M.betterBagsRefresh then pcall(M.betterBagsRefresh) end
     end)
 end
 
@@ -881,6 +988,8 @@ function M:Initialize()
     HookFrames()
     RegisterBaganator()
     RegisterEllesmereBags()
+    RegisterBetterBags()
+    RegisterXLootGroup()
     -- Gear, talent and weight changes reach the ratings through the score resets (ClearCache hooks above),
     -- which GearSetImprover.lua runs once per burst after the weights are updated
     if GSI_ItemScore and GSI_ItemScore.ResetScores then
@@ -888,7 +997,7 @@ function M:Initialize()
     end
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "MERCHANT_SHOW", "MERCHANT_UPDATE",
-                         "LOOT_OPENED", "BANKFRAME_OPENED", "GET_ITEM_INFO_RECEIVED", "ADDON_LOADED", "PLAYER_LEVEL_UP",
+                         "LOOT_OPENED", "START_LOOT_ROLL", "BANKFRAME_OPENED", "GET_ITEM_INFO_RECEIVED", "ADDON_LOADED", "PLAYER_LEVEL_UP",
                          "QUEST_DETAIL", "QUEST_COMPLETE", "EQUIPMENT_SETS_CHANGED" }) do
         pcall(ev.RegisterEvent, ev, e)
     end
@@ -900,6 +1009,8 @@ function M:Initialize()
         if e == "ADDON_LOADED" then
             if arg1 == "Baganator" then RegisterBaganator() end
             if arg1 == "EllesmereUIBags" then RegisterEllesmereBags() end
+            if arg1 == "BetterBags" then RegisterBetterBags() end
+            if arg1 == "XLoot_Group" then RegisterXLootGroup() end
             HookFrames()
             return
         end

@@ -674,6 +674,7 @@ GSI_AddTranslations("zhCN", {
     ["Default (Baseline)"] = "默认（基准）",
     ["Context"] = "情境",
     ["Undead"] = "亡灵",
+    ["Dragonkin"] = "龙类",
     ["Raid"] = "团队",
     ["Proc: 2% chance on hit for 1 extra attack (Effect x Uptime = ~22 AP eq)"] = "触发：命中时有2%几率获得1次额外攻击（效果 x 持续时间 = 约22 AP等效）",
     ["+2% Critical Strike Chance (Flat Stat Conversion - parsed from tooltip)"] = "+2%致命一击几率（固定属性换算 - 从鼠标提示解析）",
@@ -684,15 +685,19 @@ GSI_AddTranslations("zhCN", {
     ["Proc: 2% on spell cast for 100% mana regen while casting for 15s (~28 MP5 eq)"] = "触发：施法时有2%几率在15秒内获得100%施法期间法力回复（约28 MP5等效）",
     ["On-Use: +75 AP for 60s (360s CD = 12.5 AP avg) + 9 HP/5 sec"] = "使用：60秒内+75 AP（360秒冷却 = 平均12.5 AP）+ 9点生命/5秒",
     ["Equip: +7 Sword/Axe/Dagger Skill (Flat Stat Conversion - parsed from tooltip)"] = "装备：+7剑/斧/匕首技能（固定属性换算 - 从鼠标提示解析）",
+    ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "触发：受击时有2%几率在60秒内获得全属性+25（战斗中持续时间约60%）",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "装备：+44法术伤害/治疗和+2%法术命中（固定属性换算 - 从鼠标提示解析）",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "装备：+9 MP5和+66治疗法术（固定属性换算 - 从鼠标提示解析）",
     ["Equip: +78 Attack Power against Undead"] = "装备：对亡灵+78攻击强度",
     ["Equip: +46 Spell Damage against Undead"] = "装备：对亡灵+46法术伤害",
     ["Equip: Allows collecting Scourgestones from Undead"] = "装备：可从亡灵身上收集天灾石",
+    ["Equip: Increases defense and attack power against Dragonkin"] = "装备：提高对龙类的防御和攻击强度",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "触发：命中时约有3-4%几率使接下来3次攻击100%暴击并无视躲闪/招架",
     ["Proc: ~11.8% chance on hit for +100 Armor Penetration (stacks 3x, 10s)"] = "触发：命中时约有11.8%几率获得+100护甲穿透（可叠加3次，10秒）",
     ["Proc: ~1 PPM reduces target Armor by 200 (stacks 3x = -600 Armor raid debuff)"] = "触发：每分钟约1次触发使目标护甲降低200（叠加3次 = -600护甲团队减益）",
     ["Proc: ~2 PPM Spell Vulnerability (+15% Spell Damage taken by boss for 5s)"] = "触发：每分钟约2次触发法术易伤（首领承受的法术伤害提高15%，持续5秒）",
+    ["Proc: ~1 PPM Shadow Bolt for 110-140 Shadow Damage"] = "触发：每分钟约1次触发暗影箭，造成110-140点暗影伤害",
+    ["Proc: ~1 PPM Fatal Wound for 240 Physical Damage"] = "触发：每分钟约1次触发致命创伤，造成240点物理伤害",
     ["Proc: ~1.5 PPM Firebolt for 40-56 Fire Damage"] = "触发：每分钟约1.5次触发火焰箭，造成40-56点火焰伤害",
     ["Proc: ~4% chance on hit to gain 1 extra attack"] = "触发：命中时约有4%几率获得1次额外攻击",
     ["Proc: ~2% chance on hit to gain 1 extra attack"] = "触发：命中时约有2%几率获得1次额外攻击",
@@ -1345,28 +1350,13 @@ GSI_AddTranslations("zhCN", {
     ["Enchantments: %d of your %d items that take one can get a better one."] = "附魔：有 %d 件物品可以换更好的附魔（共 %d 件可附魔物品）。",
     ["Reagents at the price Auctionator last saw."] = "材料按 Auctionator 最近看到的价格计算。",
     ["Without Auctionator only the reagents vendors sell have a price."] = "没有 Auctionator 时只有商人出售的材料有价格。",
-})
 
--- Added 2026-12-16
-GSI_AddTranslations("zhCN", {
-    -- UI/UI_Tab_Recs.lua
-    ["Raids"] = "团队副本",
-    ["Dungeons"] = "地下城",
-    ["Open world"] = "野外",
-})
-
--- Added 2026-12-16
-GSI_AddTranslations("zhCN", {
-    -- UI/UI_Tab_Recs.lua
-    ["Best enchantments"] = "最佳附魔",
-    ["For each item the enchantment that adds the most, whatever it costs."] = "为每件物品选择提升最大的附魔，不计花费。",
-    ["Cheaper enchantments"] = "更便宜的附魔",
-    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "为每件物品选择相对损失而言最省钱的附魔，至少保留最佳附魔一半的提升。没有划算的便宜选择时，保留最佳附魔。",
-    ["The best one"] = "最佳",
-    ["Cheaper"] = "更便宜",
-    ["%+.1f for %s"] = "%+.1f，花费 %s",
-    ["Saves %s, %.1f weaker than the best"] = "节省 %s，比最佳低 %.1f",
-    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "%d 件物品（共 %d 件）使用更便宜的附魔，其余为最佳附魔。",
-    ["Nothing cheaper is worth it: these are the best enchantments."] = "没有更便宜且划算的选择：这些就是最佳附魔。",
-    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "选择更便宜的附魔需要价格：请启用 Auctionator 并用它扫描拍卖行。",
+    -- Customizations: Sell skip DE & Tooltip Order
+    ["Skip disenchantable items when selling"] = "出售时跳过可分解物品",
+    ["When selling all at a merchant, skip items that should be disenchanted instead. Hold Shift to sell all items anyway."] = "在商人处全部出售时跳过应分解的物品。按住 Shift 仍可全部出售。",
+    ["|cffffcc00GSI:|r 0 item(s) sold (%d kept for disenchanting). Hold Shift to sell all."] = "|cffffcc00GSI:|r 已出售 0 件物品（保留 %d 件用于分解）。按住 Shift 可全部出售。",
+    ["|cffffcc00GSI:|r %d item(s) sold to merchant (%d kept for disenchanting)."] = "|cffffcc00GSI:|r 已向商人出售 %d 件物品（保留 %d 件用于分解）。",
+    ["Tooltip Order"] = "提示信息顺序",
+    ["Arrange the order in which spec values appear in item tooltips."] = "调整物品提示信息中各专精数值的显示顺序。",
+    ["Auto (active spec first)"] = "自动（当前专精优先）",
 })

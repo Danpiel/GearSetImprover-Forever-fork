@@ -674,6 +674,7 @@ GSI_AddTranslations("koKR", {
     ["Default (Baseline)"] = "기본 (기준)",
     ["Context"] = "상황",
     ["Undead"] = "언데드",
+    ["Dragonkin"] = "용족",
     ["Raid"] = "공격대",
     ["Proc: 2% chance on hit for 1 extra attack (Effect x Uptime = ~22 AP eq)"] = "효과 발동: 적중 시 2% 확률로 추가 공격 1회 (효과 x 지속률 = 공격력 약 22 상당)",
     ["+2% Critical Strike Chance (Flat Stat Conversion - parsed from tooltip)"] = "+2% 치명타 확률 (고정 능력치 환산 - 툴팁에서 분석)",
@@ -684,15 +685,19 @@ GSI_AddTranslations("koKR", {
     ["Proc: 2% on spell cast for 100% mana regen while casting for 15s (~28 MP5 eq)"] = "효과 발동: 주문 시전 시 2% 확률로 15초 동안 시전 중 마나 100% 재생 (MP5 약 28 상당)",
     ["On-Use: +75 AP for 60s (360s CD = 12.5 AP avg) + 9 HP/5 sec"] = "사용 효과: 60초 동안 전투력 +75 (재사용 대기시간 360초 = 평균 공격력 12.5) + 5초당 생명력 9",
     ["Equip: +7 Sword/Axe/Dagger Skill (Flat Stat Conversion - parsed from tooltip)"] = "착용 효과: 검/도끼/단검 숙련도 +7 (고정 능력치 환산 - 툴팁에서 분석)",
+    ["Proc: 2% chance when struck to gain +25 to all stats for 60s (Uptime ~60% in combat)"] = "효과 발동: 피격 시 2% 확률로 60초 동안 모든 능력치 +25 (전투 중 지속률 약 60%)",
     ["Equip: +44 Spell Damage/Healing and +2% Spell Hit (Flat Stat Conversion - parsed from tooltip)"] = "착용 효과: 주문 공격력/치유량 +44 및 주문 적중 +2% (고정 능력치 환산 - 툴팁에서 분석)",
     ["Equip: +9 MP5 and +66 Healing Spells (Flat Stat Conversion - parsed from tooltip)"] = "착용 효과: MP5 +9 및 치유 주문 +66 (고정 능력치 환산 - 툴팁에서 분석)",
     ["Equip: +78 Attack Power against Undead"] = "착용 효과: 언데드 상대 전투력 +78",
     ["Equip: +46 Spell Damage against Undead"] = "착용 효과: 언데드 상대 주문 공격력 +46",
     ["Equip: Allows collecting Scourgestones from Undead"] = "착용 효과: 언데드에게서 스컬지 석 수집 가능",
+    ["Equip: Increases defense and attack power against Dragonkin"] = "착용 효과: 용족 상대 방어와 전투력 증가",
     ["Proc: ~3-4% chance on hit for 100% Crit & Dodge/Parry bypass on next 3 attacks"] = "효과 발동: 적중 시 약 3-4% 확률로 다음 공격 3회가 치명타 100% 및 회피/무기 막기 무시",
     ["Proc: ~11.8% chance on hit for +100 Armor Penetration (stacks 3x, 10s)"] = "효과 발동: 적중 시 약 11.8% 확률로 방어구 관통력 +100 (3중첩, 10초)",
     ["Proc: ~1 PPM reduces target Armor by 200 (stacks 3x = -600 Armor raid debuff)"] = "효과 발동: 분당 약 1회 대상 방어도 200 감소 (3중첩 = 방어도 -600 공격대 약화 효과)",
     ["Proc: ~2 PPM Spell Vulnerability (+15% Spell Damage taken by boss for 5s)"] = "효과 발동: 분당 약 2회 주문 취약 (5초 동안 우두머리가 받는 주문 피해 +15%)",
+    ["Proc: ~1 PPM Shadow Bolt for 110-140 Shadow Damage"] = "효과 발동: 분당 약 1회 암흑 화살로 암흑 피해 110-140",
+    ["Proc: ~1 PPM Fatal Wound for 240 Physical Damage"] = "효과 발동: 분당 약 1회 치명상으로 물리 피해 240",
     ["Proc: ~1.5 PPM Firebolt for 40-56 Fire Damage"] = "효과 발동: 분당 약 1.5회 화염 화살로 화염 피해 40-56",
     ["Proc: ~4% chance on hit to gain 1 extra attack"] = "효과 발동: 적중 시 약 4% 확률로 추가 공격 1회",
     ["Proc: ~2% chance on hit to gain 1 extra attack"] = "효과 발동: 적중 시 약 2% 확률로 추가 공격 1회",
@@ -1345,28 +1350,13 @@ GSI_AddTranslations("koKR", {
     ["Enchantments: %d of your %d items that take one can get a better one."] = "마법부여: 아이템 %d개에 더 좋은 마법부여를 할 수 있습니다 (마법부여 가능한 아이템 %d개 중).",
     ["Reagents at the price Auctionator last saw."] = "Auctionator가 마지막으로 본 가격의 재료입니다.",
     ["Without Auctionator only the reagents vendors sell have a price."] = "Auctionator가 없으면 상인이 파는 재료만 가격이 있습니다.",
-})
 
--- Added 2026-12-16
-GSI_AddTranslations("koKR", {
-    -- UI/UI_Tab_Recs.lua
-    ["Raids"] = "공격대",
-    ["Dungeons"] = "던전",
-    ["Open world"] = "야외",
-})
-
--- Added 2026-12-16
-GSI_AddTranslations("koKR", {
-    -- UI/UI_Tab_Recs.lua
-    ["Best enchantments"] = "최고의 마법부여",
-    ["For each item the enchantment that adds the most, whatever it costs."] = "아이템마다 가격과 상관없이 가장 많이 올려 주는 마법부여입니다.",
-    ["Cheaper enchantments"] = "더 저렴한 마법부여",
-    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "아이템마다 잃는 것에 비해 가장 많이 절약되는 마법부여로, 최고 마법부여 상승치의 절반 이상을 유지합니다. 더 저렴하면서 쓸 만한 것이 없으면 최고 마법부여가 그대로 남습니다.",
-    ["The best one"] = "최고",
-    ["Cheaper"] = "더 저렴함",
-    ["%+.1f for %s"] = "%+.1f, 비용 %s",
-    ["Saves %s, %.1f weaker than the best"] = "%s 절약, 최고보다 %.1f 낮음",
-    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "아이템 %d개(총 %d개 중)에 더 저렴한 마법부여, 나머지는 최고의 마법부여입니다.",
-    ["Nothing cheaper is worth it: these are the best enchantments."] = "더 저렴하면서 쓸 만한 것이 없습니다: 이것이 최고의 마법부여입니다.",
-    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "더 저렴한 마법부여를 고르려면 가격이 필요합니다: Auctionator를 켜고 경매장을 검색하세요.",
+    -- Customizations: Sell skip DE & Tooltip Order
+    ["Skip disenchantable items when selling"] = "판매 시 마력 추출 가능 아이템 건너뛰기",
+    ["When selling all at a merchant, skip items that should be disenchanted instead. Hold Shift to sell all items anyway."] = "상인에게 모두 판매할 때 마력 추출할 아이템을 건너뜁니다. Shift를 누르면 모두 판매합니다.",
+    ["|cffffcc00GSI:|r 0 item(s) sold (%d kept for disenchanting). Hold Shift to sell all."] = "|cffffcc00GSI:|r 0개 판매됨 (%d개 마력 추출용 보관). Shift를 누르면 모두 판매합니다.",
+    ["|cffffcc00GSI:|r %d item(s) sold to merchant (%d kept for disenchanting)."] = "|cffffcc00GSI:|r 상인에게 %d개 판매됨 (%d개 마력 추출용 보관).",
+    ["Tooltip Order"] = "툴팁 순서",
+    ["Arrange the order in which spec values appear in item tooltips."] = "아이템 툴팁에 표시되는 전문화 값의 순서를 정합니다.",
+    ["Auto (active spec first)"] = "자동 (현재 전문화 우선)",
 })
