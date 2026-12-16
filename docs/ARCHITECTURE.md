@@ -262,8 +262,11 @@ it again.
 copy any addon loads is the one every addon reads (`## OptionalDeps` loads a
 standalone copy first). Gear to get takes where an item drops from it (the
 boss, the dungeon or raid, the chance players saw) and keeps the catalog's drops
-for the items it does not know. Its copy here is updated with a release of it,
-not by hand: `node tools/forever-data/loot.js <LibForeverLoot checkout> [tag]`.
+for the items it does not know. Its instances also tell the source filter a
+raid's drop from a dungeon's; a catalog zone counts as the instance whose
+bosses drop something in it, and the other drops as the open world's. Its copy
+here is updated with a release of it, not by hand:
+`node tools/forever-data/loot.js <LibForeverLoot checkout> [tag]`.
 
 ## Checks
 

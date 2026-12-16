@@ -1346,3 +1346,11 @@ GSI_AddTranslations("zhCN", {
     ["Reagents at the price Auctionator last saw."] = "材料按 Auctionator 最近看到的价格计算。",
     ["Without Auctionator only the reagents vendors sell have a price."] = "没有 Auctionator 时只有商人出售的材料有价格。",
 })
+
+-- Added 2026-12-16
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Tab_Recs.lua
+    ["Raids"] = "团队副本",
+    ["Dungeons"] = "地下城",
+    ["Open world"] = "野外",
+})
