@@ -2154,7 +2154,9 @@ local TAB_PAD = 16                 -- left and right margin
 local FILTERS_TOP = 104            -- where the filters start; the list starts here while they are folded away
 local FILTERS_HEIGHT = 88
 local LIST_LEFT = 10               -- the scroll frame's left edge
-local ROW_WIDTH = 700
+local LIST_RIGHT = 28              -- from the tab's right edge to the scroll frame's
+local ROW_GAP = 10                 -- from a row's right edge to the scroll frame's (the scroll bar's room)
+local ROW_WIDTH = 700              -- in the smallest window; the rows widen with the window
 local ROW_LOCK_WIDTH = 64          -- a row's Lock button
 local ROW_ACTION_WIDTH = 110       -- a row's Sell or Disenchant button
 local ROW_WHY_WIDTH = 150          -- why the item is listed
@@ -2388,14 +2390,14 @@ function GSI_UI:DrawJunk(parent)
     listHead:SetHeight(16)
     parent._listHead = listHead
 
-    local function Heading(text, x)
+    local function Heading(text, point, x)
         local fs = GSI_UI:CreateText(listHead, "SMALL", text)
-        fs:SetPoint("LEFT", x, 1)
+        fs:SetPoint("LEFT", listHead, point, x, 1)
         fs:SetWordWrap(false)
     end
-    -- over a row's icon, and over its "why" text
-    Heading(L["Item"], LIST_LEFT + 8 - TAB_PAD)
-    Heading(L["Why it is listed"], LIST_LEFT + ROW_WIDTH - ROW_WHY_RIGHT - ROW_WHY_WIDTH - TAB_PAD)
+    -- over a row's icon, and over its "why" text, which keeps its place from the row's right edge
+    Heading(L["Item"], "LEFT", LIST_LEFT + 8 - TAB_PAD)
+    Heading(L["Why it is listed"], "RIGHT", -(LIST_RIGHT - TAB_PAD) - ROW_GAP - ROW_WHY_RIGHT - ROW_WHY_WIDTH)
 
     local listDivider = listHead:CreateTexture(nil, "ARTWORK")
     listDivider:SetPoint("BOTTOMLEFT", listHead, "BOTTOMLEFT", 0, 0)
@@ -2405,12 +2407,14 @@ function GSI_UI:DrawJunk(parent)
 
     local scroll = CreateFrame("ScrollFrame", "GSI_JunkScroll", parent, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", listHead, "BOTTOMLEFT", LIST_LEFT - TAB_PAD, -4)
-    scroll:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -28, 10)
+    scroll:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -LIST_RIGHT, 10)
     GSI_UI:SkinScrollBar(scroll)
 
+    -- as wide as a row: the rows are anchored to both of its sides
     local scrollChild = CreateFrame("Frame", nil, scroll)
-    scrollChild:SetSize(ROW_WIDTH + 4, 1)
+    scrollChild:SetSize(ROW_WIDTH, 1)
     scroll:SetScrollChild(scrollChild)
+    GSI_UI:FitScrollChild(scroll, scrollChild, ROW_GAP)
 
     LayoutJunkFilters(parent, true)
 
@@ -2528,7 +2532,7 @@ function GSI_UI:UpdateJunkList(parent)
         local row = rows[i]
         if not row then
             row = CreateFrame("Frame", nil, scrollChild)
-            row:SetSize(ROW_WIDTH, 30)
+            row:SetHeight(30)
             row:EnableMouse(true)
 
             local div = row:CreateTexture(nil, "ARTWORK")
@@ -2667,6 +2671,7 @@ function GSI_UI:UpdateJunkList(parent)
         end
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -yOff)
+        row:SetPoint("TOPRIGHT", scrollChild, "TOPRIGHT", 0, -yOff)
         row:Show()
 
         row:SetScript("OnEnter", function(self)

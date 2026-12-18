@@ -80,15 +80,23 @@ power (`lib:GetSimValue`); `Data\RelicSimValues.lua` the same for the Equip
 effects of librams, idols and totems. simbot (simbot-hive) sims them in each
 spec's template gear: the item against only its own stats, the other trinket
 slot empty, the same fights for both; only items whose effects wowsims has
-code for; tank specs count only in GSI's damage/threat mode, healer specs are
-not simmed. `Data\SetSimValues.lua` holds, per wowsims spec, what each bonus
+code for; tank specs count only in GSI's damage/threat mode, and GSI does not
+use the healer specs' trinket values. `Data\SetSimValues.lua` holds, per wowsims spec, what each bonus
 of an item set adds (`lib:GetSetSimValue(setID, pieces, specKey)`): the
 bonus's pieces in the template gear against the same with the last piece
 taken off and its own stats added instead, so the bonus whole, its stats
 included; only sets wowsims has code for whose pieces WoW Forever has, and
-only bonuses that changed the spec's DPS at all.
+only bonuses that changed the spec's DPS at all. `Data\EnchantSimValues.lua`
+holds, per wowsims spec, what each enchantment's procs add
+(`lib:GetEnchantSimValue(enchantID, specKey)`, by the enchant ID of an item
+link): the enchantment on the template item of its slot that takes it (a
+weapon's on the main hand), against that item bare with only the
+enchantment's own stats, the same fights; only enchantments wowsims has code
+for, and Grand Crusader and Grand Inquisitor, which simbot models at
+Crusader's rate. GSI uses the healer specs' relic and enchantment values, in
+healing power.
 
-The three files are generated from the results kept in the addon's
+The four files are generated from the results kept in the addon's
 `tools/weights/results`. To refresh, sim in simbot-hive (a Job on hive) and
 take the result with the addon's one weights command
 (`tools/weights/README.md`):

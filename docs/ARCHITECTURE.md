@@ -71,9 +71,11 @@ race, talents), `TooltipScanner` (stats from tooltips in any client language),
 tooltip line is kept), `CapMath` (hit and expertise caps and tiers), `EnchantBonus`
 (what an enchantment gives: the generated stats, hand-made values for procs and
 for the enchantments of raids Forever has not opened; a proc whose worth
-depends on the class and talent tree, as Insight's, by spec; each stat for the
-spec: healing beside spell damage only for healers, attack speed, crit or hit
-of some attacks only for the specs whose attacks they are),
+depends on the class and talent tree, as Insight's, by spec; where simbot's
+enchant sweep simmed a proc for the spec, `EnchantSimValues`, the sim in place
+of the hand-made value; each stat for the spec: healing beside spell damage
+only for healers, attack speed, crit or hit of some attacks only for the specs
+whose attacks they are),
 `SocketBonus`, `SetBonus`, `ItemScore` (one item's score),
 `OptimizationEngine` (the best set across slots), `CompareEngine` (an item
 against what is worn), `SetPlanner` (the best whole set out of gear not owned
@@ -108,6 +110,18 @@ calls the skin functions of `UI_Shared` (`SkinFrame`, `SkinButton`,
 from `GSI_UI.THEME`; it does not test the style itself. A frame built at file
 scope is built before the saved style is known: the skin functions keep such
 calls and make them again at login when the style is not Flat.
+
+The window is moved by its header and resized by the grip in its bottom right
+corner, from 940 x 660 (the size the tabs are laid out for, 748 x 605 for a
+tab) up to the screen. Its size and place are saved in
+`GearSetImproverDB.window`, which is account-wide, and put back, within the
+screen, when the window first opens in a session; Settings > General resets
+them. The client's own per-character layout cache is turned off for it. A tab
+fills a wider or taller window by anchoring to both sides: a list's scroll
+child follows the scroll frame's width (`GSI_UI:FitScrollChild`) and its rows
+are anchored to both of its sides, while controls in a row keep their place.
+What has a fixed composition keeps its size: the Gear tab's character window
+layout stays in the middle, the macro cards take as many columns as fit.
 
 The Gear tab has two layouts: as the character window (the default) and a list
 with a row per slot, chosen on the Settings tab and saved in
@@ -230,6 +244,7 @@ sim run (GitHub "Sim weights", simbot on hive)
                                                                  Libs/LibForeverTrinketData-1.0/Data/SimValues.lua
                                                                  Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua
                                                                  Libs/LibForeverTrinketData-1.0/Data/SetSimValues.lua
+                                                                 Libs/LibForeverTrinketData-1.0/Data/EnchantSimValues.lua
 ```
 
 Results and generated files are committed together in one pull request. CI

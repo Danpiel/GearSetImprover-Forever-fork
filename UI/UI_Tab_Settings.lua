@@ -15,7 +15,8 @@ local L = GSI_L
 
 local BACKDROP_TEMPLATE = GSI_UI.BACKDROP_TEMPLATE
 
--- The width a page's rows take: the tab (748) less its left margin and the scroll bar's side
+-- The width a page's rows take in the smallest window: the tab (748) less its left margin and the
+-- scroll bar's side. A wider window widens the rows; their controls stay where they are.
 local PAGE_WIDTH = 704
 local ROW_H = 28
 -- In a row with a button or a slider the label ends and the control starts here
@@ -93,6 +94,7 @@ local function MakeScrollPage(page, id, top)
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(PAGE_WIDTH, 10)
     scroll:SetScrollChild(content)
+    GSI_UI:FitScrollChild(scroll, content, 2)
     page.content, page.y = content, 0
 end
 
@@ -100,7 +102,8 @@ local function AddRow(page, height, gap)
     page.y = page.y + (gap or 0)
     local row = CreateFrame("Frame", nil, page.content)
     row:SetPoint("TOPLEFT", page.content, "TOPLEFT", 0, -page.y)
-    row:SetSize(PAGE_WIDTH, height)
+    row:SetPoint("TOPRIGHT", page.content, "TOPRIGHT", 0, -page.y)
+    row:SetHeight(height)
     page.y = page.y + height
     page.content:SetHeight(page.y + 12)
     return row
@@ -291,6 +294,15 @@ local function BuildGeneralPage(page)
         L["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."],
         "autoSaveEquipmentSet", true)
     AddFlagCheck(page, L["Debug: stat weights in tooltips"], nil, "debug", false, RefreshTooltips)
+
+    -- The window's size and place, set by dragging it (UI.lua), are one for all characters
+    AddHeader(page, L["WINDOW"])
+    AddNote(page, L["Drag the window's bottom right corner to make it bigger. Its size and place are the same for all your characters."])
+    local reset = AddButtons(page, {
+        { L["Reset size and position"], "SECONDARY", function() GSI_UI:ResetWindowGeometry() end },
+    }, 2)[1]
+    local resetText = reset:GetFontString()
+    reset:SetWidth(math.max(BUTTON_W, math.ceil((resetText and resetText:GetStringWidth()) or 0) + 24))
 
     AddHeader(page, L["SCORING"])
     AddFlagCheck(page, L["Ignore item enchants"],

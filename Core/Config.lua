@@ -330,7 +330,7 @@ GSI_Config.TertiaryWeights = {
     Spirit             = 0.0,
     Mana               = 0.0,
     Speed              = 0.0,
-    HP5                = 0.0,
+    -- HP5 has none here: GSI_StatWeights:GetWeightsReadOnly weighs it from Stamina
     ArmorPenetration   = 0.0,
     WeaponSpeed        = 0.0,
     FlatWeaponDamage   = 0.0,
