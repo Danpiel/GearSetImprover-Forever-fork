@@ -1207,6 +1207,47 @@ local function run(locale, style)
         if discDamage ~= 0 then problem("Insight scores for a Discipline priest played for damage") end
     end)
 
+    -- A simmed enchantment value (EnchantSimValues: the procs, in points of a reference stat) takes the place of
+    -- the hand-made one for the spec it was simmed for, with the survival part of the hand-made value beside it
+    -- (Lifestealing's Stamina); never below 0; a tank scored for survival, and a healer tree the sweep did not
+    -- sim (Discipline), keep their hand-made values.
+    try("simmed enchantment values", function()
+        local EB = GSI_EnchantBonus
+        local LFTD = LibStub("LibForeverTrinketData-1.0")
+        local saved = LFTD.EnchantSimValues
+        local results = {}
+        local ok, err = pcall(function()
+            local handMadeProt = EB:ScoreEnchant(1900, nil, 3, "Survival")
+            local handMadeDisc
+            GSI_ClassicData._cachedPlayerClass = "PRIEST"
+            handMadeDisc = EB:ScoreEnchant(8216, nil, 1)
+            GSI_ClassicData._cachedPlayerClass = nil
+            LFTD.EnchantSimValues = { specs = {
+                warrior_dps = { ref = "AttackPower", iterations = 1, items = { [1900] = 30, [1898] = 12, [803] = -4 } },
+                warrior_protection = { ref = "AttackPower", iterations = 1, items = { [1900] = 9 } },
+                priest_healer = { ref = "HealingPower", iterations = 1, items = { [8216] = 50 } },
+            } }
+            local arms = GSI_StatWeights:GetWeights(1)
+            results.crusader = { EB:ScoreEnchant(1900, nil, 1), 30 * arms.AttackPower }
+            results.lifestealing = { EB:ScoreEnchant(1898, nil, 1), 12 * arms.AttackPower + 5 * (arms.Stamina or 0) }
+            results.fiery = { EB:ScoreEnchant(803, nil, 1), 0 }
+            results.prot = { EB:ScoreEnchant(1900, nil, 3, "Survival"), handMadeProt }
+            GSI_ClassicData._cachedPlayerClass = "PRIEST"
+            results.holy = { EB:ScoreEnchant(8216, nil, 2), 50 * (GSI_StatWeights:GetWeights(2).HealingPower or 0) }
+            results.disc = { EB:ScoreEnchant(8216, nil, 1), handMadeDisc }
+        end)
+        GSI_ClassicData._cachedPlayerClass = nil
+        LFTD.EnchantSimValues = saved
+        if not ok then error(err, 0) end
+        assert(results.crusader[2] > 0, "Arms gives attack power no weight")
+        for name, r in pairs(results) do
+            if math.abs(r[1] - r[2]) > 1e-6 then
+                problem(("simmed enchantment %s scores %s, want %s"):format(name, tostring(r[1]), tostring(r[2])))
+            end
+        end
+        if not (results.disc[1] > 0) then problem("Insight is worth nothing to a Discipline priest without a sim") end
+    end)
+
     -- Old gear in the bags. The tabs above saw empty ones, so the rows of the Clean-up list were never
     -- built. Here the backpack holds gear of each kind the list knows (worse than what is worn, lighter
     -- armor, unusable), and the list is filled and clicked in each state its rows have: nothing to do
