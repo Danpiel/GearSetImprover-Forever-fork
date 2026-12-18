@@ -13,6 +13,10 @@
 -- Where an item drops (the boss, the dungeon or raid, and how often players saw
 -- it drop) comes from LibForeverLoot where that library knows the item; the
 -- catalog's drops stay for the items it does not know (ItemSources).
+-- With a level range (a battleground's 10-19, or any two levels typed) the gear
+-- is picked and scored for a character of the range's top level (LevelRange).
+-- With a stat goal ("defense 440": StatGoal) what brings the character closer to
+-- it comes first, then what scores more.
 -- ============================================================
 
 GSI_UI = GSI_UI or {}
@@ -24,6 +28,7 @@ local BACKDROP_TEMPLATE = BackdropTemplateMixin and "BackdropTemplate" or nil
 
 local CANDIDATES = 60   -- best by the quick sum, scored with GSI
 local WEAPON_CANDIDATES = 200 -- weapons: the quick sum hardly sees procs
+local GOAL_CANDIDATES = 20 -- with a stat goal: those with the most of its stat, beyond the best by the quick sum
 local SHOWN = 40        -- rows at most
 local FRAME_MS = 8      -- time a frame spends on GSI scores (each is a full comparison with the gear worn)
 local PER_TICK = 6      -- GSI scores per frame where the client has no profiling clock
@@ -66,6 +71,20 @@ local KINDS = {
     { "c", L["Crafted"] }, { "r", L["Reputation"] }, { "p", L["PvP"] }, { "world", L["World drop"] },
 }
 local LEVELS = { { "mine", L["Up to my level"] }, { "plus5", L["Up to 5 levels above"] }, { "any", L["Any level"] } }
+-- and the battlegrounds' level brackets, as level ranges
+local MAX_LEVEL = 60
+for _, b in ipairs({ { 10, 19 }, { 20, 29 }, { 30, 39 }, { 40, 49 }, { 50, 59 }, { 60, 60 } }) do
+    LEVELS[#LEVELS + 1] = { b, b[1] == b[2] and string.format(L["Battlegrounds: %d"], b[1])
+        or string.format(L["Battlegrounds: %d-%d"], b[1], b[2]) }
+end
+
+-- The stats a goal can be set for (GSI's stat keys), in the menu's order
+local GOALS = { { "none", L["No stat goal"] } }
+for _, stat in ipairs({ "Defense", "Hit", "Crit", "Stamina", "Strength", "Agility", "Intellect", "Spirit",
+    "AttackPower", "SpellPower", "HealingPower", "MP5", "Armor", "Dodge", "Parry", "Block", "BlockValue",
+    "FireResist", "NatureResist", "FrostResist", "ShadowResist", "ArcaneResist" }) do
+    GOALS[#GOALS + 1] = { stat, GSI_UI.STAT_DISPLAY_NAMES[stat] }
+end
 
 local PROFESSIONS = { [1] = L["Alchemy"], [2] = L["Blacksmithing"], [3] = L["Enchanting"], [4] = L["Engineering"],
     [8] = L["Leatherworking"], [9] = L["Mining"], [10] = L["Skinning"], [11] = L["Tailoring"] }
@@ -97,6 +116,81 @@ local function State()
     end
     s.level = s.level or "mine"
     return s
+end
+
+-- The level range in use, per character (GearSetImproverDB.levelRanges): its two levels, or nil when the filter is
+-- one of the choices that follow the character's own level
+local function CharKey()
+    local guid = UnitGUID and UnitGUID("player")
+    return (type(guid) == "string" and guid ~= "") and guid or "?"
+end
+
+local function LevelRange()
+    local all = GearSetImproverDB and GearSetImproverDB.levelRanges
+    local r = type(all) == "table" and all[CharKey()]
+    if type(r) ~= "table" then return nil end
+    return r[1], r[2]
+end
+
+-- from, to: the new range (nil: none). keep: the one of the two that was typed ("from" or "to"); where they cross, the
+-- other one follows it.
+local function SetLevelRange(from, to, keep)
+    GearSetImproverDB = GearSetImproverDB or {}
+    local db = GearSetImproverDB
+    if type(db.levelRanges) ~= "table" then db.levelRanges = {} end
+    if not (from and to) then
+        db.levelRanges[CharKey()] = nil
+        return
+    end
+    from = math.max(1, math.min(MAX_LEVEL, from))
+    to = math.max(1, math.min(MAX_LEVEL, to))
+    if from > to then
+        if keep == "to" then from = to else to = from end
+    end
+    db.levelRanges[CharKey()] = { from, to }
+end
+
+-- A table of the saved settings for the character and spec played: GearSetImproverDB[name][character][spec]
+local function PerSpec(name)
+    local db = GearSetImproverDB
+    if type(db) ~= "table" then return {} end
+    if type(db[name]) ~= "table" then db[name] = {} end
+    local key = CharKey()
+    local spec = tostring((GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex()) or 1)
+    db[name][key] = db[name][key] or {}
+    db[name][key][spec] = db[name][key][spec] or {}
+    return db[name][key][spec]
+end
+
+-- The stat goal as it is saved: { stat = the stat chosen, values = { [stat] = the number typed for it } }
+local function SavedGoal()
+    local g = PerSpec("statGoals")
+    g.values = g.values or {}
+    return g
+end
+
+-- The stat goal in use: { stat, value }, or nil. Defense and hit count with what the character has without gear
+-- (the base skill, talents), the other stats from the gear alone (OptimizationEngine:EvaluateSetup's countStat).
+local function StatGoal()
+    local g = SavedGoal()
+    local value = g.stat and g.values[g.stat]
+    return value and { stat = g.stat, value = value } or nil
+end
+
+-- A stat's name without what the window adds in brackets ("Hit Chance (% Hit)")
+local function GoalName(stat)
+    return ((GSI_UI.STAT_DISPLAY_NAMES[stat] or stat):gsub("%s*%b()", ""))
+end
+
+-- A stat's amount: whole, or with one digit where it is not (hit and crit)
+local function Amount(v)
+    return (string.format("%.1f", v):gsub("%.0$", ""))
+end
+
+-- What an item has of the goal's stat, in front of its source on a row
+local function GoalPrefix(goal, amount)
+    if not goal or (amount or 0) <= 0 then return "" end
+    return string.format("|cffffd100%s +%s|r  ", GoalName(goal.stat), Amount(amount))
 end
 
 -- The names of the source kinds shown, and whether that is every one of them
@@ -370,14 +464,51 @@ local function QuickScore(e, w, id, effects, sets)
     return v
 end
 
--- The slot's candidates: { id, quick, src, opens }, best quick score first
+-- The level an item is for: its required level. About a hundred quest rewards of Forever ask for level 1 only, whatever
+-- their quest's level: theirs is told by the item level, which is five above the required one for nearly all gear.
+local function ItemLevelFor(e)
+    local r = e.r or 0
+    if r > 1 then return r end
+    for _, s in ipairs(e.src or {}) do
+        if s[1] ~= "q" then return r end
+    end
+    return math.max(r, math.min(MAX_LEVEL, (e.l or 0) - 5))
+end
+
+-- The first `keep` of a list of candidates and, with a stat goal, the `more` of the others with the most of its stat
+local function Shortlist(list, keep, goal, more)
+    local out, rest = {}, {}
+    local function StatIn(c)
+        local s = c.entry.s or {}
+        return s[goal.stat] or (goal.stat == "HealingPower" and s.SpellPower) or 0
+    end
+    for i, c in ipairs(list) do
+        if i <= keep then
+            out[i] = c
+        elseif goal and StatIn(c) > 0 then
+            rest[#rest + 1] = c
+        end
+    end
+    table.sort(rest, function(a, b)
+        local sa, sb = StatIn(a), StatIn(b)
+        if sa ~= sb then return sa > sb end
+        if a.quick ~= b.quick then return a.quick > b.quick end
+        return a.id < b.id
+    end)
+    for i = 1, math.min(more, #rest) do out[#out + 1] = rest[i] end
+    return out
+end
+
+-- The slot's candidates: { id, quick, src, opens, below }, best quick score first, then those a stat goal adds. below:
+-- for a level under the range's first one (such items are shown only where they beat the gear of the range).
 local function Collect(slot, st)
     local lib = LFID()
     local cat = lib and lib.Catalog
     if not cat then return {}, 0 end
     local w = (GSI_StatWeights and GSI_StatWeights.GetWeightsReadOnly and GSI_StatWeights:GetWeightsReadOnly()) or {}
     local level = UnitLevel("player") or 60
-    local maxLevel = (st.level == "any" and 999) or (st.level == "plus5" and level + 5) or level
+    local from, to = LevelRange()
+    local maxLevel = to or (st.level == "any" and 999) or (st.level == "plus5" and level + 5) or level
     local _, _, classID = UnitClass("player")
     local side = PlayerFaction()
     local now = (GetServerTime and GetServerTime()) or time()
@@ -390,7 +521,8 @@ local function Collect(slot, st)
     local list, total = {}, 0
     for id, e in pairs(cat.items) do
         local fits = slot.types[e.t] and (not slot.hands or slot.hands[e.h or 0] or (dual and e.h == 2))
-        if fits and (e.r or 0) <= maxLevel and not (st.hideLater and e.o and e.o > now) then
+        local needs = fits and ItemLevelFor(e)
+        if fits and needs <= maxLevel and not (st.hideLater and e.o and e.o > now) then
             local classOK = true
             if e.c then
                 classOK = false
@@ -412,9 +544,10 @@ local function Collect(slot, st)
                         usable = (not ok) or u ~= false
                     end
                     if usable then
-                        total = total + 1
+                        local below = from and needs < from or nil
+                        if not below then total = total + 1 end
                         list[#list + 1] = { id = id, quick = QuickScore(e, w, id, effects, sets), src = src, entry = e,
-                            opens = (e.o and e.o > now) and e.o or nil }
+                            opens = (e.o and e.o > now) and e.o or nil, below = below }
                     end
                 end
             end
@@ -430,8 +563,7 @@ local function Collect(slot, st)
     -- a weapon worth more than its stats and DPS falls behind plain high-DPS PvP weapons it beats in the full score
     -- (the procs LibForeverTrinketData values are in the quick sum, other effects are not).
     if not (slot.types[12] or slot.types[14]) then
-        local keep = slot.types[13] and WEAPON_CANDIDATES or CANDIDATES
-        for i = #list, keep + 1, -1 do list[i] = nil end
+        list = Shortlist(list, slot.types[13] and WEAPON_CANDIDATES or CANDIDATES, StatGoal(), GOAL_CANDIDATES)
     end
     return list, total
 end
@@ -468,7 +600,40 @@ local function ClearScores()
 end
 GSI_UI.ClearRecommendationScores = ClearScores
 
--- { delta, score, base } once the client has the item, false when it cannot be compared, nil while it loads
+-- How much of a stat the character has with an item in a slot in place of what is worn there (without one: as it is)
+local function StatWith(stat, link, slotID)
+    local OE = GSI_OptimizationEngine
+    local setup = OE:GetCurrentSetup()
+    if link and slotID then
+        local function Is2H(l) return l and select(4, GetItemInfoInstant(l)) == "INVTYPE_2HWEAPON" end
+        if slotID == 17 and setup[16] and Is2H(setup[16].link) then setup[16] = nil end
+        if slotID == 16 and Is2H(link) then setup[17] = nil end
+        setup[slotID] = { link = link }
+    end
+    return select(3, OE:EvaluateSetup(setup, nil, nil, stat)) or 0
+end
+
+-- The worn gear's amount of the goal's stat, at the level range's top level
+local function WornStat(goal)
+    local _, to = LevelRange()
+    return GSI_ClassicData:AtLevel(to, StatWith, goal.stat)
+end
+
+local function ScoreNow(link, goal)
+    local _, base, score, delta, _, slotID = GSI_CompareEngine:Compare(link)
+    if type(delta) ~= "number" then return false end
+    local c = { delta = delta, score = score or 0, base = base or 0 }
+    if goal then
+        c.stat = GSI_OptimizationEngine:GetItemStat(link, goal.stat)
+        -- rounded: sums of the same stats in another order are the same
+        local missing = math.max(0, goal.value - StatWith(goal.stat, link, slotID))
+        c.missing = math.floor(missing * 100 + 0.5) / 100
+    end
+    return c
+end
+
+-- { delta, score, base } once the client has the item, false when it cannot be compared, nil while it loads. With a
+-- stat goal also stat, what the item has of its stat, and missing, what the goal still lacks with the item on.
 local function Score(id)
     local c = scoreCache[id]
     if c ~= nil then return c end
@@ -479,8 +644,9 @@ local function Score(id)
     end
     c = false
     if GSI_CompareEngine and GSI_CompareEngine.Compare then
-        local ok, _, base, score, delta = pcall(GSI_CompareEngine.Compare, GSI_CompareEngine, link)
-        if ok and type(delta) == "number" then c = { delta = delta, score = score or 0, base = base or 0 } end
+        local _, to = LevelRange()
+        local ok, s = pcall(GSI_ClassicData.AtLevel, GSI_ClassicData, to, ScoreNow, link, StatGoal())
+        if ok and s then c = s end
     end
     scoreCache[id] = c
     return c
@@ -543,7 +709,7 @@ end
 -- A dropdown of values ({ value, text }): model.isOn(value) and model.pick(value); model.label() gives the
 -- button's text and a shorter one for when it does not fit (without it: the text of the value that is on);
 -- model.multi: the values are checkboxes, the menu stays open while they are ticked; model.tipLines() adds lines
--- to the button's tooltip.
+-- to the button's tooltip, model.sub a text under its title; model.columns: the menu's columns (one without it).
 local function DropdownButton(parent, width, values, model, tip)
     local T = GSI_UI.THEME
     local b = CreateFrame("Button", nil, parent, BACKDROP_TEMPLATE)
@@ -558,7 +724,9 @@ local function DropdownButton(parent, width, values, model, tip)
 
     local itemH, itemGap, pad = 24, 2, 4
     local menu = CreateFrame("Frame", nil, UIParent, BACKDROP_TEMPLATE)
-    menu:SetSize(width, pad * 2 + #values * itemH + math.max(0, #values - 1) * itemGap)
+    local columns, itemW = model.columns or 1, width - pad * 2
+    local perColumn = math.ceil(#values / columns)
+    menu:SetSize(pad * 2 + columns * itemW + (columns - 1) * itemGap, pad * 2 + perColumn * itemH + (perColumn - 1) * itemGap)
     menu:SetFrameStrata("FULLSCREEN_DIALOG")
     menu:SetFrameLevel(500)
     menu:SetClampedToScreen(true)
@@ -570,8 +738,9 @@ local function DropdownButton(parent, width, values, model, tip)
     local menuItems = {}
     for i, v in ipairs(values) do
         local item = CreateFrame("Button", nil, menu, BACKDROP_TEMPLATE)
-        item:SetSize(width - pad * 2, itemH)
-        item:SetPoint("TOP", menu, "TOP", 0, -pad - (i - 1) * (itemH + itemGap))
+        item:SetSize(itemW, itemH)
+        item:SetPoint("TOPLEFT", menu, "TOPLEFT", pad + math.floor((i - 1) / perColumn) * (itemW + itemGap),
+            -pad - (i - 1) % perColumn * (itemH + itemGap))
         item:SetFrameLevel(510)
         item:EnableMouse(true)
         item:RegisterForClicks("LeftButtonUp")
@@ -649,6 +818,7 @@ local function DropdownButton(parent, width, values, model, tip)
         if menu:IsShown() then return end
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:AddLine(tip, 1, 1, 1)
+        if model.sub then GameTooltip:AddLine(model.sub, 0.8, 0.8, 0.8, true) end
         for _, line in ipairs(model.tipLines and model.tipLines() or {}) do
             GameTooltip:AddLine(line, 0.9, 0.9, 0.9)
         end
@@ -661,6 +831,53 @@ local function DropdownButton(parent, width, values, model, tip)
     b.arrow:SetPoint("RIGHT", b, "RIGHT", -6, 0)
     b:Refresh()
     return b
+end
+
+-- A box for a whole number of at most that many digits. get() gives the number it shows (nil: empty); set(n) takes
+-- what was typed, on Enter, on Tab (which goes on to the box in eb.next) or when the box is left otherwise (nil: it was
+-- emptied). Escape puts the old number back.
+local function NumberBox(parent, width, digits, get, set, tip, sub)
+    local eb = CreateFrame("EditBox", nil, parent, BACKDROP_TEMPLATE)
+    eb:SetSize(width, 24)
+    eb:SetAutoFocus(false)
+    eb:SetNumeric(true)
+    eb:SetMaxLetters(digits)
+    eb:SetJustifyH("CENTER")
+    GSI_UI:SkinEditBox(eb)
+    local function Put()
+        local n = get()
+        eb:SetText(n and tostring(n) or "")
+    end
+    -- not while it is typed in: the list is refreshed whenever item data arrives
+    function eb:Refresh()
+        if not self:HasFocus() then Put() end
+    end
+    eb:HookScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    eb:HookScript("OnTabPressed", function(self)
+        self:ClearFocus()
+        if self.next and self.next:IsShown() then self.next:SetFocus() end
+    end)
+    eb:HookScript("OnEscapePressed", function(self)
+        Put()
+        self:ClearFocus()
+    end)
+    eb:HookScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    eb:HookScript("OnEditFocusLost", function(self)
+        self:HighlightText(0, 0)
+        local n = tonumber(self:GetText() or "")
+        if n ~= get() then set(n) end
+        Put()
+    end)
+    eb:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine(tip, 1, 1, 1)
+        GameTooltip:AddLine(sub, 0.8, 0.8, 0.8, true)
+        GameTooltip:AddLine(L["Enter takes what you typed."], 0.6, 0.6, 0.6, true)
+        GameTooltip:Show()
+    end)
+    eb:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    eb:Refresh()
+    return eb
 end
 
 function GSI_UI:DrawRecommendations(parent)
@@ -708,7 +925,7 @@ function GSI_UI:DrawRecommendations(parent)
         prev = b
     end
 
-    -- Filters on top of the list (2 clean rows so German labels never overflow)
+    -- Filters on top of the list, in rows so German labels never overflow (RefreshViewControls sets the height)
     local filters = CreateFrame("Frame", nil, parent)
     filters:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 156, -12)
     filters:SetPoint("RIGHT", parent, "RIGHT", -20, 0)
@@ -732,17 +949,92 @@ function GSI_UI:DrawRecommendations(parent)
         end,
     }, L["Where it comes from"])
     kindBtn:SetPoint("TOPLEFT", filters, "TOPLEFT", 0, 0)
+    -- The level: one of the choices by the character's own, a battleground's bracket, or any two levels typed. The
+    -- scores follow the range's top level and the stat goal below, so they are worked out again.
+    local function Rescore()
+        ClearScores()
+        GSI_UI:UpdateRecommendations(parent, true)
+    end
     local levelBtn = DropdownButton(filters, 170, LEVELS, {
-        isOn = function(v) return State().level == v end,
-        pick = function(v) State().level = v; GSI_UI:UpdateRecommendations(parent, true) end,
+        label = function()
+            local from, to = LevelRange()
+            if from then return string.format(L["Levels %d-%d"], from, to) end
+            for _, v in ipairs(LEVELS) do if v[1] == State().level then return v[2] end end
+            return LEVELS[1][2]
+        end,
+        isOn = function(v)
+            local from, to = LevelRange()
+            if type(v) == "table" then return v[1] == from and v[2] == to end
+            return not from and State().level == v
+        end,
+        pick = function(v)
+            if type(v) == "table" then
+                SetLevelRange(v[1], v[2])
+            else
+                SetLevelRange(nil)
+                State().level = v
+            end
+            Rescore()
+        end,
     }, L["Required level"])
     levelBtn:SetPoint("LEFT", kindBtn, "RIGHT", 6, 0)
+    local rangeTip = L["The gear is picked and scored for a character of the second level: what to have when you get there. Gear for levels under the first one is listed only where it beats the gear of the range. Empty a box to go back to your own level."]
+    -- One of the two typed without a range: the other is that end of its ten levels, as the battlegrounds have them
+    local fromBox = NumberBox(filters, 34, 2, function() return (LevelRange()) end, function(n)
+        local _, to = LevelRange()
+        SetLevelRange(n, n and (to or math.floor(n / 10) * 10 + 9), "from")
+        Rescore()
+    end, L["Level range: from"], rangeTip)
+    fromBox:SetPoint("LEFT", levelBtn, "RIGHT", 6, 0)
+    local dash = self:CreateText(filters, "BODY", "-", "CENTER")
+    dash:SetPoint("LEFT", fromBox, "RIGHT", 0, 0)
+    dash:SetWidth(12)
+    local toBox = NumberBox(filters, 34, 2, function() return select(2, LevelRange()) end, function(n)
+        local from = LevelRange()
+        SetLevelRange(n and (from or math.floor(n / 10) * 10), n, "to")
+        Rescore()
+    end, L["Level range: to"], rangeTip)
+    toBox:SetPoint("LEFT", dash, "RIGHT", 0, 0)
+    fromBox.next, toBox.next = toBox, fromBox
+    -- The stat goal: the stat, how much of it, and how much there is now
+    local goalTip = L["What brings you closer to the goal comes first, then what scores more. The best set reaches the goal first and gives up as little score for it as it can. Defense and hit count with what you have without gear, the other stats from gear alone."]
+    local goalBox
+    local goalBtn = DropdownButton(filters, 170, GOALS, {
+        columns = 2,
+        sub = goalTip,
+        isOn = function(v) return (SavedGoal().stat or "none") == v end,
+        pick = function(v)
+            local g = SavedGoal()
+            g.stat = v ~= "none" and v or nil
+            -- for defense the number is known: what keeps a boss three levels above from critical hits, 440 at level 60
+            if v == "Defense" and not g.values[v] then
+                g.values[v] = (select(2, LevelRange()) or UnitLevel("player") or MAX_LEVEL) * 5 + 140
+            end
+            Rescore()
+            if g.stat and not g.values[g.stat] then goalBox:SetFocus() end
+        end,
+    }, L["Stat goal"])
+    goalBtn:SetPoint("TOPLEFT", filters, "TOPLEFT", 0, -28)
+    goalBox = NumberBox(filters, 48, 5, function()
+        local g = SavedGoal()
+        return g.stat and g.values[g.stat]
+    end, function(n)
+        local g = SavedGoal()
+        if not g.stat then return end
+        g.values[g.stat] = (n or 0) > 0 and n or nil
+        Rescore()
+    end, L["Stat goal: how much"], goalTip)
+    goalBox:SetPoint("LEFT", goalBtn, "RIGHT", 6, 0)
+    local goalText = self:CreateText(filters, "SMALL", "", "LEFT")
+    goalText:SetPoint("LEFT", goalBox, "RIGHT", 8, 0)
+    goalText:SetWidth(180)
+    goalText:SetWordWrap(false)
     if parent.HookScript then
         parent:HookScript("OnHide", CloseRecsMenus)
     end
     local later = CreateFrame("CheckButton", nil, filters, "UICheckButtonTemplate")
     later:SetSize(28, 20)
-    later:SetPoint("TOPLEFT", filters, "TOPLEFT", 0, -30)
+    later:SetPoint("TOPLEFT", filters, "TOPLEFT", 0, -58)
     if self.SkinCheckbox then self:SkinCheckbox(later) end
     later.label = self:CreateText(later, "SMALL", L["Hide raids not open yet"], "LEFT")
     later.label:SetPoint("LEFT", later, "RIGHT", 8, 0)
@@ -753,8 +1045,11 @@ function GSI_UI:DrawRecommendations(parent)
         State().hideLater = cb:GetChecked() and true or nil
         GSI_UI:UpdateRecommendations(parent, true)
     end)
-    parent.filterButtons = { kindBtn, levelBtn }
-    parent.slotFilters = { kindBtn, levelBtn, later }
+    parent.filters = filters
+    parent.filterButtons = { kindBtn, levelBtn, fromBox, toBox, goalBtn, goalBox }
+    parent.slotFilters = { kindBtn, levelBtn, fromBox, dash, toBox, goalBtn, goalText, later }
+    parent.rangeBoxes = { fromBox, toBox }
+    parent.goalBtn, parent.goalBox, parent.goalText = goalBtn, goalBox, goalText
 
     -- In the wish list: the auction house search and the on-screen list instead of the filters
     local ah = CreateFrame("Button", nil, filters, BACKDROP_TEMPLATE)
@@ -812,7 +1107,7 @@ function GSI_UI:DrawRecommendations(parent)
     local sim = ToolButton(nil, L["wowsims"], 78, L["Export to wowsims"],
         L["The best set as wowsims' JSON, to copy and paste in wowsims under Import > JSON."],
         function() GSI_UI:ExportPlanToWowsims() end)
-    sim:SetPoint("TOPRIGHT", filters, "TOPRIGHT", 0, 0)
+    sim:SetPoint("TOPRIGHT", filters, "TOPRIGHT", 0, -28)
     local wishAll = ToolButton(STAR, nil, 28, L["Put the set on the wish list"],
         L["Every item of the best set that you do not have yet goes on your wish list."],
         function() GSI_UI:WishPlan() end)
@@ -1075,7 +1370,10 @@ end
 local function RefreshViewControls(parent, view)
     local WL = GSI_WishList
     local wish = view == "wish"
-    for _, w in ipairs(parent.slotFilters or {}) do w:SetShown(view == "slot" or view == "plan") end
+    local filtered = view == "slot" or view == "plan"
+    for _, w in ipairs(parent.slotFilters or {}) do w:SetShown(filtered) end
+    if parent.goalBox then parent.goalBox:SetShown(filtered and SavedGoal().stat ~= nil) end
+    if parent.filters then parent.filters:SetHeight(filtered and 80 or 52) end
     for _, w in ipairs(parent.planFilters or {}) do w:SetShown(view == "plan") end
     for _, w in ipairs(parent.enchFilters or {}) do w:SetShown(view == "ench") end
     for _, w in ipairs(parent.wishFilters or {}) do w:SetShown(wish and WL ~= nil) end
@@ -1120,17 +1418,11 @@ local PLAN_RAW = { default = 20, [11] = 30, [16] = 40, [17] = 30 }
 -- wowsims' item slots, in their order (ItemSlot: head ... ranged)
 local WOWSIMS_ORDER = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 }
 
+local PLAN_GOAL = 12 -- and with a stat goal those with the most of its stat among the rest
+
 -- The slots locked in the best set, per character and spec: { [slotID] = itemID }
 local function PlanLocks()
-    local db = GearSetImproverDB
-    if type(db) ~= "table" then return {} end
-    if type(db.planLocks) ~= "table" then db.planLocks = {} end
-    local guid = UnitGUID and UnitGUID("player")
-    local key = (type(guid) == "string" and guid ~= "") and guid or "?"
-    local spec = tostring((GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex()) or 1)
-    db.planLocks[key] = db.planLocks[key] or {}
-    db.planLocks[key][spec] = db.planLocks[key][spec] or {}
-    return db.planLocks[key][spec]
+    return PerSpec("planLocks")
 end
 
 -- What a best set was planned from: the score resets (gear, level, talents, weights) and the filters
@@ -1139,7 +1431,11 @@ local function PlanSig(st)
     for _, v in ipairs(KINDS) do
         if st.hideKinds[v[1]] then hidden[#hidden + 1] = v[1] end
     end
-    return table.concat({ scoreGen, st.level, st.hideLater and 1 or 0, table.concat(hidden, ",") }, ":")
+    local from, to = LevelRange()
+    local levels = to and (from .. "-" .. to) or st.level
+    local goal = StatGoal()
+    return table.concat({ scoreGen, levels, st.hideLater and 1 or 0, table.concat(hidden, ","),
+        goal and (goal.stat .. goal.value) or "" }, ":")
 end
 
 -- The item IDs of every slot, from the catalog with the tab's filters; runs inside the search, a slot at a time
@@ -1151,7 +1447,7 @@ local function PlanGather(st)
                 local list = Collect(slot, st)
                 local keep = (slot.types[12] or slot.types[14]) and #list or (PLAN_RAW[slot.id] or PLAN_RAW.default)
                 local out = {}
-                for i = 1, math.min(#list, keep) do out[i] = list[i].id end
+                for i, c in ipairs(Shortlist(list, keep, StatGoal() or { stat = "Defense" }, PLAN_GOAL)) do out[i] = c.id end
                 ids[slot.id] = out
                 if slot.also then ids[slot.also] = out end
                 GSI_SetPlanner.Step()
@@ -1179,6 +1475,14 @@ function GSI_UI:DrawPlan(parent)
     if State().slot ~= "plan" or not parent.rows then return end
     local T = self.THEME
     local plan = parent.plan
+    local goal = plan and not parent.planning and plan.goal
+    if goal then
+        local text = string.format(goal.met and L["In the set: %s of %s"] or L["In the set: %s of %s, the most found"],
+            Amount(goal.have), Amount(goal.value))
+        parent.goalText:SetText((goal.met and "|cff33ff33" or "|cffff9933") .. text .. "|r")
+    else
+        parent.goalText:SetText("")
+    end
     if parent.planning then
         local p = parent.planProgress
         local text = L["Planning the best set..."]
@@ -1196,6 +1500,7 @@ function GSI_UI:DrawPlan(parent)
         local s = plan.stats or {}
         local text = string.format(L["Best set: %.1f, %+.1f over what you wear (%+.0f%%). From gear: hit %.1f%%, crit %.1f%%."],
             plan.score, gain, pct, s.Hit or 0, s.Crit or 0)
+        if plan.level then text = string.format(L["Level %d"], plan.level) .. ": " .. text end
         local role = GSI_StatWeights and GSI_StatWeights.GetRole and GSI_StatWeights:GetRole()
         if role == "tank" and (s.Defense or 0) > 0 then
             text = text .. " " .. string.format(L["Defense +%d."], s.Defense)
@@ -1231,7 +1536,8 @@ function GSI_UI:DrawPlan(parent)
             if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
             local lines = PlanSourceLines(parent, o)
             r.sources = (not o.worn) and lines or nil
-            r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
+            r.src:SetText(GoalPrefix(plan.goal, o.stat) .. lines[1]
+                .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
             local w = plan.worn and plan.worn[slotID]
             local d = (o.score or 0) - (w and w.score or 0)
             if o.worn then
@@ -1272,6 +1578,7 @@ function GSI_UI:StartPlan(parent)
     if not (parent and parent.rows and GSI_SetPlanner) then return end
     local sig = PlanSig(State())
     parent.planning, parent.planningSig, parent.planProgress, parent.planFailed = true, sig, nil, nil
+    local _, level = LevelRange()
     GSI_SetPlanner:Start(PlanGather(State()), PlanLocks(), function(phase, done, total)
         parent.planProgress = { phase, done, total }
         -- the status line follows a few times a second
@@ -1285,9 +1592,14 @@ function GSI_UI:StartPlan(parent)
     end, function(result)
         -- a failed search is not tried again until something changes (the button plans again)
         parent.planning, parent.planSig = nil, sig
-        if result then parent.plan = result else parent.planFailed = true end
+        if result then
+            result.level = level
+            parent.plan = result
+        else
+            parent.planFailed = true
+        end
         if parent:IsVisible() then GSI_UI:DrawPlan(parent) end
-    end)
+    end, { level = level, goal = StatGoal() })
     self:DrawPlan(parent)
 end
 
@@ -1725,7 +2037,8 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         if wish then
             parent.candidates, parent.total = WishCandidates(cat, lfl)
         else
-            parent.candidates, parent.total = Collect(slot, st)
+            local _, to = LevelRange()
+            parent.candidates, parent.total = GSI_ClassicData:AtLevel(to, Collect, slot, st)
         end
         parent.candidateSlot = slot.id
         parent.waitUntil = GetTime() + FIRST_DRAW_WAIT
@@ -1762,7 +2075,18 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         end)
     end
 
-    -- Rows: by GSI gain in every slot (upgrades first), those still loading left out until they are scored
+    -- With a stat goal: how much of it the gear worn has
+    local goal = not wish and StatGoal() or nil
+    if goal then
+        local have = WornStat(goal)
+        parent.goalText:SetText((have >= goal.value and "|cff33ff33" or "|cffff9933")
+            .. string.format(L["Worn: %s of %s"], Amount(have), Amount(goal.value)) .. "|r")
+    else
+        parent.goalText:SetText("")
+    end
+
+    -- Rows: by GSI gain in every slot (upgrades first), those still loading left out until they are scored. With a
+    -- stat goal the items that leave less of it missing go first.
     local scored, loading = {}, 0
     for _, c in ipairs(parent.candidates) do
         if c.gsi then
@@ -1774,11 +2098,22 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
     -- Equal gains keep one order, the better quality first, then the item ID: table.sort is not stable, and the
     -- list is sorted again on every pass while the scores load, so tied rows swapped places each time
     table.sort(scored, function(a, b)
+        if goal then
+            local ma, mb = a.gsi.missing or 0, b.gsi.missing or 0
+            if ma ~= mb then return ma < mb end
+        end
         if a.gsi.delta ~= b.gsi.delta then return a.gsi.delta > b.gsi.delta end
         local qa, qb = (a.entry and a.entry.q) or 0, (b.entry and b.entry.q) or 0
         if qa ~= qb then return qa > qb end
         return a.id < b.id
     end)
+    -- Gear for levels under the range stays only above the best item of the range
+    local kept, inRange = {}, false
+    for _, c in ipairs(scored) do
+        if not (c.below and inRange) then kept[#kept + 1] = c end
+        if not c.below then inRange = true end
+    end
+    scored = kept
     local ups = 0
     for _, c in ipairs(scored) do if c.gsi.delta > 0 then ups = ups + 1 end end
 
@@ -1789,8 +2124,14 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         text = string.format(L["Wish list: %d items, %d better than what you wear. They stay on screen until you have them."],
             #parent.candidates, ups)
     else
-        text = string.format(L["%s: %d items for you in WoW Forever, %d better than what you wear among the best %d."],
-            slot.label, parent.total or 0, ups, #parent.candidates)
+        local from, to = LevelRange()
+        if from then
+            text = string.format(L["%s: %d items for levels %d-%d, %d better than what you wear, scored for level %d."],
+                slot.label, parent.total or 0, from, to, ups, to)
+        else
+            text = string.format(L["%s: %d items for you in WoW Forever, %d better than what you wear among the best %d."],
+                slot.label, parent.total or 0, ups, #parent.candidates)
+        end
     end
     if loading > 0 then text = text .. " " .. string.format(L["Loading %d items..."], loading) end
     parent.status:SetText(text)
@@ -1806,7 +2147,7 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         local c = scored[i]
         sig[i] = c.id .. ":" .. string.format("%.1f", c.gsi.delta) .. ":" .. (GetItemInfo(c.id) and 1 or 0)
     end
-    sig = table.concat(sig, ",")
+    sig = (goal and (goal.stat .. goal.value) or "") .. "|" .. table.concat(sig, ",")
     parent.drawnFresh = true
     if parent.drawnSlot == slot.id and parent.drawnSig == sig then
         RefreshStars(parent)
@@ -1838,7 +2179,8 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         end
         if #lines == 0 then lines[1] = L["World drop or unknown source"] end
         r.sources = lines
-        r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
+        r.src:SetText(GoalPrefix(goal, c.gsi.stat) .. lines[1]
+            .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
         local d = c.gsi.delta
         local pct = (c.gsi.base and c.gsi.base > 0) and string.format(" |cff888888(%+.0f%%)|r", d / c.gsi.base * 100) or ""
         if c.gsi.none then
@@ -1848,7 +2190,9 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         else
             r.delta:SetText(string.format("|cff888888%+.1f|r", d))
         end
-        local note = string.format(L["Level %d"], c.entry.r or 0)
+        -- "~": the level its quest is for, by the item level (ItemLevelFor)
+        local needs = ItemLevelFor(c.entry)
+        local note = (needs ~= (c.entry.r or 0) and "~" or "") .. string.format(L["Level %d"], needs)
         if c.opens then note = string.format(L["from %s"], date("%d.%m", c.opens)) .. "  " .. note end
         local slotName = wish and SlotLabel(c.wishSlot)
         if slotName then note = slotName .. "  " .. note end

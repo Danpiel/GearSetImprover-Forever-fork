@@ -1362,6 +1362,23 @@ GSI_AddTranslations("zhTW", {
     ["Tooltip Order"] = "提示資訊順序",
     ["Arrange the order in which spec values appear in item tooltips."] = "調整物品提示資訊中各專精數值的顯示順序。",
     ["Auto (active spec first)"] = "自動（目前專精優先）",
+
+    -- Gear to get: level range and stat goal (UI/UI_Tab_Recs.lua)
+    ["Battlegrounds: %d"] = "戰場：%d",
+    ["Battlegrounds: %d-%d"] = "戰場：%d-%d",
+    ["Levels %d-%d"] = "等級 %d-%d",
+    ["Level range: from"] = "等級範圍：從",
+    ["Level range: to"] = "等級範圍：到",
+    ["The gear is picked and scored for a character of the second level: what to have when you get there. Gear for levels under the first one is listed only where it beats the gear of the range. Empty a box to go back to your own level."] = "按第二個等級的角色挑選並評分裝備：到達該等級時應有的裝備。低於第一個等級的裝備只有在勝過範圍內的裝備時才會列出。清空輸入框即可恢復為自己的等級。",
+    ["Enter takes what you typed."] = "按 Enter 鍵確認輸入。",
+    ["%s: %d items for levels %d-%d, %d better than what you wear, scored for level %d."] = "%s：%d 件物品，等級 %d-%d，其中 %d 件優於目前裝備，按 %d 級評分。",
+    ["No stat goal"] = "無屬性目標",
+    ["Stat goal"] = "屬性目標",
+    ["Stat goal: how much"] = "屬性目標：數值",
+    ["What brings you closer to the goal comes first, then what scores more. The best set reaches the goal first and gives up as little score for it as it can. Defense and hit count with what you have without gear, the other stats from gear alone."] = "先列出讓你更接近目標的裝備，再按評分排列。最佳套裝先達到目標，並盡量少損失評分。防禦和命中包含你不穿裝備時的數值，其他屬性只計算裝備提供的部分。",
+    ["Worn: %s of %s"] = "已裝備：%s / %s",
+    ["In the set: %s of %s"] = "套裝：%s / %s",
+    ["In the set: %s of %s, the most found"] = "套裝：%s / %s，已是找到的最大值",
 })
 
 -- Added 2026-12-18

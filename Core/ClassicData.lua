@@ -115,6 +115,27 @@ function GSI_ClassicData:GetPlayerClass()
     return engClass or "WARRIOR"
 end
 
+-- The level gear is looked at for: the player's own, or another one while AtLevel runs (Gear to get plans for the
+-- top of a level range). What depends on the level and is asked for there reads it here, not from UnitLevel.
+local lookLevel
+function GSI_ClassicData:GetLevel()
+    return lookLevel or UnitLevel("player") or 60
+end
+
+local function EndAtLevel(was, ok, ...)
+    lookLevel = was
+    if not ok then error((...), 0) end
+    return ...
+end
+
+-- fn(...) with GetLevel giving that level (nil: no change), and its results. The level is put back when fn ends,
+-- with an error too, so nothing else ever sees it.
+function GSI_ClassicData:AtLevel(level, fn, ...)
+    local was = lookLevel
+    lookLevel = level or was
+    return EndAtLevel(was, pcall(fn, ...))
+end
+
 -- Checks if the player's class, level, and trained skills allow Dual Wielding
 function GSI_ClassicData:CanDualWield()
     local playerClass = self:GetPlayerClass()
@@ -126,7 +147,7 @@ function GSI_ClassicData:CanDualWield()
 
     -- Rogue: Dual Wield is standard (level 10+ or passive)
     if playerClass == "ROGUE" then
-        local lvl = UnitLevel("player") or 1
+        local lvl = self:GetLevel()
         if lvl >= 10 then return true end
         if IsSpellKnown and IsSpellKnown(674) then return true end
         if IsPlayerSpell and IsPlayerSpell(674) then return true end
@@ -135,7 +156,7 @@ function GSI_ClassicData:CanDualWield()
     end
 
     -- Warrior & Hunter: Requires Level 20 + trained skill (Spell 674)
-    local playerLevel = UnitLevel("player") or 1
+    local playerLevel = self:GetLevel()
     if playerLevel > 0 and playerLevel < 20 then
         return false
     end

@@ -143,7 +143,7 @@ local function EnsureSetupSnapshot(specIndex, effectiveMode)
         cachedTooltipRev = tipRev
     end
 
-    local baseKey = tostring(specIndex) .. ":" .. tostring(effectiveMode)
+    local baseKey = tostring(specIndex) .. ":" .. tostring(effectiveMode) .. ":" .. GSI_ClassicData:GetLevel()
     local baseScore = cachedBaseScores[baseKey]
     local complete = true
     if baseScore == nil then
@@ -386,6 +386,7 @@ local PARTNER_TRIES = 3 -- the best few by their own score are tried in the setu
 local handSig = nil     -- the hand items' links, sorted: nil until a comparison asked for them
 local handItems = nil   -- { { link =, equipLoc = }, ... } worn and in the bags
 local handPool = nil    -- [INVSLOT_MAINHAND] / [INVSLOT_OFFHAND] = the usable ones; nil: to make
+local handPoolLevel = nil -- the level they are usable at
 local handSigAt = nil   -- GetTime() of the last look
 local partnerObj = { link = nil, source = "partner", slot = nil }
 GSI_CompareEngine._ClearHandPool = function() handPool = nil end
@@ -454,7 +455,9 @@ end
 
 local function GetHandPool()
     RefreshHandItems()
-    if not handPool then
+    local level = GSI_ClassicData:GetLevel()
+    if not handPool or handPoolLevel ~= level then
+        handPoolLevel = level
         local OE = GSI_OptimizationEngine
         handPool = { [INVSLOT_MAINHAND] = {}, [INVSLOT_OFFHAND] = {} }
         for _, it in ipairs(handItems or {}) do

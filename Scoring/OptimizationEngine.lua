@@ -286,8 +286,10 @@ do
     f:SetScript("OnEvent", function() RequirementCache = {} end)
 end
 
--- Checks tooltip text for red requirement lines (e.g. untrained weapon skill, level too low, class restriction)
-local function HasUnmetRequirements(link, bag, slot, ignoreLevel)
+-- Checks tooltip text for red requirement lines (e.g. untrained weapon skill, level too low, class restriction).
+-- ahead: for a level the player has yet to reach. The right side of the tooltip holds the armor or weapon type, red
+-- until it is trained (plate before 40): that is not asked of a later level.
+local function HasUnmetRequirements(link, bag, slot, ignoreLevel, ahead)
     local tip = EnsureOptScanTooltip()
     tip:ClearLines()
 
@@ -311,7 +313,7 @@ local function HasUnmetRequirements(link, bag, slot, ignoreLevel)
 
     for i = 1, numLines do
         if IsRedUnmetRequirementLine(_G["GSI_OptScanTooltipTextLeft" .. i], ignoreLevel)
-            or IsRedUnmetRequirementLine(_G["GSI_OptScanTooltipTextRight" .. i], ignoreLevel) then
+            or (not ahead and IsRedUnmetRequirementLine(_G["GSI_OptScanTooltipTextRight" .. i], ignoreLevel)) then
             return true
         end
     end
@@ -664,7 +666,7 @@ function GSI_OptimizationEngine:IsItemUsableForPlayer(link, bag, slot, ignoreLev
     if not GSI_ClassicData or not GSI_ClassicData.EquipLocToSlot or not GSI_ClassicData.EquipLocToSlot[equipLoc] then return false end
 
     local playerClass = GetPlayerClassKey()
-    local playerLevel = UnitLevel("player") or 60
+    local playerLevel = GSI_ClassicData:GetLevel()
 
     -- Level requirement check
     if not ignoreLevel then
@@ -726,10 +728,11 @@ function GSI_OptimizationEngine:IsItemUsableForPlayer(link, bag, slot, ignoreLev
     -- tooltip scan per item: its answer is kept per link until the level, skills, spells or reputations change
     -- (and not while the item has no data, when the tooltip is still empty).
     if staticOnly then return true end
-    local key = link .. (ignoreLevel and ":1" or ":0")
+    local ahead = playerLevel > (UnitLevel("player") or 60)
+    local key = link .. (ignoreLevel and ":1" or ":0") .. (ahead and ":ahead" or "")
     local unmet = RequirementCache[key]
     if unmet == nil then
-        unmet = HasUnmetRequirements(link, bag, slot, ignoreLevel) and true or false
+        unmet = HasUnmetRequirements(link, bag, slot, ignoreLevel, ahead) and true or false
         if GetItemInfo(link) then RequirementCache[key] = unmet end
     end
     if unmet then
@@ -1048,6 +1051,20 @@ local function GetEffectiveStatWeight(stat, weights, role, class, specIndex, isU
     return w
 end
 
+-- How much of a stat an item's stats give: "damage and healing" counts as healing power too
+local function StatOf(stats, stat, isUniversalSP)
+    local v = stats and stats[stat] or 0
+    if stat == "HealingPower" and v == 0 and isUniversalSP then v = stats.SpellPower or 0 end
+    return type(v) == "number" and v or 0
+end
+
+-- How much of a stat (a GSI stat key) an item gives
+function GSI_OptimizationEngine:GetItemStat(link, stat)
+    local IS = GSI_ItemScore
+    if not (link and IS and IS.GetParsedStats) then return 0 end
+    return StatOf(IS:GetParsedStats(link), stat, IS.IsUniversalSpellPower and IS:IsUniversalSpellPower(link))
+end
+
 -- Evaluates a single item's non-cap, non-set-preview score + extracted cap stats
 -- Cached per (itemLink, specIndex, effectiveMode, slotID) within current tooltip revision
 local function GetItemSetupEntry(link, specIndex, effectiveMode, slotID, class, role, weights)
@@ -1197,6 +1214,7 @@ local function GetItemSetupEntry(link, specIndex, effectiveMode, slotID, class, 
 
     -- 2. Non-cap stats (capped stats Hit, Defense, AvoidanceReduction, WeaponSkill are accumulated setup-wide)
     local stats = (GSI_ItemScore and GSI_ItemScore.GetParsedStats and GSI_ItemScore:GetParsedStats(link)) or {}
+    local allStats = stats
     -- a relic wowsims has simmed: its sim value instead of the stats the tooltip scan reads (as GSI_ItemScore:Calculate)
     local simMode = (effectiveMode == "Threat") and "DMG" or effectiveMode
     local relicSpec = equipLoc == "INVTYPE_RELIC" and GSI_ItemScore and GSI_ItemScore.RelicSimSpecKey
@@ -1319,6 +1337,8 @@ local function GetItemSetupEntry(link, specIndex, effectiveMode, slotID, class, 
         weaponSkill = itemWpnSkill,
         weaponSkillType = itemWpnSkillType,
         setName = setName,
+        stats = allStats,
+        universalSP = isUniSP,
     }
 
     if itemName then
@@ -1332,7 +1352,8 @@ end
 local function GetBaselineCapStats(specIndex, effectiveMode, class, role)
     local t1 = GetInventoryItemLink and GetInventoryItemLink("player", INVSLOT_TRINKET1) or ""
     local t2 = GetInventoryItemLink and GetInventoryItemLink("player", INVSLOT_TRINKET2) or ""
-    local cacheKey = tostring(class) .. ":" .. tostring(specIndex) .. ":" .. tostring(effectiveMode) .. ":" .. t1 .. ":" .. t2
+    local level = GSI_ClassicData:GetLevel()
+    local cacheKey = tostring(class) .. ":" .. tostring(specIndex) .. ":" .. tostring(effectiveMode) .. ":" .. level .. ":" .. t1 .. ":" .. t2
     local cached = BaselineCapCache[cacheKey]
     if cached then
         return cached
@@ -1522,6 +1543,11 @@ local function GetBaselineCapStats(specIndex, effectiveMode, class, role)
     if liveDefTotal then
         nonSetupDef = math.max((liveDefBase or baseLevelDef) + trinketDef, liveDefTotal - equippedSetupDef)
     end
+    -- at another level than the player's: five points of skill a level
+    if level ~= playerLevel then
+        nonSetupDef = nonSetupDef + (level - playerLevel) * 5
+        baseLevelDef = level * 5
+    end
 
     -- Avoidance Reduction talent reduction (Rogue Weapon Expertise)
     local rogueTalentAvoid = 0
@@ -1627,7 +1653,9 @@ end
 -- - Enforces 2H vs Offhand and Dual-Wield consistency across stats AND set counts
 -- - Accumulates Hit / Defense / AvoidanceReduction / WeaponSkill across all active slots & set bonuses
 -- - Applies cap tier curves once on the cumulative totals (no cap overcounting, no set-bonus double counting)
-function GSI_OptimizationEngine:EvaluateSetup(setup, overrideSpecIndex, overrideMode)
+-- Returns the score, whether every item had data, and with countStat (a stat key) how much of that stat the setup
+-- gives: its items and set bonuses, for defense and hit with what the character has without gear.
+function GSI_OptimizationEngine:EvaluateSetup(setup, overrideSpecIndex, overrideMode, countStat)
     if not setup then return 0 end
 
     SyncCacheRevision()
@@ -1684,6 +1712,7 @@ function GSI_OptimizationEngine:EvaluateSetup(setup, overrideSpecIndex, override
     local setupDef = 0
     local setupAvoid = 0
     local setupWpnSkill = 0
+    local statTotal = 0
     local setCounts = {}
     -- an item of the setup has no data in the client yet: the sum is too low and must not be kept
     local incomplete = false
@@ -1698,6 +1727,7 @@ function GSI_OptimizationEngine:EvaluateSetup(setup, overrideSpecIndex, override
             setupHit = setupHit + entry.hit
             setupDef = setupDef + entry.defense
             setupAvoid = setupAvoid + entry.avoidRed
+            if countStat then statTotal = statTotal + StatOf(entry.stats, countStat, entry.universalSP) end
 
             if entry.weaponSkill > 0 then
                 local wsType = entry.weaponSkillType
@@ -1796,6 +1826,15 @@ function GSI_OptimizationEngine:EvaluateSetup(setup, overrideSpecIndex, override
 
     -- 3. Evaluate cumulative capped stats across the complete setup
     local baseline = GetBaselineCapStats(specIndex, effectiveMode, class, role)
+    if countStat then
+        local bonus = GSI_SetBonus and GetCachedSetBonusStats(setCounts)
+        if bonus then statTotal = statTotal + StatOf(bonus, countStat, true) end
+        if countStat == "Defense" then
+            statTotal = statTotal + baseline.def
+        elseif countStat == "Hit" then
+            statTotal = statTotal + baseline.hit
+        end
+    end
 
     if setupHit > 0 then
         local hitCapCfg = caps and (caps.HIT or caps.SPELL_HIT)
@@ -1844,7 +1883,7 @@ function GSI_OptimizationEngine:EvaluateSetup(setup, overrideSpecIndex, override
     end
 
     -- 2nd value: false when an item of the setup had no data yet (the score lacks it: do not cache it)
-    return math.floor(totalScore * 100 + 0.5) / 100, not incomplete
+    return math.floor(totalScore * 100 + 0.5) / 100, not incomplete, countStat and statTotal or nil
 end
 
 -- Scans player bags (and the bank while it is open) for equippable upgrade candidates per slot
