@@ -46,75 +46,75 @@ lib.SetSimValues = {
             [2134] = { [3] = 0.5, [4] = 0.5, [5] = 5.5 }, -- Violet Sorcerer's Vestments
         } },
         druid_feralbear = { ref = "AttackPower", iterations = 5000, sets = {
-            [81] = { [5] = 20.8 }, -- The Postmaster
-            [121] = { [3] = 10, [5] = 47.1 }, -- Cadaverous Garb
-            [122] = { [2] = 10.6, [3] = 0.4 }, -- Necropile Raiment
-            [141] = { [3] = 12.8 }, -- Volcanic Armor
-            [142] = { [2] = 6.2, [4] = 15 }, -- Stormshroud Armor
-            [143] = { [2] = 43.4 }, -- Devilsaur Armor
-            [162] = { [2] = 0, [3] = 10.1 }, -- Embrace of the Viper
-            [183] = { [5] = 0.7 }, -- Dreadmist Raiment
-            [184] = { [3] = 31.2 }, -- Shadowcraft Armor
-            [185] = { [3] = 30, [4] = 0, [5] = 0.2 }, -- Wildheart Raiment
-            [381] = { [2] = 40.3, [6] = -3.2 }, -- Lieutenant Commander's Sanctuary
-            [382] = { [2] = 40.3, [6] = -3.2 }, -- Champion's Sanctuary
-            [397] = { [2] = 1.2, [6] = 41.9 }, -- Field Marshal's Sanctuary
-            [398] = { [2] = 1.2, [6] = 41.9 }, -- Warlord's Sanctuary
-            [471] = { [2] = 0.2, [3] = 15.9 }, -- The Highlander's Purpose
+            [81] = { [5] = 27 }, -- The Postmaster
+            [121] = { [3] = 9.9, [5] = 59.7 }, -- Cadaverous Garb
+            [122] = { [2] = 15.8, [3] = 0.4 }, -- Necropile Raiment
+            [141] = { [3] = 11.8 }, -- Volcanic Armor
+            [142] = { [2] = 6.2, [4] = 14.6 }, -- Stormshroud Armor
+            [143] = { [2] = 61.5 }, -- Devilsaur Armor
+            [162] = { [2] = 0, [3] = 9.9 }, -- Embrace of the Viper
+            [183] = { [5] = 0.3 }, -- Dreadmist Raiment
+            [184] = { [3] = 30.7 }, -- Shadowcraft Armor
+            [185] = { [3] = 29.6, [4] = 0, [5] = 0.1 }, -- Wildheart Raiment
+            [381] = { [2] = 39.9, [6] = 1.4 }, -- Lieutenant Commander's Sanctuary
+            [382] = { [2] = 39.9, [6] = 1.4 }, -- Champion's Sanctuary
+            [397] = { [2] = 0.6, [6] = 40.3 }, -- Field Marshal's Sanctuary
+            [398] = { [2] = 0.6, [6] = 40.3 }, -- Warlord's Sanctuary
+            [471] = { [2] = 0.2, [3] = 21.4 }, -- The Highlander's Purpose
             [472] = { [2] = 0.2, [3] = 0.1 }, -- The Highlander's Will
-            [473] = { [2] = 0.7, [3] = 0.1 }, -- The Highlander's Intent
-            [485] = { [2] = 0.7, [3] = 0.1 }, -- The Defiler's Intent
-            [486] = { [2] = 0.2, [3] = 15.9 }, -- The Defiler's Purpose
+            [473] = { [2] = 0.3, [3] = 0.1 }, -- The Highlander's Intent
+            [485] = { [2] = 0.3, [3] = 0.1 }, -- The Defiler's Intent
+            [486] = { [2] = 0.2, [3] = 21.4 }, -- The Defiler's Purpose
             [488] = { [2] = 0.2, [3] = 0.1 }, -- The Defiler's Will
-            [539] = { [6] = -5.2 }, -- Champion's Refuge
-            [551] = { [6] = -5.2 }, -- Lieutenant Commander's Refuge
-            [1667] = { [4] = 0.1, [5] = 0, [6] = 41.1 }, -- Feralheart Raiment
-            [2071] = { [2] = 30.1 }, -- Teachings of the Furbolgs
-            [2076] = { [2] = 1.6 }, -- Warlord's Refuge
-            [2077] = { [2] = 1.6 }, -- Field Marshal's Refuge
-            [2078] = { [2] = 1.8 }, -- Field Marshal's Wildhide
-            [2079] = { [2] = 1.8 }, -- Warlord's Wildhide
-            [2080] = { [6] = -3.9 }, -- Champion's Wildhide
-            [2081] = { [6] = -3.9 }, -- Lieutenant Commander's Wildhide
-            [2113] = { [2] = -3.1, [4] = 50.3, [5] = -5.8 }, -- Grovekeeper Rage
-            [2114] = { [2] = 19.7 }, -- Grovekeeper Eclipse
-            [2115] = { [2] = 18.7, [4] = 25.1 }, -- Grovekeeper Ferocity
-            [2131] = { [2] = 49.6 }, -- Partners in Crime
+            [539] = { [6] = 1.7 }, -- Champion's Refuge
+            [551] = { [6] = 1.7 }, -- Lieutenant Commander's Refuge
+            [1667] = { [4] = 0.1, [5] = 0, [6] = 39.3 }, -- Feralheart Raiment
+            [2071] = { [2] = 29.8 }, -- Teachings of the Furbolgs
+            [2076] = { [2] = 0.7 }, -- Warlord's Refuge
+            [2077] = { [2] = 0.7 }, -- Field Marshal's Refuge
+            [2078] = { [2] = 0.6 }, -- Field Marshal's Wildhide
+            [2079] = { [2] = 0.6 }, -- Warlord's Wildhide
+            [2080] = { [6] = 1.8 }, -- Champion's Wildhide
+            [2081] = { [6] = 1.8 }, -- Lieutenant Commander's Wildhide
+            [2113] = { [2] = -1.2, [4] = 68.6 }, -- Grovekeeper Rage
+            [2114] = { [2] = 22.4 }, -- Grovekeeper Eclipse
+            [2115] = { [2] = 13.5, [4] = 24.5 }, -- Grovekeeper Ferocity
+            [2131] = { [2] = 49.5 }, -- Partners in Crime
             [2133] = { [3] = 0 }, -- Rotmender's Raiment
-            [2134] = { [5] = 0 }, -- Violet Sorcerer's Vestments
-            [2136] = { [3] = 1.9, [5] = 17.3 }, -- Defias Enforcer's Garb
+            [2134] = { [5] = -0.1 }, -- Violet Sorcerer's Vestments
+            [2136] = { [3] = 0.9, [5] = 23.5 }, -- Defias Enforcer's Garb
         } },
         druid_feralcat = { ref = "AttackPower", iterations = 5000, sets = {
-            [81] = { [5] = 14.1 }, -- The Postmaster
-            [121] = { [3] = 10, [5] = 30.7 }, -- Cadaverous Garb
-            [122] = { [2] = 7.1, [3] = 0.5 }, -- Necropile Raiment
-            [141] = { [3] = 27.6 }, -- Volcanic Armor
-            [142] = { [2] = 13.6, [3] = 56.9, [4] = 15.2 }, -- Stormshroud Armor
-            [143] = { [2] = 28.5 }, -- Devilsaur Armor
-            [161] = { [4] = 19 }, -- Defias Leather
-            [162] = { [2] = 1.9, [3] = 10.1 }, -- Embrace of the Viper
-            [181] = { [5] = 0, [6] = 0.1 }, -- Magister's Regalia
+            [81] = { [5] = 18.4 }, -- The Postmaster
+            [121] = { [3] = 9.6, [5] = 35.9 }, -- Cadaverous Garb
+            [122] = { [2] = 9.3, [3] = 0.4 }, -- Necropile Raiment
+            [141] = { [3] = 23.7 }, -- Volcanic Armor
+            [142] = { [2] = 12.1, [3] = 66.7, [4] = 14.3 }, -- Stormshroud Armor
+            [143] = { [2] = 38.6 }, -- Devilsaur Armor
+            [161] = { [4] = 18.1 }, -- Defias Leather
+            [162] = { [2] = 0.2, [3] = 9.7 }, -- Embrace of the Viper
+            [181] = { [5] = 0, [6] = 0 }, -- Magister's Regalia
             [182] = { [5] = 0, [6] = 0 }, -- Vestments of the Devout
-            [183] = { [6] = 0.1 }, -- Dreadmist Raiment
-            [184] = { [3] = 31.1, [5] = 22.8 }, -- Shadowcraft Armor
-            [185] = { [3] = 30, [5] = 26.8, [6] = 0 }, -- Wildheart Raiment
-            [381] = { [2] = 40.3 }, -- Lieutenant Commander's Sanctuary
-            [382] = { [2] = 40.3 }, -- Champion's Sanctuary
-            [397] = { [6] = 41.5 }, -- Field Marshal's Sanctuary
-            [398] = { [6] = 41.5 }, -- Warlord's Sanctuary
-            [471] = { [3] = 24.5 }, -- The Highlander's Purpose
-            [486] = { [3] = 24.5 }, -- The Defiler's Purpose
-            [1667] = { [3] = 0.2, [4] = 25.1, [6] = 41.1 }, -- Feralheart Raiment
-            [1972] = { [3] = 0.8 }, -- Stormcloth Regalia
-            [2071] = { [2] = 35.4 }, -- Teachings of the Furbolgs
-            [2112] = { [2] = 0 }, -- Grovekeeper Raiment
-            [2113] = { [4] = 18.2 }, -- Grovekeeper Rage
-            [2114] = { [2] = 13.6 }, -- Grovekeeper Eclipse
-            [2115] = { [2] = 4.1, [4] = 25, [5] = 40.9 }, -- Grovekeeper Ferocity
-            [2131] = { [2] = 54.2 }, -- Partners in Crime
-            [2133] = { [3] = 1.7, [4] = 0 }, -- Rotmender's Raiment
-            [2134] = { [3] = 0.4, [4] = 0, [5] = 1.7 }, -- Violet Sorcerer's Vestments
-            [2136] = { [5] = 19.1 }, -- Defias Enforcer's Garb
+            [183] = { [6] = 0 }, -- Dreadmist Raiment
+            [184] = { [3] = 29.7, [5] = 26 }, -- Shadowcraft Armor
+            [185] = { [3] = 28.8, [5] = 28.6, [6] = 0 }, -- Wildheart Raiment
+            [381] = { [2] = 39 }, -- Lieutenant Commander's Sanctuary
+            [382] = { [2] = 39 }, -- Champion's Sanctuary
+            [397] = { [6] = 38.4 }, -- Field Marshal's Sanctuary
+            [398] = { [6] = 38.4 }, -- Warlord's Sanctuary
+            [471] = { [3] = 27 }, -- The Highlander's Purpose
+            [486] = { [3] = 27 }, -- The Defiler's Purpose
+            [1667] = { [3] = 0.2, [4] = 30.2, [6] = 38 }, -- Feralheart Raiment
+            [1972] = { [3] = 0.5 }, -- Stormcloth Regalia
+            [2071] = { [2] = 35.2 }, -- Teachings of the Furbolgs
+            [2112] = { [2] = 0.1 }, -- Grovekeeper Raiment
+            [2113] = { [4] = 21.6 }, -- Grovekeeper Rage
+            [2114] = { [2] = 19.6 }, -- Grovekeeper Eclipse
+            [2115] = { [2] = 9, [4] = 23.5, [5] = 52.5 }, -- Grovekeeper Ferocity
+            [2131] = { [2] = 52.6 }, -- Partners in Crime
+            [2133] = { [3] = 0 }, -- Rotmender's Raiment
+            [2134] = { [3] = 0, [4] = 0, [5] = 1.4 }, -- Violet Sorcerer's Vestments
+            [2136] = { [5] = 20.3 }, -- Defias Enforcer's Garb
         } },
         druid_restoration = { ref = "HealingPower", iterations = 5000, sets = {
             [81] = { [3] = 23.8 }, -- The Postmaster
