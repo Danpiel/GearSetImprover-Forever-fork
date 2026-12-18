@@ -478,3 +478,10 @@ GSI_AddTranslations("ruRU", {
     ["Nothing cheaper is worth it: these are the best enchantments."] = "Дешевле ничего выгодного нет: это лучшие чары.",
     ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Чтобы подобрать чары дешевле, нужны цены: включите Auctionator и просканируйте им аукцион.",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Settings.lua
+    ["Text size"] = "Размер текста",
+    ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "Размер текста в окне GSI, списке очистки, уведомлениях об улучшениях и выборе комплекта, один для всех ваших персонажей. Подсказки к предметам сохраняют размер игры, а у рейтинга на предметах в сумках свой размер в разделе «Отображение рейтинга».",
+})

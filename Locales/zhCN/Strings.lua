@@ -1404,3 +1404,10 @@ GSI_AddTranslations("zhCN", {
     ["Nothing cheaper is worth it: these are the best enchantments."] = "没有更便宜且划算的选择：这些就是最佳附魔。",
     ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "选择更便宜的附魔需要价格：请启用 Auctionator 并用它扫描拍卖行。",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Tab_Settings.lua
+    ["Text size"] = "文字大小",
+    ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "GSI 窗口、清理列表、升级提示和装备方案选择中的文字大小，所有角色通用。物品鼠标提示保持游戏的大小；背包中物品上的评分在“评分显示”中有自己的大小。",
+})

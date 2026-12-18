@@ -472,38 +472,87 @@ function GSI_UI:GetExpresswayFont()
     return self:GetFontPath()
 end
 
+-- Text size: every text GSI sets through SetTextFont (its windows, the Clean-up list, the
+-- upgrade toasts and the set chooser) is drawn at its style's size times the player's text
+-- size, GearSetImproverDB.textScale (one for all characters; Settings -> General -> Window).
+-- Each such text is kept, weakly, with its font, size and outline, so a new text size sets all
+-- of them again at once (GSI_UI:SetTextScale), and so does login for the texts made before the
+-- saved value was there.
+local TEXT_SCALE_MIN, TEXT_SCALE_MAX = 0.9, 1.4
+GSI_UI.TEXT_SCALE_MIN, GSI_UI.TEXT_SCALE_MAX = TEXT_SCALE_MIN, TEXT_SCALE_MAX
+local sizedTexts = setmetatable({}, { __mode = "k" })
+
+local function ClampTextScale(value)
+    value = tonumber(value)
+    if not value then return 1 end
+    return math.max(TEXT_SCALE_MIN, math.min(TEXT_SCALE_MAX, value))
+end
+
+function GSI_UI:GetTextScale()
+    return ClampTextScale(GearSetImproverDB and GearSetImproverDB.textScale)
+end
+
+-- Sets the font of a font string, edit box or font object at `size` times the text size
+function GSI_UI:SetTextFont(region, font, size, flags)
+    flags = flags or ""
+    local kept = sizedTexts[region]
+    if not kept then
+        kept = {}
+        sizedTexts[region] = kept
+    end
+    kept.font, kept.size, kept.flags = font, size, flags
+    return region:SetFont(font, size * self:GetTextScale(), flags)
+end
+
+-- Sets every kept text again at the saved text size
+function GSI_UI:ApplyTextScale()
+    local scale = self:GetTextScale()
+    for region, kept in pairs(sizedTexts) do
+        pcall(region.SetFont, region, kept.font, kept.size * scale, kept.flags)
+    end
+end
+
+-- Saves a new text size (100% is saved as no value) and shows it at once. What measured its text
+-- to fit around it (badges, a few buttons) fits again when it next shows a text.
+function GSI_UI:SetTextScale(value)
+    if not GearSetImproverDB then GearSetImproverDB = {} end
+    value = ClampTextScale(value)
+    GearSetImproverDB.textScale = (math.abs(value - 1) > 0.001) and value or nil
+    self:ApplyTextScale()
+end
+
 -- Shared Expressway FontObjects
 local GSI_FontNormal = _G.GSI_FontNormal or CreateFont("GSI_FontNormal")
-GSI_FontNormal:SetFont(FONT_PATH, 11, "")
+GSI_UI:SetTextFont(GSI_FontNormal, FONT_PATH, 11, "")
 GSI_FontNormal:SetTextColor(unpack(GSI_UI.THEME.textSecondary))
 GSI_FontNormal:SetShadowOffset(1, -1)
 GSI_FontNormal:SetShadowColor(0, 0, 0, 0.7)
 
 local GSI_FontHighlight = _G.GSI_FontHighlight or CreateFont("GSI_FontHighlight")
-GSI_FontHighlight:SetFont(FONT_PATH, 11, "")
+GSI_UI:SetTextFont(GSI_FontHighlight, FONT_PATH, 11, "")
 GSI_FontHighlight:SetTextColor(unpack(GSI_UI.THEME.textPrimary))
 GSI_FontHighlight:SetShadowOffset(1, -1)
 GSI_FontHighlight:SetShadowColor(0, 0, 0, 0.8)
 
 local GSI_FontDisabled = _G.GSI_FontDisabled or CreateFont("GSI_FontDisabled")
-GSI_FontDisabled:SetFont(FONT_PATH, 11, "")
+GSI_UI:SetTextFont(GSI_FontDisabled, FONT_PATH, 11, "")
 GSI_FontDisabled:SetTextColor(unpack(GSI_UI.THEME.textMuted))
 GSI_FontDisabled:SetShadowOffset(0, 0)
 
 local GSI_FontTitle = _G.GSI_FontTitle or CreateFont("GSI_FontTitle")
-GSI_FontTitle:SetFont(FONT_PATH, 14, "")
+GSI_UI:SetTextFont(GSI_FontTitle, FONT_PATH, 14, "")
 GSI_FontTitle:SetTextColor(unpack(GSI_UI.THEME.textPrimary))
 GSI_FontTitle:SetShadowOffset(1, -1)
 GSI_FontTitle:SetShadowColor(0, 0, 0, 0.8)
 
 local GSI_FontLarge = _G.GSI_FontLarge or CreateFont("GSI_FontLarge")
-GSI_FontLarge:SetFont(FONT_PATH, 15, "")
+GSI_UI:SetTextFont(GSI_FontLarge, FONT_PATH, 15, "")
 GSI_FontLarge:SetTextColor(unpack(GSI_UI.THEME.textPrimary))
 GSI_FontLarge:SetShadowOffset(1, -1)
 GSI_FontLarge:SetShadowColor(0, 0, 0, 0.8)
 
 local GSI_FontSmall = _G.GSI_FontSmall or CreateFont("GSI_FontSmall")
-GSI_FontSmall:SetFont(FONT_PATH, 10, "")
+GSI_UI:SetTextFont(GSI_FontSmall, FONT_PATH, 10, "")
 GSI_FontSmall:SetTextColor(unpack(GSI_UI.THEME.textMuted))
 GSI_FontSmall:SetShadowOffset(1, -1)
 GSI_FontSmall:SetShadowColor(0, 0, 0, 0.7)
@@ -524,12 +573,12 @@ if LibStub then
                 local resolved = ResolveExpresswayFont()
                 if resolved and resolved ~= GSI_UI.FONT_PATH then
                     GSI_UI.FONT_PATH = resolved
-                    if GSI_FontNormal then GSI_FontNormal:SetFont(resolved, 11, "") end
-                    if GSI_FontHighlight then GSI_FontHighlight:SetFont(resolved, 11, "") end
-                    if GSI_FontDisabled then GSI_FontDisabled:SetFont(resolved, 11, "") end
-                    if GSI_FontTitle then GSI_FontTitle:SetFont(resolved, 14, "") end
-                    if GSI_FontLarge then GSI_FontLarge:SetFont(resolved, 15, "") end
-                    if GSI_FontSmall then GSI_FontSmall:SetFont(resolved, 10, "") end
+                    if GSI_FontNormal then GSI_UI:SetTextFont(GSI_FontNormal, resolved, 11, "") end
+                    if GSI_FontHighlight then GSI_UI:SetTextFont(GSI_FontHighlight, resolved, 11, "") end
+                    if GSI_FontDisabled then GSI_UI:SetTextFont(GSI_FontDisabled, resolved, 11, "") end
+                    if GSI_FontTitle then GSI_UI:SetTextFont(GSI_FontTitle, resolved, 14, "") end
+                    if GSI_FontLarge then GSI_UI:SetTextFont(GSI_FontLarge, resolved, 15, "") end
+                    if GSI_FontSmall then GSI_UI:SetTextFont(GSI_FontSmall, resolved, 10, "") end
                 end
             end
         end)
@@ -549,67 +598,67 @@ function GSI_UI:CreateText(parent, style, text, justifyH)
     Early(function() RestyleEarlyText(fs, s) end)
 
     if s == "HERO_SCORE" then
-        fs:SetFont(font, 24, self:GetOutlineFlag("OUTLINE"))
+        self:SetTextFont(fs, font, 24, self:GetOutlineFlag("OUTLINE"))
         fs:SetTextColor(unpack(T.textPrimary))
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.95)
     elseif s == "TITLE" then
-        fs:SetFont(font, 14, "")
+        self:SetTextFont(fs, font, 14, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.8)
         fs:SetTextColor(unpack(T.textPrimary))
     elseif s == "LARGE" or s == "TITLE_LARGE" then
-        fs:SetFont(font, 15, "")
+        self:SetTextFont(fs, font, 15, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.8)
         fs:SetTextColor(unpack(T.textPrimary))
     elseif s == "CARD_TITLE" then
-        fs:SetFont(font, 12, "")
+        self:SetTextFont(fs, font, 12, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.7)
         fs:SetTextColor(unpack(T.textPrimary))
     elseif s == "SECTION" then
-        fs:SetFont(font, 11, "")
+        self:SetTextFont(fs, font, 11, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.6)
         fs:SetTextColor(unpack(T.textMuted))
     elseif s == "BODY" then
-        fs:SetFont(font, 11, "")
+        self:SetTextFont(fs, font, 11, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.7)
         fs:SetTextColor(unpack(T.textSecondary))
     elseif s == "VALUE" then
-        fs:SetFont(font, 12, "")
+        self:SetTextFont(fs, font, 12, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.7)
         fs:SetTextColor(unpack(T.textPrimary))
     elseif s == "STAT_LABEL" then
-        fs:SetFont(font, 11, "")
+        self:SetTextFont(fs, font, 11, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.7)
         fs:SetTextColor(unpack(T.textSecondary))
     elseif s == "MONO_NUM" then
-        fs:SetFont(font, 12, "")
+        self:SetTextFont(fs, font, 12, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.8)
         fs:SetTextColor(unpack(T.textPrimary))
     elseif s == "SMALL" then
-        fs:SetFont(font, 10, "")
+        self:SetTextFont(fs, font, 10, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.7)
         fs:SetTextColor(unpack(T.textMuted))
     elseif s == "BADGE" or s == "PILL" then
-        fs:SetFont(font, 10, "")
+        self:SetTextFont(fs, font, 10, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.8)
         fs:SetTextColor(unpack(T.textPrimary))
     elseif type(style) == "number" then
-        fs:SetFont(font, style, "")
+        self:SetTextFont(fs, font, style, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.7)
         fs:SetTextColor(unpack(T.textPrimary))
     else
-        fs:SetFont(font, 10, "")
+        self:SetTextFont(fs, font, 10, "")
         fs:SetShadowOffset(1, -1)
         fs:SetShadowColor(0, 0, 0, 0.7)
         fs:SetTextColor(unpack(T.textMuted))
@@ -638,59 +687,59 @@ function GSI_UI:ApplyFont(fontString, styleOrSize, flags, color)
     end
 
     if type(s) == "number" then
-        fontString:SetFont(font, s, flags or "")
+        self:SetTextFont(fontString, font, s, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.7)
         if color and type(color) == "table" then
             fontString:SetTextColor(unpack(color))
         end
     elseif s == "HERO_SCORE" then
-        fontString:SetFont(font, 24, flags or self:GetOutlineFlag("OUTLINE"))
+        self:SetTextFont(fontString, font, 24, flags or self:GetOutlineFlag("OUTLINE"))
         fontString:SetTextColor(unpack(color or T.textPrimary))
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.95)
     elseif s == "TITLE" then
-        fontString:SetFont(font, 14, flags or "")
+        self:SetTextFont(fontString, font, 14, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.8)
         fontString:SetTextColor(unpack(color or T.textPrimary))
     elseif s == "LARGE" or s == "TITLE_LARGE" or s == "GAMEFONTHIGHLIGHTLARGE" or s == "GAMEFONTNORMALLARGE" then
-        fontString:SetFont(font, 15, flags or "")
+        self:SetTextFont(fontString, font, 15, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.8)
         fontString:SetTextColor(unpack(color or T.textPrimary))
     elseif s == "CARD_TITLE" or s == "GAMEFONTHIGHLIGHTMEDIUM" or s == "GAMEFONTNORMALMEDIUM" then
-        fontString:SetFont(font, 12, flags or "")
+        self:SetTextFont(fontString, font, 12, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.7)
         fontString:SetTextColor(unpack(color or T.textPrimary))
     elseif s == "SECTION" then
-        fontString:SetFont(font, 11, flags or "")
+        self:SetTextFont(fontString, font, 11, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.6)
         fontString:SetTextColor(unpack(color or T.textMuted))
     elseif s == "BODY" or s == "GAMEFONTHIGHLIGHT" or s == "GAMEFONTNORMAL" or s == "GAMEFONTWHITE" then
-        fontString:SetFont(font, 11, flags or "")
+        self:SetTextFont(fontString, font, 11, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.7)
         fontString:SetTextColor(unpack(color or (s == "GAMEFONTWHITE" and T.textHighlight) or T.textSecondary))
     elseif s == "VALUE" then
-        fontString:SetFont(font, 12, flags or "")
+        self:SetTextFont(fontString, font, 12, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.7)
         fontString:SetTextColor(unpack(color or T.textPrimary))
     elseif s == "STAT_LABEL" then
-        fontString:SetFont(font, 11, flags or "")
+        self:SetTextFont(fontString, font, 11, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.7)
         fontString:SetTextColor(unpack(color or T.textSecondary))
     elseif s == "MONO_NUM" then
-        fontString:SetFont(font, 12, flags or "")
+        self:SetTextFont(fontString, font, 12, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.8)
         fontString:SetTextColor(unpack(color or T.textPrimary))
     elseif s == "SMALL" or s == "GAMEFONTHIGHLIGHTSMALL" or s == "GAMEFONTNORMALSMALL" or s == "GAMEFONTDISABLESMALL" then
-        fontString:SetFont(font, 10, flags or "")
+        self:SetTextFont(fontString, font, 10, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.7)
         if s == "GAMEFONTDISABLESMALL" then
@@ -699,7 +748,7 @@ function GSI_UI:ApplyFont(fontString, styleOrSize, flags, color)
             fontString:SetTextColor(unpack(color or T.textSecondary))
         end
     else
-        fontString:SetFont(font, 11, flags or "")
+        self:SetTextFont(fontString, font, 11, flags or "")
         fontString:SetShadowOffset(1, -1)
         fontString:SetShadowColor(0, 0, 0, 0.7)
         if color and type(color) == "table" then
@@ -1253,7 +1302,7 @@ function GSI_UI:SkinButton(btn, isRedOrLabel, isPrimaryOrVariant)
     local fontPath = self:GetFontPath()
     local function ApplyButtonFont(fStr)
         if fStr and fStr.SetFont then
-            fStr:SetFont(fontPath, 11, "")
+            GSI_UI:SetTextFont(fStr, fontPath, 11, "")
             fStr:SetShadowOffset(1, -1)
             fStr:SetShadowColor(0, 0, 0, 0.7)
             if fStr.SetWordWrap then fStr:SetWordWrap(false) end
@@ -1604,7 +1653,7 @@ function GSI_UI:SkinEditBox(eb)
     local T = self:GetTheme()
     self:SkinFrame(eb, T.bgInput, false)
     if eb.SetFont then
-        eb:SetFont(self:GetFontPath(), 11, "")
+        self:SetTextFont(eb, self:GetFontPath(), 11, "")
     end
     if eb.SetShadowOffset then
         eb:SetShadowOffset(1, -1)

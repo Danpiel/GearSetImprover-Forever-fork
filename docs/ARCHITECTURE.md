@@ -136,6 +136,17 @@ are anchored to both of its sides, while controls in a row keep their place.
 What has a fixed composition keeps its size: the Gear tab's character window
 layout stays in the middle, the macro cards take as many columns as fit.
 
+Text is drawn at its style's size times the player's text size (90% to 140%,
+`GearSetImproverDB.textScale`, account-wide; Settings > General > Window).
+Every font that `CreateText`, `ApplyFont`, `SkinButton`, `SkinEditBox`, the
+shared font objects and the upgrade toast's font helper set goes through
+`GSI_UI:SetTextFont`. That function keeps each text weakly with its font, size
+and outline, so a new text size sets them all again at once, and login does
+the same for the texts made before the saved value was loaded. Frames keep
+their sizes; a badge or button that fits its text measures it again when it
+next shows one. Item tooltips and the ratings on bag items are not GSI's
+windows and keep their own sizes.
+
 The Gear tab has two layouts: as the character window (the default) and a list
 with a row per slot, chosen on the Settings tab and saved in
 `GearSetImproverDB.gearLayout`. Each is a frame over the tab, built when it is
