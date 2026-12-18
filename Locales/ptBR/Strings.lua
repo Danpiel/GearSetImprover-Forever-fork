@@ -1168,18 +1168,6 @@ GSI_AddTranslations("ptBR", {
 GSI_AddTranslations("ptBR", {
     ["What's new"] = "Novidades",
     ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – Novidades da %s",
-    ["The window is rebuilt: six tabs, one for each question you have."] = "A janela foi refeita: seis abas, uma para cada pergunta sua.",
-    ["What you wear and what is better, side by side"] = "O que você usa e o que é melhor, lado a lado",
-    ["Settings in the window"] = "Configurações na janela",
-    ["A tab of their own, Flat or Blizzard look"] = "Uma aba própria, visual Plano ou Blizzard",
-    ["Gear in the bank"] = "Equipamento no banco",
-    ["Counted while the bank is open"] = "Contado enquanto o banco está aberto",
-    ["Lighter"] = "Mais leve",
-    ["3 to 4 MB at login instead of 11"] = "3 a 4 MB ao entrar em vez de 11",
-    ["Fairer scores"] = "Pontuações mais justas",
-    ["Bonuses against Undead or Dragonkin alone no longer count"] = "Bônus só contra mortos-vivos ou dracônicos não contam mais",
-    ["Honest tooltips"] = "Dicas honestas",
-    ["No false gain on the first hover"] = "Sem ganho falso ao passar o mouse pela primeira vez",
     ["Full changelog"] = "Registro completo",
     ["Got it"] = "Entendi",
     ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - As novidades desta versão, em resumo",
@@ -1422,4 +1410,33 @@ GSI_AddTranslations("ptBR", {
     -- UI/UI_Tab_Settings.lua
     ["Text size"] = "Tamanho do texto",
     ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "O tamanho do texto na janela do GSI, na lista de Limpeza, nos alertas de melhoria e na escolha de conjunto, o mesmo para todos os seus personagens. As dicas de itens mantêm o tamanho do jogo; as avaliações nos itens das bolsas têm o seu em Exibição da avaliação.",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("ptBR", {
+    -- UI/UI_Modals.lua
+    ["From 90 to 140%, in Settings > General > Window"] = "De 90 a 140%, em Configurações > Geral > Janela",
+    ["Resizable window"] = "Janela redimensionável",
+    ["Drag its corner; one size and place for all characters"] = "Arraste o canto; um tamanho e lugar para todos os personagens",
+    ["Levels and goals"] = "Níveis e metas",
+    ["Gear for levels such as 10-19, or for 440 defense"] = "Equipamento para níveis como 10-19, ou para 440 de defesa",
+    ["Best set and wish list"] = "Melhor conjunto e lista de desejos",
+    ["The whole set to get; a star puts an item on the list"] = "O conjunto inteiro a obter; uma estrela põe o item na lista",
+    ["Where to get it"] = "Onde obter",
+    ["Each item's source and boss, the new raids included"] = "Origem e chefe de cada item, incluindo as novas raides",
+    ["The best for each item, poisons and oils for each hand"] = "O melhor para cada item, venenos e óleos para cada mão",
+    ["Simmed weights"] = "Pesos simulados",
+    ["Stats, trinkets, sets and enchants from fresh sims"] = "Atributos, berloques, conjuntos e encantamentos de simulações novas",
+    ["Ratings on icons"] = "Avaliação nos ícones",
+    ["A glow in your bags, BetterBags and loot rolls"] = "Um brilho nas bolsas, no BetterBags e nas rolagens de saque",
+    ["Lighter armor"] = "Armadura mais leve",
+    ["Offered too when its stats are better"] = "Oferecida também se os atributos forem melhores",
+    ["The main changes since 2.0."] = "O principal desde a 2.0.",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("ptBR", {
+    -- UI/UI_Modals.lua
+    ["Other players' gear"] = "Equipamento de outros jogadores",
+    ["Hover over a player to score their gear for their spec"] = "Passe o cursor sobre um jogador para avaliar o equipamento dele para a especialização dele",
 })

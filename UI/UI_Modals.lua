@@ -336,22 +336,31 @@ end
 -- (GearSetImproverDB.whatsNewSeen keeps the version it last opened for), and
 -- from the What's new button of the sidebar or /gsi whatsnew. The Changelog
 -- window has the long version.
-local WHATS_NEW_VERSION = "2.0.0"
+local WHATS_NEW_VERSION = "2.5.0"
 
+-- The main changes since the last version that had a What's new (2.0.0)
 local function WhatsNewItems()
     return {
+        { icon = "Interface\\Icons\\INV_Misc_Book_11",
+          title = L["Text size"], text = L["From 90 to 140%, in Settings > General > Window"] },
+        { icon = "Interface\\Icons\\INV_Misc_Spyglass_02",
+          title = L["Resizable window"], text = L["Drag its corner; one size and place for all characters"] },
+        { icon = "Interface\\Icons\\Ability_Warrior_DefensiveStance",
+          title = L["Levels and goals"], text = L["Gear for levels such as 10-19, or for 440 defense"] },
         { icon = "Interface\\Icons\\INV_Chest_Plate06",
-          title = L["Gear"], text = L["What you wear and what is better, side by side"] },
+          title = L["Best set and wish list"], text = L["The whole set to get; a star puts an item on the list"] },
+        { icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
+          title = L["Where to get it"], text = L["Each item's source and boss, the new raids included"] },
+        { icon = "Interface\\Icons\\Trade_Engraving",
+          title = L["Enchants"], text = L["The best for each item, poisons and oils for each hand"] },
         { icon = "Interface\\Icons\\INV_Misc_Gear_01",
-          title = L["Settings in the window"], text = L["A tab of their own, Flat or Blizzard look"] },
+          title = L["Simmed weights"], text = L["Stats, trinkets, sets and enchants from fresh sims"] },
         { icon = "Interface\\Icons\\INV_Misc_Bag_CoreFelclothBag",
-          title = L["Gear in the bank"], text = L["Counted while the bank is open"] },
-        { icon = "Interface\\Icons\\Ability_Rogue_Sprint",
-          title = L["Lighter"], text = L["3 to 4 MB at login instead of 11"] },
-        { icon = "Interface\\Icons\\Spell_Holy_SenseUndead",
-          title = L["Fairer scores"], text = L["Bonuses against Undead or Dragonkin alone no longer count"] },
+          title = L["Ratings on icons"], text = L["A glow in your bags, BetterBags and loot rolls"] },
+        { icon = "Interface\\Icons\\INV_Chest_Chain_03",
+          title = L["Lighter armor"], text = L["Offered too when its stats are better"] },
         { icon = "Interface\\Icons\\Spell_Holy_MindVision",
-          title = L["Honest tooltips"], text = L["No false gain on the first hover"] },
+          title = L["Other players' gear"], text = L["Hover over a player to score their gear for their spec"] },
     }
 end
 
@@ -398,19 +407,19 @@ function GSI_UI:OpenWhatsNew()
         f.title:SetPoint("RIGHT", closeBtn, "LEFT", -8, 0)
         if f.title.SetWordWrap then f.title:SetWordWrap(false) end
 
-        f.subtitle = GSI_UI:CreateText(f, "BODY", L["The window is rebuilt: six tabs, one for each question you have."])
+        f.subtitle = GSI_UI:CreateText(f, "BODY", L["The main changes since 2.0."])
         f.subtitle:SetPoint("TOPLEFT", 16, -44)
         f.subtitle:SetPoint("RIGHT", f, "RIGHT", -16, 0)
         f.subtitle:SetJustifyH("LEFT")
         if f.subtitle.SetWordWrap then f.subtitle:SetWordWrap(true) end
 
-        -- One row per change: the icon, a name of a word or two, and a line under it
+        -- One row per change: the icon, a name of a word or two, and a line under it. A row is as
+        -- tall as its texts (a larger text size wraps the line), the window as tall as its rows.
         local y = -84
         for _, item in ipairs(WhatsNewItems()) do
             local row = CreateFrame("Frame", nil, f)
             row:SetPoint("TOPLEFT", f, "TOPLEFT", 16, y)
             row:SetPoint("RIGHT", f, "RIGHT", -16, 0)
-            row:SetHeight(44)
 
             local icon = row:CreateTexture(nil, "ARTWORK")
             icon:SetSize(36, 36)
@@ -431,8 +440,12 @@ function GSI_UI:OpenWhatsNew()
             text:SetJustifyV("TOP")
             if text.SetWordWrap then text:SetWordWrap(true) end
 
-            y = y - 50
+            local tall = 1 + (title:GetStringHeight() or 0) + 3 + (text:GetStringHeight() or 0)
+            local height = math.max(44, math.ceil(tall) + 4)
+            row:SetHeight(height)
+            y = y - height - 6
         end
+        f:SetHeight(-y + 50)
 
         local changelogBtn = CreateFrame("Button", nil, f, BACKDROP_TEMPLATE)
         changelogBtn:SetSize(150, 24)

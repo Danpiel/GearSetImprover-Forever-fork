@@ -1168,18 +1168,6 @@ GSI_AddTranslations("itIT", {
 GSI_AddTranslations("itIT", {
     ["What's new"] = "Novità",
     ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – Novità della %s",
-    ["The window is rebuilt: six tabs, one for each question you have."] = "La finestra è rifatta: sei schede, una per ogni tua domanda.",
-    ["What you wear and what is better, side by side"] = "Ciò che indossi e ciò che è meglio, fianco a fianco",
-    ["Settings in the window"] = "Impostazioni nella finestra",
-    ["A tab of their own, Flat or Blizzard look"] = "Una scheda tutta sua, aspetto Piatto o Blizzard",
-    ["Gear in the bank"] = "Equipaggiamento in banca",
-    ["Counted while the bank is open"] = "Contato finché la banca è aperta",
-    ["Lighter"] = "Più leggero",
-    ["3 to 4 MB at login instead of 11"] = "Da 3 a 4 MB all'accesso invece di 11",
-    ["Fairer scores"] = "Punteggi più giusti",
-    ["Bonuses against Undead or Dragonkin alone no longer count"] = "I bonus solo contro Non Morti o Dragoidi non contano più",
-    ["Honest tooltips"] = "Tooltip onesti",
-    ["No false gain on the first hover"] = "Nessun falso guadagno al primo passaggio del mouse",
     ["Full changelog"] = "Registro completo",
     ["Got it"] = "Capito",
     ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - Le novità di questa versione, in breve",
@@ -1422,4 +1410,33 @@ GSI_AddTranslations("itIT", {
     -- UI/UI_Tab_Settings.lua
     ["Text size"] = "Dimensione del testo",
     ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "La dimensione del testo nella finestra di GSI, nell'elenco di Pulizia, nelle notifiche di miglioramento e nella scelta del set, uguale per tutti i tuoi personaggi. I tooltip degli oggetti mantengono la dimensione del gioco; i punteggi sugli oggetti nelle borse hanno la loro in Visualizzazione del punteggio.",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("itIT", {
+    -- UI/UI_Modals.lua
+    ["From 90 to 140%, in Settings > General > Window"] = "Da 90 a 140%, in Impostazioni > Generale > Finestra",
+    ["Resizable window"] = "Finestra ridimensionabile",
+    ["Drag its corner; one size and place for all characters"] = "Trascina l'angolo; dimensione e posizione uguali per tutti i personaggi",
+    ["Levels and goals"] = "Livelli e obiettivi",
+    ["Gear for levels such as 10-19, or for 440 defense"] = "Equipaggiamento per livelli come 10-19, o per 440 di difesa",
+    ["Best set and wish list"] = "Miglior set e lista dei desideri",
+    ["The whole set to get; a star puts an item on the list"] = "L'intero set da ottenere; una stella mette l'oggetto nella lista",
+    ["Where to get it"] = "Dove ottenerlo",
+    ["Each item's source and boss, the new raids included"] = "Fonte e boss di ogni oggetto, nuove incursioni incluse",
+    ["The best for each item, poisons and oils for each hand"] = "Il migliore per ogni oggetto, veleni e oli per ogni mano",
+    ["Simmed weights"] = "Pesi simulati",
+    ["Stats, trinkets, sets and enchants from fresh sims"] = "Statistiche, monili, set e incantamenti da simulazioni recenti",
+    ["Ratings on icons"] = "Punteggi sulle icone",
+    ["A glow in your bags, BetterBags and loot rolls"] = "Un bagliore nelle borse, in BetterBags e nei tiri del bottino",
+    ["Lighter armor"] = "Armatura più leggera",
+    ["Offered too when its stats are better"] = "Proposta anche se le sue statistiche sono migliori",
+    ["The main changes since 2.0."] = "Le novità principali dalla 2.0.",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("itIT", {
+    -- UI/UI_Modals.lua
+    ["Other players' gear"] = "Equipaggiamento degli altri giocatori",
+    ["Hover over a player to score their gear for their spec"] = "Passa il cursore su un giocatore per valutare il suo equipaggiamento per la sua specializzazione",
 })

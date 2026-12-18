@@ -497,3 +497,32 @@ GSI_AddTranslations("ruRU", {
     ["Text size"] = "Размер текста",
     ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "Размер текста в окне GSI, списке очистки, уведомлениях об улучшениях и выборе комплекта, один для всех ваших персонажей. Подсказки к предметам сохраняют размер игры, а у рейтинга на предметах в сумках свой размер в разделе «Отображение рейтинга».",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Modals.lua
+    ["From 90 to 140%, in Settings > General > Window"] = "От 90 до 140%, в Настройки > Общее > Окно",
+    ["Resizable window"] = "Окно меняет размер",
+    ["Drag its corner; one size and place for all characters"] = "Тяните за угол; размер и место общие для всех персонажей",
+    ["Levels and goals"] = "Уровни и цели",
+    ["Gear for levels such as 10-19, or for 440 defense"] = "Вещи на уровни, например 10-19, или на 440 защиты",
+    ["Best set and wish list"] = "Лучший комплект и список желаний",
+    ["The whole set to get; a star puts an item on the list"] = "Весь комплект на вынос; звёздочка кладёт вещь в список",
+    ["Where to get it"] = "Где добыть",
+    ["Each item's source and boss, the new raids included"] = "Источник и босс каждой вещи, включая новые рейды",
+    ["The best for each item, poisons and oils for each hand"] = "Лучшие для каждой вещи, яды и масла для каждой руки",
+    ["Simmed weights"] = "Веса из симуляций",
+    ["Stats, trinkets, sets and enchants from fresh sims"] = "Статы, аксессуары, сеты и чары по свежим симуляциям",
+    ["Ratings on icons"] = "Рейтинг на иконках",
+    ["A glow in your bags, BetterBags and loot rolls"] = "Подсветка в сумках, BetterBags и при розыгрыше добычи",
+    ["Lighter armor"] = "Более лёгкая броня",
+    ["Offered too when its stats are better"] = "Предлагается и она, если по статам лучше",
+    ["The main changes since 2.0."] = "Главное с версии 2.0.",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Modals.lua
+    ["Other players' gear"] = "Экипировка других игроков",
+    ["Hover over a player to score their gear for their spec"] = "Наведите на игрока, и GSI оценит его вещи под его спек",
+})

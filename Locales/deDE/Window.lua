@@ -165,18 +165,6 @@ GSI_AddTranslations("deDE", {
 GSI_AddTranslations("deDE", {
     ["What's new"] = "Was ist neu",
     ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – Neu in %s",
-    ["The window is rebuilt: six tabs, one for each question you have."] = "Das Fenster ist neu gebaut: sechs Reiter, einer für jede deiner Fragen.",
-    ["What you wear and what is better, side by side"] = "Was du trägst und was besser ist, nebeneinander",
-    ["Settings in the window"] = "Einstellungen im Fenster",
-    ["A tab of their own, Flat or Blizzard look"] = "Ein eigener Reiter, Flach oder Blizzard",
-    ["Gear in the bank"] = "Ausrüstung in der Bank",
-    ["Counted while the bank is open"] = "Gezählt, solange die Bank offen ist",
-    ["Lighter"] = "Leichter",
-    ["3 to 4 MB at login instead of 11"] = "3 bis 4 MB beim Einloggen statt 11",
-    ["Fairer scores"] = "Gerechtere Wertungen",
-    ["Bonuses against Undead or Dragonkin alone no longer count"] = "Boni nur gegen Untote oder Drachkin zählen nicht mehr",
-    ["Honest tooltips"] = "Ehrliche Tooltips",
-    ["No false gain on the first hover"] = "Kein falscher Gewinn beim ersten Überfahren",
     ["Full changelog"] = "Ganzes Changelog",
     ["Got it"] = "Verstanden",
 })
