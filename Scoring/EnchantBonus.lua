@@ -195,7 +195,7 @@ end
 local function OwnStats(enchantID, itemLink)
     local stats = GeneratedStats()
     local s = stats and stats[enchantID]
-    if not s or not s.wd then return s, false end
+    if not s or not s.wd then return s end
     local out = {}
     for k, v in pairs(s) do
         if k ~= "wd" then out[k] = v end
