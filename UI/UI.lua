@@ -45,13 +45,19 @@ local T = GSI_UI.THEME
 -- ----------------------------------------------------------------------------
 -- 1. HAUPTFENSTER (Main Application Shell - 940 x 660 Obsidian Canvas)
 -- ----------------------------------------------------------------------------
+-- The tabs are laid out for this size, so it is also the smallest the window can be made
+local WINDOW_MIN_W, WINDOW_MIN_H = 940, 660
+
 local mainFrame = CreateFrame("Frame", "GSI_MainFrame", UIParent, BACKDROP_TEMPLATE)
 GSI_UI.mainFrame = mainFrame
-mainFrame:SetSize(940, 660)
+mainFrame:SetSize(WINDOW_MIN_W, WINDOW_MIN_H)
 mainFrame:SetPoint("CENTER")
 mainFrame:SetMovable(true)
+mainFrame:SetResizable(true)
 mainFrame:EnableMouse(true)
 mainFrame:SetClampedToScreen(true)
+-- Its size and place are kept in GearSetImproverDB.window for all characters, not by the client per character
+if mainFrame.SetDontSavePosition then mainFrame:SetDontSavePosition(true) end
 mainFrame:SetFrameStrata("HIGH")
 mainFrame:SetFrameLevel(100)
 if mainFrame.SetToplevel then mainFrame:SetToplevel(true) end
@@ -80,6 +86,107 @@ mainFrame.tabFrames = {}
 GSI_UI.activeTab = "GEAR"
 
 -- ----------------------------------------------------------------------------
+-- SIZE AND PLACE: the header moves the window, the grip in its bottom right corner
+-- resizes it. Both are saved in GearSetImproverDB.window ({ width, height, left, top }
+-- in UIParent's coordinates), which is account-wide: every character opens the window
+-- the same. The window is UIParent's child at scale 1, so its coordinates are UIParent's.
+-- ----------------------------------------------------------------------------
+local function InLockdown()
+    return InCombatLockdown and InCombatLockdown() and mainFrame:IsProtected()
+end
+
+local function SaveGeometry()
+    local left, top = mainFrame:GetLeft(), mainFrame:GetTop()
+    if not (left and top) then return end
+    if not GearSetImproverDB then GearSetImproverDB = {} end
+    GearSetImproverDB.window = {
+        width = math.floor(mainFrame:GetWidth() + 0.5),
+        height = math.floor(mainFrame:GetHeight() + 0.5),
+        left = math.floor(left + 0.5),
+        top = math.floor(top + 0.5),
+    }
+end
+
+-- Sizes and places the window as saved, kept on the screen (another resolution or UI scale may
+-- have made it smaller); the smallest size in the middle of the screen when nothing is saved
+function GSI_UI:ApplyWindowGeometry()
+    if InLockdown() then return end
+    local saved = GearSetImproverDB and GearSetImproverDB.window
+    local width = type(saved) == "table" and tonumber(saved.width)
+    local height = type(saved) == "table" and tonumber(saved.height)
+    local left = type(saved) == "table" and tonumber(saved.left)
+    local top = type(saved) == "table" and tonumber(saved.top)
+    mainFrame:ClearAllPoints()
+    if not (width and height and left and top) then
+        mainFrame:SetSize(WINDOW_MIN_W, WINDOW_MIN_H)
+        mainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+        return
+    end
+    local screenW, screenH = UIParent:GetWidth(), UIParent:GetHeight()
+    width = math.max(WINDOW_MIN_W, math.min(width, screenW))
+    height = math.max(WINDOW_MIN_H, math.min(height, screenH))
+    left = math.max(0, math.min(left, screenW - width))
+    top = math.min(screenH, math.max(height, top))
+    mainFrame:SetSize(width, height)
+    mainFrame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+end
+
+-- Back to the smallest size in the middle of the screen (Settings > General)
+function GSI_UI:ResetWindowGeometry()
+    if InLockdown() then return end
+    if GearSetImproverDB then GearSetImproverDB.window = nil end
+    self:ApplyWindowGeometry()
+end
+
+-- A move or resize ends when the mouse is let go; and when the window closes during one (Escape)
+local function StartMoving()
+    if InLockdown() then return end
+    mainFrame._gsiSizing = true
+    mainFrame:StartMoving()
+end
+
+local function StopMoving()
+    if not mainFrame._gsiSizing then return end
+    mainFrame._gsiSizing = nil
+    mainFrame:StopMovingOrSizing()
+    SaveGeometry()
+end
+mainFrame:HookScript("OnHide", StopMoving)
+
+local resizeGrip = CreateFrame("Button", nil, mainFrame)
+resizeGrip:SetSize(16, 16)
+resizeGrip:SetPoint("BOTTOMRIGHT", mainFrame, "BOTTOMRIGHT", -3, 3)
+resizeGrip:SetFrameStrata("HIGH")
+resizeGrip:SetFrameLevel(130)
+resizeGrip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+resizeGrip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+resizeGrip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+resizeGrip:SetScript("OnMouseDown", function(_, button)
+    if button ~= "LeftButton" or InLockdown() then return end
+    -- From the size the tabs need up to the whole screen, which may have changed since the last time
+    local maxW = math.max(WINDOW_MIN_W, UIParent:GetWidth())
+    local maxH = math.max(WINDOW_MIN_H, UIParent:GetHeight())
+    if mainFrame.SetResizeBounds then
+        mainFrame:SetResizeBounds(WINDOW_MIN_W, WINDOW_MIN_H, maxW, maxH)
+    elseif mainFrame.SetMinResize then
+        mainFrame:SetMinResize(WINDOW_MIN_W, WINDOW_MIN_H)
+        mainFrame:SetMaxResize(maxW, maxH)
+    end
+    mainFrame._gsiSizing = true
+    mainFrame:StartSizing("BOTTOMRIGHT")
+end)
+resizeGrip:SetScript("OnMouseUp", StopMoving)
+mainFrame.resizeGrip = resizeGrip
+
+-- The saved size and place are known once the saved variables are loaded: they are put on when
+-- the window first opens
+mainFrame:HookScript("OnShow", function()
+    if mainFrame._gsiPlaced or InLockdown() then return end
+    mainFrame._gsiPlaced = true
+    GSI_UI:ApplyWindowGeometry()
+end)
+
+-- ----------------------------------------------------------------------------
 -- 2. HEADER BAR (Height: 52px Open Translucent Toolbar + Bottom Hairline)
 -- ----------------------------------------------------------------------------
 mainFrame.header = CreateFrame("Frame", nil, mainFrame)
@@ -90,8 +197,8 @@ mainFrame.header:SetFrameStrata("HIGH")
 mainFrame.header:SetFrameLevel(105)
 mainFrame.header:EnableMouse(true)
 mainFrame.header:RegisterForDrag("LeftButton")
-mainFrame.header:SetScript("OnDragStart", function() mainFrame:StartMoving() end)
-mainFrame.header:SetScript("OnDragStop", function() mainFrame:StopMovingOrSizing() end)
+mainFrame.header:SetScript("OnDragStart", StartMoving)
+mainFrame.header:SetScript("OnDragStop", StopMoving)
 mainFrame.header.bg = mainFrame.header:CreateTexture(nil, "BACKGROUND")
 mainFrame.header.bg:SetAllPoints()
 mainFrame.header.bg:SetColorTexture(unpack(T.bgHeader))
@@ -878,6 +985,9 @@ function GSI_UI:RestyleShell()
     activeCapsule.pill:SetColorTexture(unpack(T.accentBright))
     mainFrame.subtitle:SetTextColor(unpack(T.accentBright))
     mainFrame.close.icon:SetVertexColor(unpack(T.textSecondary))
+    -- clear of the game's dialog border, which lies over the window's edge
+    resizeGrip:ClearAllPoints()
+    resizeGrip:SetPoint("BOTTOMRIGHT", mainFrame, "BOTTOMRIGHT", -7, 7)
     UpdateTabButtonsVisual(GSI_UI.activeTab)
 end
 

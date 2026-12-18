@@ -57,6 +57,7 @@ local function LayoutRows(parent)
         y = y + (gap or 0)
         frame:ClearAllPoints()
         frame:SetPoint("TOPLEFT", child, "TOPLEFT", 6, -y)
+        frame:SetPoint("TOPRIGHT", child, "TOPRIGHT", -4, -y)
         y = y + ROW_STEP
     end
 
@@ -424,9 +425,12 @@ function GSI_UI:DrawWeights(parent)
         GSI_UI:SkinScrollBar(scroll)
     end
 
+    -- 706 wide in the smallest window; the rows, anchored to both of its sides, widen with the window
+    -- and keep their controls where they are
     local child = CreateFrame("Frame", nil, scroll)
     child:SetSize(706, 1080)
     scroll:SetScrollChild(child)
+    GSI_UI:FitScrollChild(scroll, child, 6)
     parent.scrollChild = child
     parent.editBoxes = {}
     parent.sliders = {}
@@ -522,7 +526,7 @@ function GSI_UI:DrawWeights(parent)
 
     local function CreateCategoryHeader(headerTitle)
         local hdr = CreateFrame("Frame", nil, child)
-        hdr:SetSize(696, 24)
+        hdr:SetHeight(24)
 
         local titleFs = GSI_UI:CreateText(hdr, "CARD_TITLE", headerTitle)
         titleFs:SetPoint("LEFT", 0, 0)
@@ -537,7 +541,7 @@ function GSI_UI:DrawWeights(parent)
 
     local function CreateWeightRow(item, checkPrefix, defaultVal, minVal)
         local row = CreateFrame("Frame", nil, child)
-        row:SetSize(696, 26)
+        row:SetHeight(26)
 
         local rDiv = row:CreateTexture(nil, "ARTWORK")
         rDiv:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
@@ -565,7 +569,6 @@ function GSI_UI:DrawWeights(parent)
 
         local eb = CreateFrame("EditBox", nil, row, BACKDROP_TEMPLATE)
         eb:SetSize(65, 22)
-        eb:SetPoint("RIGHT", -8, 0)
         eb:SetFont(GSI_UI:GetFontPath(), 11, "")
         eb:SetJustifyH("CENTER")
         eb:SetTextInsets(4, 4, 0, 0)
@@ -581,6 +584,8 @@ function GSI_UI:DrawWeights(parent)
         local slider = CreateFrame("Slider", nil, row)
         slider:SetPoint("LEFT", lbl, "RIGHT", 15, 0)
         SkinSlider(slider, sliderBg, 378, 8)
+        -- the value beside its slider, whatever the row's width
+        eb:SetPoint("LEFT", slider, "RIGHT", 20, 0)
         slider:SetMinMaxValues(minVal or 0, 50)
         slider:SetValue(defaultVal or 0)
         slider:SetValueStep(0.05)
