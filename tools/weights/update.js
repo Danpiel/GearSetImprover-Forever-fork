@@ -148,10 +148,11 @@ for (const file of inputs) {
 }
 
 // ------------------------------------------------------------ Weights/Profiles_Sim.lua
-// Stats a profile keeps hand-made: config.json's "handMade", with its "why"
+// Stats a profile keeps hand-made: config.json's "handMade", with its "why"; a healer's AoE profile ("also"), which
+// takes the healer's weights, keeps the same ones
 const handMade = {};
 for (const p of config.profiles || []) {
-  if ((p.handMade || []).length) handMade[p.id] = { stats: new Set(p.handMade), why: p.why || '' };
+  if ((p.handMade || []).length) for (const id of [p.id, ...(p.also || [])]) handMade[id] = { stats: new Set(p.handMade), why: p.why || '' };
 }
 const kept = (id, k) => !!(handMade[id] && handMade[id].stats.has(k));
 
