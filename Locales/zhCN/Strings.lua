@@ -1168,18 +1168,6 @@ GSI_AddTranslations("zhCN", {
 GSI_AddTranslations("zhCN", {
     ["What's new"] = "新内容",
     ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – %s 新内容",
-    ["The window is rebuilt: six tabs, one for each question you have."] = "窗口已重做：六个标签页，每个回答你的一个问题。",
-    ["What you wear and what is better, side by side"] = "已穿戴与更好的装备，并排显示",
-    ["Settings in the window"] = "窗口内的设置",
-    ["A tab of their own, Flat or Blizzard look"] = "独立标签页，扁平或 Blizzard 外观",
-    ["Gear in the bank"] = "银行中的装备",
-    ["Counted while the bank is open"] = "银行打开时计入",
-    ["Lighter"] = "更轻量",
-    ["3 to 4 MB at login instead of 11"] = "登录时 3 到 4 MB，而不是 11 MB",
-    ["Fairer scores"] = "更公平的评分",
-    ["Bonuses against Undead or Dragonkin alone no longer count"] = "只对亡灵或龙类有效的加成不再计入",
-    ["Honest tooltips"] = "如实的鼠标提示",
-    ["No false gain on the first hover"] = "首次悬停不再显示虚假提升",
     ["Full changelog"] = "完整更新日志",
     ["Got it"] = "知道了",
     ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - 简要查看此版本的新内容",
@@ -1422,4 +1410,33 @@ GSI_AddTranslations("zhCN", {
     -- UI/UI_Tab_Settings.lua
     ["Text size"] = "文字大小",
     ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "GSI 窗口、清理列表、升级提示和装备方案选择中的文字大小，所有角色通用。物品鼠标提示保持游戏的大小；背包中物品上的评分在“评分显示”中有自己的大小。",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Modals.lua
+    ["From 90 to 140%, in Settings > General > Window"] = "90 至 140%，位于 设置 > 常规 > 窗口",
+    ["Resizable window"] = "可调整大小的窗口",
+    ["Drag its corner; one size and place for all characters"] = "拖动窗口角；所有角色共用大小和位置",
+    ["Levels and goals"] = "等级与目标",
+    ["Gear for levels such as 10-19, or for 440 defense"] = "适合 10-19 等级段或 440 防御的装备",
+    ["Best set and wish list"] = "最佳套装与心愿单",
+    ["The whole set to get; a star puts an item on the list"] = "整套待获取装备；星标把物品加入心愿单",
+    ["Where to get it"] = "获取途径",
+    ["Each item's source and boss, the new raids included"] = "每件物品的来源和首领，包括新团队副本",
+    ["The best for each item, poisons and oils for each hand"] = "每件物品的最佳附魔，每只手的毒药和油",
+    ["Simmed weights"] = "模拟权重",
+    ["Stats, trinkets, sets and enchants from fresh sims"] = "属性、饰品、套装和附魔来自最新模拟",
+    ["Ratings on icons"] = "图标上的评分",
+    ["A glow in your bags, BetterBags and loot rolls"] = "在背包、BetterBags 和拾取掷骰中的发光",
+    ["Lighter armor"] = "更轻的护甲",
+    ["Offered too when its stats are better"] = "属性更好时也会推荐",
+    ["The main changes since 2.0."] = "自 2.0 以来的主要变化。",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Modals.lua
+    ["Other players' gear"] = "其他玩家的装备",
+    ["Hover over a player to score their gear for their spec"] = "鼠标指向玩家，按其专精为其装备评分",
 })

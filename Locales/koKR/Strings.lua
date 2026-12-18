@@ -1168,18 +1168,6 @@ GSI_AddTranslations("koKR", {
 GSI_AddTranslations("koKR", {
     ["What's new"] = "새로운 기능",
     ["|cffffcc00GearSetImprover Forever|r – What's new in %s"] = "|cffffcc00GearSetImprover Forever|r – %s의 새로운 기능",
-    ["The window is rebuilt: six tabs, one for each question you have."] = "창을 새로 만들었습니다: 질문마다 하나씩, 탭 6개.",
-    ["What you wear and what is better, side by side"] = "착용한 장비와 더 나은 장비를 나란히",
-    ["Settings in the window"] = "창 안의 설정",
-    ["A tab of their own, Flat or Blizzard look"] = "전용 탭, 플랫 또는 Blizzard 모양",
-    ["Gear in the bank"] = "은행의 장비",
-    ["Counted while the bank is open"] = "은행이 열려 있는 동안 계산",
-    ["Lighter"] = "더 가볍게",
-    ["3 to 4 MB at login instead of 11"] = "접속 시 11MB 대신 3~4MB",
-    ["Fairer scores"] = "더 공정한 점수",
-    ["Bonuses against Undead or Dragonkin alone no longer count"] = "언데드나 용족에게만 통하는 보너스는 이제 계산하지 않음",
-    ["Honest tooltips"] = "정직한 툴팁",
-    ["No false gain on the first hover"] = "처음 마우스를 올릴 때 잘못된 이득 없음",
     ["Full changelog"] = "전체 변경 내역",
     ["Got it"] = "확인",
     ["  |cff00ff00/gsi whatsnew|r - What is new in this version, in short"] = "  |cff00ff00/gsi whatsnew|r - 이번 버전의 새로운 기능 요약",
@@ -1422,4 +1410,33 @@ GSI_AddTranslations("koKR", {
     -- UI/UI_Tab_Settings.lua
     ["Text size"] = "글자 크기",
     ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "GSI 창, 정리 목록, 장비 획득 알림, 세트 선택 창의 글자 크기이며 모든 캐릭터에 같게 적용됩니다. 아이템 툴팁은 게임의 크기를 따르고, 가방 속 아이템의 평가는 평가 표시에서 따로 크기를 정합니다.",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Modals.lua
+    ["From 90 to 140%, in Settings > General > Window"] = "90~140%, 설정 > 일반 > 창에서",
+    ["Resizable window"] = "창 크기 조절",
+    ["Drag its corner; one size and place for all characters"] = "모서리를 끌어 조절; 크기와 위치는 모든 캐릭터 공통",
+    ["Levels and goals"] = "레벨과 목표",
+    ["Gear for levels such as 10-19, or for 440 defense"] = "10-19 같은 레벨 구간이나 방어 숙련 440을 위한 장비",
+    ["Best set and wish list"] = "최적 세트와 위시리스트",
+    ["The whole set to get; a star puts an item on the list"] = "얻을 세트 전체; 별표로 아이템을 목록에 추가",
+    ["Where to get it"] = "획득처",
+    ["Each item's source and boss, the new raids included"] = "모든 아이템의 출처와 보스, 새 공격대 포함",
+    ["The best for each item, poisons and oils for each hand"] = "아이템마다 최고의 마법부여, 양손 각각의 독과 오일",
+    ["Simmed weights"] = "시뮬레이션 가중치",
+    ["Stats, trinkets, sets and enchants from fresh sims"] = "최신 시뮬레이션의 능력치, 장신구, 세트, 마법부여",
+    ["Ratings on icons"] = "아이콘 위 평가",
+    ["A glow in your bags, BetterBags and loot rolls"] = "가방, BetterBags, 주사위 굴림에서 빛나는 테두리",
+    ["Lighter armor"] = "더 가벼운 방어구",
+    ["Offered too when its stats are better"] = "능력치가 더 좋으면 함께 추천",
+    ["The main changes since 2.0."] = "2.0 이후의 주요 변경 사항.",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Modals.lua
+    ["Other players' gear"] = "다른 플레이어의 장비",
+    ["Hover over a player to score their gear for their spec"] = "플레이어에게 마우스를 올리면 그 전문화 기준으로 장비를 평가",
 })

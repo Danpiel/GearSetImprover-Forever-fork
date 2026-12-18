@@ -788,3 +788,32 @@ GSI_AddTranslations("deDE", {
     ["Text size"] = "Textgröße",
     ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "Die Größe des Textes im GSI-Fenster, in der Aufräumliste, in den Upgrade-Hinweisen und in der Setauswahl, gleich für alle deine Charaktere. Gegenstands-Tooltips behalten die Größe des Spiels; die Bewertungen auf Gegenständen in Taschen haben ihre eigene unter Bewertungsanzeige.",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Modals.lua
+    ["From 90 to 140%, in Settings > General > Window"] = "Von 90 bis 140%, unter Einstellungen > Allgemein > Fenster",
+    ["Resizable window"] = "Fenstergröße änderbar",
+    ["Drag its corner; one size and place for all characters"] = "Ecke ziehen; Größe und Ort gelten für alle Charaktere",
+    ["Levels and goals"] = "Stufen und Ziele",
+    ["Gear for levels such as 10-19, or for 440 defense"] = "Ausrüstung für Stufen wie 10-19 oder für 440 Verteidigung",
+    ["Best set and wish list"] = "Bestes Set und Wunschliste",
+    ["The whole set to get; a star puts an item on the list"] = "Das ganze Set zum Holen; ein Stern setzt den Gegenstand auf die Liste",
+    ["Where to get it"] = "Wo es zu holen ist",
+    ["Each item's source and boss, the new raids included"] = "Quelle und Boss jedes Gegenstands, auch der neuen Schlachtzüge",
+    ["The best for each item, poisons and oils for each hand"] = "Das Beste für jeden Gegenstand, Gifte und Öle für jede Hand",
+    ["Simmed weights"] = "Simulierte Gewichte",
+    ["Stats, trinkets, sets and enchants from fresh sims"] = "Werte, Schmuckstücke, Sets und Verzauberungen aus neuen Sims",
+    ["Ratings on icons"] = "Bewertung auf Symbolen",
+    ["A glow in your bags, BetterBags and loot rolls"] = "Ein Leuchten in Taschen, BetterBags und bei Beutewürfen",
+    ["Lighter armor"] = "Leichtere Rüstung",
+    ["Offered too when its stats are better"] = "Wird auch angeboten, wenn ihre Werte besser sind",
+    ["The main changes since 2.0."] = "Das Wichtigste seit 2.0.",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Modals.lua
+    ["Other players' gear"] = "Ausrüstung anderer Spieler",
+    ["Hover over a player to score their gear for their spec"] = "Mauszeiger auf einen Spieler: GSI bewertet seine Ausrüstung für seine Spezialisierung",
+})

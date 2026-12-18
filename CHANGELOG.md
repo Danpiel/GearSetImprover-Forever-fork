@@ -1,3 +1,16 @@
+# GearSetImprover Forever v2.5.0
+
+### Other Players' Gear, Text Size, Lighter Armor by Default
+
+* **Other players' gear on their tooltip:** rest the cursor on another player for a second and GSI scores the gear they wear for the spec their talents play, the same total its window shows for your own gear. It asks the game for their gear as the inspect window does, without opening it: not in combat, not while the inspect window is open, only for players close enough to inspect, and at most once every 2 seconds. A score is kept for 5 minutes. *Settings -> General -> Other players* turns it off.
+* **Text size:** *Settings -> General -> Window* has a slider from 90% to 140% for the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, one for all your characters. The text follows while you drag it. Item tooltips keep the game's size, and the ratings on bag items keep their own *Number size*.
+* **Lighter armor is offered by default:** Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type when its stats make it better, such as leather for a warrior. The switch now says so: *Also suggest lighter armor, such as leather for a warrior*. If you had turned it off, it stays off.
+* **Poisons and oils for each hand:** each weapon's Temporary row in *Gear to get -> Enchants* is scored by that hand's simmed value. A Combat rogue's main hand takes Instant Poison VI (203 attack power) and the off hand Deadly Poison V (335), where both hands used to get the main hand's pick.
+* **What's new** shows the main changes since 2.0, and its rows grow with a larger text size.
+* **Localization:** every new text in all 9 languages.
+
+---
+
 # GearSetImprover Forever v2.4.0
 
 ### Simmed Enchantments, Gear for a Level Range, a Resizable Window
