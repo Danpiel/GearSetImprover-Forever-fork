@@ -525,14 +525,18 @@ local function runTimers()
     if #timers > 0 then problem("timers never ran dry") end
 end
 
+-- Calls OnEvent of every frame registered for the event, with the event's payload. In Lua 5.1
+-- xpcall passes no arguments to the function it calls, so the payload (nils included) reaches the
+-- handler through the closure.
 local function fireEvent(event, ...)
+    local args, nargs = { ... }, select("#", ...)
     local n = #created
     for i = 1, n do
         local w = created[i]
         if rawget(w, "__events")[event] then
             local fn = rawget(w, "__scripts").OnEvent
             if fn then
-                local ok, err = xpcall(function(...) fn(w, event, ...) end, debug.traceback, ...)
+                local ok, err = xpcall(function() fn(w, event, unpack(args, 1, nargs)) end, debug.traceback)
                 if not ok then problem(event .. ": " .. tostring(err)) end
             end
         end
@@ -2014,10 +2018,12 @@ local function run(locale, style)
     end
 
     stage = label .. " events"
-    for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_TALENT_UPDATE", "BANKFRAME_OPENED",
-        "BANKFRAME_CLOSED", "EQUIPMENT_SETS_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "MERCHANT_SHOW", "MERCHANT_CLOSED" }) do
-        stage = label .. " event " .. event
-        fireEvent(event, 1)
+    -- Each with the payload the client sends: the head slot (1) changed; the others carry none.
+    for _, e in ipairs({ { "PLAYER_EQUIPMENT_CHANGED", 1, false }, { "BAG_UPDATE_DELAYED" }, { "PLAYER_TALENT_UPDATE" },
+        { "BANKFRAME_OPENED" }, { "BANKFRAME_CLOSED" }, { "EQUIPMENT_SETS_CHANGED" }, { "PLAYER_REGEN_DISABLED" },
+        { "PLAYER_REGEN_ENABLED" }, { "MERCHANT_SHOW" }, { "MERCHANT_CLOSED" } }) do
+        stage = label .. " event " .. e[1]
+        fireEvent(unpack(e))
         runTimers()
     end
     print = _G.print
