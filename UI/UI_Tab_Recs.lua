@@ -577,12 +577,14 @@ local function DropdownButton(parent, width, values, model, tip)
         item:RegisterForClicks("LeftButtonUp")
         GSI_UI:SkinButton(item, v[2], "SECONDARY")
         if model.multi then
-            -- the box only shows the state: the whole row takes the click
+            -- The box shows the state, and a click on it is a click on the row. The box cannot be left out of
+            -- the mouse (the switch's hover hooks give the mouse back after EnableMouse(false), and the box
+            -- would swallow the click), so it passes its click on; the row's refresh sets it to the state again.
             local cb = CreateFrame("CheckButton", nil, item, "UICheckButtonTemplate")
             cb:SetSize(22, 22)
             cb:SetPoint("LEFT", item, "LEFT", 3, 0)
-            cb:EnableMouse(false)
             if GSI_UI.SkinCheckbox then GSI_UI:SkinCheckbox(cb) end
+            cb:SetScript("OnClick", function() item:Click() end)
             item.check = cb
         end
         LayoutDropdownLabel(item)
