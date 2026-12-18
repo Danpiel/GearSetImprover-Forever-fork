@@ -1,5 +1,178 @@
 {
  "specs": {
-
+  "druid_balance": {
+   "ref": "SpellPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":0,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":0,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "druid_feralbear": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":0.1,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":0.1,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "druid_feralcat": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":13.1,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":11.4,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "druid_restoration": {
+   "ref": "HealingPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":0,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":0,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "hunter_dps": {
+   "ref": "RangedAttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":24.9,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":16.6,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "mage_dps": {
+   "ref": "SpellPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":0,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":0,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "paladin_holy": {
+   "ref": "HealingPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":0,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":0,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "paladin_protection": {
+   "ref": "SpellPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":49.2,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":50.8,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "paladin_retribution": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":134.9,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":102.6,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "priest_dps": {
+   "ref": "SpellPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":0,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":0,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "priest_healer": {
+   "ref": "HealingPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":0,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":0,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "rogue_dps": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "7": {"value":10.6,"name":"Deadly Poison","item":2892,"slot":"main hand"},
+    "8": {"value":10.7,"name":"Deadly Poison II","item":2893,"slot":"main hand"},
+    "25": {"value":13.1,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":13.2,"name":"Frost Oil","item":3829,"slot":"main hand"},
+    "42": {"value":7.9,"name":"Instant Toxin","item":5654,"slot":"main hand"},
+    "323": {"value":54.9,"name":"Instant Poison","item":6947,"slot":"main hand"},
+    "324": {"value":71.7,"name":"Instant Poison II","item":6949,"slot":"main hand"},
+    "325": {"value":92.2,"name":"Instant Poison III","item":6950,"slot":"main hand"},
+    "623": {"value":127.5,"name":"Instant Poison IV","item":8926,"slot":"main hand"},
+    "624": {"value":167.5,"name":"Instant Poison V","item":8927,"slot":"main hand"},
+    "625": {"value":203.4,"name":"Instant Poison VI","item":8928,"slot":"main hand"},
+    "626": {"value":10.7,"name":"Deadly Poison III","item":8984,"slot":"main hand"},
+    "627": {"value":10.7,"name":"Deadly Poison IV","item":8985,"slot":"main hand"},
+    "2630": {"value":63.8,"name":"Deadly Poison V","item":20844,"slot":"main hand"}
+   }
+  },
+  "shaman_elemental": {
+   "ref": "SpellPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":0,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":0,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "shaman_enhancement": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":128.7,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":89.5,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "shaman_restoration": {
+   "ref": "HealingPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":0,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":0,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "warlock_dps": {
+   "ref": "SpellPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":0,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":0,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "warrior_dps": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":24.9,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":27.9,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  },
+  "warrior_protection": {
+   "ref": "AttackPower",
+   "iterations": 5000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "25": {"value":17.2,"name":"Shadow Oil","item":3824,"slot":"main hand"},
+    "26": {"value":14.4,"name":"Frost Oil","item":3829,"slot":"main hand"}
+   }
+  }
  }
 }

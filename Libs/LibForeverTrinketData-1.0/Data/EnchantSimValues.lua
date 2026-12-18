@@ -44,6 +44,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 0, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 0, -- Frost Oil (temporary, 5000 iterations)
         } },
         druid_feralbear = { ref = "AttackPower", iterations = 20000, items = {
             [44] = 0, -- Enchant Chest - Minor Absorption
@@ -54,6 +56,8 @@ lib.EnchantSimValues = {
             [7223] = 7.5, -- Enchant Chest - Retricutioner
             [8220] = -0.1, -- Enchant Chest - Absorption
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 0.1, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 0.1, -- Frost Oil (temporary, 5000 iterations)
         } },
         druid_feralcat = { ref = "AttackPower", iterations = 20000, items = {
             [36] = 4.7, -- Enchant: Fiery Blaze
@@ -81,6 +85,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 2.9, -- Enchant Boots - Speed
+            [25] = 13.1, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 11.4, -- Frost Oil (temporary, 5000 iterations)
         } },
         druid_restoration = { ref = "HealingPower", iterations = 20000, items = {
             [36] = 0, -- Enchant: Fiery Blaze
@@ -108,6 +114,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 0, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 0, -- Frost Oil (temporary, 5000 iterations)
         } },
         hunter_dps = { ref = "RangedAttackPower", iterations = 20000, items = {
             [36] = 6.6, -- Enchant: Fiery Blaze
@@ -135,6 +143,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 99.9, -- Enchant Boots - Speed
+            [25] = 24.9, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 16.6, -- Frost Oil (temporary, 5000 iterations)
         } },
         mage_dps = { ref = "SpellPower", iterations = 20000, items = {
             [36] = 0, -- Enchant: Fiery Blaze
@@ -161,6 +171,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 0, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 0, -- Frost Oil (temporary, 5000 iterations)
         } },
         paladin_holy = { ref = "HealingPower", iterations = 20000, items = {
             [36] = 0, -- Enchant: Fiery Blaze
@@ -190,6 +202,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 0, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 0, -- Frost Oil (temporary, 5000 iterations)
         } },
         paladin_protection = { ref = "SpellPower", iterations = 20000, items = {
             [36] = 4.8, -- Enchant: Fiery Blaze
@@ -219,6 +233,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 4.1, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 49.2, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 50.8, -- Frost Oil (temporary, 5000 iterations)
         } },
         paladin_retribution = { ref = "AttackPower", iterations = 20000, items = {
             [36] = 11.5, -- Enchant: Fiery Blaze
@@ -246,6 +262,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0.3, -- Enchant Boots - Speed
+            [25] = 134.9, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 102.6, -- Frost Oil (temporary, 5000 iterations)
         } },
         priest_dps = { ref = "SpellPower", iterations = 20000, items = {
             [36] = 0, -- Enchant: Fiery Blaze
@@ -273,6 +291,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 0, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 0, -- Frost Oil (temporary, 5000 iterations)
         } },
         priest_healer = { ref = "HealingPower", iterations = 20000, items = {
             [36] = 0, -- Enchant: Fiery Blaze
@@ -300,6 +320,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 0, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 0, -- Frost Oil (temporary, 5000 iterations)
         } },
         rogue_dps = { ref = "AttackPower", iterations = 20000, items = {
             [36] = 5.3, -- Enchant: Fiery Blaze
@@ -326,6 +348,20 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [7] = 10.6, -- Deadly Poison (temporary, 5000 iterations)
+            [8] = 10.7, -- Deadly Poison II (temporary, 5000 iterations)
+            [25] = 13.1, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 13.2, -- Frost Oil (temporary, 5000 iterations)
+            [42] = 7.9, -- Instant Toxin (temporary, 5000 iterations)
+            [323] = 54.9, -- Instant Poison (temporary, 5000 iterations)
+            [324] = 71.7, -- Instant Poison II (temporary, 5000 iterations)
+            [325] = 92.2, -- Instant Poison III (temporary, 5000 iterations)
+            [623] = 127.5, -- Instant Poison IV (temporary, 5000 iterations)
+            [624] = 167.5, -- Instant Poison V (temporary, 5000 iterations)
+            [625] = 203.4, -- Instant Poison VI (temporary, 5000 iterations)
+            [626] = 10.7, -- Deadly Poison III (temporary, 5000 iterations)
+            [627] = 10.7, -- Deadly Poison IV (temporary, 5000 iterations)
+            [2630] = 63.8, -- Deadly Poison V (temporary, 5000 iterations)
         } },
         shaman_elemental = { ref = "SpellPower", iterations = 20000, items = {
             [36] = 0, -- Enchant: Fiery Blaze
@@ -352,6 +388,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 0, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 0, -- Frost Oil (temporary, 5000 iterations)
         } },
         shaman_enhancement = { ref = "AttackPower", iterations = 20000, items = {
             [36] = 8.6, -- Enchant: Fiery Blaze
@@ -379,6 +417,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 128.7, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 89.5, -- Frost Oil (temporary, 5000 iterations)
         } },
         shaman_restoration = { ref = "HealingPower", iterations = 20000, items = {
             [36] = 0, -- Enchant: Fiery Blaze
@@ -406,6 +446,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 0, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 0, -- Frost Oil (temporary, 5000 iterations)
         } },
         warlock_dps = { ref = "SpellPower", iterations = 20000, items = {
             [36] = 0, -- Enchant: Fiery Blaze
@@ -432,6 +474,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 0, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 0, -- Frost Oil (temporary, 5000 iterations)
         } },
         warrior_dps = { ref = "AttackPower", iterations = 20000, items = {
             [36] = 10.8, -- Enchant: Fiery Blaze
@@ -458,6 +502,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = -34.9, -- Enchant Boots - Speed
+            [25] = 24.9, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 27.9, -- Frost Oil (temporary, 5000 iterations)
         } },
         warrior_protection = { ref = "AttackPower", iterations = 20000, items = {
             [36] = 5, -- Enchant: Fiery Blaze
@@ -487,6 +533,8 @@ lib.EnchantSimValues = {
             [8220] = 0, -- Enchant Chest - Absorption
             [8721] = 39.4, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
+            [25] = 17.2, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 14.4, -- Frost Oil (temporary, 5000 iterations)
         } },
     },
 }
