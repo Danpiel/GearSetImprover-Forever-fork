@@ -1324,20 +1324,6 @@
   "unique": true,
   "classAllowlist": [
    5
-  ],
-  "itemEffects": [
-   {
-    "buffId": 1318480,
-    "buffName": "Royal Seal of Eldre'Thalas (1318480)",
-    "effectDurationMs": -1,
-    "scalingOptions": {
-     "0": {
-      "stats": {
-       "13": 16
-      }
-     }
-    }
-   }
   ]
  },
  {
@@ -1353,20 +1339,6 @@
   "unique": true,
   "classAllowlist": [
    11
-  ],
-  "itemEffects": [
-   {
-    "buffId": 1318478,
-    "buffName": "Royal Seal of Eldre'Thalas (1318478)",
-    "effectDurationMs": -1,
-    "scalingOptions": {
-     "0": {
-      "stats": {
-       "13": 16
-      }
-     }
-    }
-   }
   ]
  },
  {
