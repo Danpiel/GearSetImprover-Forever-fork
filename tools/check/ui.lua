@@ -1231,6 +1231,21 @@ local function run(locale, style)
         end
         local hunter = As("HUNTER", function() return EB:ScoreEnchant(rapidity, nil, 2) end)
         if not (hunter > 0) then problem("Arcanum of Rapidity scores nothing for a Marksmanship hunter") end
+        -- a scope's ranged crit is the Marksmanship hunter's; the Survival profile is the melee build, which takes the
+        -- melee attack speed and not the scope
+        local scope = 8720
+        local mmScope, mmWeight = As("HUNTER", function()
+            return EB:ScoreEnchant(scope, nil, 2), EB:ScoreEnchant(counterweight, nil, 2)
+        end)
+        local svScope, svWeight = As("HUNTER", function()
+            return EB:ScoreEnchant(scope, nil, 3), EB:ScoreEnchant(counterweight, nil, 3)
+        end)
+        if not (mmScope > 0) or mmWeight ~= 0 then
+            problem(("a scope scores %s, Iron Counterweight %s for a Marksmanship hunter"):format(mmScope, mmWeight))
+        end
+        if svScope ~= 0 or not (svWeight > 0) then
+            problem(("a scope scores %s, Iron Counterweight %s for a Survival hunter"):format(svScope, svWeight))
+        end
         local retSP, retHeal = As("PALADIN", function()
             return EB:ScoreEnchant(8211, nil, 3), EB:ScoreEnchant(8212, nil, 3)
         end)

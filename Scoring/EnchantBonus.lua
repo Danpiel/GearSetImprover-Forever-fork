@@ -137,12 +137,16 @@ local function SpecStats(entry, overrideSpecIndex, overrideMode)
 end
 
 -- Whose hit, crit and haste an enchantment of some attacks only (the generated MeleeHaste, RangedHaste, SpellHaste
--- ...) gives the spec scored: "Spell" for casters and healers, "Ranged" for hunters, else "Melee"
+-- ...) gives the spec scored: "Spell" for casters and healers, "Ranged" for Beast Mastery and Marksmanship hunters,
+-- else "Melee". A Survival hunter's is "Melee": GSI's Survival profile is the melee build, its Crit and Haste weights
+-- are its melee attacks' (a scope's ranged crit at that weight would count about three times its worth).
 local function AttackSide(overrideSpecIndex, overrideMode, healer)
     local SW = GSI_StatWeights
     if healer or (SW and SW.IsCasterSpec and SW:IsCasterSpec(overrideSpecIndex)) then return "Spell" end
     local class = GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass()
-    return class == "HUNTER" and "Ranged" or "Melee"
+    if class ~= "HUNTER" then return "Melee" end
+    local specIndex = overrideSpecIndex or (SW and SW.GetActiveSpecIndex and SW:GetActiveSpecIndex())
+    return specIndex == 3 and "Melee" or "Ranged"
 end
 
 -- An enchantment's score for the spec and mode (the item it is on: itemLink, for a weapon's speed)
