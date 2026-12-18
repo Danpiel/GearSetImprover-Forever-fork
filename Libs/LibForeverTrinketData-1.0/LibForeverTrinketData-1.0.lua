@@ -57,6 +57,12 @@
 --                                           of an item set adds, its stats
 --                                           included, in points of ref
 --                                           (Data\SetSimValues.lua), or nil
+--   lib:GetEnchantSimValue(enchantID, specKey) -> value, ref: what wowsims
+--                                           says an enchantment's procs add
+--                                           (enchantID: an item link's enchant
+--                                           ID), its own stats left out, in
+--                                           points of ref
+--                                           (Data\EnchantSimValues.lua), or nil
 --   lib:GetBiSTrinkets(guide)            -> { { itemID, tier }, ... }: the
 --                                           trinkets of Wowhead's Forever BiS
 --                                           guide ("shaman/elemental", ...) in
@@ -332,6 +338,15 @@ function lib:GetSetSimValue(setID, pieces, specKey)
     local v = set and set[tonumber(pieces) or 0]
     if v == nil then return nil end
     return v, spec.ref
+end
+
+-- What wowsims says an enchantment's procs and effects add for a spec
+-- (enchantID: the effect ID, an item link's enchant ID), its own stats left
+-- out, in points of the stat it names, or nil where it was not simmed (an
+-- enchantment the sim has no code for, one no item of the spec's template
+-- gear takes, a spec without a sim). specKey as GetSimValue's.
+function lib:GetEnchantSimValue(enchantID, specKey)
+    return SimValue(self.EnchantSimValues, tonumber(enchantID) or 0, specKey)
 end
 
 -- Wowhead's WoW Forever Best in Slot guides (Data\BiS.lua): a guide's trinkets
