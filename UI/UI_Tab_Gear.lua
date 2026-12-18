@@ -781,7 +781,9 @@ local LEFT_SLOTS   = { 1, 2, 3, 15, 5, 4, 19, 9 }
 local RIGHT_SLOTS  = { 10, 6, 7, 8, 11, 12, 13, 14 }
 local BOTTOM_SLOTS = { 16, 17, 18 }
 
--- The tab is 748 x 605: gear slots flank an expanded center radar
+-- The tab is 748 x 605 in the smallest window: gear slots flank an expanded center radar. They are
+-- placed in view.doll, which is that wide and stays in the middle of a wider window.
+local DOLL_AREA_W = 748
 local DOLL_X, DOLL_TOP, DOLL_W = 16, -50, 600
 local SLOT_SIZE, SLOT_STEP = 40, 60
 local PANEL_X, PANEL_W = DOLL_X + DOLL_W + 16, 260
@@ -1079,7 +1081,7 @@ CreateRadar = function(view)
     local T = GSI_UI.THEME
     local radar = CreateFrame("Frame", nil, view)
     radar:SetSize(440, 440)
-    radar:SetPoint("CENTER", view, "TOPLEFT", DOLL_X + DOLL_W / 2, DOLL_TOP - 216)
+    radar:SetPoint("CENTER", view.doll, "TOPLEFT", DOLL_X + DOLL_W / 2, DOLL_TOP - 216)
     radar:SetFrameLevel(view:GetFrameLevel() + 1)
     radar:EnableMouse(false)
     view.radar = radar
@@ -1200,7 +1202,7 @@ CreateRadar = function(view)
     end
 
     radar.heading = GSI_UI:CreateText(view, "CARD_TITLE", "", "CENTER")
-    radar.heading:SetPoint("TOP", view, "TOPLEFT", DOLL_X + DOLL_W / 2, DOLL_TOP - 18)
+    radar.heading:SetPoint("TOP", view.doll, "TOPLEFT", DOLL_X + DOLL_W / 2, DOLL_TOP - 18)
     radar.heading:SetWidth(DOLL_W - 80)
     radar.heading:SetWordWrap(false)
 
@@ -1578,24 +1580,28 @@ local function CreateListCard(view)
 end
 
 local function DrawDoll(view)
+    -- Only an anchor: the slots and the radar are the view's children
+    view.doll = CreateFrame("Frame", nil, view)
+    view.doll:SetPoint("TOP", view, "TOP", 0, 0)
+    view.doll:SetSize(DOLL_AREA_W, 1)
     CreateRadar(view)
 
     view.slots = {}
     for i, slotID in ipairs(LEFT_SLOTS) do
         local btn = CreateSlotButton(view, slotID, "LEFT")
-        btn:SetPoint("TOPLEFT", view, "TOPLEFT", DOLL_X + 12, DOLL_TOP - (i - 1) * SLOT_STEP)
+        btn:SetPoint("TOPLEFT", view.doll, "TOPLEFT", DOLL_X + 12, DOLL_TOP - (i - 1) * SLOT_STEP)
         view.slots[slotID] = btn
     end
     for i, slotID in ipairs(RIGHT_SLOTS) do
         local btn = CreateSlotButton(view, slotID, "RIGHT")
-        btn:SetPoint("TOPLEFT", view, "TOPLEFT", DOLL_X + DOLL_W - SLOT_SIZE - 12, DOLL_TOP - (i - 1) * SLOT_STEP)
+        btn:SetPoint("TOPLEFT", view.doll, "TOPLEFT", DOLL_X + DOLL_W - SLOT_SIZE - 12, DOLL_TOP - (i - 1) * SLOT_STEP)
         view.slots[slotID] = btn
     end
     local weaponsTop = DOLL_TOP - ((#LEFT_SLOTS - 1) * SLOT_STEP + SLOT_SIZE) - 20
     local center = DOLL_X + DOLL_W / 2
     for i, slotID in ipairs(BOTTOM_SLOTS) do
         local btn = CreateSlotButton(view, slotID, "BOTTOM")
-        btn:SetPoint("TOPLEFT", view, "TOPLEFT", center - SLOT_SIZE / 2 + (i - 2) * 88, weaponsTop)
+        btn:SetPoint("TOPLEFT", view.doll, "TOPLEFT", center - SLOT_SIZE / 2 + (i - 2) * 88, weaponsTop)
         view.slots[slotID] = btn
     end
 
@@ -2024,9 +2030,10 @@ end
 
 local LIST_SLOTS = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 }
 
--- Columns of a row, left to right (the row is ROW_WIDTH wide):
+-- Columns of a row, left to right (the row spans the tab less ROW_X on each side, 716 in the
+-- smallest window; the better item takes what a wider window adds):
 -- slot name | worn item | its score | better item from the bags | its gain | Equip | lock
-local ROW_WIDTH, ROW_HEIGHT = 716, 28
+local ROW_X, ROW_HEIGHT = 16, 28
 local ROWS_TOP = 102
 local X_WORN, W_WORN = 84, 220
 local W_SCORE = 42
@@ -2093,8 +2100,10 @@ local function CreateRow(view, index, slotID)
     local T = GSI_UI.THEME
 
     local row = CreateFrame("Frame", nil, view)
-    row:SetSize(ROW_WIDTH, ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", view, "TOPLEFT", 16, -(ROWS_TOP + (index - 1) * ROW_HEIGHT))
+    local top = -(ROWS_TOP + (index - 1) * ROW_HEIGHT)
+    row:SetPoint("TOPLEFT", view, "TOPLEFT", ROW_X, top)
+    row:SetPoint("TOPRIGHT", view, "TOPRIGHT", -ROW_X, top)
+    row:SetHeight(ROW_HEIGHT)
     row.slotID = slotID
     row.emptyTexture = EmptySlotTexture(SLOT_TOKENS[slotID])
 
@@ -2213,11 +2222,11 @@ local function DrawRows(view)
         fs:SetWordWrap(false)
         return fs
     end
-    Heading(L["Slot"], "LEFT"):SetPoint("TOPLEFT", 16 + 8, -86)
-    Heading(L["Worn"], "LEFT"):SetPoint("TOPLEFT", 16 + X_WORN, -86)
-    Heading(L["Score"], "RIGHT"):SetPoint("TOPRIGHT", view, "TOPLEFT", 16 + X_WORN + W_WORN + 4 + W_SCORE, -86)
-    Heading(L["Better in your bags"], "LEFT"):SetPoint("TOPLEFT", 16 + X_UPGRADE, -86)
-    Heading(L["Lock"], "RIGHT"):SetPoint("TOPRIGHT", view, "TOPLEFT", 16 + ROW_WIDTH - 2, -86)
+    Heading(L["Slot"], "LEFT"):SetPoint("TOPLEFT", ROW_X + 8, -86)
+    Heading(L["Worn"], "LEFT"):SetPoint("TOPLEFT", ROW_X + X_WORN, -86)
+    Heading(L["Score"], "RIGHT"):SetPoint("TOPRIGHT", view, "TOPLEFT", ROW_X + X_WORN + W_WORN + 4 + W_SCORE, -86)
+    Heading(L["Better in your bags"], "LEFT"):SetPoint("TOPLEFT", ROW_X + X_UPGRADE, -86)
+    Heading(L["Lock"], "RIGHT"):SetPoint("TOPRIGHT", view, "TOPRIGHT", -ROW_X - 2, -86)
 
     view.rows = {}
     view.rowsBySlot = {}
