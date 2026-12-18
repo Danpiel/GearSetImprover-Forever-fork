@@ -1404,3 +1404,15 @@ GSI_AddTranslations("koKR", {
     ["Nothing cheaper is worth it: these are the best enchantments."] = "더 저렴하면서 쓸 만한 것이 없습니다: 이것이 최고의 마법부여입니다.",
     ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "더 저렴한 마법부여를 고르려면 가격이 필요합니다: Auctionator를 켜고 경매장을 검색하세요.",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Settings.lua
+    ["OTHER PLAYERS"] = "다른 플레이어",
+    ["Score other players' gear on mouseover"] = "마우스를 올린 다른 플레이어의 장비 점수 표시",
+    ["Hovering another player adds the score of the gear they wear to their tooltip, for the spec their talents play. GSI asks the game for their gear as the inspect window does, without opening it: not in combat, not while the inspect window is open, only for players close enough to inspect, and at most once every 2 seconds. A score is kept for 5 minutes."] = "다른 플레이어에게 마우스를 올리면 툴팁에 그 플레이어가 착용한 장비의 점수가 특성에 따른 전문화 기준으로 표시됩니다. GSI는 살펴보기 창처럼 게임에 정보를 요청하지만 창을 열지 않습니다: 전투 중이나 살펴보기 창이 열려 있을 때는 요청하지 않으며, 살펴보기 거리 안의 플레이어만 2초에 최대 한 번 요청합니다. 점수는 5분 동안 보관됩니다.",
+    -- Features/InspectScore.lua
+    ["talents unknown"] = "특성 알 수 없음",
+    ["no answer"] = "응답 없음",
+    ["inspecting..."] = "살펴보는 중...",
+})

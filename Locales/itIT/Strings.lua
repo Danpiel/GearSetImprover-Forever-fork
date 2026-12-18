@@ -1404,3 +1404,15 @@ GSI_AddTranslations("itIT", {
     ["Nothing cheaper is worth it: these are the best enchantments."] = "Niente di più economico conviene: questi sono gli incantamenti migliori.",
     ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Per scegliere incantamenti più economici servono i prezzi: carica Auctionator e scansiona con esso la casa d'aste.",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("itIT", {
+    -- UI/UI_Tab_Settings.lua
+    ["OTHER PLAYERS"] = "ALTRI GIOCATORI",
+    ["Score other players' gear on mouseover"] = "Valuta l'equipaggiamento degli altri giocatori al passaggio del mouse",
+    ["Hovering another player adds the score of the gear they wear to their tooltip, for the spec their talents play. GSI asks the game for their gear as the inspect window does, without opening it: not in combat, not while the inspect window is open, only for players close enough to inspect, and at most once every 2 seconds. A score is kept for 5 minutes."] = "Passando il mouse su un altro giocatore, il suo tooltip mostra il punteggio dell'equipaggiamento che indossa, per la spec dei suoi talenti. GSI lo chiede al gioco come la finestra di ispezione, senza aprirla: mai in combattimento, mai con la finestra di ispezione aperta, solo per i giocatori a portata di ispezione e al massimo una volta ogni 2 secondi. Un punteggio resta in memoria per 5 minuti.",
+    -- Features/InspectScore.lua
+    ["talents unknown"] = "talenti sconosciuti",
+    ["no answer"] = "nessuna risposta",
+    ["inspecting..."] = "ispezione...",
+})

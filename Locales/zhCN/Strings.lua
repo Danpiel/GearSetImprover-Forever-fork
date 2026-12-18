@@ -1404,3 +1404,15 @@ GSI_AddTranslations("zhCN", {
     ["Nothing cheaper is worth it: these are the best enchantments."] = "没有更便宜且划算的选择：这些就是最佳附魔。",
     ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "选择更便宜的附魔需要价格：请启用 Auctionator 并用它扫描拍卖行。",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Tab_Settings.lua
+    ["OTHER PLAYERS"] = "其他玩家",
+    ["Score other players' gear on mouseover"] = "鼠标指向时为其他玩家的装备评分",
+    ["Hovering another player adds the score of the gear they wear to their tooltip, for the spec their talents play. GSI asks the game for their gear as the inspect window does, without opening it: not in combat, not while the inspect window is open, only for players close enough to inspect, and at most once every 2 seconds. A score is kept for 5 minutes."] = "鼠标指向其他玩家时，在其鼠标提示中加入其所穿装备的评分，按其天赋对应的专精计算。GSI 像观察窗口一样向游戏请求其装备，但不打开窗口：战斗中不请求，观察窗口打开时不请求，只请求观察距离内的玩家，且每 2 秒最多一次。评分保留 5 分钟。",
+    -- Features/InspectScore.lua
+    ["talents unknown"] = "天赋未知",
+    ["no answer"] = "无响应",
+    ["inspecting..."] = "观察中...",
+})

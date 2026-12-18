@@ -1967,6 +1967,188 @@ local function run(locale, style)
     LFTD.SetSimValues = setSimValues
     GSI_OptimizationEngine:ResetCache()
 
+    -- Another player under the cursor (Features/InspectScore.lua): once the cursor has rested on them GSI asks for
+    -- an inspect, reads the answer and scores their gear for the spec their talents play, and writes it on their
+    -- tooltip. The other player is a mage wearing the player's own gear, with the spec number the player's spec
+    -- has: the optimizer's per-item cache keys (link, spec, mode, slot) are the same for both, so a score of one
+    -- read from or left in the player's caches shows. Nothing is asked while the feature is off, in combat or
+    -- while the inspect window is open; without talent data the line says so.
+    stage = label .. " inspect score"
+    local savedGlobals, savedTraits = {}, {}
+    local function setGlobal(name, value)
+        if savedGlobals[name] == nil then savedGlobals[name] = { rawget(_G, name) } end
+        rawset(_G, name, value)
+    end
+    local realTooltip = rawget(_G, "GameTooltip")
+    local savedMode = rawget(_G, "GearSetImproverDB").weightMode
+    try("score another player's gear on their tooltip", function()
+        local IS, OE, SW, CD = GSI_InspectScore, GSI_OptimizationEngine, GSI_StatWeights, GSI_ClassicData
+        local db = rawget(_G, "GearSetImproverDB")
+        -- single target, the mode the other player is scored in (the stages above left AoE on)
+        db.weightMode = "ST"
+        local ownSetup = OE:GetCurrentSetup()
+        local ownScore = OE:EvaluateSetup(ownSetup)
+        local ownSpec = SW:GetActiveSpecIndex()
+        local other, asked, hasTalents, combat = "Player-1-00000002", 0, true, false
+        local playerLink, playerID = GetInventoryItemLink, GetInventoryItemID
+        setGlobal("UnitExists", function(u) return u == "mouseover" or u == "player" end)
+        setGlobal("UnitIsPlayer", function() return true end)
+        setGlobal("UnitIsUnit", function(a, b) return a == b end)
+        setGlobal("UnitGUID", function(u) return u == "mouseover" and other or "Player-1-00000001" end)
+        setGlobal("UnitTokenFromGUID", function(g) return g == other and "mouseover" or nil end)
+        setGlobal("UnitClass", function(u)
+            if u == "mouseover" then return "Mage", "MAGE", 8 end
+            return "Warrior", "WARRIOR", 1
+        end)
+        setGlobal("UnitRace", function(u)
+            if u == "mouseover" then return "Gnome", "Gnome", 7 end
+            return "Human", "Human", 1
+        end)
+        setGlobal("InCombatLockdown", function() return combat end)
+        setGlobal("CanInspect", function() return true end)
+        setGlobal("CheckInteractDistance", function() return true end)
+        -- the server answers at once, with the burst of events it sends (fireEvent passes no arguments: the
+        -- handler is called as INSPECT_READY calls it)
+        setGlobal("NotifyInspect", function(u)
+            asked = asked + 1
+            assert(u == "mouseover", "the inspect was asked for " .. tostring(u))
+            IS:OnInspectReady(other)
+            IS:OnInspectReady(other)
+        end)
+        setGlobal("GetInventoryItemLink", function(u, slot) return playerLink(u == "mouseover" and "player" or u, slot) end)
+        setGlobal("GetInventoryItemID", function(u, slot) return playerID(u == "mouseover" and "player" or u, slot) end)
+        -- the inspected talents: the mage tree's three groups, most points in the tree of the player's spec number
+        local ranks = { [1] = 5, [2] = 0, [3] = 3 }
+        ranks[ownSpec] = 31
+        local traitStubs = {
+            HasValidInspectData = function() return hasTalents end,
+            GetConfigInfo = function(cfg) if cfg == -1 then return { treeIDs = { 1112 } } end end,
+            GetTreeNodes = function(tree) if tree == 1112 then return { 1, 2, 3 } end end,
+            GetNodeInfo = function(cfg, id)
+                if cfg == -1 and ranks[id] then
+                    return { ranksPurchased = ranks[id], maxRanks = 31, posX = id * 1000, posY = 0,
+                        groupIDs = { 100 + id }, activeEntry = { entryID = id } }
+                end
+            end,
+            GetGroupDisplayInfoByTreeID = function(tree)
+                if tree == 1112 then
+                    return { { groupID = 103, orderIndex = 3 }, { groupID = 101, orderIndex = 1 }, { groupID = 102, orderIndex = 2 } }
+                end
+            end,
+        }
+        for k, fn in pairs(traitStubs) do
+            savedTraits[k] = C_Traits[k]
+            C_Traits[k] = fn
+        end
+
+        -- GameTooltip showing the hovered player: lines are font strings named as the client names them
+        local lines = 0
+        local function fontString(text)
+            local fs = { text = text }
+            function fs:SetText(t) self.text = t end
+            function fs:GetText() return self.text end
+            function fs:SetTextColor() end
+            return fs
+        end
+        local tip = {}
+        function tip:GetUnit() return "Someone", "mouseover" end
+        function tip:IsShown() return true end
+        function tip:GetName() return "GSI_InspectCheckTip" end
+        function tip:NumLines() return lines end
+        function tip:AddDoubleLine(left, right)
+            lines = lines + 1
+            rawset(_G, "GSI_InspectCheckTipTextLeft" .. lines, fontString(left))
+            rawset(_G, "GSI_InspectCheckTipTextRight" .. lines, fontString(right))
+        end
+        function tip:AddLine(text) self:AddDoubleLine(text, nil) end
+        function tip:Show() end
+        setGlobal("GameTooltip", tip)
+        local function shown()
+            local out = {}
+            for i = 1, lines do
+                out[#out + 1] = tostring(rawget(_G, "GSI_InspectCheckTipTextLeft" .. i).text) .. " | "
+                    .. tostring(rawget(_G, "GSI_InspectCheckTipTextRight" .. i).text)
+            end
+            return table.concat(out, "\n")
+        end
+        -- the tooltip drawn anew for the player under the cursor (OnTooltipCleared, then the post-call)
+        local function hover(guid)
+            other = guid
+            fire(realTooltip, "OnTooltipCleared")
+            lines = 0
+            IS:OnUnitTooltip(tip)
+        end
+
+        hover("Player-1-00000002")
+        if asked ~= 0 then problem("the inspect was asked for before the cursor rested on the player") end
+        if not shown():find("inspecting", 1, true) and locale == "enUS" then
+            problem("the tooltip does not say the player is being inspected:\n" .. shown())
+        end
+        runTimers()
+        if asked ~= 1 then problem("one hover asked for " .. asked .. " inspects") end
+        local r = IS:GetResult("Player-1-00000002")
+        if not (r and r.state == "done") then
+            problem("no score for the inspected player: " .. tostring(r and r.state) .. " " .. tostring(r and r.err))
+        else
+            if r.class ~= "MAGE" or r.spec ~= ownSpec then
+                problem("scored as " .. tostring(r.class) .. " " .. tostring(r.spec) .. ", not as a mage of spec " .. ownSpec)
+            end
+            if type(r.score) ~= "number" or not shown():find(string.format("%.1f", r.score), 1, true) then
+                problem("the tooltip does not show the score " .. tostring(r.score) .. ":\n" .. shown())
+            end
+            if lines ~= 1 then problem("the tooltip has " .. lines .. " GSI lines, not one:\n" .. shown()) end
+            -- the same gear is worth something else to a warrior, who wants its Strength
+            if r.score == ownScore then problem("the mage's gear was scored with the warrior's weights") end
+        end
+        if OE:EvaluateSetup(ownSetup) ~= ownScore then problem("scoring another player changed the player's own score") end
+        if CD:GetPlayerClass() ~= "WARRIOR" or SW:GetActiveSpecIndex() ~= ownSpec then
+            problem("the player's class or spec is not the player's after scoring another player")
+        end
+
+        -- hovered again: the score kept is shown, nothing is asked
+        hover("Player-1-00000002")
+        runTimers()
+        if asked ~= 1 then problem("a player scored a moment ago was inspected again") end
+        if r and not shown():find(string.format("%.1f", r.score or -1), 1, true) then
+            problem("the kept score is not on the tooltip:\n" .. shown())
+        end
+
+        -- off: no line, no request
+        db.inspectScores = false
+        IS:Apply()
+        hover("Player-1-00000003")
+        runTimers()
+        if lines ~= 0 or asked ~= 1 then problem("the feature asked or wrote while it was off") end
+        db.inspectScores = nil
+        IS:Apply()
+
+        -- the inspect window open, or combat: nothing is asked
+        local inspectFrame = newWidget("Frame", "InspectFrame")
+        hover("Player-1-00000004")
+        runTimers()
+        if asked ~= 1 then problem("an inspect was asked for while the inspect window was open") end
+        inspectFrame:Hide()
+        rawset(_G, "InspectFrame", nil)
+        combat = true
+        hover("Player-1-00000005")
+        runTimers()
+        if asked ~= 1 then problem("an inspect was asked for in combat") end
+        combat = false
+
+        -- no talent data: no spec to score for, and the line says so
+        hasTalents = false
+        hover("Player-1-00000006")
+        runTimers()
+        local n = IS:GetResult("Player-1-00000006")
+        if asked ~= 2 or not (n and n.state == "notalents") then
+            problem("a player without talent data: " .. tostring(n and n.state) .. " after " .. asked .. " inspects")
+        end
+    end)
+    for name, value in pairs(savedGlobals) do rawset(_G, name, value[1]) end
+    for k, fn in pairs(savedTraits) do C_Traits[k] = fn end
+    rawget(_G, "GearSetImproverDB").weightMode = savedMode
+    GSI_OptimizationEngine:ResetCache()
+
     stage = label .. " commands"
     for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "whatsnew", "changelog", "credits", "settings", "rating" }) do
         try("/gsi " .. cmd, function() GSI_UI:HandleSlashCommand(cmd) end)

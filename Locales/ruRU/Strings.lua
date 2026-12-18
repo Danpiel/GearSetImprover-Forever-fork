@@ -478,3 +478,15 @@ GSI_AddTranslations("ruRU", {
     ["Nothing cheaper is worth it: these are the best enchantments."] = "Дешевле ничего выгодного нет: это лучшие чары.",
     ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Чтобы подобрать чары дешевле, нужны цены: включите Auctionator и просканируйте им аукцион.",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Settings.lua
+    ["OTHER PLAYERS"] = "ДРУГИЕ ИГРОКИ",
+    ["Score other players' gear on mouseover"] = "Оценивать экипировку других игроков при наведении",
+    ["Hovering another player adds the score of the gear they wear to their tooltip, for the spec their talents play. GSI asks the game for their gear as the inspect window does, without opening it: not in combat, not while the inspect window is open, only for players close enough to inspect, and at most once every 2 seconds. A score is kept for 5 minutes."] = "При наведении на другого игрока в его подсказку добавляется оценка надетой на нём экипировки для специализации, которую дают его таланты. GSI запрашивает его экипировку у игры так же, как окно осмотра, но не открывая его: не в бою, не пока открыто окно осмотра, только для игроков в пределах дальности осмотра и не чаще раза в 2 секунды. Оценка хранится 5 минут.",
+    -- Features/InspectScore.lua
+    ["talents unknown"] = "таланты неизвестны",
+    ["no answer"] = "нет ответа",
+    ["inspecting..."] = "осмотр...",
+})

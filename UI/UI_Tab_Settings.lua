@@ -355,6 +355,12 @@ local function BuildGeneralPage(page)
             RefreshTooltips()
         end)
 
+    -- The score of another player's gear on their tooltip (Features/InspectScore.lua)
+    AddHeader(page, L["OTHER PLAYERS"])
+    AddFlagCheck(page, L["Score other players' gear on mouseover"],
+        L["Hovering another player adds the score of the gear they wear to their tooltip, for the spec their talents play. GSI asks the game for their gear as the inspect window does, without opening it: not in combat, not while the inspect window is open, only for players close enough to inspect, and at most once every 2 seconds. A score is kept for 5 minutes."],
+        "inspectScores", true, function() GSI_InspectScore:Apply() end)
+
     AddButtons(page, {
         { L["Changelog"], "SECONDARY", function() GSI_UI:OpenChangelog() end },
         { L["Credits"], "SECONDARY", function() GSI_UI:OpenCreditsModal() end },

@@ -20,6 +20,12 @@ local function LowerUTF8(str)
     return str:lower():gsub("Ä", "ä"):gsub("Ö", "ö"):gsub("Ü", "ü")
 end
 
+-- Another character scored in the player's place (GSI_ClassicData:AsCharacter): its talents are the ones read
+-- when it was inspected, never the player's
+local function LookingAs()
+    return GSI_ClassicData and GSI_ClassicData.LookingAs and GSI_ClassicData:LookingAs()
+end
+
 local function ResolvePlayerClass()
     if GSI_ClassicData and GSI_ClassicData.GetPlayerClass then
         return GSI_ClassicData:GetPlayerClass()
@@ -304,20 +310,9 @@ function GSI_TalentIntegration:HasTraitsAPI()
     return C_Traits ~= nil and type(C_Traits.GetTreeNodes) == "function" and type(C_Traits.GetNodeInfo) == "function"
 end
 
--- Builds and caches a full tree snapshot once per configID per Invalidate()
-function GSI_TalentIntegration:GetSnapshot(explicitConfigID)
-    if not self:HasTraitsAPI() then return nil end
-    local cls = ResolvePlayerClass()
-    local treeID = CLASS_TREE_IDS[cls]
-    if not treeID then return nil end
-
-    local cfg = self:ResolveConfigID(treeID, explicitConfigID)
-    if not cfg then return nil end
-
-    if self._snapshots[cfg] then
-        return self._snapshots[cfg]
-    end
-
+-- A config's talents in a class's tree: every node with its rank, spell and name, and the points in each third
+-- of the tree from left to right (pointsByTab). nil when the tree's nodes cannot be read.
+local function BuildSnapshot(cfg, treeID, cls)
     local okNodes, nodeIDs = pcall(C_Traits.GetTreeNodes, treeID)
     if not okNodes or type(nodeIDs) ~= "table" or #nodeIDs == 0 then
         return nil
@@ -377,6 +372,7 @@ function GSI_TalentIntegration:GetSnapshot(explicitConfigID)
                 nameLower = spellName and LowerUTF8(spellName) or "",
                 posX = n.posX,
                 posY = n.posY,
+                groups = n.groupIDs,
             }
             snap.byNode[nodeID] = rec
             if spellID then snap.bySpell[spellID] = rec end
@@ -399,7 +395,109 @@ function GSI_TalentIntegration:GetSnapshot(explicitConfigID)
         end
     end
 
+    return snap
+end
+
+-- Builds and caches a full tree snapshot once per configID per Invalidate(). While another character is scored
+-- (GSI_ClassicData:AsCharacter): the talents read when it was inspected, or nil when they are not known.
+function GSI_TalentIntegration:GetSnapshot(explicitConfigID)
+    local who = LookingAs()
+    if who then return who.talents end
+    if not self:HasTraitsAPI() then return nil end
+    local cls = ResolvePlayerClass()
+    local treeID = CLASS_TREE_IDS[cls]
+    if not treeID then return nil end
+
+    local cfg = self:ResolveConfigID(treeID, explicitConfigID)
+    if not cfg then return nil end
+
+    if self._snapshots[cfg] then
+        return self._snapshots[cfg]
+    end
+    local snap = BuildSnapshot(cfg, treeID, cls)
     self._snapshots[cfg] = snap
+    return snap
+end
+
+local function ByOrderIndex(a, b) return (a.orderIndex or 0) < (b.orderIndex or 0) end
+
+-- Points spent in each of a class's three trees, for a snapshot of config cfg. The trees are the trait groups of
+-- the class tree in their order, as GSI_StatWeights reads the player's: a node counts for the group it names;
+-- else the config's spending per group; else the thirds of the tree from left to right (pointsByTab).
+local function TreePoints(cfg, treeID, snap)
+    local okG, groups = false, nil
+    if C_Traits.GetGroupDisplayInfoByTreeID then
+        okG, groups = pcall(C_Traits.GetGroupDisplayInfoByTreeID, treeID)
+    end
+    if okG and type(groups) == "table" and #groups > 0 then
+        table.sort(groups, ByOrderIndex)
+        local index, ids, points, any = {}, {}, {}, false
+        for i, g in ipairs(groups) do
+            index[g.groupID or -1] = i
+            ids[i] = g.groupID
+            points[i] = 0
+        end
+        for _, rec in ipairs(snap.entries) do
+            if rec.rank > 0 and type(rec.groups) == "table" then
+                for _, groupID in ipairs(rec.groups) do
+                    local i = index[groupID]
+                    if i then
+                        points[i] = points[i] + rec.rank
+                        any = true
+                        break
+                    end
+                end
+            end
+        end
+        if any then return points end
+        if C_Traits.GetGroupCurrencyInfo then
+            local okC, spent = pcall(C_Traits.GetGroupCurrencyInfo, cfg, ids)
+            if okC and type(spent) == "table" then
+                for _, g in ipairs(spent) do
+                    local c = g.currencyInfos and g.currencyInfos[1]
+                    local i = g.traitNodeGroupID and index[g.traitNodeGroupID]
+                    if i and c and (tonumber(c.spent) or 0) > 0 then
+                        points[i] = tonumber(c.spent)
+                        any = true
+                    end
+                end
+                if any then return points end
+            end
+        end
+    end
+    return snap.pointsByTab
+end
+
+-- The talents of the player inspected last (NotifyInspect, answered by INSPECT_READY), as GetSnapshot's snapshot
+-- with the points spent in each tree (pointsByTree); nil when the client holds none for a character of that class.
+-- Read them at INSPECT_READY: the next inspect, whoever asks for it, replaces them.
+local INSPECT_CONFIG_ID = -1 -- Constants.TraitConsts.INSPECT_TRAIT_CONFIG_ID, where the client names it
+function GSI_TalentIntegration:ReadInspectSnapshot(class)
+    if not self:HasTraitsAPI() or not C_Traits.GetConfigInfo then return nil end
+    if C_Traits.HasValidInspectData then
+        local ok, valid = pcall(C_Traits.HasValidInspectData)
+        if ok and not valid then return nil end
+    end
+    local consts = Constants and Constants.TraitConsts
+    local cfg = consts and consts.INSPECT_TRAIT_CONFIG_ID
+    if type(cfg) ~= "number" then cfg = INSPECT_CONFIG_ID end
+    local okInfo, info = pcall(C_Traits.GetConfigInfo, cfg)
+    local trees = okInfo and type(info) == "table" and info.treeIDs
+    if type(trees) ~= "table" or #trees == 0 then return nil end
+    -- The class's tree must be the inspected one: talents of another class belong to someone else
+    local treeID = CLASS_TREE_IDS[class]
+    if treeID then
+        local found = false
+        for _, t in ipairs(trees) do
+            if t == treeID then found = true end
+        end
+        if not found then return nil end
+    else
+        treeID = trees[1]
+    end
+    local snap = BuildSnapshot(cfg, treeID, class)
+    if not snap then return nil end
+    snap.pointsByTree = TreePoints(cfg, treeID, snap)
     return snap
 end
 
@@ -436,8 +534,8 @@ function GSI_TalentIntegration:GetTalentRankByDef(def, explicitConfigID)
         return 0
     end
 
-    -- 2. Legacy fallback: GetNumTalentTabs / GetTalentInfo (the active group's talents only)
-    if explicitConfigID then return nil end
+    -- 2. Legacy fallback: GetNumTalentTabs / GetTalentInfo (the active group's talents only, the player's)
+    if explicitConfigID or LookingAs() then return nil end
     return self:GetTalentRank(def.patterns, def.tab, def.tier, def.col, def.exact)
 end
 
@@ -487,11 +585,18 @@ local function ApplyModifierRule(mods, rule, rank, maxRank)
     mods[rule.stat] = math_min(mods[rule.stat] * rankScale, 1.25)
 end
 
--- Scans invested talents via C_Traits (primary) or legacy GetTalentInfo (fallback)
+-- Scans invested talents via C_Traits (primary) or legacy GetTalentInfo (fallback). Another character's
+-- (GSI_ClassicData:AsCharacter) are kept with it, never in the player's cache.
 function GSI_TalentIntegration:GetStatModifiers(explicitConfigID)
+    local who = LookingAs()
+    local cache = self._modsCache
+    if who then
+        who.talentMods = who.talentMods or {}
+        cache = who.talentMods
+    end
     local cacheKey = explicitConfigID or "ACTIVE"
-    if self._modsCache[cacheKey] then
-        return self._modsCache[cacheKey]
+    if cache[cacheKey] then
+        return cache[cacheKey]
     end
 
     local mods = {}
@@ -528,7 +633,7 @@ function GSI_TalentIntegration:GetStatModifiers(explicitConfigID)
                 ApplyModifierRule(mods, rule, matchedRec.rank, matchedRec.max)
             end
         end
-    elseif not explicitConfigID
+    elseif not explicitConfigID and not who
         and type(GetNumTalentTabs) == "function" and type(GetNumTalents) == "function" and type(GetTalentInfo) == "function" then
         pcall(function()
             local numTabs = GetNumTalentTabs() or 0
@@ -549,7 +654,7 @@ function GSI_TalentIntegration:GetStatModifiers(explicitConfigID)
         end)
     end
 
-    self._modsCache[cacheKey] = mods
+    cache[cacheKey] = mods
     return mods
 end
 
@@ -570,7 +675,7 @@ function GSI_TalentIntegration:GetTalentRankByPattern(pattern, fallbackTab, fall
         end
         return 0
     end
-    if explicitConfigID then return nil end
+    if explicitConfigID or LookingAs() then return nil end
     return self:GetTalentRank(pattern, fallbackTab, fallbackTier, fallbackCol, exactOnly)
 end
 
