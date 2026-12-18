@@ -769,3 +769,10 @@ GSI_AddTranslations("deDE", {
     ["Nothing cheaper is worth it: these are the best enchantments."] = "Nichts Günstigeres lohnt sich: Das sind die besten Verzauberungen.",
     ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Für günstigere Verzauberungen braucht es Preise: Lade Auctionator und scanne damit das Auktionshaus.",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Tab_Settings.lua
+    ["Text size"] = "Textgröße",
+    ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "Die Größe des Textes im GSI-Fenster, in der Aufräumliste, in den Upgrade-Hinweisen und in der Setauswahl, gleich für alle deine Charaktere. Gegenstands-Tooltips behalten die Größe des Spiels; die Bewertungen auf Gegenständen in Taschen haben ihre eigene unter Bewertungsanzeige.",
+})

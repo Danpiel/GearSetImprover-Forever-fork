@@ -114,7 +114,13 @@ local METHODS = {
     Disable = function(w) rawset(w, "__disabled", true) end,
     IsEnabled = function(w) return not rawget(w, "__disabled") end,
     Click = function(w, button) fire(w, "PreClick", button or "LeftButton", false); fire(w, "OnClick", button or "LeftButton", false); fire(w, "PostClick", button or "LeftButton", false) end,
-    GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "" end,
+    -- a text or font object tells the font it was given, as the client does
+    SetFont = function(w, path, size, flags) rawset(w, "__font", { path, size, flags }); return true end,
+    GetFont = function(w)
+        local f = rawget(w, "__font")
+        if f then return f[1], f[2], f[3] end
+        return "Fonts\\FRIZQT__.TTF", 12, ""
+    end,
     GetTextColor = function() return 1, 1, 1, 1 end,
     GetVertexColor = function() return 1, 1, 1, 1 end,
     GetBackdropColor = function() return 0, 0, 0, 1 end,
@@ -663,8 +669,9 @@ local function run(locale, style)
 
     stage = label .. " login"
     -- The client has read the SavedVariables by now: the shell of the window, built Flat while the
-    -- files ran, is drawn again in the saved style, and everything built later is made in it
-    if style then rawset(_G, "GearSetImproverDB", { windowStyle = style }) end
+    -- files ran, is drawn again in the saved style, and everything built later is made in it. The
+    -- run with another style also has the largest text size, so every tab is built with it once.
+    if style then rawset(_G, "GearSetImproverDB", { windowStyle = style, textScale = 1.4 }) end
     fireEvent("ADDON_LOADED", "GearSetImprover")
     fireEvent("PLAYER_LOGIN")
     fireEvent("PLAYER_ENTERING_WORLD", true, false)
@@ -701,6 +708,34 @@ local function run(locale, style)
         end
         GSI_UI:ResetWindowGeometry()
         if saved.window ~= nil then problem("Reset size and position kept the saved size and place") end
+    end)
+
+    stage = label .. " text size"
+    -- The saved text size reaches the texts made before login; a new one sets every text again at
+    -- once and the ones made after it; it stays within its range, and 100% is saved as no value
+    try("text size", function()
+        local saved = rawget(_G, "GearSetImproverDB")
+        local was = GSI_UI:GetTextScale()
+        local function size(w) return select(2, w:GetFont()) end
+        local function near(a, b) return type(a) == "number" and math.abs(a - b) < 0.01 end
+        if not near(size(GSI_UI.FontNormal), 11 * was) then
+            problem("the saved text size did not reach the texts made before login")
+        end
+        local probe = GSI_UI:CreateText(GSI_UI.mainFrame, "BODY", "x")
+        GSI_UI:SetTextScale(1.2)
+        if not (near(size(probe), 13.2) and near(size(GSI_UI.FontNormal), 13.2)) then
+            problem("a new text size did not set the texts made before it again")
+        end
+        if not near(size(GSI_UI:CreateText(GSI_UI.mainFrame, "SMALL", "y")), 12) then
+            problem("a text made after a new text size is not of that size")
+        end
+        GSI_UI:SetTextScale(5)
+        if saved.textScale ~= GSI_UI.TEXT_SCALE_MAX then problem("the text size goes past its range") end
+        GSI_UI:SetTextScale(1)
+        if saved.textScale ~= nil or not near(size(probe), 11) then
+            problem("100% is not saved as no value, or the texts did not go back to their size")
+        end
+        GSI_UI:SetTextScale(was)
     end)
 
     stage = label .. " what's new"

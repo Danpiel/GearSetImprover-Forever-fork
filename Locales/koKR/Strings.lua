@@ -1404,3 +1404,10 @@ GSI_AddTranslations("koKR", {
     ["Nothing cheaper is worth it: these are the best enchantments."] = "더 저렴하면서 쓸 만한 것이 없습니다: 이것이 최고의 마법부여입니다.",
     ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "더 저렴한 마법부여를 고르려면 가격이 필요합니다: Auctionator를 켜고 경매장을 검색하세요.",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Settings.lua
+    ["Text size"] = "글자 크기",
+    ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "GSI 창, 정리 목록, 장비 획득 알림, 세트 선택 창의 글자 크기이며 모든 캐릭터에 같게 적용됩니다. 아이템 툴팁은 게임의 크기를 따르고, 가방 속 아이템의 평가는 평가 표시에서 따로 크기를 정합니다.",
+})

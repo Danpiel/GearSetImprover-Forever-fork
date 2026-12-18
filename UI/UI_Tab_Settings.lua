@@ -234,9 +234,9 @@ local function AddSelect(page, label, values, get, set)
     page.refreshers[#page.refreshers + 1] = Show
 end
 
--- A number: the label with the value, and a slider. The mouse wheel is left to the page, so
--- scrolling the page over a slider changes nothing.
-local function AddSlider(page, label, tip, min, max, step, get, set)
+-- A number: the label with the value (and `unit` after it, such as "%"), and a slider. The mouse
+-- wheel is left to the page, so scrolling the page over a slider changes nothing.
+local function AddSlider(page, label, tip, min, max, step, get, set, unit)
     local row = AddRow(page, ROW_H)
     local text = AddControlLabel(row, label)
 
@@ -251,7 +251,7 @@ local function AddSlider(page, label, tip, min, max, step, get, set)
     if slider.SetObeyStepOnDrag then slider:SetObeyStepOnDrag(true) end
 
     local function Show(value)
-        text:SetText(string.format("%s: |cffffffff%s|r", label, string.format((step < 1) and "%.1f" or "%d", value)))
+        text:SetText(string.format("%s: |cffffffff%s%s|r", label, string.format((step < 1) and "%.1f" or "%d", value), unit or ""))
     end
     -- While slider.filling is set a new value is not saved: it is the saved one being shown, or
     -- one the client gave the new slider itself (the low end of its range). So nothing is saved
@@ -295,8 +295,14 @@ local function BuildGeneralPage(page)
         "autoSaveEquipmentSet", true)
     AddFlagCheck(page, L["Debug: stat weights in tooltips"], nil, "debug", false, RefreshTooltips)
 
-    -- The window's size and place, set by dragging it (UI.lua), are one for all characters
+    -- The window's text size, size and place (set by dragging it, UI.lua) are one for all characters
     AddHeader(page, L["WINDOW"])
+    -- In percent; the text follows while the slider is dragged (UI_Shared.lua)
+    AddSlider(page, L["Text size"],
+        L["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."],
+        math.floor(GSI_UI.TEXT_SCALE_MIN * 100 + 0.5), math.floor(GSI_UI.TEXT_SCALE_MAX * 100 + 0.5), 5,
+        function() return math.floor(GSI_UI:GetTextScale() * 100 + 0.5) end,
+        function(v) GSI_UI:SetTextScale(v / 100) end, "%")
     AddNote(page, L["Drag the window's bottom right corner to make it bigger. Its size and place are the same for all your characters."])
     local reset = AddButtons(page, {
         { L["Reset size and position"], "SECONDARY", function() GSI_UI:ResetWindowGeometry() end },

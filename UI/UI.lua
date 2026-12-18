@@ -1593,6 +1593,8 @@ end
 function GSI_UI:Initialize()
     -- The saved window style, before anything is shown (UI_Style.lua)
     if self.ApplyStyle then pcall(self.ApplyStyle, self) end
+    -- The saved text size, for the texts made before it was loaded (UI_Shared.lua)
+    if self.ApplyTextScale then pcall(self.ApplyTextScale, self) end
 
     SLASH_GEARSETIMPROVER1 = "/gsi"
     SLASH_GEARSETIMPROVER2 = "/gearsetimprover"
