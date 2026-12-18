@@ -69,10 +69,13 @@ of set bonuses that change a class ability, by set ID and piece count:
 race, talents), `TooltipScanner` (stats from tooltips in any client language),
 `TooltipCache` (the scores' revision: the number the score caches follow; no
 tooltip line is kept), `CapMath` (hit and expertise caps and tiers), `EnchantBonus`
-(what an enchantment gives: hand-made values, else the generated ones; a proc
-whose worth depends on the class and talent tree, as Insight's, by spec; where
-simbot's enchant sweep simmed a proc for the spec, `EnchantSimValues`, the sim
-in place of the hand-made value),
+(what an enchantment gives: the generated stats, hand-made values for procs and
+for the enchantments of raids Forever has not opened; a proc whose worth
+depends on the class and talent tree, as Insight's, by spec; where simbot's
+enchant sweep simmed a proc for the spec, `EnchantSimValues`, the sim in place
+of the hand-made value; each stat for the spec: healing beside spell damage
+only for healers, attack speed, crit or hit of some attacks only for the specs
+whose attacks they are),
 `SocketBonus`, `SetBonus`, `ItemScore` (one item's score),
 `OptimizationEngine` (the best set across slots), `CompareEngine` (an item
 against what is worn), `SetPlanner` (the best whole set out of gear not owned
