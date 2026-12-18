@@ -41,6 +41,43 @@ lib.EnchantSimValues = {
             [8721] = 0, -- Enchant Weapon - Recovery
             [8737] = 0, -- Enchant Boots - Speed
         } },
+        druid_feralbear = { ref = "AttackPower", iterations = 20000, items = {
+            [44] = 0, -- Enchant Chest - Minor Absorption
+            [63] = 0, -- Enchant Chest - Lesser Absorption
+            [911] = -0.1, -- Enchant Boots - Minor Speed
+            [2613] = 51.8, -- Enchant Gloves - Threat
+            [2621] = -51.8, -- Enchant Cloak - Subtlety
+            [7223] = 7.5, -- Enchant Chest - Retricutioner
+            [8220] = -0.1, -- Enchant Chest - Absorption
+            [8737] = 0, -- Enchant Boots - Speed
+        } },
+        druid_feralcat = { ref = "AttackPower", iterations = 20000, items = {
+            [36] = 4.7, -- Enchant: Fiery Blaze
+            [44] = 0, -- Enchant Chest - Minor Absorption
+            [63] = 0, -- Enchant Chest - Lesser Absorption
+            [249] = 0, -- Enchant Weapon - Minor Beastslayer
+            [803] = 11.2, -- Enchant Weapon - Fiery Weapon
+            [853] = 0, -- Enchant Weapon - Lesser Beastslayer
+            [854] = 0, -- Enchant Weapon - Lesser Elemental Slayer
+            [911] = 2.9, -- Enchant Boots - Minor Speed
+            [912] = 0, -- Enchant Weapon - Demonslaying
+            [1894] = 0, -- Enchant Weapon - Icy Chill
+            [1898] = 5.8, -- Enchant Weapon - Lifestealing
+            [1900] = 36.6, -- Enchant Weapon - Crusader
+            [2613] = 0, -- Enchant Gloves - Threat
+            [2621] = 0, -- Enchant Cloak - Subtlety
+            [7210] = 0, -- Enchant Weapon - Dismantle
+            [7223] = 0, -- Enchant Chest - Retricutioner
+            [7940] = 56.2, -- Enchant Weapon - Grand Crusader
+            [7941] = 0, -- Enchant 2H Weapon - Grand Arcanist
+            [7942] = 0, -- Enchant Weapon - Grand Sorcerer
+            [7943] = 94, -- Enchant 2H Weapon - Grand Inquisitor
+            [8216] = 0, -- Enchant Weapon - Insight
+            [8217] = 0, -- Enchant Weapon - Revelation
+            [8220] = 0, -- Enchant Chest - Absorption
+            [8721] = 0, -- Enchant Weapon - Recovery
+            [8737] = 2.9, -- Enchant Boots - Speed
+        } },
         druid_restoration = { ref = "HealingPower", iterations = 20000, items = {
             [36] = 0, -- Enchant: Fiery Blaze
             [44] = 0, -- Enchant Chest - Minor Absorption

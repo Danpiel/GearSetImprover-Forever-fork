@@ -32,6 +32,53 @@
     "8737": {"value":0,"name":"Enchant Boots - Speed","slot":"feet"}
    }
   },
+  "druid_feralbear": {
+   "ref": "AttackPower",
+   "iterations": 20000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "44": {"value":0,"name":"Enchant Chest - Minor Absorption","slot":"chest"},
+    "63": {"value":0,"name":"Enchant Chest - Lesser Absorption","slot":"chest"},
+    "911": {"value":-0.1,"name":"Enchant Boots - Minor Speed","slot":"feet"},
+    "2613": {"value":51.8,"name":"Enchant Gloves - Threat","slot":"hands"},
+    "2621": {"value":-51.8,"name":"Enchant Cloak - Subtlety","slot":"back"},
+    "7223": {"value":7.5,"name":"Enchant Chest - Retricutioner","slot":"chest"},
+    "8220": {"value":-0.1,"name":"Enchant Chest - Absorption","slot":"chest"},
+    "8737": {"value":0,"name":"Enchant Boots - Speed","slot":"feet"}
+   }
+  },
+  "druid_feralcat": {
+   "ref": "AttackPower",
+   "iterations": 20000,
+   "source": {"date":"2026-12-18","wowsims":"abea724"},
+   "items": {
+    "36": {"value":4.7,"name":"Enchant: Fiery Blaze","slot":"main hand"},
+    "44": {"value":0,"name":"Enchant Chest - Minor Absorption","slot":"chest"},
+    "63": {"value":0,"name":"Enchant Chest - Lesser Absorption","slot":"chest"},
+    "249": {"value":0,"name":"Enchant Weapon - Minor Beastslayer","slot":"main hand"},
+    "803": {"value":11.2,"name":"Enchant Weapon - Fiery Weapon","slot":"main hand"},
+    "853": {"value":0,"name":"Enchant Weapon - Lesser Beastslayer","slot":"main hand"},
+    "854": {"value":0,"name":"Enchant Weapon - Lesser Elemental Slayer","slot":"main hand"},
+    "911": {"value":2.9,"name":"Enchant Boots - Minor Speed","slot":"feet"},
+    "912": {"value":0,"name":"Enchant Weapon - Demonslaying","slot":"main hand"},
+    "1894": {"value":0,"name":"Enchant Weapon - Icy Chill","slot":"main hand"},
+    "1898": {"value":5.8,"name":"Enchant Weapon - Lifestealing","slot":"main hand"},
+    "1900": {"value":36.6,"name":"Enchant Weapon - Crusader","slot":"main hand"},
+    "2613": {"value":0,"name":"Enchant Gloves - Threat","slot":"hands"},
+    "2621": {"value":0,"name":"Enchant Cloak - Subtlety","slot":"back"},
+    "7210": {"value":0,"name":"Enchant Weapon - Dismantle","slot":"main hand"},
+    "7223": {"value":0,"name":"Enchant Chest - Retricutioner","slot":"chest"},
+    "7940": {"value":56.2,"name":"Enchant Weapon - Grand Crusader","slot":"main hand","model":true},
+    "7941": {"value":0,"name":"Enchant 2H Weapon - Grand Arcanist","slot":"main hand"},
+    "7942": {"value":0,"name":"Enchant Weapon - Grand Sorcerer","slot":"main hand"},
+    "7943": {"value":94,"name":"Enchant 2H Weapon - Grand Inquisitor","slot":"main hand","model":true},
+    "8216": {"value":0,"name":"Enchant Weapon - Insight","slot":"main hand"},
+    "8217": {"value":0,"name":"Enchant Weapon - Revelation","slot":"main hand"},
+    "8220": {"value":0,"name":"Enchant Chest - Absorption","slot":"chest"},
+    "8721": {"value":0,"name":"Enchant Weapon - Recovery","slot":"main hand"},
+    "8737": {"value":2.9,"name":"Enchant Boots - Speed","slot":"feet"}
+   }
+  },
   "druid_restoration": {
    "ref": "HealingPower",
    "iterations": 20000,
