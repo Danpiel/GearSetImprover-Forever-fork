@@ -2,8 +2,9 @@
 -- GearSetImprover - EnchantBonus.lua (WoW Forever)
 -- Evaluates permanent enchantments by SpellItemEnchantment ID (ItemLink
 -- enchantID field): by the stats LibForeverItemData's Data/Enchants.lua has
--- for them (wowsims/forever, checked against the game's tables), procs and
--- the enchantments of raids WoW Forever has not opened by hand (KnownEnchants),
+-- for them (wowsims/forever, checked against the game's tables), procs, a
+-- temporary enchantment wowsims has as effect code and the enchantments of
+-- raids WoW Forever has not opened by hand (KnownEnchants),
 -- procs whose worth depends on the class and talent tree by spec
 -- (SpecEnchants). Each stat counts for the spec scored: healing power only for
 -- healers where spell damage comes with it, an attack speed or crit of some
@@ -15,7 +16,8 @@ GSI_EnchantBonus = {}
 local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant or function() return nil end
 
 -- Known SpellItemEnchantment IDs -> stat contributions, hand-made: they win over the generated stats. Only what the
--- generated stats cannot say: procs as stats, and the enchantments of raids WoW Forever has not opened (Zul'Gurub,
+-- generated stats cannot say: procs as stats, what wowsims gives as effect code (the Elemental Sharpening Stone's crit),
+-- and the enchantments of raids WoW Forever has not opened (Zul'Gurub,
 -- Naxxramas, Ahn'Qiraj, Molten Core), which the generated data leaves out. An enchantment of stats alone that can be
 -- had takes its generated stats (wowsims/forever, checked against the game's tables): a hand-made copy of them only
 -- gets out of date.
@@ -26,6 +28,9 @@ GSI_EnchantBonus.KnownEnchants = {
     [1898] = { AttackPower = 20, Stamina = 5 },    -- Weapon - Lifestealing (Proc life drain eq)
     [1899] = { AttackPower = 15 },                 -- Weapon - Unholy Weapon (Proc curse eq)
     [1894] = { AttackPower = 10 },                 -- Weapon - Icy Chill (Proc chill eq)
+
+    -- Temporary weapon enchantments that wowsims gives as effect code, so the generated data has no stats for them
+    [2506] = { MeleeCrit = 2, RangedCrit = 2 },    -- Elemental Sharpening Stone (+2% crit; simbot: about a 2% scope's worth to a hunter)
 
     -- Not in WoW Forever yet (raids it has not opened)
     [2505] = { HealingPower = 55 },                -- Weapon - Healing Power (+55 Healing, +19 Spell Damage)

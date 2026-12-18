@@ -1260,27 +1260,31 @@ local function run(locale, style)
         end
     end)
 
-    -- The weapons' temporary enchantments: a sword takes sharpening stones and oils, worth weapon damage to a warrior
-    -- and spell power to a mage, never the other way round; a weightstone is for blunt weapons only.
+    -- The weapons' temporary enchantments: a sword takes sharpening stones and oils, worth weapon damage and crit to a
+    -- warrior and spell power to a mage, never the other way round; a weightstone is for blunt weapons only. The
+    -- Elemental Sharpening Stone's 2% crit (hand-made: wowsims has it as effect code) beats the Dense one's damage, as
+    -- in simbot's sim of a Fury warrior.
     try("temporary enchantments", function()
         local A = GSI_EnchantAdvisor
         local worn = GetInventoryItemLink
         GetInventoryItemLink = function(unit, slot) if slot == 16 then return fakeLink(50016) end return worn(unit, slot) end
-        local function names(kind)
-            local opts = A:TempOptions(16, kind) or {}
+        -- a Fury warrior and a Fire mage, single target: the checks before may leave another mode saved
+        local function names(kind, specIndex)
+            local opts = A:TempOptions(16, kind, specIndex, "ST") or {}
             local out = {}
             for _, o in ipairs(opts) do out[o.x.n] = o.score end
             return out, opts[1] and opts[1].x.n
         end
         local ok, err = pcall(function()
-            local warrior, top = names(6)
+            local warrior, top = names(6, 2)
             if not warrior["Dense Sharpening Stone"] then problem("no sharpening stone for a warrior's sword") end
             if warrior["Dense Weightstone"] then problem("a weightstone for a sword") end
             if warrior["Wizard Oil"] then problem("Wizard Oil scores for a warrior") end
-            if top ~= "Dense Sharpening Stone" then problem("the best stone for a warrior's sword is " .. tostring(top)) end
+            if top ~= "Elemental Sharpening Stone" then problem("the best stone for a warrior's sword is " .. tostring(top)) end
+            if not ((warrior["Dense Sharpening Stone"] or 0) > 0) then problem("Dense Sharpening Stone scores nothing for a warrior") end
             GSI_ClassicData._cachedPlayerClass = "MAGE"
-            local mage, mageTop = names(6)
-            if mage["Dense Sharpening Stone"] then problem("a sharpening stone scores for a mage") end
+            local mage, mageTop = names(6, 2)
+            if mage["Dense Sharpening Stone"] or mage["Elemental Sharpening Stone"] then problem("a sharpening stone scores for a mage") end
             if mageTop ~= "Wizard Oil" then problem("the best oil for a mage's sword is " .. tostring(mageTop)) end
         end)
         GSI_ClassicData._cachedPlayerClass = nil
