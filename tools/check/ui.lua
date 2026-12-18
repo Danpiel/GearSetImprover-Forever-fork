@@ -1207,6 +1207,56 @@ local function run(locale, style)
         if discDamage ~= 0 then problem("Insight scores for a Discipline priest played for damage") end
     end)
 
+    -- What an enchantment's stats are worth to the spec: attack speed is nothing to a caster's staff and something
+    -- to a warrior's two-hander, a hunter's ranged speed counts for the hunter alone, healing that comes with spell
+    -- damage counts for a healer only (Retribution takes Mighty Spell Power over Mighty Healing Power, Holy the
+    -- other way round), and the generated stats are the game's (Deflection's 7 defense, the Lesser Arcanum of
+    -- Constitution's 150 health as 10 stamina).
+    try("enchantments by role", function()
+        local EB = GSI_EnchantBonus
+        local function As(class, fn)
+            GSI_ClassicData._cachedPlayerClass = class
+            local ok, a, b = pcall(fn)
+            GSI_ClassicData._cachedPlayerClass = nil
+            if not ok then error(a, 0) end
+            return a, b
+        end
+        local counterweight, rapidity = 34, 2543
+        if not (EB:ScoreEnchant(counterweight, nil, 1) > 0) then problem("Iron Counterweight scores nothing for Arms") end
+        local mage, mageRapidity = As("MAGE", function()
+            return EB:ScoreEnchant(counterweight, nil, 1), EB:ScoreEnchant(rapidity, nil, 1)
+        end)
+        if mage ~= 0 or mageRapidity ~= 0 then
+            problem(("attack speed scores %s, %s for an Arcane mage"):format(mage, mageRapidity))
+        end
+        local hunter = As("HUNTER", function() return EB:ScoreEnchant(rapidity, nil, 2) end)
+        if not (hunter > 0) then problem("Arcanum of Rapidity scores nothing for a Marksmanship hunter") end
+        local retSP, retHeal = As("PALADIN", function()
+            return EB:ScoreEnchant(8211, nil, 3), EB:ScoreEnchant(8212, nil, 3)
+        end)
+        local holySP, holyHeal = As("PALADIN", function()
+            return EB:ScoreEnchant(8211, nil, 1), EB:ScoreEnchant(8212, nil, 1)
+        end)
+        if not (retSP > retHeal) then
+            problem(("Retribution: Mighty Spell Power %.1f, Mighty Healing Power %.1f"):format(retSP, retHeal))
+        end
+        if not (holyHeal > holySP) then
+            problem(("Holy: Mighty Spell Power %.1f, Mighty Healing Power %.1f"):format(holySP, holyHeal))
+        end
+        -- the healing of Bracer - Lesser Healing Power (16 healing, 6 damage) is nothing to a Fire mage, its damage is
+        local mageHeal, mageWeights = As("MAGE", function()
+            return EB:ScoreEnchant(8209, nil, 2), GSI_StatWeights:GetWeights(2)
+        end)
+        if math.abs(mageHeal - 6 * (mageWeights.SpellPower or 0)) > 1e-6 then
+            problem(("Lesser Healing Power scores %.2f for a Fire mage, not its 6 spell damage"):format(mageHeal))
+        end
+        local deflection, constitution = EB:GetEnchantStats(923), EB:GetEnchantStats(1503)
+        if not (deflection and deflection.Defense == 7) then problem("Enchant Bracer - Deflection is not 7 defense") end
+        if not (constitution and constitution.Stamina == 10) then
+            problem("Lesser Arcanum of Constitution is not 10 stamina")
+        end
+    end)
+
     -- Old gear in the bags. The tabs above saw empty ones, so the rows of the Clean-up list were never
     -- built. Here the backpack holds gear of each kind the list knows (worse than what is worn, lighter
     -- armor, unusable), and the list is filled and clicked in each state its rows have: nothing to do

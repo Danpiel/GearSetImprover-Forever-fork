@@ -23,19 +23,33 @@ const prof = JSON.parse(fs.readFileSync(profSrc, 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 
 // wowsims Stat index -> [GearSetImprover stat key, rating per percent] (as catalog.js reads items); 29 Health counts
-// as Stamina (10 health a point), 30 Mana as Mana
+// as Stamina (15 health a point: WoW Forever's since 1 December 2026), 30 Mana as Mana, 38 armor as Armor
 const STATS = {
   0: ['Strength'], 1: ['Agility'], 2: ['Stamina'], 3: ['Intellect'], 13: ['Spirit'],
   6: ['ArcaneSpellPower'], 7: ['FireSpellPower'], 8: ['FrostSpellPower'], 9: ['HolySpellPower'],
   10: ['NatureSpellPower'], 11: ['ShadowSpellPower'], 12: ['SpellPenetration'],
   16: ['FeralAttackPower'], 17: ['Hit', 10], 18: ['Crit', 14], 19: ['Haste', 10],
   20: ['ArmorPenetration'], 21: ['AvoidanceReduction', 10], 22: ['Defense'], 23: ['Block', 5],
-  24: ['BlockValue'], 25: ['Dodge', 12], 26: ['Parry', 15], 27: ['Armor'], 28: ['Armor'], 29: ['Stamina', 10],
+  24: ['BlockValue'], 25: ['Dodge', 12], 26: ['Parry', 15], 27: ['Armor'], 28: ['Armor'], 29: ['Stamina', 15],
   30: ['Mana'], 31: ['MP5'],
   32: ['ArcaneResist'], 33: ['FireResist'], 34: ['FrostResist'], 35: ['NatureResist'], 36: ['ShadowResist'],
+  38: ['Armor'],
 };
-const PSEUDO = { 4: 'Dodge', 5: 'Parry', 12: 'Hit', 13: 'Hit', 14: 'Crit', 15: 'Crit', 16: 'Block', 20: 'Haste', 22: 'Haste', 27: 'AvoidanceReduction' };
+// wowsims PseudoStat index -> key, in percent: dodge, parry, block, expertise
+const PSEUDO = { 4: 'Dodge', 5: 'Parry', 16: 'Block', 27: 'AvoidanceReduction' };
+// Hit, crit and haste in percent, as wowsims PseudoStat indexes of melee attacks, ranged attacks and spells. One that
+// holds for all three is the key itself (Hit, Crit, Haste), as a rating's; one that holds for some of them only is a
+// key for each it holds for (MeleeHaste, RangedHaste, SpellHaste, ...), which GearSetImprover counts for the specs whose
+// attacks they are: Iron Counterweight's attack speed is nothing to a caster's staff.
+const SIDED = { Hit: [12, 24, 13], Crit: [14, 25, 15], Haste: [20, 21, 22] };
+const SIDES = ['Melee', 'Ranged', 'Spell'];
 const r3 = v => Math.round(v * 1000) / 1000;
+
+function Sided(add, key, [m, r, sp]) {
+  if (!m && !r && !sp) return;
+  if (m === r && r === sp) { add(key, m); return; }
+  [m, r, sp].forEach((v, i) => add(SIDES[i] + key, v));
+}
 
 function Stats(e) {
   const st = e.stats || [], out = {};
@@ -47,9 +61,9 @@ function Stats(e) {
   const heal = st[4] || 0, dmg = st[5] || 0;
   add('SpellPower', dmg);
   if (heal > dmg) add('HealingPower', heal);
-  const ps = e.pseudoStats || [], best = {};
-  for (const [i, k] of Object.entries(PSEUDO)) if (ps[i]) best[k] = Math.max(best[k] || 0, ps[i]);
-  for (const [k, v] of Object.entries(best)) add(k, v);
+  const ps = e.pseudoStats || [];
+  for (const [i, k] of Object.entries(PSEUDO)) add(k, ps[i] || 0);
+  for (const [k, idx] of Object.entries(SIDED)) Sided(add, k, idx.map(i => ps[i] || 0));
   if (e.weaponDamage) out.wd = r3(e.weaponDamage);
   return out;
 }
@@ -168,8 +182,10 @@ const lua = `-- LibForeverItemData-1.0: the enchantments that can be had in WoW 
 -- tables, EG Link by Efficient Games, CC BY 4.0, and AllTheThings, MIT), build
 -- ${prof.build}, on ${today}. Do not edit by hand.
 -- lib.EnchantStats[effect] = what an enchantment gives (GearSetImprover keys;
---   wd: flat damage on the weapon's hits), for the enchantments that give
---   stats. Tables: scores read it for every enchanted item.
+--   wd: flat damage on the weapon's hits; Melee*, Ranged*, Spell* Hit, Crit
+--   and Haste: percent for those attacks only, as attack speed), for the
+--   enchantments that give stats. Tables: scores read it for every enchanted
+--   item.
 -- lib.Enchants: kept as text, as the catalog is (as tables it takes about
 --   250 KB and only the enchantment picks read it); its first read makes the
 --   tables (LibForeverItemData-1.0.lua).
