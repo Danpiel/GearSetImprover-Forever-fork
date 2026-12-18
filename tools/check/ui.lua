@@ -1207,6 +1207,10 @@ local function run(locale, style)
                             return { dps = e and e.dps or 1, speed = 2.6 }
                         end
                         SW.GetActiveSpecIndex = function() return 3 end
+                        -- Lighter armor is offered unless the player turned it off; turned off, every
+                        -- piece of a best set is of the main armor type of its level, which is checked here
+                        if not OE:AllowsLowerArmor() then problem("lighter armor is not offered by default") end
+                        rawget(_G, "GearSetImproverDB").allowLowerArmor = false
                         NewScores()
                         local function typed(box, text)
                             box:SetText(text)
@@ -1329,6 +1333,7 @@ local function run(locale, style)
                     end)
                     realItems = nil
                     IS.GetParsedStats, IS.GetWeaponInfo, SW.GetActiveSpecIndex = parsed, weapon, spec
+                    rawget(_G, "GearSetImproverDB").allowLowerArmor = nil
                     NewScores()
                     frame.slotButtons[1]:GetScript("OnClick")(frame.slotButtons[1], "LeftButton")
                     runTimers()

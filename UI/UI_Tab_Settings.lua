@@ -324,9 +324,9 @@ local function BuildGeneralPage(page)
         L["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."],
         function() return Flag("ignoreLevelRequirement", false) end,
         function(v) GSI_OptimizationEngine:SetIgnoreLevelRequirement(v) end)
-    AddCheck(page, L["Offer lighter armor types"],
+    AddCheck(page, L["Also suggest lighter armor, such as leather for a warrior"],
         L["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."],
-        function() return Flag("allowLowerArmor", false) end,
+        function() return Flag("allowLowerArmor", true) end,
         function(v) GSI_OptimizationEngine:SetAllowLowerArmor(v) end)
 
     -- The spec cards themselves, with each spec's sets and tooltip lines, are on Macros & Sets

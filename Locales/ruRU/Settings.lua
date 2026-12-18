@@ -153,7 +153,7 @@ GSI_AddTranslations("ruRU", {
 GSI_AddTranslations("ruRU", {
     ["Ignore item level requirements"] = "Игнорировать требование уровня",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Предметы выше вашего уровня считаются доступными: «Лучшее в сумках» и его кнопки «Надеть» предлагают их, а уведомления об улучшениях показываются, на сколько бы уровней выше они ни были. Можно ли надеть предмет, решает игра; если она откажет, предмет вернётся в сумку. Подсказки и «Очистка» сравнивают такие предметы всегда.",
-    ["Offer lighter armor types"] = "Предлагать более лёгкую броню",
+    ["Also suggest lighter armor, such as leather for a warrior"] = "Предлагать и более лёгкую броню, например кожаную воину",
     ["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."] = "«Лучшее в сумках», уведомления об улучшениях, сравнения в подсказках и «Рекомендации» предлагают и броню легче основной для класса: ткань друидам и разбойникам; ткань, кожу и кольчугу воинам и паладинам. Если выключено, предлагается только основной тип. У «Очистки» своя настройка.",
 })
 
