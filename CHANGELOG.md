@@ -1,3 +1,23 @@
+# GearSetImprover Forever v2.4.0
+
+### Simmed Enchantments, Gear for a Level Range, a Resizable Window
+
+* **Resizable window:** drag its bottom right corner to make it bigger, up to the whole screen. Its size and place are the same for all your characters and kept between sessions; *Settings -> General -> Window* resets them. Lists grow with the window, and the macro cards take more columns.
+* **Gear for a level range:** two boxes in *Gear to get* take a range of levels, such as a battleground's 10-19 (the brackets are in the level menu too). The lists and *Best set* then show what to have at the range's top level, scored as a character of that level with the armor it wears then.
+* **Stat goal:** pick a stat and how much of it you want, such as 440 defense. Items that bring you closer to it come first in each slot, and *Best set* reaches the goal before it looks at the score, giving up as little of it as it can. Goals are kept per character and spec.
+* **Enchantments scored by sim:** proc enchantments (Crusader, Fiery Weapon, Lifestealing, Icy Chill, Revelation, the Grand Crusader and Grand Inquisitor, shield spikes, ...) are now worth what simbot's sims on the wowsims of 18 December give each spec, feral druids in their gear included, instead of one hand-made guess for every spec.
+* **Enchant scores by role:** healing counts only for healers, and melee, ranged or spell haste, crit and hit only for the specs whose attacks they are. A dozen enchantments have the stats the game gives them (Deflection, Striking, Greater Defense, ...), health counts 15 to a point of Stamina, and Survival hunters score scopes as the melee build they are.
+* **More in Enchants:** the weapons' temporary enchantments (sharpening stones, weightstones, oils, firestones, spellstones, scrolls of imbue), the best one for your spec with what it adds over the one on now and what it costs. Shadow Oil, Frost Oil and the rogue's poisons are worth what the sims give them (Instant Poison VI 203 attack power to a Combat rogue, Shadow Oil 135 to a Retribution paladin). An arcanum shows what its quest asks for, the Mantles of the Dawn their price.
+* **Stat weights simmed again** on the wowsims of 18 December, after the class tuning of 16 December, with a Mana weight for healers: the Lesser Arcanum of Rumination counts now, and Holy paladins and priests take the Lesser Arcanum of Voracity over the Arcanum of Focus.
+* **Trinkets, relics and set bonuses simmed again** on the same wowsims. Feral druids are simmed in their gear now, so the Idol of Primal Attraction, Hand of Justice and the Grovekeeper sets are worth more to them.
+* **Stats:** health per 5 sec is weighed (1.8 Stamina for each point), and hit with ranged weapons counts only for hunters. Clients in other languages than English, German and Russian read health per 5 sec, weapon skills and ranged hit and crit from the item data.
+* **Item data** from the wowsims of 18 December: the stats of about 230 items follow the server's hotfixes, and six weapons' proc rates changed slightly.
+* **Loot:** LibForeverLoot 2026.12.17.2. Gyth's loot is Warchief Rend Blackhand's, Jed Runewatcher is in Lower Blackrock Spire, the Shadowcraft and Wildheart belts drop from Quartermaster Zigris, Darlissa joins The Barrow Deeps, and 304 drop chances are updated from players' drops.
+* **Fixed:** the switches of the source filter in *Gear to get* take the click, not only the sources' names.
+* **Localization:** every new text in all 9 languages.
+
+---
+
 # GearSetImprover Forever v2.3.0
 
 ### Merchant DE Filter, BetterBags & XLoot Overlays, Custom Tooltip Order
