@@ -1184,13 +1184,17 @@ local function run(locale, style)
 
     -- An enchantment whose worth depends on the spec (GSI_EnchantBonus.SpecEnchants): Insight is worth its
     -- healing power to a Holy priest, and nothing to the same priest as Shadow or as Discipline played for
-    -- damage, nor to the warrior the stand-in plays.
+    -- damage, nor to the warrior the stand-in plays. The hand-made values alone: the simmed ones
+    -- (EnchantSimValues) are set aside, as for an enchantment the sweep has not simmed.
     stage = label .. " enchantment values by spec"
     try("Insight", function()
         local EB = GSI_EnchantBonus
-        if EB:ScoreEnchant(8216, nil, 1) ~= 0 then problem("Insight scores for a warrior") end
-        local holy, shadow, discDamage, weight
+        local LFTD = LibStub("LibForeverTrinketData-1.0")
+        local saved = LFTD.EnchantSimValues
+        local warrior, holy, shadow, discDamage, weight
         local ok, err = pcall(function()
+            LFTD.EnchantSimValues = { specs = {} }
+            warrior = EB:ScoreEnchant(8216, nil, 1)
             GSI_ClassicData._cachedPlayerClass = "PRIEST"
             holy = EB:ScoreEnchant(8216, nil, 2)
             shadow = EB:ScoreEnchant(8216, nil, 3)
@@ -1198,7 +1202,9 @@ local function run(locale, style)
             weight = GSI_StatWeights:GetWeights(2).HealingPower
         end)
         GSI_ClassicData._cachedPlayerClass = nil
+        LFTD.EnchantSimValues = saved
         if not ok then error(err, 0) end
+        if warrior ~= 0 then problem("Insight scores for a warrior") end
         local expect = EB.SpecEnchants[8216].PRIEST[2].HealingPower * (weight or 0)
         if not (holy and holy > 0 and math.abs(holy - expect) < 1e-6) then
             problem(("Insight scores %s for a Holy priest, not %s"):format(tostring(holy), tostring(expect)))
