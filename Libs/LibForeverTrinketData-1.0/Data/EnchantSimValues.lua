@@ -365,6 +365,21 @@ lib.EnchantSimValues = {
             [626] = 10.7, -- Deadly Poison III (temporary, 5000 iterations)
             [627] = 10.7, -- Deadly Poison IV (temporary, 5000 iterations)
             [2630] = 63.8, -- Deadly Poison V (temporary, 5000 iterations)
+        }, offHand = {
+            [7] = 165.5, -- Deadly Poison (temporary, 5000 iterations)
+            [8] = 194.8, -- Deadly Poison II (temporary, 5000 iterations)
+            [25] = 12.2, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 10.8, -- Frost Oil (temporary, 5000 iterations)
+            [42] = 6.6, -- Instant Toxin (temporary, 5000 iterations)
+            [323] = 165.4, -- Instant Poison (temporary, 5000 iterations)
+            [324] = 165.3, -- Instant Poison II (temporary, 5000 iterations)
+            [325] = 165.8, -- Instant Poison III (temporary, 5000 iterations)
+            [623] = 165.5, -- Instant Poison IV (temporary, 5000 iterations)
+            [624] = 165.5, -- Instant Poison V (temporary, 5000 iterations)
+            [625] = 165.9, -- Instant Poison VI (temporary, 5000 iterations)
+            [626] = 246.2, -- Deadly Poison III (temporary, 5000 iterations)
+            [627] = 282.8, -- Deadly Poison IV (temporary, 5000 iterations)
+            [2630] = 334.5, -- Deadly Poison V (temporary, 5000 iterations)
         } },
         shaman_elemental = { ref = "SpellPower", iterations = 20000, items = {
             [36] = 0, -- Enchant: Fiery Blaze
@@ -507,6 +522,9 @@ lib.EnchantSimValues = {
             [8737] = -34.9, -- Enchant Boots - Speed
             [25] = 24.9, -- Shadow Oil (temporary, 5000 iterations)
             [26] = 27.9, -- Frost Oil (temporary, 5000 iterations)
+        }, offHand = {
+            [25] = 20.8, -- Shadow Oil (temporary, 5000 iterations)
+            [26] = 16.4, -- Frost Oil (temporary, 5000 iterations)
         } },
         warrior_protection = { ref = "AttackPower", iterations = 20000, items = {
             [36] = 5, -- Enchant: Fiery Blaze
