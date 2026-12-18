@@ -97,6 +97,9 @@ Crusader's rate. The same file holds the temporary enchantments of weapons
 that wowsims has code for (Shadow Oil, Frost Oil, the rogues' poisons), by the
 enchant ID their item puts on: each on the main hand against that hand
 without one of its kind, the whole of it, as they have no stats of their own.
+Where the spec's template has an off-hand weapon, each is simmed on the off
+hand too (`offHand`); `lib:GetEnchantSimValue(enchantID, specKey, 17)` gives
+that value, and the main hand's where there is none.
 GSI uses the healer specs' relic and enchantment values, in healing power.
 
 The four files are generated from the results kept in the addon's

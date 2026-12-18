@@ -166,8 +166,9 @@ function A:CurrentTemp(slotID)
 end
 
 -- The temporary enchantments of a kind (A.TEMP_KINDS) that the weapon worn in a slot takes, best first, as Options
--- gives the permanent ones; the one of the kind on it now counts as what the others are measured against. nil when
--- no weapon is worn there or the data is not loaded.
+-- gives the permanent ones; the one of the kind on it now counts as what the others are measured against. Each is
+-- scored for the hand it goes on: a rogue's poisons are simmed on each hand apart (Instant Poison is the main hand's
+-- best, Deadly Poison the off hand's). nil when no weapon is worn there or the data is not loaded.
 function A:TempOptions(slotID, kind, overrideSpecIndex, overrideMode)
     local link = GetInventoryItemLink("player", slotID)
     local data = Data()
@@ -181,7 +182,7 @@ function A:TempOptions(slotID, kind, overrideSpecIndex, overrideMode)
     local out = {}
     for _, x in ipairs(data.temp) do
         if x.ty == kind and TempFits(x, loc, classID, sub) and ClassOK(x, myClass) and LevelOK(x, level) then
-            local score = EB:ScoreEnchant(x.e, link, overrideSpecIndex, overrideMode)
+            local score = EB:ScoreEnchant(x.e, link, overrideSpecIndex, overrideMode, slotID)
             if x.e == current then now, nowEntry = score, x end
             if score > 0 then out[#out + 1] = { x = x, score = score } end
         end

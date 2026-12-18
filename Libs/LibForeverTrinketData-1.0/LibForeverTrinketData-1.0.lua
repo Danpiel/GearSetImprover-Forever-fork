@@ -57,13 +57,15 @@
 --                                           of an item set adds, its stats
 --                                           included, in points of ref
 --                                           (Data\SetSimValues.lua), or nil
---   lib:GetEnchantSimValue(enchantID, specKey) -> value, ref: what wowsims
---                                           says an enchantment's procs add
---                                           (enchantID: an item link's enchant
---                                           ID), its own stats left out (a
---                                           temporary enchantment's whole: it
+--   lib:GetEnchantSimValue(enchantID, specKey [, slot]) -> value, ref: what
+--                                           wowsims says an enchantment's procs
+--                                           add (enchantID: an item link's
+--                                           enchant ID), its own stats left out
+--                                           (a temporary enchantment's whole: it
 --                                           has none), in points of ref
---                                           (Data\EnchantSimValues.lua), or nil
+--                                           (Data\EnchantSimValues.lua), or nil;
+--                                           slot 17: the off hand's value where
+--                                           it was simmed there
 --   lib:GetBiSTrinkets(guide)            -> { { itemID, tier }, ... }: the
 --                                           trinkets of Wowhead's Forever BiS
 --                                           guide ("shaman/elemental", ...) in
@@ -92,7 +94,7 @@
 -- Mechanics and stats from wowsims/forever (MIT), texts from Wowhead.
 -- ============================================================
 
-local MAJOR, MINOR = "LibForeverTrinketData-1.0", 5
+local MAJOR, MINOR = "LibForeverTrinketData-1.0", 6
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -345,9 +347,20 @@ end
 -- (enchantID: the effect ID, an item link's enchant ID), its own stats left
 -- out, in points of the stat it names, or nil where it was not simmed (an
 -- enchantment the sim has no code for, one no item of the spec's template
--- gear takes, a spec without a sim). specKey as GetSimValue's.
-function lib:GetEnchantSimValue(enchantID, specKey)
-    return SimValue(self.EnchantSimValues, tonumber(enchantID) or 0, specKey)
+-- gear takes, a spec without a sim). specKey as GetSimValue's. slot: the
+-- inventory slot of the weapon it is on; on the off hand (17) the value
+-- simmed there where there is one (a dual wielder's temporary enchantments:
+-- a rogue's Deadly Poison is worth several times as much there as on the
+-- main hand), else the main hand's.
+function lib:GetEnchantSimValue(enchantID, specKey, slot)
+    enchantID = tonumber(enchantID) or 0
+    if slot == 17 then
+        local sv = self.EnchantSimValues
+        local spec = sv and sv.specs and sv.specs[specKey]
+        local v = spec and spec.offHand and spec.offHand[enchantID]
+        if v ~= nil then return v, spec.ref end
+    end
+    return SimValue(self.EnchantSimValues, enchantID, specKey)
 end
 
 -- Wowhead's WoW Forever Best in Slot guides (Data\BiS.lua): a guide's trinkets

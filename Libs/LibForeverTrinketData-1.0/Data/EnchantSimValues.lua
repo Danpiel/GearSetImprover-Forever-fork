@@ -3,7 +3,8 @@
 -- and enchantvalues.json (simbot's "trinkets -kind enchant" and "-kind
 -- enchantvalue" runs; tools/weights/README.md). Do not edit by hand.
 -- specs[wowsims spec] = { ref = stat the values count in, iterations,
---   items = { [enchant effect ID] = procs' DPS in points of ref } }
+--   items = { [enchant effect ID] = procs' DPS in points of ref },
+--   offHand = { [enchant effect ID] = the same on the off hand } or nil }
 -- Each value: the spec's template gear with the enchant on the item of its
 -- slot (a weapon's on the main hand), against that item bare with only the
 -- enchant's own stats, the same fights for both. Only the enchants the sim
@@ -11,7 +12,9 @@
 -- a template item that takes them. The temporary enchants of weapons
 -- (oils, poisons; marked temporary) have no stats of their own: each is the
 -- enchant on the main hand against that hand without one of its kind, the
--- off hand's as the template has it.
+-- off hand's as the template has it. Where the template has an off-hand
+-- weapon they are in offHand too: the enchant on the off hand against that
+-- hand without one of its kind, the main hand's as the template has it.
 local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
 if not lib then return end
 lib.EnchantSimValues = {

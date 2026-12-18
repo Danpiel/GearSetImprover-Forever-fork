@@ -160,30 +160,35 @@ function tempEnchantIDs() {
 // enchantment whole against the hand without one of its kind, in points of ref; the run's items (the permanent
 // enchantments whole, their stats included) are not taken, GSI scores those by their stats and -kind enchant's procs.
 // Only the imbues the sim has code for count: one of stats alone (Wizard Oil) GSI scores by its stats, which come
-// with nothing beside them that the sim would add. Only the main hand: a dual wielder's off hand was simmed with the
-// main hand's template enchantment left on, and GSI keeps one value per enchantment and spec. The values go in by the
-// effect ID of the item's enchantment, as GSI scores it.
+// with nothing beside them that the sim would add. Each hand's values apart: a dual wielder's off hand is simmed with
+// the main hand's template enchantment left on, as the main hand is with the off hand's, and a rogue's poisons are
+// worth very different amounts on the two (Deadly Poison V 63.8 attack power on the main hand, 334.5 on the off
+// hand). The main hand's go in items, the off hand's in offHand. The values go in by the effect ID of the item's
+// enchantment, as GSI scores it.
+const HANDS = { 'main hand': 'items', 'off hand': 'offHand' };
 function takeTempEnchants(sims, file) {
   const ids = tempEnchantIDs();
-  let specs = 0, n = 0;
+  let specs = 0, n = 0, off = 0;
   for (const s of sims) {
     if (s.base < MIN_BASE_DPS) { console.log(`${file}: skipped ${s.spec.key}: base ${Math.round(s.base)} DPS`); continue; }
-    const imbues = (s.imbues || []).filter(v => v.implemented && !v.skip && v.slot === 'main hand');
-    if (!imbues.length) continue;
+    const imbues = (s.imbues || []).filter(v => v.implemented && !v.skip && HANDS[v.slot]);
+    if (!imbues.some(v => v.slot === 'main hand')) continue;
     const spec = { ref: s.ref, iterations: s.iterations, source: { date: today }, items: {} };
     if (s.sim && s.sim.ref && s.sim.ref !== 'dev') spec.source.wowsims = s.sim.ref.slice(0, 7);
     for (const v of imbues) {
       const name = String(v.name).replace(/\n/g, ' ');
       const e = ids.get(Number(v.item));
       if (!e) fail(`${file}: ${s.spec.key}: ${name} (item ${v.item}) is not in the temp list of ${rel(ENCHANT_DATA)}`);
-      if (spec.items[e]) fail(`${file}: ${s.spec.key}: ${name} and ${spec.items[e].name} put on the same enchantment ${e}`);
-      spec.items[e] = { value: Math.round(v.effect * 10) / 10, name, item: Number(v.item), slot: v.slot };
+      const list = spec[HANDS[v.slot]] || (spec[HANDS[v.slot]] = {});
+      if (list[e]) fail(`${file}: ${s.spec.key}: ${name} and ${list[e].name} put on the same enchantment ${e} (${v.slot})`);
+      list[e] = { value: Math.round(v.effect * 10) / 10, name, item: Number(v.item), slot: v.slot };
       n++;
+      if (v.slot === 'off hand') off++;
     }
     results.tempEnchants.specs[s.spec.key] = spec;
     specs++;
   }
-  console.log(`${file}: temporary enchant values of ${specs} spec(s), ${n} values`);
+  console.log(`${file}: temporary enchant values of ${specs} spec(s), ${n} values (${off} of them off hand)`);
 }
 
 for (const file of inputs) {
@@ -348,7 +353,8 @@ const ENCHANT_HEADER = `-- LibForeverTrinketData-1.0: enchant effect values simm
 -- and enchantvalues.json (simbot's "trinkets -kind enchant" and "-kind
 -- enchantvalue" runs; tools/weights/README.md). Do not edit by hand.
 -- specs[wowsims spec] = { ref = stat the values count in, iterations,
---   items = { [enchant effect ID] = procs' DPS in points of ref } }
+--   items = { [enchant effect ID] = procs' DPS in points of ref },
+--   offHand = { [enchant effect ID] = the same on the off hand } or nil }
 -- Each value: the spec's template gear with the enchant on the item of its
 -- slot (a weapon's on the main hand), against that item bare with only the
 -- enchant's own stats, the same fights for both. Only the enchants the sim
@@ -356,28 +362,35 @@ const ENCHANT_HEADER = `-- LibForeverTrinketData-1.0: enchant effect values simm
 -- a template item that takes them. The temporary enchants of weapons
 -- (oils, poisons; marked temporary) have no stats of their own: each is the
 -- enchant on the main hand against that hand without one of its kind, the
--- off hand's as the template has it.
+-- off hand's as the template has it. Where the template has an off-hand
+-- weapon they are in offHand too: the enchant on the off hand against that
+-- hand without one of its kind, the main hand's as the template has it.
 local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
 if not lib then return end
 lib.EnchantSimValues = {
 `;
-// The enchant sweep's procs and the temporary enchants' values as one list by spec and effect ID. The two kinds'
-// effect IDs are apart in the game, so an ID in both is an error, as is a spec whose two runs count in two stats.
-// A temporary enchant's value is kept under the effect ID its item puts on now (Enchants.lua's temp list).
+// The enchant sweep's procs and the temporary enchants' values as one list by spec and effect ID, the temporary
+// enchants' off-hand values in a second (offHand). The two kinds' effect IDs are apart in the game, so an ID in both is
+// an error, as is a spec whose two runs count in two stats. A temporary enchant's value is kept under the effect ID
+// its item puts on now (Enchants.lua's temp list).
 function enchantSpecs() {
   const out = {};
   for (const [key, s] of Object.entries(results.enchants.specs)) out[key] = { ...s, items: { ...s.items } };
   const temps = Object.entries(results.tempEnchants.specs);
   const ids = temps.length ? tempEnchantIDs() : null;
   for (const [key, t] of temps) {
-    const s = out[key] || (out[key] = { ...t, items: {} });
+    const s = out[key] || (out[key] = { ref: t.ref, iterations: t.iterations, source: t.source, items: {} });
     if (s.ref !== t.ref) fail(`${key}: enchant values in ${s.ref}, temporary enchant values in ${t.ref}`);
-    for (const [id, v] of Object.entries(t.items)) {
-      if (ids.get(v.item) !== Number(id)) {
-        fail(`${rel(FILES.tempEnchants.results)}: ${key}: ${v.name} (item ${v.item}) puts on enchantment ${ids.get(v.item)} in ${rel(ENCHANT_DATA)}, not ${id}`);
+    for (const list of Object.values(HANDS)) {
+      for (const [id, v] of Object.entries(t[list] || {})) {
+        if (ids.get(v.item) !== Number(id)) {
+          fail(`${rel(FILES.tempEnchants.results)}: ${key}: ${v.name} (item ${v.item}) puts on enchantment ${ids.get(v.item)} in ${rel(ENCHANT_DATA)}, not ${id}`);
+        }
+        const perm = s.items[id];
+        if (perm && !perm.temp) fail(`${key}: enchantment ${id} is both ${perm.name} and the temporary ${v.name}`);
+        const into = s[list] || (s[list] = {});
+        into[id] = { ...v, temp: true, iterations: t.iterations };
       }
-      if (s.items[id]) fail(`${key}: enchantment ${id} is both ${s.items[id].name} and the temporary ${v.name}`);
-      s.items[id] = { ...v, temp: true, iterations: t.iterations };
     }
   }
   return out;
@@ -417,12 +430,20 @@ lib.SimValues = {
   lua += `    date = "${newest.date || ''}",\n    specs = {\n`;
   for (const [key, s] of specs) {
     lua += `        ${key} = { ref = "${s.ref}", iterations = ${s.iterations}, items = {\n`;
-    // the temporary enchants after the others, each with its run's iterations where they are not the spec's
-    const order = id => (s.items[id].temp ? 1 : 0);
-    for (const id of Object.keys(s.items).map(Number).sort((a, b) => order(a) - order(b) || a - b)) {
-      const v = s.items[id];
-      const note = v.temp ? ` (temporary${v.iterations !== s.iterations ? `, ${v.iterations} iterations` : ''})` : '';
-      lua += `            [${id}] = ${v.value}, -- ${v.name}${note}\n`;
+    // the temporary enchants after the others, each with its run's iterations where they are not the spec's; their
+    // off-hand values (enchants only) in a list of their own after them
+    const write = list => {
+      const order = id => (list[id].temp ? 1 : 0);
+      for (const id of Object.keys(list).map(Number).sort((a, b) => order(a) - order(b) || a - b)) {
+        const v = list[id];
+        const note = v.temp ? ` (temporary${v.iterations !== s.iterations ? `, ${v.iterations} iterations` : ''})` : '';
+        lua += `            [${id}] = ${v.value}, -- ${v.name}${note}\n`;
+      }
+    };
+    write(s.items);
+    if (s.offHand && Object.keys(s.offHand).length) {
+      lua += '        }, offHand = {\n';
+      write(s.offHand);
     }
     lua += '        } },\n';
   }
@@ -533,12 +554,19 @@ function statsJson() {
     [id, `{\n${block(Object.entries(p).map(([k, v]) => [k, one(v)]), '   ')}\n  }`]);
   return `{\n "profiles": {\n${block(profiles, '  ')}\n }\n}\n`;
 }
-// list: the field of a spec with its values by ID ("items", or "sets" for set bonuses)
-function valuesJson(kind, list = 'items') {
+// lists: the fields of a spec with its values by ID ("items", or "sets" for set bonuses; "items" and "offHand" for
+// the temporary enchants), each written a value per line after the spec's other fields, where the spec has it
+function valuesJson(kind, lists = ['items']) {
   const specs = Object.keys(results[kind].specs).sort().map(key => {
-    const { [list]: items, ...head } = results[kind].specs[key];
-    const rows = Object.keys(items).map(Number).sort((a, b) => a - b).map(id => [String(id), one(items[id])]);
-    const fields = [...Object.entries(head).map(([k, v]) => [k, one(v)]), [list, `{\n${block(rows, '    ')}\n   }`]];
+    const spec = results[kind].specs[key];
+    const head = Object.entries(spec).filter(([k]) => !lists.includes(k));
+    const fields = head.map(([k, v]) => [k, one(v)]);
+    for (const list of lists) {
+      const items = spec[list];
+      if (!items) continue;
+      const rows = Object.keys(items).map(Number).sort((a, b) => a - b).map(id => [String(id), one(items[id])]);
+      fields.push([list, `{\n${block(rows, '    ')}\n   }`]);
+    }
     return [key, `{\n${block(fields, '   ')}\n  }`];
   });
   return `{\n "specs": {\n${block(specs, '  ')}\n }\n}\n`;
@@ -547,9 +575,9 @@ const outputs = [
   [FILES.stats.results, statsJson()],
   [FILES.trinkets.results, valuesJson('trinkets')],
   [FILES.relics.results, valuesJson('relics')],
-  [FILES.sets.results, valuesJson('sets', 'sets')],
+  [FILES.sets.results, valuesJson('sets', ['sets'])],
   [FILES.enchants.results, valuesJson('enchants')],
-  [FILES.tempEnchants.results, valuesJson('tempEnchants')],
+  [FILES.tempEnchants.results, valuesJson('tempEnchants', Object.values(HANDS))],
   [FILES.stats.lua, buildProfilesSim()],
   [FILES.trinkets.lua, buildValues('trinkets')],
   [FILES.relics.lua, buildValues('relics')],

@@ -1602,6 +1602,64 @@ local function run(locale, style)
         end
     end)
 
+    -- A dual wielder's temporary enchantments are simmed on each hand (EnchantSimValues' offHand), and each hand's
+    -- row scores by its own: a Combat rogue's main hand takes Instant Poison VI, the off hand Deadly Poison V, as in
+    -- simbot's sweep (203.4 and 63.8 attack power on the main hand, 165.9 and 334.5 on the off hand). Without an
+    -- off-hand value the off hand scores by the main hand's.
+    try("temporary enchantments by hand", function()
+        local A = GSI_EnchantAdvisor
+        local LFTD = LibStub("LibForeverTrinketData-1.0")
+        local saved, worn, class = LFTD.EnchantSimValues, GetInventoryItemLink, UnitClass
+        GetInventoryItemLink = function(unit, slot)
+            if slot == 16 or slot == 17 then return fakeLink(50000 + slot) end
+            return worn(unit, slot)
+        end
+        UnitClass = function() return "Rogue", "ROGUE", 4 end
+        local function scores(slotID)
+            local opts = A:TempOptions(slotID, 13, 2, "ST") or {}
+            local out = {}
+            for _, o in ipairs(opts) do out[o.x.n] = o.score end
+            return out, opts[1] and opts[1].x.n
+        end
+        local main, mainTop, off, offTop, mainOnly, mainOnlyTop, ap
+        local ok, err = pcall(function()
+            GSI_ClassicData._cachedPlayerClass = "ROGUE"
+            LFTD.EnchantSimValues = { specs = {
+                rogue_dps = { ref = "AttackPower", iterations = 1, items = { [625] = 203.4, [2630] = 63.8 },
+                    offHand = { [625] = 165.9, [2630] = 334.5 } },
+            } }
+            main, mainTop = scores(16)
+            off, offTop = scores(17)
+            LFTD.EnchantSimValues = { specs = {
+                rogue_dps = { ref = "AttackPower", iterations = 1, items = { [625] = 203.4, [2630] = 63.8 } },
+            } }
+            mainOnly, mainOnlyTop = scores(17)
+            ap = GSI_StatWeights:GetWeights(2, "ST").AttackPower
+        end)
+        GSI_ClassicData._cachedPlayerClass = nil
+        LFTD.EnchantSimValues = saved
+        GetInventoryItemLink, UnitClass = worn, class
+        if not ok then error(err, 0) end
+        assert((ap or 0) > 0, "Combat gives attack power no weight")
+        local want = {
+            { "main hand", main, "Instant Poison VI", 203.4 }, { "main hand", main, "Deadly Poison V", 63.8 },
+            { "off hand", off, "Instant Poison VI", 165.9 }, { "off hand", off, "Deadly Poison V", 334.5 },
+            { "off hand without its own values", mainOnly, "Deadly Poison V", 63.8 },
+        }
+        for _, w in ipairs(want) do
+            local got = w[2][w[3]]
+            if not (got and math.abs(got - w[4] * ap) < 1e-6) then
+                problem(("%s on a rogue's %s scores %s, not its simmed %s attack power"):format(w[3], w[1],
+                    tostring(got), tostring(w[4])))
+            end
+        end
+        if mainTop ~= "Instant Poison VI" then problem("the best poison for a rogue's main hand is " .. tostring(mainTop)) end
+        if offTop ~= "Deadly Poison V" then problem("the best poison for a rogue's off hand is " .. tostring(offTop)) end
+        if mainOnlyTop ~= "Instant Poison VI" then
+            problem("without off-hand values the best poison for a rogue's off hand is " .. tostring(mainOnlyTop))
+        end
+    end)
+
     -- A simmed enchantment value (EnchantSimValues: the procs, in points of a reference stat) takes the place of
     -- the hand-made one for the spec it was simmed for, with the survival part of the hand-made value beside it
     -- (Lifestealing's Stamina); never below 0; a tank scored for survival, and a healer tree the sweep did not

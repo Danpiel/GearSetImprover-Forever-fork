@@ -185,16 +185,18 @@ local function check(locale)
         end
     end
 
-    -- enchantment values (Data\EnchantSimValues.lua): loaded, numbers by enchant ID; no specs until an enchant
-    -- sweep has been taken (tools/weights/README.md)
+    -- enchantment values (Data\EnchantSimValues.lua): loaded, numbers by enchant ID, the off hand's (offHand) too;
+    -- no specs until an enchant sweep has been taken (tools/weights/README.md)
     local enchantSims = trinkets.EnchantSimValues
     if type(enchantSims) ~= "table" or type(enchantSims.specs) ~= "table" then
         fail(locale, "LibForeverTrinketData: no EnchantSimValues")
     else
         for spec, s in pairs(enchantSims.specs) do
-            for id, v in pairs(s.items or {}) do
-                if type(id) ~= "number" or not finite(v) then
-                    fail(locale, "EnchantSimValues " .. spec .. " " .. tostring(id) .. " is not a number")
+            for _, list in ipairs({ "items", "offHand" }) do
+                for id, v in pairs(s[list] or {}) do
+                    if type(id) ~= "number" or not finite(v) then
+                        fail(locale, "EnchantSimValues " .. spec .. " " .. list .. " " .. tostring(id) .. " is not a number")
+                    end
                 end
             end
         end

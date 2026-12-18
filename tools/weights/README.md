@@ -104,9 +104,15 @@ code for, by the enchant ID their item puts on (Data/Enchants.lua's `temp`
 list in LibForeverItemData; `update.js` fails on an item it does not find
 there). Such an enchantment states no stats, so its value is the whole of it:
 on the main hand, against that hand without one of its kind, the template's
-other consumables kept. Only the main hand's value is taken: GSI keeps one
-value per enchantment and spec, and a dual wielder's off hand was simmed with
-the main hand's template enchantment on. The run's permanent enchantments
+other consumables kept. Where the template has an off-hand weapon the run
+sims each one there too, against the off hand without one of its kind and
+the main hand's template enchantment on; that value is kept apart
+(`offHand`), and GSI scores the off hand's row by it. The two differ most for
+a rogue: Deadly Poison V is worth 63.8 attack power on the main hand and
+334.5 on the off hand, Instant Poison VI 203.4 and 165.9. wowsims casts one
+poison spell for both hands at the highest rank either carries, so each
+hand's value holds for the template's poison on the other hand (Instant
+Poison VI on the main hand, Deadly Poison IV on the off hand). The run's permanent enchantments
 (each whole, its stats included) are not taken, and nor are oils and stones of
 stats alone (Wizard Oil), which GSI scores by their stats. They go into
 `EnchantSimValues.lua` beside the procs, marked temporary; an enchant ID in
