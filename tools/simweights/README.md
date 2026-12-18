@@ -95,6 +95,13 @@ Now: the mages' AoE hit. Raising hit changed nothing in any iteration of the
 three mage AoE sims (weight and spread exactly 0, also at 0% hit), though
 wowsims gives spells 6% miss against level 62 and its AoE damage path rolls for
 hit; single-target Fire on the same gear reads 18.3. Worth a look upstream.
+And the Holy priest's MP5 (with its AoE profile, which takes its weights): the
+mana-paced sim read it at -0.52 ± 0.04 on wowsims abea724 (run 50262786645),
+though more mana can only help a healer who adapts, and simbot's sweep on the
+same wowsims at 3 minutes reads +3.9. The rotation drinks its Major Mana
+Potion and Demonic Rune at fixed mana deficits, so regeneration that delays
+them likely pushes the second potion past the end of the 4-minute fight.
+Worth a look in the fork's Holy rotation.
 
 **What goes into the addon** (`tools/weights/update.js`): every simmed stat except the
 survival ones (stamina, armor, defense, dodge, parry, block), which the damage
