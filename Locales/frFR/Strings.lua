@@ -1360,3 +1360,27 @@ GSI_AddTranslations("frFR", {
     ["Arrange the order in which spec values appear in item tooltips."] = "Définissez l’ordre d’affichage des valeurs de spécialisation dans les infobulles.",
     ["Auto (active spec first)"] = "Auto (spécialisation active en premier)",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("frFR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Raids"] = "Raids",
+    ["Dungeons"] = "Donjons",
+    ["Open world"] = "Monde ouvert",
+    ["Best enchantments"] = "Meilleurs enchantements",
+    ["For each item the enchantment that adds the most, whatever it costs."] = "Pour chaque objet, l'enchantement qui apporte le plus, quel que soit son prix.",
+    ["Cheaper enchantments"] = "Enchantements moins chers",
+    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "Pour chaque objet, l'enchantement qui économise le plus par rapport à ce qu'il fait perdre, avec au moins la moitié du gain du meilleur. Là où rien de moins cher n'en vaut la peine, le meilleur reste.",
+    ["%s trainer (%s)"] = "%s : maître (%s)",
+    ["%s trainer"] = "%s : maître",
+    ["The quest asks for"] = "La quête demande",
+    ["The best one"] = "Le meilleur",
+    ["Cheaper"] = "Moins cher",
+    ["%+.1f for %s"] = "%+.1f pour %s",
+    ["Saves %s, %.1f weaker than the best"] = "Économise %s, %.1f de moins que le meilleur",
+    ["per use"] = "par utilisation",
+    ["Temporary"] = "temporaire",
+    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "Enchantements moins chers pour %d objets sur %d, les meilleurs pour le reste.",
+    ["Nothing cheaper is worth it: these are the best enchantments."] = "Rien de moins cher n'en vaut la peine : ce sont les meilleurs enchantements.",
+    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Choisir des enchantements moins chers demande des prix : chargez Auctionator et analysez l'hôtel des ventes avec.",
+})

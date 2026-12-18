@@ -1360,3 +1360,27 @@ GSI_AddTranslations("ptBR", {
     ["Arrange the order in which spec values appear in item tooltips."] = "Organize a ordem em que os valores de especialização aparecem nas dicas.",
     ["Auto (active spec first)"] = "Auto (especialização ativa primeiro)",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("ptBR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Raids"] = "Raides",
+    ["Dungeons"] = "Masmorras",
+    ["Open world"] = "Mundo aberto",
+    ["Best enchantments"] = "Melhores encantamentos",
+    ["For each item the enchantment that adds the most, whatever it costs."] = "Para cada item, o encantamento que mais acrescenta, custe o que custar.",
+    ["Cheaper enchantments"] = "Encantamentos mais baratos",
+    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "Para cada item, o encantamento que mais economiza pelo que se perde, com pelo menos metade do ganho do melhor. Onde nada mais barato vale a pena, fica o melhor.",
+    ["%s trainer (%s)"] = "Instrutor de %s (%s)",
+    ["%s trainer"] = "Instrutor de %s",
+    ["The quest asks for"] = "A missão pede",
+    ["The best one"] = "O melhor",
+    ["Cheaper"] = "Mais barato",
+    ["%+.1f for %s"] = "%+.1f por %s",
+    ["Saves %s, %.1f weaker than the best"] = "Economiza %s, %.1f a menos que o melhor",
+    ["per use"] = "por uso",
+    ["Temporary"] = "temporário",
+    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "Encantamentos mais baratos para %d de %d itens, os melhores para o resto.",
+    ["Nothing cheaper is worth it: these are the best enchantments."] = "Nada mais barato vale a pena: estes são os melhores encantamentos.",
+    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Para escolher encantamentos mais baratos são necessários preços: carregue o Auctionator e escaneie a casa de leilões com ele.",
+})
