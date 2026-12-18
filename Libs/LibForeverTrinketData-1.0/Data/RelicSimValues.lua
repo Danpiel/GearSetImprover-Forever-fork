@@ -10,8 +10,8 @@
 local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
 if not lib then return end
 lib.RelicSimValues = {
-    wowsims = "c49ced4",
-    date = "2026-12-14",
+    wowsims = "abea724",
+    date = "2026-12-18",
     specs = {
         druid_balance = { ref = "SpellPower", iterations = 5000, items = {
             [22397] = 0, -- Idol of Ferocity
@@ -20,14 +20,15 @@ lib.RelicSimValues = {
             [23198] = 0, -- Idol of Brutality
             [220606] = 0, -- Idol of the Dream
             [249396] = 0.6, -- Mystic Mushroom
-            [249441] = 1.1, -- Talons of Wrath
+            [249441] = 1.2, -- Talons of Wrath
             [263411] = 0, -- Idol of Shifting Tides
             [263435] = 0, -- Mark of Urs'endris
             [272427] = 0, -- Howling Idol
             [272428] = 0, -- Enraged Idol
             [272429] = 0, -- Idol of Synthesis
-            [272430] = 8, -- Swarming Idol
-            [278460] = 1.3, -- Idol of the Wild Court
+            [272430] = 7.6, -- Swarming Idol
+            [278460] = 9.5, -- Idol of the Wild Court
+            [278969] = 0, -- Idol of Primal Attraction
             [279250] = 0, -- Idol of Swiftness
             [279251] = 0, -- Idol of the Ursine Twins
         } },
@@ -46,8 +47,9 @@ lib.RelicSimValues = {
             [272429] = 0, -- Idol of Synthesis
             [272430] = 0, -- Swarming Idol
             [278460] = 0, -- Idol of the Wild Court
+            [278969] = 0, -- Idol of Primal Attraction
             [279250] = 0, -- Idol of Swiftness
-            [279251] = 7.4, -- Idol of the Ursine Twins
+            [279251] = 7.3, -- Idol of the Ursine Twins
         } },
         druid_feralcat = { ref = "AttackPower", iterations = 5000, items = {
             [22397] = 15.5, -- Idol of Ferocity
@@ -64,25 +66,27 @@ lib.RelicSimValues = {
             [272429] = 0, -- Idol of Synthesis
             [272430] = 0, -- Swarming Idol
             [278460] = 0, -- Idol of the Wild Court
+            [278969] = 52.3, -- Idol of Primal Attraction
             [279250] = 0, -- Idol of Swiftness
             [279251] = 0, -- Idol of the Ursine Twins
         } },
         druid_restoration = { ref = "HealingPower", iterations = 5000, items = {
             [22397] = 0, -- Idol of Ferocity
-            [22398] = 3.2, -- Idol of Rejuvenation
+            [22398] = 3.3, -- Idol of Rejuvenation
             [23197] = 0, -- Idol of the Moon
             [23198] = 0, -- Idol of Brutality
             [220606] = 0, -- Idol of the Dream
-            [249396] = 51.9, -- Mystic Mushroom
+            [249396] = 48.4, -- Mystic Mushroom
             [249441] = 0, -- Talons of Wrath
             [263411] = 0, -- Idol of Shifting Tides
             [263435] = 0, -- Mark of Urs'endris
             [272427] = 0, -- Howling Idol
             [272428] = 0, -- Enraged Idol
-            [272429] = 7, -- Idol of Synthesis
+            [272429] = 4.5, -- Idol of Synthesis
             [272430] = 0, -- Swarming Idol
             [278460] = 0, -- Idol of the Wild Court
-            [279250] = 20.2, -- Idol of Swiftness
+            [278969] = 0, -- Idol of Primal Attraction
+            [279250] = 17.9, -- Idol of Swiftness
             [279251] = 0, -- Idol of the Ursine Twins
         } },
         paladin_holy = { ref = "HealingPower", iterations = 5000, items = {
@@ -90,15 +94,15 @@ lib.RelicSimValues = {
             [22401] = 0, -- Libram of Hope
             [23201] = 0, -- Libram of Divinity
             [23203] = 0, -- Libram of Fervor
-            [228175] = 0, -- Libram of Holy Alacrity
+            [228175] = -0.1, -- Libram of Holy Alacrity
             [249397] = 0, -- Tenets of the Silver Hand
             [249442] = 0, -- Libram of Invocation
             [272434] = 0, -- Sentinel's Libram
             [272435] = 0, -- Libram of Law
-            [272436] = 5.5, -- Libram of Economy
+            [272436] = 2.1, -- Libram of Economy
             [278278] = 0, -- Libram of the Wild Sky
             [279247] = 0, -- Steadfast Libram
-            [279248] = 5, -- Libram of Infusion
+            [279248] = 7.8, -- Libram of Infusion
         } },
         paladin_protection = { ref = "SpellPower", iterations = 5000, items = {
             [22400] = 0, -- Libram of Truth
@@ -161,19 +165,19 @@ lib.RelicSimValues = {
             [272432] = 35.9, -- Totem of the Maelstrom
             [272433] = 7.2, -- Burning Totem
             [278440] = 0, -- Totem of The Undergrove
-            [278963] = 3.4, -- Totem of Elders
+            [278963] = -13.3, -- Totem of Elders
             [279249] = 0, -- Totem of Urgency
         } },
         shaman_restoration = { ref = "HealingPower", iterations = 5000, items = {
             [22345] = 14.3, -- Totem of Tides
             [22395] = 0, -- Totem of Rage
             [23199] = 0, -- Totem of the Storm
-            [23200] = 3.6, -- Totem of Sustaining
+            [23200] = 4.1, -- Totem of Sustaining
             [228176] = 0, -- Totem of Thunder
-            [249398] = 50, -- Polished Driftwood Icon
+            [249398] = 43.1, -- Polished Driftwood Icon
             [249443] = 0, -- Totem of Ancestral Protection
             [263412] = 0, -- Totem of Charged Flames
-            [263436] = 0.3, -- Firestorm Totem
+            [263436] = 0.4, -- Firestorm Totem
             [272431] = 0, -- Tidal Totem
             [272432] = 0, -- Totem of the Maelstrom
             [272433] = 0, -- Burning Totem
