@@ -1113,6 +1113,26 @@ local function StripConditionalEffects(l)
 end
 GSI_ItemScore.StripConditionalEffects = StripConditionalEffects
 
+-- Hit with ranged weapons only ("Improves your chance to hit with ranged
+-- weapons by 3.0%.", "mit Fernkampfwaffen", "оружием дальнего боя"): no hit
+-- chance of a character who fights in melee or with spells, so the sentence
+-- is cut for every class but the hunter. WoW Forever has no stat format of its
+-- own for it, so only the text fallbacks read it (l is lower case).
+local RANGED_ONLY_SENTENCES = {}
+for i, m in ipairs({ "with ranged weapons", "mit fernkampfwaffen", "оружием дальнего боя" }) do
+    RANGED_ONLY_SENTENCES[i] = "[^%.]*" .. m .. "[^%.]*%.?"
+end
+
+local function StripRangedOnly(l)
+    local class = GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass()
+    if class == "HUNTER" then return l end
+    l = l:gsub("(%d)%.(%d)", "%1\1%2")
+    for _, pat in ipairs(RANGED_ONLY_SENTENCES) do
+        l = l:gsub(pat, "")
+    end
+    return (l:gsub("\1", "."))
+end
+
 -- Parses all item stats from client API and tooltip text (bilingual DE & EN)
 function GSI_ItemScore:GetParsedStats(itemLink)
     if not itemLink then return {} end
@@ -1185,13 +1205,13 @@ function GSI_ItemScore:GetParsedStats(itemLink)
             -- Skip digit-free lines immediately to cut regex work
             if line and line:find("%d") and line:find("[\208\209]") then
                 -- Cyrillic line: Russian client
-                local l = StripConditionalEffects(LowerUTF8(MarkRussianUnits(line)))
+                local l = StripRangedOnly(StripConditionalEffects(LowerUTF8(MarkRussianUnits(line))))
                 local found, universal = ParseRussianLine(l, stats, apiFoundStats)
                 if found then foundAnyStat = true end
                 if universal then hasUniversalSP = true end
             elseif line and line:find("%d") then
                 -- German spell texts count in "Punkt(e)": "13 Punkt(e) Feuerschaden", "4 Punkt(e) Mana"
-                local l = StripConditionalEffects((LowerUTF8(line):gsub("punkt%(e%)%s*", "")))
+                local l = StripRangedOnly(StripConditionalEffects((LowerUTF8(line):gsub("punkt%(e%)%s*", ""))))
                 if not l:find("haltbarkeit") and not l:find("durability")
                    and not l:match("^%(%d+%)%s*set:") and not l:match("^set:")
                    and not l:match("^verzaubert:") and not l:match("^enchanted:")
@@ -1759,8 +1779,8 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                                 or l:match("([%d%.,]+)%s+health per 5 sec")
                                 or l:match("([%d%.,]+)%s+health every 5 sec")
                                 or l:match("health.*per 5 sec.*([%d%.,]+)")
-                                or l:match("restores ([%d%.,]+)%s+health")
-                                or l:match("([%d%.,]+)%s+hp.*5%s*s")
+                                or l:match("restores ([%d%.,]+)%s+health every 5")
+                                or l:match("([%d%.,]+)%s+hp per 5%s*s")
                     if hp5Str then
                         local v = CleanNumber(hp5Str)
                         if not apiFoundStats.HP5 then
@@ -1879,6 +1899,12 @@ function GSI_ItemScore:GetParsedStats(itemLink)
                 end
             end
             if (data.SpellPower or 0) > 0 and (data.HealingPower or 0) == 0 then hasUniversalSP = true end
+            -- hit and crit with ranged weapons only: a hunter's (StripRangedOnly)
+            local class = GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass()
+            if class == "HUNTER" then
+                if data.RangedHit then stats.Hit = stats.Hit + data.RangedHit; foundAnyStat = true end
+                if data.RangedCrit then stats.Crit = stats.Crit + data.RangedCrit; foundAnyStat = true end
+            end
         end
     end
 

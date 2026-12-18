@@ -1182,6 +1182,49 @@ local function run(locale, style)
     GSI_Config:SetGearSlotLockMode(1, nil, pinSpec, pinMode)
     GSI_OptimizationEngine:ResetCache()
 
+    -- Lines the text fallbacks read: hit with ranged weapons only counts for a hunter; health per 5 sec is read,
+    -- health restored on a kill is not; health per 5 sec weighs 1.8 Stamina where no profile weighs it.
+    stage = label .. " tooltip text stats"
+    try("ranged hit and health per 5 sec", function()
+        GSI_ItemScore:GetParsedStats(fakeLink(29900)) -- makes the scan tooltip
+        local tip = _G.GSI_ScanTooltip
+        assert(tip, "no scan tooltip")
+        local lines = {}
+        rawset(tip, "NumLines", function() return #lines end)
+        for i = 1, 3 do
+            if not _G["GSI_ScanTooltipTextLeft" .. i] then CreateFrame("Frame", "GSI_ScanTooltipTextLeft" .. i) end
+        end
+        local nextID = 29901
+        local function parse(text)
+            lines = { "Test item", text }
+            for i = 1, 3 do _G["GSI_ScanTooltipTextLeft" .. i]:SetText(lines[i]) end
+            nextID = nextID + 1
+            return GSI_ItemScore:GetParsedStats(fakeLink(nextID))
+        end
+        local ranged = "Equip: Improves your chance to hit with ranged weapons by 3.0%."
+        local ok, err = pcall(function()
+            local warrior = parse(ranged)
+            if warrior.Hit ~= 0 then problem("a warrior takes " .. tostring(warrior.Hit) .. "% hit from ranged weapons") end
+            local plain = parse("Equip: Improves your chance to hit by 1.0%.")
+            if plain.Hit ~= 1 then problem("the plain hit line reads " .. tostring(plain.Hit) .. "% hit, not 1") end
+            GSI_ClassicData._cachedPlayerClass = "HUNTER"
+            local hunter = parse(ranged)
+            if hunter.Hit ~= 3 then problem("a hunter takes " .. tostring(hunter.Hit) .. "% hit from ranged weapons, not 3") end
+            GSI_ClassicData._cachedPlayerClass = nil
+            local regen = parse("Equip: Restores 15 health per 5 sec.")
+            if regen.HP5 ~= 15 then problem("health per 5 sec reads " .. tostring(regen.HP5) .. ", not 15") end
+            local kill = parse("Equip: Restores 235 Health when you kill a Dragonkin that gives experience.")
+            if kill.HP5 ~= 0 then problem("health on a kill reads as " .. tostring(kill.HP5) .. " health per 5 sec") end
+        end)
+        GSI_ClassicData._cachedPlayerClass = nil
+        rawset(tip, "NumLines", nil)
+        if not ok then error(err, 0) end
+        local w = GSI_StatWeights:GetWeights(1)
+        if not (w.Stamina and w.Stamina > 0 and math.abs((w.HP5 or 0) - 1.8 * w.Stamina) < 1e-9) then
+            problem(("health per 5 sec weighs %s at %s Stamina, want 1.8 Stamina"):format(tostring(w.HP5), tostring(w.Stamina)))
+        end
+    end)
+
     -- An enchantment whose worth depends on the spec (GSI_EnchantBonus.SpecEnchants): Insight is worth its
     -- healing power to a Holy priest, and nothing to the same priest as Shadow or as Discipline played for
     -- damage, nor to the warrior the stand-in plays.
