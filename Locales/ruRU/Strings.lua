@@ -437,3 +437,27 @@ GSI_AddTranslations("ruRU", {
     ["Arrange the order in which spec values appear in item tooltips."] = "Настройте порядок отображения значений специализаций в подсказках предметов.",
     ["Auto (active spec first)"] = "Авто (активная специализация первой)",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Recs.lua
+    ["Raids"] = "Рейды",
+    ["Dungeons"] = "Подземелья",
+    ["Open world"] = "Открытый мир",
+    ["Best enchantments"] = "Лучший набор чар",
+    ["For each item the enchantment that adds the most, whatever it costs."] = "Для каждой вещи — чары, которые дают больше всего, сколько бы они ни стоили.",
+    ["Cheaper enchantments"] = "Набор чар дешевле",
+    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "Для каждой вещи — чары, которые экономят больше всего за то, что теряется, и дают не меньше половины прироста лучших. Где ничего дешевле не выгодно, остаются лучшие.",
+    ["%s trainer (%s)"] = "%s: учитель (%s)",
+    ["%s trainer"] = "%s: учитель",
+    ["The quest asks for"] = "Задание просит",
+    ["The best one"] = "Лучшие",
+    ["Cheaper"] = "Дешевле",
+    ["%+.1f for %s"] = "%+.1f за %s",
+    ["Saves %s, %.1f weaker than the best"] = "Дешевле на %s, слабее лучших на %.1f",
+    ["per use"] = "за раз",
+    ["Temporary"] = "временные",
+    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "Чары дешевле — для %d из %d вещей, для остальных — лучшие.",
+    ["Nothing cheaper is worth it: these are the best enchantments."] = "Дешевле ничего выгодного нет: это лучшие чары.",
+    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "Чтобы подобрать чары дешевле, нужны цены: включите Auctionator и просканируйте им аукцион.",
+})

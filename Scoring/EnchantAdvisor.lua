@@ -126,6 +126,75 @@ function A:Options(slotID, overrideSpecIndex, overrideMode)
     return out, now, current, link
 end
 
+-- ------------------------------------------------------------
+-- Temporary enchantments of a weapon
+-- ------------------------------------------------------------
+
+-- The weapon slots a temporary enchantment goes on, and its kinds: a stone or oil (6) and a firestone, spellstone,
+-- scroll of imbue or poison (13), one of each on a weapon
+A.TEMP_SLOTS = { 16, 17 }
+A.TEMP_KINDS = { 6, 13 }
+
+-- The inventory type number of an equip location, for the temporary enchantments' wl lists
+local INVTYPE_NUMBER = {
+    INVTYPE_WEAPON = 13, INVTYPE_SHIELD = 14, INVTYPE_RANGED = 15, INVTYPE_2HWEAPON = 17,
+    INVTYPE_WEAPONMAINHAND = 21, INVTYPE_WEAPONOFFHAND = 22, INVTYPE_HOLDABLE = 23, INVTYPE_THROWN = 25,
+    INVTYPE_RANGEDRIGHT = 26,
+}
+
+local function Listed(list, v)
+    if not list then return true end
+    for _, x in ipairs(list) do
+        if x == v then return true end
+    end
+    return false
+end
+
+-- Whether a temporary enchantment takes a weapon: its weapon subclasses (ws) and inventory types (wl), none: any
+local function TempFits(x, loc, classID, sub)
+    if classID ~= 2 then return false end
+    return Listed(x.ws, sub) and Listed(x.wl, INVTYPE_NUMBER[loc] or -1)
+end
+
+-- The temporary enchantment on the weapon in a slot (16, 17) now, by the client: its enchant ID, 0 for none
+function A:CurrentTemp(slotID)
+    if type(GetWeaponEnchantInfo) ~= "function" then return 0 end
+    local ok, hasMain, _, _, mainID, hasOff, _, _, offID = pcall(GetWeaponEnchantInfo)
+    if not ok then return 0 end
+    if slotID == 16 then return hasMain and tonumber(mainID) or 0 end
+    return hasOff and tonumber(offID) or 0
+end
+
+-- The temporary enchantments of a kind (A.TEMP_KINDS) that the weapon worn in a slot takes, best first, as Options
+-- gives the permanent ones; the one of the kind on it now counts as what the others are measured against. nil when
+-- no weapon is worn there or the data is not loaded.
+function A:TempOptions(slotID, kind, overrideSpecIndex, overrideMode)
+    local link = GetInventoryItemLink("player", slotID)
+    local data = Data()
+    local EB = GSI_EnchantBonus
+    if not (link and data and data.temp and EB) then return nil end
+    local _, _, _, loc, _, classID, sub = GetItemInfoInstant(link)
+    if not loc then return nil end
+    local _, _, myClass = UnitClass("player")
+    local level = UnitLevel("player") or 60
+    local current, now, nowEntry = self:CurrentTemp(slotID), 0, nil
+    local out = {}
+    for _, x in ipairs(data.temp) do
+        if x.ty == kind and TempFits(x, loc, classID, sub) and ClassOK(x, myClass) and LevelOK(x, level) then
+            local score = EB:ScoreEnchant(x.e, link, overrideSpecIndex, overrideMode)
+            if x.e == current then now, nowEntry = score, x end
+            if score > 0 then out[#out + 1] = { x = x, score = score } end
+        end
+    end
+    for _, o in ipairs(out) do o.gain = o.score - now end
+    table.sort(out, function(a, b)
+        if a.score ~= b.score then return a.score > b.score end
+        if (a.x.e == current) ~= (b.x.e == current) then return a.x.e == current end
+        return a.x.item < b.x.item
+    end)
+    return out, now, nowEntry, link
+end
+
 -- The entry of an enchant ID that fits a slot's item (for the name of the enchantment on it now), or any entry of it
 function A:Entry(enchantID, slotID)
     local data = Data()

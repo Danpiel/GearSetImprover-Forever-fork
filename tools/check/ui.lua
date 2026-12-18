@@ -210,8 +210,9 @@ local function itemId(item)
 end
 -- Items 10001..10018 are the worn ones (10000 + slot); 20000 + slot sit in the bags, plate like the
 -- worn ones. The player is a warrior, so 30000 + slot (white cloth) is armor lighter than his own and
--- 40000 + slot (a wand) is nothing he can use. SET_ITEM + set ID * 100 + slot is plate as the bag
--- items are, a piece of that item set (the 16th value of GetItemInfo).
+-- 40000 + slot (a wand) is nothing he can use. 50000 + slot is a one-hand sword, for the weapons'
+-- temporary enchantments (only below 50100: the catalog's items keep what they are). SET_ITEM + set ID
+-- * 100 + slot is plate as the bag items are, a piece of that item set (the 16th value of GetItemInfo).
 local SET_ITEM = 1000000
 local function itemInfo(item)
     local id = itemId(item)
@@ -220,6 +221,8 @@ local function itemInfo(item)
     if id >= SET_ITEM then
         return "Test set item " .. id, fakeLink(id), 3, 60, 55, "Armor", "Plate", 1, loc, 134400, 12345, 4, 4,
             1, 0, math.floor((id - SET_ITEM) / 100)
+    elseif id >= 50000 and id < 50100 then
+        return "Test sword " .. id, fakeLink(id), 3, 60, 55, "Weapon", "One-Handed Swords", 1, "INVTYPE_WEAPON", 134400, 12345, 2, 7
     elseif id >= 40000 then
         return "Test wand " .. id, fakeLink(id), 3, 60, 55, "Weapon", "Wands", 1, "INVTYPE_RANGEDRIGHT", 134400, 12345, 2, 19
     elseif id >= 30000 then
@@ -1346,6 +1349,38 @@ local function run(locale, style)
         if not (constitution and constitution.Stamina == 10) then
             problem("Lesser Arcanum of Constitution is not 10 stamina")
         end
+    end)
+
+    -- The weapons' temporary enchantments: a sword takes sharpening stones and oils, worth weapon damage and crit to a
+    -- warrior and spell power to a mage, never the other way round; a weightstone is for blunt weapons only. The
+    -- Elemental Sharpening Stone's 2% crit (hand-made: wowsims has it as effect code) beats the Dense one's damage, as
+    -- in simbot's sim of a Fury warrior.
+    try("temporary enchantments", function()
+        local A = GSI_EnchantAdvisor
+        local worn = GetInventoryItemLink
+        GetInventoryItemLink = function(unit, slot) if slot == 16 then return fakeLink(50016) end return worn(unit, slot) end
+        -- a Fury warrior and a Fire mage, single target: the checks before may leave another mode saved
+        local function names(kind, specIndex)
+            local opts = A:TempOptions(16, kind, specIndex, "ST") or {}
+            local out = {}
+            for _, o in ipairs(opts) do out[o.x.n] = o.score end
+            return out, opts[1] and opts[1].x.n
+        end
+        local ok, err = pcall(function()
+            local warrior, top = names(6, 2)
+            if not warrior["Dense Sharpening Stone"] then problem("no sharpening stone for a warrior's sword") end
+            if warrior["Dense Weightstone"] then problem("a weightstone for a sword") end
+            if warrior["Wizard Oil"] then problem("Wizard Oil scores for a warrior") end
+            if top ~= "Elemental Sharpening Stone" then problem("the best stone for a warrior's sword is " .. tostring(top)) end
+            if not ((warrior["Dense Sharpening Stone"] or 0) > 0) then problem("Dense Sharpening Stone scores nothing for a warrior") end
+            GSI_ClassicData._cachedPlayerClass = "MAGE"
+            local mage, mageTop = names(6, 2)
+            if mage["Dense Sharpening Stone"] or mage["Elemental Sharpening Stone"] then problem("a sharpening stone scores for a mage") end
+            if mageTop ~= "Wizard Oil" then problem("the best oil for a mage's sword is " .. tostring(mageTop)) end
+        end)
+        GSI_ClassicData._cachedPlayerClass = nil
+        GetInventoryItemLink = worn
+        if not ok then error(err, 0) end
     end)
 
     -- A simmed enchantment value (EnchantSimValues: the procs, in points of a reference stat) takes the place of
