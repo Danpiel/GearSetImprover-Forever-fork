@@ -626,11 +626,11 @@ function GSI_OptimizationEngine:SetIgnoreLevelRequirement(enabled)
 end
 
 -- Armor lighter than the class's main type (cloth for druids; cloth, leather and mail for paladins) counts in
--- upgrades (Settings, off by default): Best in Bag, toasts, tooltip comparisons and Recommendations. Off, they
--- offer the main type only: plate from level 40 for warriors and paladins (mail before), mail from 40 for hunters
--- and shamans (leather before), leather for druids and rogues.
+-- upgrades (Settings, on unless the player turned it off): Best in Bag, toasts, tooltip comparisons and
+-- Recommendations. Off, they offer the main type only: plate from level 40 for warriors and paladins (mail
+-- before), mail from 40 for hunters and shamans (leather before), leather for druids and rogues.
 function GSI_OptimizationEngine:AllowsLowerArmor()
-    return GearSetImproverDB ~= nil and GearSetImproverDB.allowLowerArmor == true
+    return not (GearSetImproverDB and GearSetImproverDB.allowLowerArmor == false)
 end
 
 function GSI_OptimizationEngine:SetAllowLowerArmor(enabled)

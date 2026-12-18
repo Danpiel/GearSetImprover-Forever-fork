@@ -22,7 +22,7 @@ GSI_AddTranslations("zhTW", {
     ["Include situational effects"] = "計入情境效果",
     ["Ignore item level requirements"] = "忽略物品等級需求",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "高於你等級的物品視為可用:「背包最佳裝備」及其裝備按鈕會提供這些物品,升級通知也會顯示它們,無論高出多少級。能否穿上由遊戲決定,被拒絕的物品會回到背包。滑鼠提示與清理一律會比較這些物品。",
-    ["Offer lighter armor types"] = "提供更輕的護甲類型",
+    ["Also suggest lighter armor, such as leather for a warrior"] = "也推薦較輕的護甲，例如為戰士推薦皮甲",
     ["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."] = "「背包最佳裝備」、升級通知、滑鼠提示比較與推薦也會提供比職業主要護甲更輕的護甲:德魯伊與盜賊為布甲;戰士與聖騎士為布甲、皮甲與鎖甲。關閉時只提供主要護甲類型。清理有自己的選項。",
     ["Save Equipment Sets when GSI equips gear"] = "GSI 裝備時儲存裝備方案",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip 會將穿上的裝備儲存為該專精的方案(「Cat ST」、「Resto AoE」等)。",
@@ -1415,4 +1415,11 @@ GSI_AddTranslations("zhTW", {
     ["talents unknown"] = "天賦未知",
     ["no answer"] = "無回應",
     ["inspecting..."] = "觀察中...",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("zhTW", {
+    -- UI/UI_Tab_Settings.lua
+    ["Text size"] = "文字大小",
+    ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "GSI 視窗、清理清單、升級通知和裝備方案選擇中的文字大小，所有角色通用。物品滑鼠提示保持遊戲的大小；背包中物品上的評分在「評分顯示」中有自己的大小。",
 })

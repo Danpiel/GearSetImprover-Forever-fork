@@ -33,7 +33,7 @@ GSI_AddTranslations("deDE", {
     -- UI/UI_Tab_Settings.lua
     ["Ignore item level requirements"] = "Stufenanforderungen von Gegenständen ignorieren",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Gegenstände über deiner Stufe gelten als verwendbar: „Beste Ausrüstung“ und ihre Anlegen-Schaltflächen bieten sie an, und Upgrade-Hinweise zeigen sie, egal wie weit sie über deiner Stufe liegen. Das Spiel entscheidet, ob ein Gegenstand angelegt werden kann; wird er abgelehnt, geht er zurück in die Tasche. Tooltips und Aufräumen vergleichen sie immer.",
-    ["Offer lighter armor types"] = "Leichtere Rüstungsarten anbieten",
+    ["Also suggest lighter armor, such as leather for a warrior"] = "Auch leichtere Rüstung vorschlagen, etwa Leder für Krieger",
     ["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."] = "„Beste Ausrüstung“, Upgrade-Hinweise, Tooltip-Vergleiche und Empfehlungen bieten auch Rüstung an, die leichter ist als die Hauptrüstung deiner Klasse: Stoff für Druiden und Schurken; Stoff, Leder und Schwere Rüstung für Krieger und Paladine. Aus: nur die Hauptrüstung. Aufräumen hat eine eigene Option.",
     -- Features/EquipManager.lua
     ["|cffffcc00[GearSetImprover]|r %s is in the bank: open the bank to equip it."] = "|cffffcc00[GearSetImprover]|r %s liegt in der Bank: Öffne die Bank, um es anzulegen.",
@@ -780,4 +780,11 @@ GSI_AddTranslations("deDE", {
     ["talents unknown"] = "Talente unbekannt",
     ["no answer"] = "keine Antwort",
     ["inspecting..."] = "wird betrachtet...",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Tab_Settings.lua
+    ["Text size"] = "Textgröße",
+    ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "Die Größe des Textes im GSI-Fenster, in der Aufräumliste, in den Upgrade-Hinweisen und in der Setauswahl, gleich für alle deine Charaktere. Gegenstands-Tooltips behalten die Größe des Spiels; die Bewertungen auf Gegenständen in Taschen haben ihre eigene unter Bewertungsanzeige.",
 })

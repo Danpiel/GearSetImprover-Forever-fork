@@ -22,7 +22,7 @@ GSI_AddTranslations("itIT", {
     ["Include situational effects"] = "Includi effetti situazionali",
     ["Ignore item level requirements"] = "Ignora i requisiti di livello degli oggetti",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Gli oggetti sopra il tuo livello contano come utilizzabili: Il Migliore nello Zaino e i suoi pulsanti Equipaggia li propongono, e le notifiche di miglioramento li mostrano per quanto sopra il tuo livello siano. Il gioco decide se si può indossare un oggetto; uno rifiutato torna nello zaino. I tooltip e la Pulizia li confrontano sempre.",
-    ["Offer lighter armor types"] = "Proponi tipi di armatura più leggeri",
+    ["Also suggest lighter armor, such as leather for a warrior"] = "Suggerisci anche armature più leggere, come il cuoio per un guerriero",
     ["Best in Bag, upgrade toasts, tooltip comparisons and Recommendations also offer armor lighter than your class's main type: cloth for druids and rogues; cloth, leather and mail for warriors and paladins. Off, they offer the main type only. Clean-up keeps its own option."] = "Il Migliore nello Zaino, le notifiche di miglioramento, i confronti nei tooltip e le Raccomandazioni propongono anche armature più leggere di quella principale della tua classe: stoffa per druidi e ladri; stoffa, cuoio e maglia per guerrieri e paladini. Disattivato, propongono solo il tipo principale. La Pulizia ha una sua opzione.",
     ["Save Equipment Sets when GSI equips gear"] = "Salva i Set di equipaggiamento quando GSI equipaggia",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip salva ciò che ha indossato come set della spec (\"Cat ST\", \"Resto AoE\", ...).",
@@ -1415,4 +1415,11 @@ GSI_AddTranslations("itIT", {
     ["talents unknown"] = "talenti sconosciuti",
     ["no answer"] = "nessuna risposta",
     ["inspecting..."] = "ispezione...",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("itIT", {
+    -- UI/UI_Tab_Settings.lua
+    ["Text size"] = "Dimensione del testo",
+    ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "La dimensione del testo nella finestra di GSI, nell'elenco di Pulizia, nelle notifiche di miglioramento e nella scelta del set, uguale per tutti i tuoi personaggi. I tooltip degli oggetti mantengono la dimensione del gioco; i punteggi sugli oggetti nelle borse hanno la loro in Visualizzazione del punteggio.",
 })

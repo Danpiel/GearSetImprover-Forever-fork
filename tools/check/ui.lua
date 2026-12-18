@@ -114,7 +114,13 @@ local METHODS = {
     Disable = function(w) rawset(w, "__disabled", true) end,
     IsEnabled = function(w) return not rawget(w, "__disabled") end,
     Click = function(w, button) fire(w, "PreClick", button or "LeftButton", false); fire(w, "OnClick", button or "LeftButton", false); fire(w, "PostClick", button or "LeftButton", false) end,
-    GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "" end,
+    -- a text or font object tells the font it was given, as the client does
+    SetFont = function(w, path, size, flags) rawset(w, "__font", { path, size, flags }); return true end,
+    GetFont = function(w)
+        local f = rawget(w, "__font")
+        if f then return f[1], f[2], f[3] end
+        return "Fonts\\FRIZQT__.TTF", 12, ""
+    end,
     GetTextColor = function() return 1, 1, 1, 1 end,
     GetVertexColor = function() return 1, 1, 1, 1 end,
     GetBackdropColor = function() return 0, 0, 0, 1 end,
@@ -519,14 +525,18 @@ local function runTimers()
     if #timers > 0 then problem("timers never ran dry") end
 end
 
+-- Calls OnEvent of every frame registered for the event, with the event's payload. In Lua 5.1
+-- xpcall passes no arguments to the function it calls, so the payload (nils included) reaches the
+-- handler through the closure.
 local function fireEvent(event, ...)
+    local args, nargs = { ... }, select("#", ...)
     local n = #created
     for i = 1, n do
         local w = created[i]
         if rawget(w, "__events")[event] then
             local fn = rawget(w, "__scripts").OnEvent
             if fn then
-                local ok, err = xpcall(function(...) fn(w, event, ...) end, debug.traceback, ...)
+                local ok, err = xpcall(function() fn(w, event, unpack(args, 1, nargs)) end, debug.traceback)
                 if not ok then problem(event .. ": " .. tostring(err)) end
             end
         end
@@ -663,8 +673,9 @@ local function run(locale, style)
 
     stage = label .. " login"
     -- The client has read the SavedVariables by now: the shell of the window, built Flat while the
-    -- files ran, is drawn again in the saved style, and everything built later is made in it
-    if style then rawset(_G, "GearSetImproverDB", { windowStyle = style }) end
+    -- files ran, is drawn again in the saved style, and everything built later is made in it. The
+    -- run with another style also has the largest text size, so every tab is built with it once.
+    if style then rawset(_G, "GearSetImproverDB", { windowStyle = style, textScale = 1.4 }) end
     fireEvent("ADDON_LOADED", "GearSetImprover")
     fireEvent("PLAYER_LOGIN")
     fireEvent("PLAYER_ENTERING_WORLD", true, false)
@@ -701,6 +712,34 @@ local function run(locale, style)
         end
         GSI_UI:ResetWindowGeometry()
         if saved.window ~= nil then problem("Reset size and position kept the saved size and place") end
+    end)
+
+    stage = label .. " text size"
+    -- The saved text size reaches the texts made before login; a new one sets every text again at
+    -- once and the ones made after it; it stays within its range, and 100% is saved as no value
+    try("text size", function()
+        local saved = rawget(_G, "GearSetImproverDB")
+        local was = GSI_UI:GetTextScale()
+        local function size(w) return select(2, w:GetFont()) end
+        local function near(a, b) return type(a) == "number" and math.abs(a - b) < 0.01 end
+        if not near(size(GSI_UI.FontNormal), 11 * was) then
+            problem("the saved text size did not reach the texts made before login")
+        end
+        local probe = GSI_UI:CreateText(GSI_UI.mainFrame, "BODY", "x")
+        GSI_UI:SetTextScale(1.2)
+        if not (near(size(probe), 13.2) and near(size(GSI_UI.FontNormal), 13.2)) then
+            problem("a new text size did not set the texts made before it again")
+        end
+        if not near(size(GSI_UI:CreateText(GSI_UI.mainFrame, "SMALL", "y")), 12) then
+            problem("a text made after a new text size is not of that size")
+        end
+        GSI_UI:SetTextScale(5)
+        if saved.textScale ~= GSI_UI.TEXT_SCALE_MAX then problem("the text size goes past its range") end
+        GSI_UI:SetTextScale(1)
+        if saved.textScale ~= nil or not near(size(probe), 11) then
+            problem("100% is not saved as no value, or the texts did not go back to their size")
+        end
+        GSI_UI:SetTextScale(was)
     end)
 
     stage = label .. " what's new"
@@ -1207,6 +1246,10 @@ local function run(locale, style)
                             return { dps = e and e.dps or 1, speed = 2.6 }
                         end
                         SW.GetActiveSpecIndex = function() return 3 end
+                        -- Lighter armor is offered unless the player turned it off; turned off, every
+                        -- piece of a best set is of the main armor type of its level, which is checked here
+                        if not OE:AllowsLowerArmor() then problem("lighter armor is not offered by default") end
+                        rawget(_G, "GearSetImproverDB").allowLowerArmor = false
                         NewScores()
                         local function typed(box, text)
                             box:SetText(text)
@@ -1329,6 +1372,7 @@ local function run(locale, style)
                     end)
                     realItems = nil
                     IS.GetParsedStats, IS.GetWeaponInfo, SW.GetActiveSpecIndex = parsed, weapon, spec
+                    rawget(_G, "GearSetImproverDB").allowLowerArmor = nil
                     NewScores()
                     frame.slotButtons[1]:GetScript("OnClick")(frame.slotButtons[1], "LeftButton")
                     runTimers()
@@ -2156,10 +2200,12 @@ local function run(locale, style)
     end
 
     stage = label .. " events"
-    for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_TALENT_UPDATE", "BANKFRAME_OPENED",
-        "BANKFRAME_CLOSED", "EQUIPMENT_SETS_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "MERCHANT_SHOW", "MERCHANT_CLOSED" }) do
-        stage = label .. " event " .. event
-        fireEvent(event, 1)
+    -- Each with the payload the client sends: the head slot (1) changed; the others carry none.
+    for _, e in ipairs({ { "PLAYER_EQUIPMENT_CHANGED", 1, false }, { "BAG_UPDATE_DELAYED" }, { "PLAYER_TALENT_UPDATE" },
+        { "BANKFRAME_OPENED" }, { "BANKFRAME_CLOSED" }, { "EQUIPMENT_SETS_CHANGED" }, { "PLAYER_REGEN_DISABLED" },
+        { "PLAYER_REGEN_ENABLED" }, { "MERCHANT_SHOW" }, { "MERCHANT_CLOSED" } }) do
+        stage = label .. " event " .. e[1]
+        fireEvent(unpack(e))
         runTimers()
     end
     print = _G.print

@@ -1678,7 +1678,7 @@ local function ShowCopyBox(title, text)
         local eb = CreateFrame("EditBox", nil, f, BACKDROP_TEMPLATE)
         eb:SetSize(438, 26)
         eb:SetPoint("TOPLEFT", f.hint, "BOTTOMLEFT", 0, -10)
-        eb:SetFont(GSI_UI:GetFontPath(), 11, "")
+        GSI_UI:SetTextFont(eb, GSI_UI:GetFontPath(), 11, "")
         eb:SetTextInsets(6, 6, 0, 0)
         GSI_UI:SkinFrame(eb)
         if eb.SetBackdropColor then eb:SetBackdropColor(unpack(T.bgInput)) end

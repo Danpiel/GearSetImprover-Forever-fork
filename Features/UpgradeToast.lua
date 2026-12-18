@@ -487,16 +487,18 @@ local function ApplyFont(fontString, size, flags, shadow)
         flags = GSI_UI:GetOutlineFlag(flags)
         if not flags:find("OUTLINE") then shadow = true end
     end
+    -- At the player's text size (Settings -> General -> Window), which a change sets again
+    local function SetAt(path)
+        if GSI_UI and GSI_UI.SetTextFont then return GSI_UI:SetTextFont(fontString, path, size, flags) end
+        return fontString:SetFont(path, size, flags)
+    end
     local loaded = false
     if fontPath then
-        loaded = pcall(function()
-            fontString:SetFont(fontPath, size, flags)
-        end)
+        loaded = pcall(SetAt, fontPath)
     end
     if not loaded or not fontString:GetFont() then
         local base = (size >= 14) and GameFontNormalLarge or ((size >= 12) and GameFontNormal or GameFontNormalSmall)
-        local fName = base:GetFont()
-        fontString:SetFont(fName, size, flags)
+        SetAt(base:GetFont())
     end
     if shadow ~= false then
         fontString:SetShadowOffset(1, -1)
