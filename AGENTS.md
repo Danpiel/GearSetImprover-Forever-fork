@@ -117,10 +117,11 @@ The client runs every TOC file at login and keeps the result in memory.
 22. Work on a branch off `main` and open a pull request to `main`; do not push
     to `main`. Names: `feat/...`, `fix/...`, `refactor/...`, `docs/...`,
     `data/weights-YYYY-MM-DD` for weights.
-23. **A checkout the game loads from is not a workbench.** The client may read
-    the addon through a link to a working copy. Do not switch that copy's
-    branch or leave it half-edited; do longer work in a separate
-    `git worktree`.
+23. **Work in the checkout the game loads from.** The client reads the addon
+    through a link to this working copy, so the branch checked out here is
+    what the game runs after `/reload` (a changed file list in the TOC needs a
+    restart). Switch branches in this copy; do not make a separate
+    `git worktree` for a change.
 24. One concern per pull request. Weights data, a refactoring and a feature do
     not share one.
 25. Do not commit build output (`dist/`), caches (`tools/forever-data/cache/`),

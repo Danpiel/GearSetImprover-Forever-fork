@@ -21,7 +21,8 @@ local print = function(...)
     end
 end
 
--- The width a page's content scrolls in: the tab (748) less its left margin and the scroll bar's side
+-- The width a page's content scrolls in, in the smallest window: the tab (748) less its left margin
+-- and the scroll bar's side. A wider window widens the content (GSI_UI:FitScrollChild).
 local PAGE_WIDTH = 704
 
 -- ---------------------------------------------------------------
@@ -165,6 +166,21 @@ local function CreateMacroCard(tab)
     return card
 end
 
+-- The cards in as many columns as the page's width holds (two in the smallest window), then the
+-- line about macro slots; again when the window's width changes
+local function LayoutCards(tab)
+    local count = tab.cardCount or 0
+    local width = tab.cardHolder:GetWidth() or PAGE_WIDTH
+    local columns = math.max(2, math.floor((width + CARD_GAP_X) / (CARD_W + CARD_GAP_X)))
+    for i = 1, count do
+        local col, line = (i - 1) % columns, math.floor((i - 1) / columns)
+        local card = tab.cards[i]
+        card:ClearAllPoints()
+        card:SetPoint("TOPLEFT", tab.cardHolder, "TOPLEFT", col * (CARD_W + CARD_GAP_X), -line * (CARD_H + CARD_GAP_Y))
+    end
+    tab.cardHolder:SetHeight(math.ceil(count / columns) * (CARD_H + CARD_GAP_Y) + 34)
+end
+
 -- Which macros exist is read from the client each time: after a click here, when the window or
 -- the page opens, and when macros change elsewhere
 local function UpdateMacrosPage(tab)
@@ -211,18 +227,13 @@ local function UpdateMacrosPage(tab)
             card.equipBtn:Show()
             card.createBtn:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -8, 7)
         end
-
-        local col, line = (i - 1) % 2, math.floor((i - 1) / 2)
-        card:ClearAllPoints()
-        card:SetPoint("TOPLEFT", tab.cardHolder, "TOPLEFT", col * (CARD_W + CARD_GAP_X), -line * (CARD_H + CARD_GAP_Y))
         card:Show()
     end
     for i = #presets + 1, #tab.cards do
         tab.cards[i]:Hide()
     end
-
-    -- The cards, then the line about macro slots
-    tab.cardHolder:SetHeight(math.ceil(#presets / 2) * (CARD_H + CARD_GAP_Y) + 34)
+    tab.cardCount = #presets
+    LayoutCards(tab)
 
     tab.statusText:SetText(string.format(L["%d of %d macros created."], created, #presets))
     tab.statusText:SetTextColor(unpack(created == #presets and T.success or T.textPrimary))
@@ -299,6 +310,8 @@ local function DrawMacrosPage(tab, page)
     scroll:SetScrollChild(holder)
     tab.cardHolder = holder
     tab.cards = {}
+    GSI_UI:FitScrollChild(scroll, holder, 2)
+    holder:HookScript("OnSizeChanged", function() LayoutCards(tab) end)
 
     local slots = GSI_UI:CreateText(holder, "SMALL", "", "LEFT")
     slots:SetPoint("BOTTOMLEFT", holder, "BOTTOMLEFT", 2, 6)
@@ -333,6 +346,7 @@ local function DrawSetsPage(tab, page)
     local holder = CreateFrame("Frame", nil, scroll)
     holder:SetSize(PAGE_WIDTH, 10)
     scroll:SetScrollChild(holder)
+    GSI_UI:FitScrollChild(scroll, holder, 2)
 
     tab.specCards = GSI_UI:DrawSpecCards(holder, page)
 end
@@ -352,6 +366,7 @@ local function DrawTooltipOrderPage(tab, page)
     local holder = CreateFrame("Frame", nil, scroll)
     holder:SetSize(PAGE_WIDTH, 10)
     scroll:SetScrollChild(holder)
+    GSI_UI:FitScrollChild(scroll, holder, 2)
 
     local rows = {}
 
@@ -413,7 +428,7 @@ local function DrawTooltipOrderPage(tab, page)
             local row = rows[i]
             if not row then
                 row = CreateFrame("Frame", nil, holder, _G._BACKDROP_TEMPLATE)
-                row:SetSize(PAGE_WIDTH - 12, 28)
+                row:SetHeight(28)
                 GSI_UI:SkinCard(row, 0.14, 0.14, 0.16, 0.7)
 
                 row._label = GSI_UI:CreateText(row, "BODY", "")
@@ -443,6 +458,7 @@ local function DrawTooltipOrderPage(tab, page)
             end
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", 0, y)
+            row:SetPoint("TOPRIGHT", -12, y)
             row:Show()
 
             local label

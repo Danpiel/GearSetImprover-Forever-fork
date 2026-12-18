@@ -44,8 +44,11 @@
 --                                               lib:GetListStats average them
 --   lib:GetItemStats(itemID)                 -> { stat = value } beyond the
 --                                               primary stats and armor, or nil;
---                                               Feral Combat skill as WeaponSkill
---                                               with WeaponSkillType = "FERAL"
+--                                               weapon skill as WeaponSkill with
+--                                               WeaponSkillType ("SWORD", "FERAL"
+--                                               ...); hit and crit with ranged
+--                                               weapons only as RangedHit and
+--                                               RangedCrit
 --   lib:GetText(textTable [, locale])        -> the text in the locale
 --   lib.Catalog                              -> the gear that can be had in WoW
 --                                               Forever: slot, level, stats and

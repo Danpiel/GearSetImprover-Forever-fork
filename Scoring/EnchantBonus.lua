@@ -6,9 +6,11 @@
 -- temporary enchantment wowsims has as effect code and the enchantments of
 -- raids WoW Forever has not opened by hand (KnownEnchants),
 -- procs whose worth depends on the class and talent tree by spec
--- (SpecEnchants). Each stat counts for the spec scored: healing power only for
--- healers where spell damage comes with it, an attack speed or crit of some
--- attacks only for the specs whose attacks they are.
+-- (SpecEnchants). A proc simbot has simmed for the spec scored
+-- (LibForeverTrinketData's EnchantSimValues) is worth what the sim found, in
+-- place of its hand-made value. Each stat counts for the spec scored: healing
+-- power only for healers where spell damage comes with it, an attack speed or
+-- crit of some attacks only for the specs whose attacks they are.
 -- ============================================================
 
 GSI_EnchantBonus = {}
@@ -20,7 +22,9 @@ local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemI
 -- and the enchantments of raids WoW Forever has not opened (Zul'Gurub,
 -- Naxxramas, Ahn'Qiraj, Molten Core), which the generated data leaves out. An enchantment of stats alone that can be
 -- had takes its generated stats (wowsims/forever, checked against the game's tables): a hand-made copy of them only
--- gets out of date.
+-- gets out of date. A proc's stats here are what it is worth where no sim covers the spec (a tank scored for
+-- survival, a spec the enchant sweep did not sim); its survival part (Lifestealing's Stamina) counts beside a
+-- simmed value too.
 GSI_EnchantBonus.KnownEnchants = {
     -- Weapon procs, as stats over a fight
     [1900] = { Strength = 25 },                    -- Crusader (+100 Str proc, ~25% uptime)
@@ -74,7 +78,8 @@ GSI_EnchantBonus.UniversalSPEnchants = {
 -- is worth to the specs it helps, in points of their stats (hand-made, with the why). [enchantID] = { name, why,
 -- role, [CLASS] = { [specIndex] = stats } }, the spec index as GSI_ClassicData.Classes numbers the trees. The value
 -- counts only while the spec is scored in that role (a Discipline priest played for damage gets nothing from a
--- healer's value); a spec not listed gets nothing. They win over KnownEnchants and the generated stats.
+-- healer's value); a spec not listed gets nothing. They win over KnownEnchants and the generated stats, and give way
+-- to the enchant sweep's value where it simmed the spec (EnchantSimValues).
 GSI_EnchantBonus.SpecEnchants = {
     [8216] = {
         name = "Enchant Weapon - Insight",
@@ -107,16 +112,12 @@ local function GeneratedStats()
     return lib and lib.EnchantStats
 end
 
--- What an enchantment gives: the hand-made values above where there are some (procs as stats, health as stamina),
--- else the generated ones; and whether they are hand-made. A flat damage bonus on a weapon's hits counts as weapon
--- DPS by the speed of the weapon it is on (itemLink; a usual speed where that is not known).
-function GSI_EnchantBonus:GetEnchantStats(enchantID, itemLink)
-    if not enchantID or enchantID == 0 then return nil end
-    local known = self.KnownEnchants[enchantID]
-    if known then return known, true end
+-- The stats an enchantment states (the generated ones), a flat damage bonus on a weapon's hits as weapon DPS by the
+-- speed of the weapon it is on (itemLink; a usual speed where that is not known); nil when it states none
+local function OwnStats(enchantID, itemLink)
     local stats = GeneratedStats()
     local s = stats and stats[enchantID]
-    if not s or not s.wd then return s, false end
+    if not s or not s.wd then return s end
     local out = {}
     for k, v in pairs(s) do
         if k ~= "wd" then out[k] = v end
@@ -127,7 +128,54 @@ function GSI_EnchantBonus:GetEnchantStats(enchantID, itemLink)
     if not speed or speed <= 0 then speed = (loc == "INVTYPE_2HWEAPON") and 3.5 or 2.6 end
     local key = (loc == "INVTYPE_RANGED" or loc == "INVTYPE_RANGEDRIGHT") and "RangedDPS" or "WeaponDamage"
     out[key] = (out[key] or 0) + s.wd / speed
-    return out, false
+    return out
+end
+
+-- What an enchantment gives: the hand-made values above where there are some (procs as stats, health as stamina),
+-- else the generated ones; and whether they are hand-made.
+function GSI_EnchantBonus:GetEnchantStats(enchantID, itemLink)
+    if not enchantID or enchantID == 0 then return nil end
+    local known = self.KnownEnchants[enchantID]
+    if known then return known, true end
+    return OwnStats(enchantID, itemLink), false
+end
+
+-- Healers whose enchantments the sweep simmed, in healing power (their trees' wowsims specs): the priest healer's
+-- template leads in Holy, so Discipline keeps its hand-made values. Damage and threat specs: GSI_ItemScore:SimSpecKey.
+local SIM_HEALERS = {
+    PALADIN = { "paladin_holy" },
+    PRIEST  = { nil, "priest_healer" },
+    SHAMAN  = { nil, nil, "shaman_restoration" },
+    DRUID   = { nil, nil, nil, "druid_restoration" },
+}
+
+-- Stats a simmed value holds: what adds damage, threat or healing in the sim, and the mana that paces a healer's.
+-- A hand-made proc's other stats (survival) still count beside it.
+local SIM_COVERS = {
+    Strength = true, Agility = true, Intellect = true, Spirit = true,
+    AttackPower = true, RangedAttackPower = true, FeralAttackPower = true,
+    SpellPower = true, HealingPower = true, ArcaneSpellPower = true, FireSpellPower = true, FrostSpellPower = true,
+    HolySpellPower = true, NatureSpellPower = true, ShadowSpellPower = true,
+    Hit = true, Crit = true, Haste = true, ArmorPenetration = true, AvoidanceReduction = true, SpellPenetration = true,
+    MP5 = true, Mana = true, WeaponDamage = true, RangedDPS = true,
+}
+
+-- What simbot's enchant sweep found the enchantment's procs worth to the spec scored (LibForeverTrinketData's
+-- EnchantSimValues): value and the stat it counts in, or nil where the sweep did not sim it for that spec (no
+-- sim code for it, a tank scored for survival, a healer tree no template leads in, a healer played for damage).
+local function SimmedValue(enchantID, overrideSpecIndex, overrideMode)
+    local LFTD = LibStub and LibStub("LibForeverTrinketData-1.0", true)
+    local SW = GSI_StatWeights
+    if not (LFTD and LFTD.GetEnchantSimValue and SW and GSI_ItemScore and GSI_ItemScore.SimSpecKey) then return nil end
+    local class = GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass()
+    local specIndex = overrideSpecIndex or (SW.GetActiveSpecIndex and SW:GetActiveSpecIndex())
+    local mode = SW.ResolveActiveMode and SW:ResolveActiveMode(class, specIndex, overrideMode)
+    local simSpec = GSI_ItemScore:SimSpecKey(class, specIndex, mode)
+    if not simSpec and SW.GetRole and SW:GetRole(overrideSpecIndex, overrideMode) == "healer" then
+        simSpec = SIM_HEALERS[class or ""] and SIM_HEALERS[class][specIndex or 0]
+    end
+    if not simSpec then return nil end
+    return LFTD:GetEnchantSimValue(enchantID, simSpec)
 end
 
 -- What a SpecEnchants entry is worth to the spec scored (the active one unless overrideSpecIndex): its stats, nil
@@ -154,22 +202,35 @@ local function AttackSide(overrideSpecIndex, overrideMode, healer)
     return specIndex == 3 and "Melee" or "Ranged"
 end
 
--- An enchantment's score for the spec and mode (the item it is on: itemLink, for a weapon's speed)
+-- An enchantment's score for the spec and mode (the item it is on: itemLink, for a weapon's speed). Where the
+-- enchant sweep simmed it for the spec, what the sim found its procs worth (never below 0), its own stats and the
+-- survival part of its hand-made value; elsewhere its SpecEnchants value, else its KnownEnchants or generated stats.
 function GSI_EnchantBonus:ScoreEnchant(enchantID, itemLink, overrideSpecIndex, overrideMode)
+    if not enchantID or enchantID == 0 then return 0 end
+    local weights = GSI_StatWeights and GSI_StatWeights:GetWeights(overrideSpecIndex, overrideMode) or {}
     local enchantStats, handMade
-    local specEntry = enchantID and self.SpecEnchants[enchantID]
-    if specEntry then
+    local score = 0
+    local simmed, ref = SimmedValue(enchantID, overrideSpecIndex, overrideMode)
+    local simScore = simmed and GSI_ItemScore.SimPointsScore and GSI_ItemScore:SimPointsScore(math.max(0, simmed), ref, weights)
+    local specEntry = self.SpecEnchants[enchantID]
+    if simScore then
+        score = simScore
+        handMade = false
+        enchantStats = {}
+        for stat, value in pairs(OwnStats(enchantID, itemLink) or {}) do enchantStats[stat] = value end
+        for stat, value in pairs(self.KnownEnchants[enchantID] or {}) do
+            if not SIM_COVERS[stat] and enchantStats[stat] == nil then enchantStats[stat] = value end
+        end
+    elseif specEntry then
         enchantStats, handMade = SpecStats(specEntry, overrideSpecIndex, overrideMode), true
     else
         enchantStats, handMade = self:GetEnchantStats(enchantID, itemLink)
     end
-    if not enchantStats then return 0 end
+    if not enchantStats then return score end
 
-    local weights = GSI_StatWeights and GSI_StatWeights:GetWeights(overrideSpecIndex, overrideMode) or {}
     local healer = GSI_StatWeights and GSI_StatWeights.GetRole
         and GSI_StatWeights:GetRole(overrideSpecIndex, overrideMode) == "healer"
     local side
-    local score = 0
 
     for stat, value in pairs(enchantStats) do
         local skip = false

@@ -927,6 +927,17 @@ function GSI_StatWeights:GetWeightsReadOnly(overrideSpecIndex, overrideMode)
         end
     end
 
+    -- 10. Health per 5 sec, which no profile weighs: the health it restores in a fight, as Stamina, at the share
+    -- of it that tops up health rather than overheals. The rule a non-healer's self-heals are valued by
+    -- (GSI_ItemScore.TRINKET_VALUE): 1 HP5 restores 36 health in 180 sec, 3.6 Stamina of health, half of it used,
+    -- so it weighs 1.8 Stamina. Weights that name HP5 (a custom profile) keep theirs.
+    if finalWeights.HP5 == nil then
+        local V = GSI_ItemScore and GSI_ItemScore.TRINKET_VALUE
+        if V then
+            finalWeights.HP5 = V.fightSeconds / 5 / V.healthPerStamina * V.selfHealFactor * (finalWeights.Stamina or 0)
+        end
+    end
+
     if not customWeights then
         self._weightsCache[cacheKey] = finalWeights
     end

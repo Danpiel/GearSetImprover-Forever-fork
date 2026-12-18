@@ -867,6 +867,8 @@ function GSI_UI:DrawRecommendations(parent)
     local child = CreateFrame("Frame", nil, scroll)
     child:SetSize(540, 400)
     scroll:SetScrollChild(child)
+    -- 540 in the smallest window; the rows, anchored to both of its sides, widen with the window
+    self:FitScrollChild(scroll, child, 10)
     parent.scroll, parent.child, parent.rows = scroll, child, {}
 
     -- One redraw for a burst of events (item data comes in dozens at a time): recollect when the scores changed
@@ -914,7 +916,7 @@ local function Row(parent, i)
     if r then return r end
     local T = GSI_UI.THEME
     r = CreateFrame("Button", nil, parent.child)
-    r:SetSize(536, 40)
+    r:SetHeight(40)
     r:RegisterForClicks("LeftButtonUp")
     local div = r:CreateTexture(nil, "ARTWORK")
     div:SetPoint("BOTTOMLEFT", 4, 0)
@@ -1214,6 +1216,7 @@ function GSI_UI:DrawPlan(parent)
         local r = Row(parent, i)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 0, -y)
+        r:SetPoint("TOPRIGHT", -4, -y)
         r.planSlot, r.wishSlot, r.opens, r.tip = slotID, slotID, nil, nil
         r.locked = locks[slotID] ~= nil
         r.note:SetText(SlotLabel(slotID) or "")
@@ -1572,6 +1575,7 @@ function GSI_UI:UpdateEnchants(parent, lfl)
         local r = Row(parent, n)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 0, -y)
+        r:SetPoint("TOPRIGHT", -4, -y)
         r.id, r.link, r.worn, r.planSlot, r.locked, r.opens, r.wishSlot = nil, nil, nil, nil, nil, nil, nil
         r.lock:Hide()
         r.ench, r.tip = best, EnchantTip
@@ -1814,6 +1818,7 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         local r = Row(parent, i)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 0, -y)
+        r:SetPoint("TOPRIGHT", -4, -y)
         r.id, r.opens, r.wishSlot = c.id, c.opens, c.wishSlot
         r.link, r.worn, r.planSlot, r.locked, r.tip = nil, nil, nil, nil, nil
         r.lock:Hide()
