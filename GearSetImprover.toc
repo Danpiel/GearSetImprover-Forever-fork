@@ -120,4 +120,5 @@ Features\MinimapButton.lua
 Features\UpgradeToast.lua
 Features\ItemOverlay.lua
 Features\WishList.lua
+Features\InspectScore.lua
 GearSetImprover.lua

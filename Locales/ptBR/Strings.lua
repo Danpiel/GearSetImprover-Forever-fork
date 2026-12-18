@@ -1408,6 +1408,18 @@ GSI_AddTranslations("ptBR", {
 -- Added 2026-12-18
 GSI_AddTranslations("ptBR", {
     -- UI/UI_Tab_Settings.lua
+    ["OTHER PLAYERS"] = "OUTROS JOGADORES",
+    ["Score other players' gear on mouseover"] = "Pontuar o equipamento de outros jogadores ao passar o mouse",
+    ["Hovering another player adds the score of the gear they wear to their tooltip, for the spec their talents play. GSI asks the game for their gear as the inspect window does, without opening it: not in combat, not while the inspect window is open, only for players close enough to inspect, and at most once every 2 seconds. A score is kept for 5 minutes."] = "Passar o mouse sobre outro jogador adiciona à dica dele a pontuação do equipamento que ele usa, para a especialização que os talentos dele jogam. O GSI pede isso ao jogo como a janela de inspeção, sem abri-la: nunca em combate, nunca com a janela de inspeção aberta, só para jogadores ao alcance de inspeção e no máximo uma vez a cada 2 segundos. Uma pontuação é guardada por 5 minutos.",
+    -- Features/InspectScore.lua
+    ["talents unknown"] = "talentos desconhecidos",
+    ["no answer"] = "sem resposta",
+    ["inspecting..."] = "inspecionando...",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("ptBR", {
+    -- UI/UI_Tab_Settings.lua
     ["Text size"] = "Tamanho do texto",
     ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "O tamanho do texto na janela do GSI, na lista de Limpeza, nos alertas de melhoria e na escolha de conjunto, o mesmo para todos os seus personagens. As dicas de itens mantêm o tamanho do jogo; as avaliações nos itens das bolsas têm o seu em Exibição da avaliação.",
 })

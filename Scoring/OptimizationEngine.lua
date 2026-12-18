@@ -1348,10 +1348,13 @@ local function GetItemSetupEntry(link, specIndex, effectiveMode, slotID, class, 
 end
 
 -- Computes baseline cap totals (talents, racials, fixed trinkets, base defense/skill)
--- not originating from the 15 optimizable equipment slots
+-- not originating from the 15 optimizable equipment slots. For another character scored in the player's place
+-- (GSI_ClassicData:AsCharacter) all of its gear is in the setup and the client's hit and defense are the
+-- player's: only its talents, race and level count.
 local function GetBaselineCapStats(specIndex, effectiveMode, class, role)
-    local t1 = GetInventoryItemLink and GetInventoryItemLink("player", INVSLOT_TRINKET1) or ""
-    local t2 = GetInventoryItemLink and GetInventoryItemLink("player", INVSLOT_TRINKET2) or ""
+    local other = GSI_ClassicData.LookingAs and GSI_ClassicData:LookingAs()
+    local t1 = (not other) and GetInventoryItemLink and GetInventoryItemLink("player", INVSLOT_TRINKET1) or ""
+    local t2 = (not other) and GetInventoryItemLink and GetInventoryItemLink("player", INVSLOT_TRINKET2) or ""
     local level = GSI_ClassicData:GetLevel()
     local cacheKey = tostring(class) .. ":" .. tostring(specIndex) .. ":" .. tostring(effectiveMode) .. ":" .. level .. ":" .. t1 .. ":" .. t2
     local cached = BaselineCapCache[cacheKey]
@@ -1362,13 +1365,13 @@ local function GetBaselineCapStats(specIndex, effectiveMode, class, role)
     -- Sum currently equipped Hit, Defense, AvoidanceReduction across the 15 optimizable slots vs trinket slots
     local equippedSetupHit, equippedSetupDef, equippedSetupAvoid = 0, 0, 0
     local eqSetCounts = {}
-    local eqMH = GetInventoryItemLink and GetInventoryItemLink("player", INVSLOT_MAINHAND)
+    local eqMH = (not other) and GetInventoryItemLink and GetInventoryItemLink("player", INVSLOT_MAINHAND)
     local eqMHLoc = eqMH and GetItemEquipLoc(eqMH)
     local eqMHIs2H = (eqMHLoc == "INVTYPE_2HWEAPON")
     local canDW = GSI_ClassicData and GSI_ClassicData.CanDualWield and GSI_ClassicData:CanDualWield()
 
     for _, slotID in ipairs(GSI_OptimizationEngine.EQUIP_SLOTS) do
-        local link = GetInventoryItemLink and GetInventoryItemLink("player", slotID)
+        local link = (not other) and GetInventoryItemLink and GetInventoryItemLink("player", slotID)
         if link then
             local skipOH = false
             if slotID == INVSLOT_OFFHAND then
@@ -1412,7 +1415,7 @@ local function GetBaselineCapStats(specIndex, effectiveMode, class, role)
     for _, s in ipairs(GSI_OptimizationEngine.EQUIP_SLOTS) do optimizable[s] = true end
     local trinketHit, trinketDef, trinketAvoid = 0, 0, 0
     for _, tSlot in ipairs(TRINKET_SLOTS) do
-        local tLink = not optimizable[tSlot] and GetInventoryItemLink and GetInventoryItemLink("player", tSlot)
+        local tLink = not other and not optimizable[tSlot] and GetInventoryItemLink and GetInventoryItemLink("player", tSlot)
         if tLink and GSI_ItemScore and GSI_ItemScore.GetParsedStats then
             local st = GSI_ItemScore:GetParsedStats(tLink)
             if st then
@@ -1458,9 +1461,12 @@ local function GetBaselineCapStats(specIndex, effectiveMode, class, role)
         end
     end
 
-    -- Query school-appropriate Hit API (parity with ItemScore.lua; never mix GetHitModifier into caster SpellHit)
+    -- Query school-appropriate Hit API (parity with ItemScore.lua; never mix GetHitModifier into caster SpellHit).
+    -- It is the player's: another character's hit comes from its talents and race alone.
     local apiHit = nil
-    if usesSpellHit then
+    if other then
+        -- none: the talents and race above are all of it
+    elseif usesSpellHit then
         if type(GetSpellHitModifier) == "function" then
             local ok, rawSpellHit = pcall(GetSpellHitModifier)
             if ok then
@@ -1516,11 +1522,12 @@ local function GetBaselineCapStats(specIndex, effectiveMode, class, role)
     local nonSetupHit = trinketHit + apiPassiveBonus + extraUniversal + extraSchool
 
     -- Defense baseline (Forever 1.60.1: UnitDefenseSkill before UnitDefense; parity with ItemScore.lua)
-    local playerLevel = UnitLevel("player") or 60
+    -- (another character: five points a level, its own level)
+    local playerLevel = other and level or UnitLevel("player") or 60
     local baseLevelDef = playerLevel * 5
     local nonSetupDef = baseLevelDef + trinketDef
     local liveDefBase, liveDefTotal = nil, nil
-    if type(UnitDefenseSkill) == "function" then
+    if not other and type(UnitDefenseSkill) == "function" then
         local ok, bDef, aDef = pcall(UnitDefenseSkill, "player")
         if ok then
             local safeB = GetSafeNumber(bDef, nil)
@@ -1530,7 +1537,7 @@ local function GetBaselineCapStats(specIndex, effectiveMode, class, role)
             end
         end
     end
-    if not liveDefTotal and type(UnitDefense) == "function" then
+    if not other and not liveDefTotal and type(UnitDefense) == "function" then
         local ok, bDef, aDef = pcall(UnitDefense, "player")
         if ok then
             local safeB = GetSafeNumber(bDef, nil)
@@ -1884,6 +1891,25 @@ function GSI_OptimizationEngine:EvaluateSetup(setup, overrideSpecIndex, override
 
     -- 2nd value: false when an item of the setup had no data yet (the score lacks it: do not cache it)
     return math.floor(totalScore * 100 + 0.5) / 100, not incomplete, countStat and statTotal or nil
+end
+
+-- EvaluateSetup for another character (Features/InspectScore.lua): `who` (GSI_ClassicData:LookingAs) is put in
+-- the player's place, scored for its spec and mode. The caches of the player's scores and weights are put aside
+-- while it runs and put back after, so its scores are neither read from them nor left in them. Returns the score
+-- and false when an item had no data yet.
+function GSI_OptimizationEngine:EvaluateFor(who, setup, specIndex, mode)
+    SyncCacheRevision()
+    local itemBase, baseline, setEffect = ItemBaseCache, BaselineCapCache, SetBonusEffectCache
+    ItemBaseCache, BaselineCapCache, SetBonusEffectCache = {}, {}, {}
+    local SW = GSI_StatWeights
+    local weightsCache = SW and SW._weightsCache
+    if SW then SW._weightsCache = {} end
+    local ok, score, complete = pcall(GSI_ClassicData.AsCharacter, GSI_ClassicData, who,
+        self.EvaluateSetup, self, setup, specIndex, mode)
+    ItemBaseCache, BaselineCapCache, SetBonusEffectCache = itemBase, baseline, setEffect
+    if SW then SW._weightsCache = weightsCache end
+    if not ok then error(score, 0) end
+    return score, complete
 end
 
 -- Scans player bags (and the bank while it is open) for equippable upgrade candidates per slot

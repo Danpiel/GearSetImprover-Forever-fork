@@ -1084,10 +1084,11 @@ local function EffectItemID(itemLink)
     return itemID
 end
 
--- Class trinkets (ZG, BWL) count only for their class; triggers: the procs
--- that count (other gear, EffectTriggers)
+-- Class trinkets (ZG, BWL) count only for their class (the player's, or another character's while it is
+-- scored: GSI_ClassicData:AsCharacter); triggers: the procs that count (other gear, EffectTriggers)
 local function EffectOpts(triggers)
-    local _, class = UnitClass("player")
+    local class = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
+        or select(2, UnitClass("player"))
     return { class = class, triggers = triggers }
 end
 

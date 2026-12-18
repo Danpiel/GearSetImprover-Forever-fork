@@ -1408,6 +1408,18 @@ GSI_AddTranslations("zhTW", {
 -- Added 2026-12-18
 GSI_AddTranslations("zhTW", {
     -- UI/UI_Tab_Settings.lua
+    ["OTHER PLAYERS"] = "其他玩家",
+    ["Score other players' gear on mouseover"] = "滑鼠指向時為其他玩家的裝備評分",
+    ["Hovering another player adds the score of the gear they wear to their tooltip, for the spec their talents play. GSI asks the game for their gear as the inspect window does, without opening it: not in combat, not while the inspect window is open, only for players close enough to inspect, and at most once every 2 seconds. A score is kept for 5 minutes."] = "滑鼠指向其他玩家時，在其滑鼠提示中加入其所穿裝備的評分，依其天賦對應的專精計算。GSI 像觀察視窗一樣向遊戲請求其裝備，但不開啟視窗：戰鬥中不請求，觀察視窗開啟時不請求，只請求觀察距離內的玩家，且每 2 秒最多一次。評分保留 5 分鐘。",
+    -- Features/InspectScore.lua
+    ["talents unknown"] = "天賦未知",
+    ["no answer"] = "無回應",
+    ["inspecting..."] = "觀察中...",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("zhTW", {
+    -- UI/UI_Tab_Settings.lua
     ["Text size"] = "文字大小",
     ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "GSI 視窗、清理清單、升級通知和裝備方案選擇中的文字大小，所有角色通用。物品滑鼠提示保持遊戲的大小；背包中物品上的評分在「評分顯示」中有自己的大小。",
 })

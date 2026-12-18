@@ -115,11 +115,17 @@ function GSI_ClassicData:GetPlayerClass()
     return engClass or "WARRIOR"
 end
 
+-- The character gear is scored for: the player, or another one while AsCharacter runs (a player whose gear was
+-- inspected, Features/InspectScore.lua). What depends on the character reads it here, not from the "player" unit:
+-- the class (GetPlayerClass), the level (GetLevel), the race (GetRace), the spec (GSI_StatWeights:GetActiveSpecIndex)
+-- and the talents (GSI_TalentIntegration:GetSnapshot). nil while it is the player.
+local lookAs
+
 -- The level gear is looked at for: the player's own, or another one while AtLevel runs (Gear to get plans for the
 -- top of a level range). What depends on the level and is asked for there reads it here, not from UnitLevel.
 local lookLevel
 function GSI_ClassicData:GetLevel()
-    return lookLevel or UnitLevel("player") or 60
+    return lookLevel or (lookAs and lookAs.level) or UnitLevel("player") or 60
 end
 
 local function EndAtLevel(was, ok, ...)
@@ -134,6 +140,35 @@ function GSI_ClassicData:AtLevel(level, fn, ...)
     local was = lookLevel
     lookLevel = level or was
     return EndAtLevel(was, pcall(fn, ...))
+end
+
+-- The other character while AsCharacter runs, else nil:
+-- { class = "MAGE", level = 60, race = "Gnome", raceName = <UnitRace's first value>, spec = <GSI spec index>,
+--   talents = <GSI_TalentIntegration:ReadInspectSnapshot's snapshot, or nil when they are not known> }
+function GSI_ClassicData:LookingAs()
+    return lookAs
+end
+
+local function EndAsCharacter(was, ok, ...)
+    lookAs = was
+    if not ok then error((...), 0) end
+    return ...
+end
+
+-- fn(...) with the character `who` (as LookingAs gives it) in the player's place, and its results. The player is
+-- put back when fn ends, with an error too. What the player's scores keep in caches the caller puts aside
+-- meanwhile (GSI_OptimizationEngine:EvaluateFor).
+function GSI_ClassicData:AsCharacter(who, fn, ...)
+    local was = lookAs
+    lookAs = who
+    return EndAsCharacter(was, pcall(fn, ...))
+end
+
+-- The race gear is scored for, as UnitRace gives it (name, file)
+function GSI_ClassicData:GetRace()
+    if lookAs then return lookAs.raceName, lookAs.race end
+    if type(UnitRace) == "function" then return UnitRace("player") end
+    return nil
 end
 
 -- Checks if the player's class, level, and trained skills allow Dual Wielding
@@ -160,6 +195,8 @@ function GSI_ClassicData:CanDualWield()
     if playerLevel > 0 and playerLevel < 20 then
         return false
     end
+    -- Another character's spells are not known here: from level 20 it is taken to have trained Dual Wield
+    if lookAs then return true end
 
     if IsSpellKnown and IsSpellKnown(674) then return true end
     if IsPlayerSpell and IsPlayerSpell(674) then return true end
@@ -312,6 +349,9 @@ GSI_ClassicData.Classes = {
 GSI_ClassicData._cachedPlayerClass = nil
 
 function GSI_ClassicData:GetPlayerClass()
+    if lookAs and lookAs.class then
+        return lookAs.class
+    end
     if self._cachedPlayerClass then
         return self._cachedPlayerClass
     end

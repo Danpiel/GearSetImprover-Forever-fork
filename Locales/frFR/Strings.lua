@@ -1408,6 +1408,18 @@ GSI_AddTranslations("frFR", {
 -- Added 2026-12-18
 GSI_AddTranslations("frFR", {
     -- UI/UI_Tab_Settings.lua
+    ["OTHER PLAYERS"] = "AUTRES JOUEURS",
+    ["Score other players' gear on mouseover"] = "Noter l'équipement des autres joueurs au survol",
+    ["Hovering another player adds the score of the gear they wear to their tooltip, for the spec their talents play. GSI asks the game for their gear as the inspect window does, without opening it: not in combat, not while the inspect window is open, only for players close enough to inspect, and at most once every 2 seconds. A score is kept for 5 minutes."] = "Survoler un autre joueur ajoute à son infobulle la note de l'équipement qu'il porte, pour la spécialisation que jouent ses talents. GSI la demande au jeu comme la fenêtre d'inspection, sans l'ouvrir : jamais en combat, jamais quand la fenêtre d'inspection est ouverte, seulement pour les joueurs à portée d'inspection, et au plus une fois toutes les 2 secondes. Une note est conservée 5 minutes.",
+    -- Features/InspectScore.lua
+    ["talents unknown"] = "talents inconnus",
+    ["no answer"] = "pas de réponse",
+    ["inspecting..."] = "inspection...",
+})
+
+-- Added 2026-12-18
+GSI_AddTranslations("frFR", {
+    -- UI/UI_Tab_Settings.lua
     ["Text size"] = "Taille du texte",
     ["The size of the text in GSI's window, the Clean-up list, the upgrade toasts and the set chooser, for all your characters. Item tooltips keep the game's size; the ratings on items in bags have their own under Rating display."] = "La taille du texte dans la fenêtre de GSI, la liste de Nettoyage, les alertes d'amélioration et le choix d'ensemble, la même pour tous vos personnages. Les infobulles d'objets gardent la taille du jeu ; les cotes sur les objets des sacs ont la leur dans Affichage de la cote.",
 })

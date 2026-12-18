@@ -155,16 +155,33 @@ function GSI_StatWeights:GetTalentGroupPoints(group)
     return points, names
 end
 
--- The tree with the most points in a group's build (leftmost on a tie),
--- nil when none are spent or the build is unreadable.
-function GSI_StatWeights:GetTalentGroupLeadTree(group)
-    local points = self:GetTalentGroupPoints(group)
-    if not points then return nil end
+-- The tree with the most points ({ [treeIndex] = points }, leftmost on a tie), nil when none are spent.
+function GSI_StatWeights:LeadTree(points)
+    if type(points) ~= "table" then return nil end
     local lead, best = nil, 0
     for i, p in ipairs(points) do
+        p = tonumber(p) or 0
         if p > best then lead, best = i, p end
     end
     return lead
+end
+
+-- The GSI spec a class plays from a talent tree. Talents cannot tell a Cat from a Bear: for the Feral tree
+-- feralSpec decides (2 Bear, 3 Cat), Cat when it is not given.
+function GSI_StatWeights:SpecForTree(class, tree, feralSpec)
+    if class == "DRUID" then
+        if tree == 1 then return 1 end  -- Balance
+        if tree == 3 then return 4 end  -- Restoration
+        return (feralSpec == 2 or feralSpec == 3) and feralSpec or 3
+    end
+    if tree > 3 then return 3 end
+    return tree
+end
+
+-- The tree with the most points in a group's build (leftmost on a tie),
+-- nil when none are spent or the build is unreadable.
+function GSI_StatWeights:GetTalentGroupLeadTree(group)
+    return self:LeadTree(self:GetTalentGroupPoints(group))
 end
 
 -- The talent tree a GSI spec plays from (druid: Bear and Cat share Feral).
@@ -296,13 +313,7 @@ local function DetectUncached(self)
     local class = GetPlayerClass()
     local tab = self:GetPrimaryTalentTab()
     if tab then
-        if class == "DRUID" then
-            if tab == 1 then return 1, true end  -- Balance
-            if tab == 3 then return 4, true end  -- Restoration
-            return self:GetFeralSpec(), true     -- Feral Combat: Bear or Cat
-        end
-        if tab > 3 then return 3, true end
-        return tab, true
+        return self:SpecForTree(class, tab, self:GetFeralSpec()), true
     end
 
     -- On Forever the trait trees are the only real source: while they are not
@@ -354,8 +365,11 @@ function GSI_StatWeights:InvalidateSpecCache()
     self._detectCache = nil
 end
 
--- Determines the active specialization index (1..3, or 1..4 for Druid)
+-- Determines the active specialization index (1..3, or 1..4 for Druid): the player's, or the one another
+-- character plays while it is scored (GSI_ClassicData:AsCharacter)
 function GSI_StatWeights:GetActiveSpecIndex()
+    local who = GSI_ClassicData and GSI_ClassicData.LookingAs and GSI_ClassicData:LookingAs()
+    if who and who.spec then return who.spec end
     if not self:IsSpecAuto() and GearSetImproverDB and GearSetImproverDB.selectedSpec then
         return tonumber(GearSetImproverDB.selectedSpec) or 1
     end
@@ -736,8 +750,12 @@ function GSI_StatWeights:GetWeightsReadOnly(overrideSpecIndex, overrideMode)
             end
         end
 
-        -- 5. Apply Talent Modifiers (only when evaluating active spec or a Dual-Spec bound configID)
-        local canApplyTalents, evalConfigID = ResolveEvalConfigForSpec(specIndex, activeSpecIndex)
+        -- 5. Apply Talent Modifiers (only when evaluating active spec or a Dual-Spec bound configID).
+        -- Another character (GSI_ClassicData:AsCharacter) has one build: the one it was inspected with.
+        local canApplyTalents, evalConfigID = true, nil
+        if not (GSI_ClassicData and GSI_ClassicData.LookingAs and GSI_ClassicData:LookingAs()) then
+            canApplyTalents, evalConfigID = ResolveEvalConfigForSpec(specIndex, activeSpecIndex)
+        end
         if canApplyTalents and GSI_TalentIntegration and GSI_TalentIntegration.GetStatModifiers then
             local talentMods = GSI_TalentIntegration:GetStatModifiers(evalConfigID)
             for stat, mod in pairs(talentMods) do

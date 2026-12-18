@@ -97,6 +97,11 @@ least half of its gain).
 the loot and roll windows, the message once it is yours, the search in
 Auctionator). An entry keeps the name and the sources it was starred with, so
 the list on screen needs neither the catalog nor LibForeverLoot's item index.
+`InspectScore` (the score of the gear another player wears, on their tooltip
+while the mouse is over them, for the spec their talents play: their gear and
+talents come from an inspect GSI asks the game for without the inspect window,
+paced so the server answers it and other inspects; kept per player for five
+minutes; Settings > General > Other players turns it off).
 
 **UI**: `UI_Shared` (design system), `UI_Style` (the two window styles),
 `UI` (shell and routing),
@@ -113,6 +118,18 @@ instead of `UnitLevel`; a cache of such values has the level in its key. The
 level holds for that call only, so nothing else of the addon sees it. The stat
 goal (`GearSetImproverDB.statGoals`, per character and spec) is counted by
 `EvaluateSetup`'s `countStat`.
+
+Another player's gear is scored by the same engines (`Features/InspectScore`):
+`GSI_ClassicData:AsCharacter(who, fn, ...)` puts that character in the
+player's place for one call. `GetPlayerClass`, `GetLevel`, `GetRace`,
+`GSI_StatWeights:GetActiveSpecIndex` and `GSI_TalentIntegration:GetSnapshot`
+then answer for it (its talents are the ones read when its inspect came,
+`ReadInspectSnapshot`), and the optimizer's cap baseline counts only its
+talents, race and level: the client's hit and defense are the player's. The
+engines' caches do not say whom they were filled for, so
+`GSI_OptimizationEngine:EvaluateFor` puts the player's aside while it runs.
+Code reached from `EvaluateSetup` reads the character through `ClassicData`,
+not from the "player" unit.
 
 The window has two styles, Flat (GSI's own) and Blizzard (the game's buttons,
 check boxes, slider and window border), chosen on the Settings tab and saved

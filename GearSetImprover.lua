@@ -221,6 +221,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
             { "UpgradeToast",      function() if GSI_UpgradeToast then GSI_UpgradeToast:Initialize() end end },
             { "ItemOverlay",       function() if GSI_ItemOverlay then GSI_ItemOverlay:Initialize() end end },
             { "WishList",          function() if GSI_WishList then GSI_WishList:Initialize() end end },
+            { "InspectScore",      function() if GSI_InspectScore then GSI_InspectScore:Initialize() end end },
         }
 
         for _, m in ipairs(modules) do

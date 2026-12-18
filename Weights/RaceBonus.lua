@@ -133,8 +133,13 @@ end
 -- Normalizes localized and English UnitRace() strings (including Skyborne variants)
 function GSI_RaceBonus:GetNormalizedRace(overrideRaceName, overrideRaceFile)
     local raceName, raceFile = overrideRaceName, overrideRaceFile
-    if not raceName and type(UnitRace) == "function" then
-        raceName, raceFile = UnitRace("player")
+    if not raceName then
+        -- the player's race, or another character's while one is scored (GSI_ClassicData:AsCharacter)
+        if GSI_ClassicData and GSI_ClassicData.GetRace then
+            raceName, raceFile = GSI_ClassicData:GetRace()
+        elseif type(UnitRace) == "function" then
+            raceName, raceFile = UnitRace("player")
+        end
     end
 
     local candidates = { NormalizeToken(raceFile), NormalizeToken(raceName) }
