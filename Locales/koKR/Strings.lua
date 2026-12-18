@@ -1362,4 +1362,21 @@ GSI_AddTranslations("koKR", {
     ["Tooltip Order"] = "툴팁 순서",
     ["Arrange the order in which spec values appear in item tooltips."] = "아이템 툴팁에 표시되는 전문화 값의 순서를 정합니다.",
     ["Auto (active spec first)"] = "자동 (현재 전문화 우선)",
+
+    -- Gear to get: level range and stat goal (UI/UI_Tab_Recs.lua)
+    ["Battlegrounds: %d"] = "전장: %d",
+    ["Battlegrounds: %d-%d"] = "전장: %d-%d",
+    ["Levels %d-%d"] = "레벨 %d-%d",
+    ["Level range: from"] = "레벨 범위: 시작",
+    ["Level range: to"] = "레벨 범위: 끝",
+    ["The gear is picked and scored for a character of the second level: what to have when you get there. Gear for levels under the first one is listed only where it beats the gear of the range. Empty a box to go back to your own level."] = "두 번째 레벨의 캐릭터를 기준으로 장비를 고르고 평가합니다. 그 레벨이 되었을 때 갖춰야 할 장비입니다. 첫 번째 레벨보다 낮은 장비는 범위 안의 장비보다 좋을 때만 표시됩니다. 칸을 비우면 자신의 레벨로 돌아갑니다.",
+    ["Enter takes what you typed."] = "Enter를 누르면 입력한 값이 적용됩니다.",
+    ["%s: %d items for levels %d-%d, %d better than what you wear, scored for level %d."] = "%s: %d개 아이템(레벨 %d-%d), 착용 장비보다 좋은 것 %d개, 레벨 %d 기준 평가.",
+    ["No stat goal"] = "능력치 목표 없음",
+    ["Stat goal"] = "능력치 목표",
+    ["Stat goal: how much"] = "능력치 목표: 수치",
+    ["What brings you closer to the goal comes first, then what scores more. The best set reaches the goal first and gives up as little score for it as it can. Defense and hit count with what you have without gear, the other stats from gear alone."] = "목표에 가까워지는 장비가 먼저, 그다음 점수가 높은 장비가 표시됩니다. 최적 세트는 목표를 먼저 달성하고 점수 손실을 최소화합니다. 방어 숙련과 적중은 장비 없이 가진 수치를 포함하고, 다른 능력치는 장비의 수치만 계산합니다.",
+    ["Worn: %s of %s"] = "착용: %s / %s",
+    ["In the set: %s of %s"] = "세트: %s / %s",
+    ["In the set: %s of %s, the most found"] = "세트: %s / %s, 찾은 최대치",
 })

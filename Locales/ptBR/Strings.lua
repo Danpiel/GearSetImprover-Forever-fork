@@ -1362,4 +1362,21 @@ GSI_AddTranslations("ptBR", {
     ["Tooltip Order"] = "Ordem da dica",
     ["Arrange the order in which spec values appear in item tooltips."] = "Organize a ordem em que os valores de especialização aparecem nas dicas.",
     ["Auto (active spec first)"] = "Auto (especialização ativa primeiro)",
+
+    -- Gear to get: level range and stat goal (UI/UI_Tab_Recs.lua)
+    ["Battlegrounds: %d"] = "Campos de batalha: %d",
+    ["Battlegrounds: %d-%d"] = "Campos de batalha: %d-%d",
+    ["Levels %d-%d"] = "Níveis %d-%d",
+    ["Level range: from"] = "Faixa de níveis: de",
+    ["Level range: to"] = "Faixa de níveis: até",
+    ["The gear is picked and scored for a character of the second level: what to have when you get there. Gear for levels under the first one is listed only where it beats the gear of the range. Empty a box to go back to your own level."] = "O equipamento é escolhido e pontuado para um personagem do segundo nível: o que ter quando você chegar lá. Equipamento de níveis abaixo do primeiro só aparece quando supera o da faixa. Esvazie um campo para voltar ao seu próprio nível.",
+    ["Enter takes what you typed."] = "Enter aceita o que foi digitado.",
+    ["%s: %d items for levels %d-%d, %d better than what you wear, scored for level %d."] = "%s: %d itens para os níveis %d-%d, %d melhores do que você usa, pontuados para o nível %d.",
+    ["No stat goal"] = "Sem meta de atributo",
+    ["Stat goal"] = "Meta de atributo",
+    ["Stat goal: how much"] = "Meta de atributo: quanto",
+    ["What brings you closer to the goal comes first, then what scores more. The best set reaches the goal first and gives up as little score for it as it can. Defense and hit count with what you have without gear, the other stats from gear alone."] = "Primeiro vem o que aproxima você da meta, depois o que pontua mais. O melhor conjunto atinge a meta primeiro e abre mão do mínimo de pontuação por ela. Defesa e acerto contam com o que você tem sem equipamento, os outros atributos só com o equipamento.",
+    ["Worn: %s of %s"] = "Equipado: %s de %s",
+    ["In the set: %s of %s"] = "No conjunto: %s de %s",
+    ["In the set: %s of %s, the most found"] = "No conjunto: %s de %s, o máximo encontrado",
 })

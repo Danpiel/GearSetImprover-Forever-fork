@@ -727,4 +727,21 @@ GSI_AddTranslations("deDE", {
     ["Tooltip Order"] = "Tooltip-Reihenfolge",
     ["Arrange the order in which spec values appear in item tooltips."] = "Lege die Reihenfolge fest, in der die Spezialisierungswerte im Tooltip erscheinen.",
     ["Auto (active spec first)"] = "Auto (aktive Spezialisierung zuerst)",
+
+    -- Gear to get: level range and stat goal (UI/UI_Tab_Recs.lua)
+    ["Battlegrounds: %d"] = "Schlachtfelder: %d",
+    ["Battlegrounds: %d-%d"] = "Schlachtfelder: %d-%d",
+    ["Levels %d-%d"] = "Stufen %d-%d",
+    ["Level range: from"] = "Stufenbereich: von",
+    ["Level range: to"] = "Stufenbereich: bis",
+    ["The gear is picked and scored for a character of the second level: what to have when you get there. Gear for levels under the first one is listed only where it beats the gear of the range. Empty a box to go back to your own level."] = "Die Ausrüstung wird für einen Charakter der zweiten Stufe ausgewählt und bewertet: was du tragen solltest, wenn du sie erreichst. Ausrüstung für Stufen unter der ersten steht nur in der Liste, wenn sie besser ist als die des Bereichs. Leere ein Feld, um zu deiner eigenen Stufe zurückzukehren.",
+    ["Enter takes what you typed."] = "Enter übernimmt die Eingabe.",
+    ["%s: %d items for levels %d-%d, %d better than what you wear, scored for level %d."] = "%s: %d Gegenstände für Stufe %d-%d, %d besser als deine Ausrüstung, bewertet für Stufe %d.",
+    ["No stat goal"] = "Kein Wertziel",
+    ["Stat goal"] = "Wertziel",
+    ["Stat goal: how much"] = "Wertziel: wie viel",
+    ["What brings you closer to the goal comes first, then what scores more. The best set reaches the goal first and gives up as little score for it as it can. Defense and hit count with what you have without gear, the other stats from gear alone."] = "Zuerst kommt, was dich dem Ziel näher bringt, danach, was mehr Punkte gibt. Das beste Set erreicht zuerst das Ziel und gibt dafür so wenig Punkte wie möglich auf. Verteidigung und Trefferchance zählen mit dem, was du ohne Ausrüstung hast, die anderen Werte nur von der Ausrüstung.",
+    ["Worn: %s of %s"] = "Angelegt: %s von %s",
+    ["In the set: %s of %s"] = "Im Set: %s von %s",
+    ["In the set: %s of %s, the most found"] = "Im Set: %s von %s, mehr nicht gefunden",
 })

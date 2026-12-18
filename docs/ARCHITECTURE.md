@@ -77,7 +77,8 @@ in place of the hand-made value),
 `OptimizationEngine` (the best set across slots), `CompareEngine` (an item
 against what is worn), `SetPlanner` (the best whole set out of gear not owned
 yet, for Gear to get: a search over the candidates of every slot, a few
-milliseconds a frame, scored as one set with caps and set bonuses),
+milliseconds a frame, scored as one set with caps and set bonuses; with a stat
+goal each missing point has a price in score, raised until the goal is reached),
 `EnchantAdvisor` (the enchantments that fit the gear worn, best first,
 what their reagents cost: Auctionator's last scan, vendors' prices, and the
 two picks for each item: the best one, and a cheaper one that keeps at least
@@ -97,6 +98,15 @@ the list on screen needs neither the catalog nor LibForeverLoot's item index.
 Clean-up is `Features/JunkTab`), `UI_SpecCards`, `UI_Modals`. The addon's
 settings are the Settings tab of the window; the game's Options window and
 other addons' panels show none of them.
+
+Gear to get can look at gear for another level than the character's (the level
+range, `GearSetImproverDB.levelRanges`, per character). It calls the engines
+through `GSI_ClassicData:AtLevel(level, fn, ...)`, and what depends on the level
+there (armor type, Dual Wield, base defense) reads `GSI_ClassicData:GetLevel()`
+instead of `UnitLevel`; a cache of such values has the level in its key. The
+level holds for that call only, so nothing else of the addon sees it. The stat
+goal (`GearSetImproverDB.statGoals`, per character and spec) is counted by
+`EvaluateSetup`'s `countStat`.
 
 The window has two styles, Flat (GSI's own) and Blizzard (the game's buttons,
 check boxes, slider and window border), chosen on the Settings tab and saved

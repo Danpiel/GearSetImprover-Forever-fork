@@ -1362,4 +1362,21 @@ GSI_AddTranslations("esES", {
     ["Tooltip Order"] = "Orden del tooltip",
     ["Arrange the order in which spec values appear in item tooltips."] = "Organiza el orden en que aparecen los valores de especialización en los tooltips.",
     ["Auto (active spec first)"] = "Auto (especialización activa primero)",
+
+    -- Gear to get: level range and stat goal (UI/UI_Tab_Recs.lua)
+    ["Battlegrounds: %d"] = "Campos de batalla: %d",
+    ["Battlegrounds: %d-%d"] = "Campos de batalla: %d-%d",
+    ["Levels %d-%d"] = "Niveles %d-%d",
+    ["Level range: from"] = "Rango de niveles: desde",
+    ["Level range: to"] = "Rango de niveles: hasta",
+    ["The gear is picked and scored for a character of the second level: what to have when you get there. Gear for levels under the first one is listed only where it beats the gear of the range. Empty a box to go back to your own level."] = "El equipo se elige y se puntúa para un personaje del segundo nivel: lo que conviene llevar al alcanzarlo. El equipo de niveles por debajo del primero solo aparece si supera al del rango. Vacía un campo para volver a tu propio nivel.",
+    ["Enter takes what you typed."] = "Intro acepta lo escrito.",
+    ["%s: %d items for levels %d-%d, %d better than what you wear, scored for level %d."] = "%s: %d objetos para los niveles %d-%d, %d mejores que lo que llevas, puntuados para el nivel %d.",
+    ["No stat goal"] = "Sin objetivo de estadística",
+    ["Stat goal"] = "Objetivo de estadística",
+    ["Stat goal: how much"] = "Objetivo de estadística: cuánto",
+    ["What brings you closer to the goal comes first, then what scores more. The best set reaches the goal first and gives up as little score for it as it can. Defense and hit count with what you have without gear, the other stats from gear alone."] = "Primero va lo que te acerca al objetivo y después lo que da más puntuación. El mejor conjunto alcanza primero el objetivo y cede la menor puntuación posible. La defensa y el golpe cuentan con lo que tienes sin equipo, las demás estadísticas solo con el equipo.",
+    ["Worn: %s of %s"] = "Equipado: %s de %s",
+    ["In the set: %s of %s"] = "En el conjunto: %s de %s",
+    ["In the set: %s of %s, the most found"] = "En el conjunto: %s de %s, lo máximo encontrado",
 })

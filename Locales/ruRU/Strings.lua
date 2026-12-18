@@ -436,4 +436,21 @@ GSI_AddTranslations("ruRU", {
     ["Tooltip Order"] = "Порядок в подсказке",
     ["Arrange the order in which spec values appear in item tooltips."] = "Настройте порядок отображения значений специализаций в подсказках предметов.",
     ["Auto (active spec first)"] = "Авто (активная специализация первой)",
+
+    -- Gear to get: level range and stat goal (UI/UI_Tab_Recs.lua)
+    ["Battlegrounds: %d"] = "Поля боя: %d",
+    ["Battlegrounds: %d-%d"] = "Поля боя: %d-%d",
+    ["Levels %d-%d"] = "Уровни %d-%d",
+    ["Level range: from"] = "Диапазон уровней: от",
+    ["Level range: to"] = "Диапазон уровней: до",
+    ["The gear is picked and scored for a character of the second level: what to have when you get there. Gear for levels under the first one is listed only where it beats the gear of the range. Empty a box to go back to your own level."] = "Вещи подбираются и оцениваются для персонажа второго уровня: что надеть, когда вы до него дойдёте. Вещи для уровней ниже первого показаны, только если они лучше вещей диапазона. Очистите поле, чтобы вернуться к своему уровню.",
+    ["Enter takes what you typed."] = "Enter принимает введённое.",
+    ["%s: %d items for levels %d-%d, %d better than what you wear, scored for level %d."] = "%s: %d вещей для уровней %d-%d, %d лучше надетого, оценка для %d-го уровня.",
+    ["No stat goal"] = "Без цели по характеристике",
+    ["Stat goal"] = "Цель по характеристике",
+    ["Stat goal: how much"] = "Цель по характеристике: сколько",
+    ["What brings you closer to the goal comes first, then what scores more. The best set reaches the goal first and gives up as little score for it as it can. Defense and hit count with what you have without gear, the other stats from gear alone."] = "Сначала идёт то, что приближает к цели, затем то, что даёт больше оценки. Лучший комплект сначала достигает цели и отдаёт за неё как можно меньше оценки. Защита и меткость считаются вместе с тем, что у вас есть без вещей, остальные характеристики только с вещей.",
+    ["Worn: %s of %s"] = "Надето: %s из %s",
+    ["In the set: %s of %s"] = "В комплекте: %s из %s",
+    ["In the set: %s of %s, the most found"] = "В комплекте: %s из %s, больше не нашлось",
 })

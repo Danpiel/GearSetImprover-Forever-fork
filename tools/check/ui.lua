@@ -213,9 +213,40 @@ end
 -- 40000 + slot (a wand) is nothing he can use. SET_ITEM + set ID * 100 + slot is plate as the bag
 -- items are, a piece of that item set (the 16th value of GetItemInfo).
 local SET_ITEM = 1000000
+-- The gear catalog's items (LibForeverItemData) while a check needs them as they are, else nil: an ID of the catalog
+-- then answers with its own slot, type and levels
+local realItems
+local CATALOG_LOC = { "INVTYPE_HEAD", "INVTYPE_NECK", "INVTYPE_SHOULDER", "INVTYPE_CLOAK", "INVTYPE_CHEST", "INVTYPE_WRIST",
+    "INVTYPE_HAND", "INVTYPE_WAIST", "INVTYPE_LEGS", "INVTYPE_FEET", "INVTYPE_FINGER", "INVTYPE_TRINKET" }
+local CATALOG_HAND = { "INVTYPE_WEAPONMAINHAND", "INVTYPE_WEAPON", "INVTYPE_WEAPONOFFHAND", "INVTYPE_2HWEAPON" }
+-- the client's weapon subclass by wowsims' weapon type: one-handed, two-handed
+local CATALOG_WEAPON = { { 0, 1 }, { 15, 15 }, { 13, 13 }, { 4, 5 }, nil, { 6, 6 }, nil, { 10, 10 }, { 7, 8 } }
+local CATALOG_RANGED = { 2, 18, 3, 16, 19 }
+local CATALOG_RELIC = { [6] = 8, [7] = 7, [8] = 9 }
+local function catalogInfo(id, e)
+    local loc, class, subclass = CATALOG_LOC[e.t], 4, e.a or 0
+    if e.t == 13 then
+        loc = CATALOG_HAND[e.h]
+        local weapon = CATALOG_WEAPON[e.w or 0]
+        if e.w == 7 then
+            loc, subclass = "INVTYPE_SHIELD", 6
+        elseif weapon then
+            class, subclass = 2, weapon[e.h == 4 and 2 or 1]
+        else
+            loc, subclass = "INVTYPE_HOLDABLE", 0
+        end
+    elseif e.t == 14 and CATALOG_RELIC[e.rw] then
+        loc, subclass = "INVTYPE_RELIC", CATALOG_RELIC[e.rw]
+    elseif e.t == 14 then
+        loc, class, subclass = e.rw == 1 and "INVTYPE_RANGED" or "INVTYPE_RANGEDRIGHT", 2, CATALOG_RANGED[e.rw]
+    end
+    return "Catalog item " .. id, fakeLink(id), e.q, e.l, e.r or 0, "Gear", "Gear", 1, loc, 134400, 12345, class, subclass,
+        1, 0, e.set
+end
 local function itemInfo(item)
     local id = itemId(item)
     if not id then return end
+    if realItems and realItems[id] then return catalogInfo(id, realItems[id]) end
     local loc = EQUIP_LOC[id % 100] or "INVTYPE_HEAD"
     if id >= SET_ITEM then
         return "Test set item " .. id, fakeLink(id), 3, 60, 55, "Armor", "Plate", 1, loc, 134400, 12345, 4, 4,
@@ -1151,6 +1182,153 @@ local function run(locale, style)
                         frame.slotButtons[1]:GetScript("OnClick")(frame.slotButtons[1], "LeftButton")
                         runTimers()
                     end)
+                    -- The level range and the stat goal, for a protection warrior and with the catalog's items as they
+                    -- are: the gear for a range is picked and scored for its top level, and with a goal the best set
+                    -- reaches it before it looks at the score
+                    local IS, SW, OE, CD = GSI_ItemScore, GSI_StatWeights, GSI_OptimizationEngine, GSI_ClassicData
+                    local parsed, weapon, spec = IS.GetParsedStats, IS.GetWeaponInfo, SW.GetActiveSpecIndex
+                    local function NewScores()
+                        IS:ResetCache()
+                        OE:ResetCache()
+                        GSI_UI.ClearRecommendationScores()
+                    end
+                    try("the level range and the stat goal", function()
+                        local items = LibStub("LibForeverItemData-1.0").Catalog.items
+                        realItems = items
+                        IS.GetParsedStats = function(_, link)
+                            local e = items[itemId(link)]
+                            return e and (e.s or {}) or { Strength = 1 }
+                        end
+                        IS.GetWeaponInfo = function(_, link)
+                            local e = items[itemId(link)]
+                            return { dps = e and e.dps or 1, speed = 2.6 }
+                        end
+                        SW.GetActiveSpecIndex = function() return 3 end
+                        NewScores()
+                        local function typed(box, text)
+                            box:SetText(text)
+                            box:GetScript("OnEditFocusLost")(box)
+                            runTimers()
+                        end
+                        local function open(view)
+                            for _, b in ipairs(frame.slotButtons) do
+                                if b.slot.id == view then b:GetScript("OnClick")(b, "LeftButton") end
+                            end
+                            runTimers()
+                        end
+                        local function planned(what)
+                            open("plan")
+                            if not frame.plan or frame.planning or frame.planFailed then error("no best set " .. what, 0) end
+                            return frame.plan
+                        end
+                        -- a quest reward that asks for level 1 is for the level its item level tells
+                        local function levelOf(e)
+                            for _, s in ipairs(e.src or {}) do if s[1] ~= "q" then return e.r or 0 end end
+                            return (e.r or 0) > 1 and e.r or math.max(e.r or 0, math.min(60, (e.l or 0) - 5))
+                        end
+                        local BODY = { [1] = true, [3] = true, [5] = true, [6] = true, [7] = true, [8] = true, [9] = true, [10] = true }
+                        -- the armor type every piece of a plan is of: the main one of the level
+                        local function checkPlan(plan, top, armor)
+                            local n = 0
+                            for _, o in pairs(plan.setup) do
+                                local e = items[o.id]
+                                if o.worn then
+                                    problem("the best set keeps an item worn that level " .. top .. " cannot wear")
+                                elseif levelOf(e) > top then
+                                    problem(string.format("item %d of the best set for level %d is for level %d", o.id, top, levelOf(e)))
+                                elseif BODY[e.t] and e.a ~= armor then
+                                    problem(string.format("item %d of the best set for level %d is of armor type %s", o.id, top, tostring(e.a)))
+                                end
+                                n = n + 1
+                            end
+                            if n < 12 then problem(string.format("the best set for level %d has only %d items", top, n)) end
+                        end
+
+                        -- One level typed: the other is the end of its ten levels; the worn items ask for level 55
+                        local from, to = unpack(frame.rangeBoxes)
+                        typed(from, "20")
+                        if from:GetText() ~= "20" or to:GetText() ~= "29" then
+                            problem(string.format("a range from 20 shows %s-%s", tostring(from:GetText()), tostring(to:GetText())))
+                        end
+                        local shown = 0
+                        for _, slotID in ipairs({ 1, 2, 5, 7, 11, 16 }) do
+                            open(slotID)
+                            local inRange = false
+                            for _, r in ipairs(frame.rows) do
+                                if r:IsShown() and r.id then
+                                    shown = shown + 1
+                                    local level = levelOf(items[r.id])
+                                    if level > 29 then problem(string.format("item %d for level %d is listed for levels 20-29", r.id, level)) end
+                                    if level < 20 and inRange then
+                                        problem(string.format("item %d for level %d is listed below gear of the range 20-29", r.id, level))
+                                    end
+                                    inRange = inRange or level >= 20
+                                end
+                            end
+                        end
+                        if shown < 30 then problem(string.format("the range 20-29 lists only %d items in six slots", shown)) end
+                        checkPlan(planned("for levels 20-29"), 29, 3)
+                        if CD:GetLevel() ~= 60 then problem("the level looked at is not put back") end
+                        typed(to, "49")
+                        if from:GetText() ~= "20" then problem("typing the second level moved the first") end
+                        checkPlan(planned("for levels 20-49"), 49, 4)
+                        typed(from, "55")
+                        if to:GetText() ~= "55" then problem("a first level above the second does not take it along") end
+                        typed(to, "19")
+                        if from:GetText() ~= "19" then problem("a second level under the first does not take it along") end
+                        typed(to, "99")
+                        if to:GetText() ~= "60" then problem("the range goes past level 60") end
+
+                        -- The goal: what the best set has without one, then more of it, then more than there is
+                        typed(from, "50")
+                        typed(to, "59")
+                        local free = planned("for levels 50-59")
+                        local have = CD:AtLevel(59, function() return select(3, OE:EvaluateSetup(free.setup, nil, nil, "Defense")) end)
+                        if have < 295 then problem(string.format("a level 59 warrior has %.0f defense", have)) end
+                        local pick
+                        for _, w in ipairs(created) do if rawget(w, "_val") == "Defense" then pick = w end end
+                        pick:GetScript("OnClick")(pick, "LeftButton")
+                        runTimers()
+                        if frame.goalBox:GetText() ~= "435" then
+                            problem("defense as the goal does not start at what a level 59 tank needs: " .. tostring(frame.goalBox:GetText()))
+                        end
+                        local want = math.floor(have) + 25
+                        typed(frame.goalBox, tostring(want))
+                        local plan = planned("with a defense goal")
+                        if not (plan.goal and plan.goal.met and plan.goal.have >= want) then
+                            problem(string.format("the best set has %s of %d defense", tostring(plan.goal and plan.goal.have), want))
+                        end
+                        if plan.score > free.score + 0.01 then problem("the best set scores more with a goal than without one") end
+                        if (frame.goalText:GetText() or "") == "" then problem("the goal's progress is not shown") end
+                        typed(frame.goalBox, "9999")
+                        local most = planned("with a goal out of reach")
+                        if most.goal.met or most.goal.have < plan.goal.have or most.score > plan.score then
+                            problem("a goal out of reach does not get the most of its stat")
+                        end
+                        -- a slot's list: what leaves less of the goal missing first
+                        open(11)
+                        local missing, byID = -1, {}
+                        for _, c in ipairs(frame.candidates) do byID[c.id] = c.gsi end
+                        for _, r in ipairs(frame.rows) do
+                            local s = r:IsShown() and byID[r.id]
+                            if s then
+                                if s.missing < missing then problem("the list does not go by the goal first") break end
+                                missing = s.missing
+                            end
+                        end
+                        if missing < 0 then problem("the list with a goal shows no item") end
+                        typed(frame.goalBox, "")
+                        if planned("after the goal").goal then problem("an emptied goal is still planned for") end
+                        typed(to, "")
+                        if from:GetText() ~= "" or next(rawget(_G, "GearSetImproverDB").levelRanges) then
+                            problem("an emptied level does not end the range")
+                        end
+                    end)
+                    realItems = nil
+                    IS.GetParsedStats, IS.GetWeaponInfo, SW.GetActiveSpecIndex = parsed, weapon, spec
+                    NewScores()
+                    frame.slotButtons[1]:GetScript("OnClick")(frame.slotButtons[1], "LeftButton")
+                    runTimers()
                 end
             end
             runTimers()

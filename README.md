@@ -42,6 +42,12 @@ On top of that, raw stat calculators fail on items with strong procs or on-use e
 * **Best set to get:**
   **Best set** in **Gear to get** plans the whole set you can get with the sources ticked: every slot together, with hit and defense caps and set bonuses, and each item where it comes from. Lock a slot to keep its item and plan the rest around it, put the whole set on your wish list with one click, or copy it as JSON for [wowsims](https://github.com/wowsims/forever) (Import > JSON).
 
+* **Gear for a level range:**
+  Two boxes in **Gear to get** take a range of levels, such as a battleground's 10-19 (the brackets are in the level menu too). The lists and **Best set** then show what to have at the range's top level: gear up to that level, scored as a character of that level, with the armor it wears then. Gear for levels under the range is listed only where it beats the gear of the range. Talents count as they are now.
+
+* **Stat goal:**
+  Pick a stat and type how much of it you want, such as 440 defense. Items that bring you closer to it come first in each slot, and **Best set** reaches the goal before it looks at the score, giving up as little of it as it can. Defense and hit count with what you have without gear, the other stats (resistances among them) from gear alone. Where no set reaches the goal, the one with the most of the stat is shown. Goals are kept per character and spec.
+
 * **Enchants:**
   **Enchants** in **Gear to get** shows, for each item you wear that takes an enchantment, the best one for your spec: how much it adds over what is on it now, where the formula comes from (trainer, vendor, drop, quest, reputation) and what its reagents cost. Prices come from Auctionator's last scan of the auction house (reagents vendors sell are priced without it). The tooltip lists each reagent with its price and the next best enchantments.
 

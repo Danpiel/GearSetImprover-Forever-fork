@@ -14,6 +14,15 @@
 --      the set scores higher: single slots, the two rings and the two trinkets
 --      as pairs, the weapons as a two-hander or a main and off hand, and each
 --      item set put on whole. Locked slots keep their item.
+-- The set can be planned for another level than the player's (opts.level): it
+-- is scored at that level, and an item worn that needs a higher one is out.
+--
+-- With a stat goal (opts.goal, "defense 440") the goal comes first and the
+-- score second. A search that only looked at the goal would end at whatever
+-- items have the most of the stat; so each missing point gets a price in
+-- score, raised step by step until the set reaches the goal. The lowest price
+-- that does gives up the least score for it. Where no price does, the set with
+-- the most of the stat stays.
 -- ============================================================
 
 GSI_SetPlanner = {}
@@ -29,6 +38,8 @@ local KEEP = 6              -- best items a slot keeps
 local KEEP_PAIR = 8         -- rings, trinkets and weapons
 local KEEP_EXTRA = 4        -- set pieces and capped-stat items kept beyond them
 local PASSES = 5            -- rounds over all slots at most
+local PRICE_STEPS = 12      -- prices tried for a stat goal, each double the one before
+local PRICE_REFINE = 3      -- prices tried between the last one too low and the first one that reaches the goal
 local EPS = 1e-6
 
 local HEAD, NECK, SHOULDER, BACK, CHEST, WRIST, HANDS, WAIST, LEGS, FEET = 1, 2, 3, 15, 5, 9, 10, 6, 7, 8
@@ -54,11 +65,12 @@ function P:Stop()
     running = nil
 end
 
-local function Eval(setup)
+-- A setup's score, and how much of the stat it gives (nil without one)
+local function Eval(setup, stat)
     local OE = GSI_OptimizationEngine
-    local ok, score = pcall(OE.EvaluateSetup, OE, setup)
-    if not ok or type(score) ~= "number" then return -math.huge end
-    return score
+    local ok, score, _, have = pcall(OE.EvaluateSetup, OE, setup, nil, nil, stat)
+    if not ok or type(score) ~= "number" then return -math.huge, stat and 0 or nil end
+    return score, have
 end
 
 local function Copy(setup)
@@ -87,13 +99,14 @@ local function Conflict(setup, slot, opt)
     return false
 end
 
--- An option for the search: { id, link, loc, set, synergy, worn, score }
-local function Option(id, link, worn)
+-- An option for the search: { id, link, loc, set, synergy, worn, score, stat }; stat: how much it has of the goal's stat
+local function Option(id, link, worn, goal)
     local name, fullLink = GetItemInfo(link or id)
     if not name then return nil end
     link = link or fullLink
     local _, _, _, loc = GetItemInfoInstant(link)
     local o = { id = id, link = link, loc = loc, worn = worn or nil }
+    if goal then o.stat = GSI_OptimizationEngine:GetItemStat(link, goal.stat) end
     if GSI_SetBonus and GSI_SetBonus.GetSetNameFromLink then
         local ok, set = pcall(GSI_SetBonus.GetSetNameFromLink, GSI_SetBonus, link)
         if ok and set then o.set = set end
@@ -121,8 +134,9 @@ end
 -- ------------------------------------------------------------
 
 -- ids: { [slot] = { itemID, ... } } (rings: the same list for 11 and 12, trinkets for 13 and 14); worn: the
--- setup worn (GetCurrentSetup); locks: { [slot] = itemID }; progress(phase, done, total)
-local function Run(job, gather, locks, progress)
+-- setup worn (GetCurrentSetup); locks: { [slot] = itemID }; progress(phase, done, total); opts: as P:Start's
+local function Run(job, gather, locks, progress, opts)
+    local goal = opts.goal
     local ids = gather()
     if running ~= job then return nil end
 
@@ -161,7 +175,7 @@ local function Run(job, gather, locks, progress)
             pool = {}
             local scoreSlot = slot
             for _, id in ipairs(list) do
-                local o = Option(id)
+                local o = Option(id, nil, nil, goal)
                 if o then
                     o.score = ScoreAlone(o, scoreSlot)
                     pool[#pool + 1] = o
@@ -177,9 +191,10 @@ local function Run(job, gather, locks, progress)
     end
     for _, slot in ipairs(P.SLOTS) do
         local w = worn[slot]
-        if w and w.link then
+        local needs = w and w.link and select(5, GetItemInfo(w.link)) or 0
+        if w and w.link and not (opts.level and needs > opts.level) then
             local id = tonumber(w.link:match("item:(%d+)"))
-            local o = id and Option(id, w.link, true)
+            local o = id and Option(id, w.link, true, goal)
             if o then
                 o.score = ScoreAlone(o, slot)
                 wornOpt[slot] = o
@@ -197,7 +212,7 @@ local function Run(job, gather, locks, progress)
         local o
         for _, x in ipairs(pools[slot] or {}) do if x.id == id then o = x; break end end
         if not o then
-            o = Option(id)
+            o = Option(id, nil, nil, goal)
             if o then
                 o.score = ScoreAlone(o, slot)
                 local pool = pools[slot] or {}
@@ -207,7 +222,22 @@ local function Run(job, gather, locks, progress)
         end
         lockOpt[slot] = o
     end
-    -- Best first; keep the best few, the set pieces and capped-stat items, the worn and the locked items
+    -- With a goal: whether fewer than two items before this one (better by their own score) have as much of the stat.
+    -- Two, as rings, trinkets and weapons are worn in pairs.
+    local function GoalItem(pool, i)
+        local stat = goal and pool[i].stat or 0
+        if stat <= 0 then return false end
+        local n = 0
+        for j = 1, i - 1 do
+            if pool[j].stat >= stat then
+                n = n + 1
+                if n == 2 then return false end
+            end
+        end
+        return true
+    end
+    -- Best first; keep the best few, the set pieces and capped-stat items, those the goal may need, the worn and the
+    -- locked items
     for list, pool in pairs(built) do
         table.sort(pool, function(a, b)
             if a.score ~= b.score then return a.score > b.score end
@@ -221,7 +251,7 @@ local function Run(job, gather, locks, progress)
         for i, o in ipairs(pool) do
             local locked = false
             for _, lo in pairs(lockOpt) do if lo == o then locked = true end end
-            if i <= keep or o.worn or locked then
+            if i <= keep or o.worn or locked or GoalItem(pool, i) then
                 out[#out + 1] = o
             elseif (o.set or o.synergy) and extra < KEEP_EXTRA then
                 extra = extra + 1
@@ -245,7 +275,16 @@ local function Run(job, gather, locks, progress)
         end
     end
     if Is2H(cur[MAINHAND]) and not lockOpt[OFFHAND] then cur[OFFHAND] = nil end
-    local score = Eval(cur)
+    -- The search goes by a setup's value: its score, less the price of every point of the goal it misses
+    local price = 0
+    local function Missing(have)
+        return goal and math.max(0, goal.value - (have or 0)) or 0
+    end
+    local function Value(setup)
+        local s, have = Eval(setup, goal and goal.stat)
+        return s - price * Missing(have)
+    end
+    local score = Value(cur)
     -- The gear worn (the locked items in their slots) is the start instead where it scores higher: the passes only
     -- take a change that raises the score, so the set never ends below what is worn
     local fromWorn = {}
@@ -257,11 +296,11 @@ local function Run(job, gather, locks, progress)
     if Is2H(fromWorn[MAINHAND]) and fromWorn[OFFHAND] then
         if lockOpt[OFFHAND] and not lockOpt[MAINHAND] then fromWorn[MAINHAND] = nil else fromWorn[OFFHAND] = nil end
     end
-    local wornScore = Eval(fromWorn)
+    local wornScore = Value(fromWorn)
     if wornScore > score then cur, score = fromWorn, wornScore end
 
     local function Try(test)
-        local s = Eval(test)
+        local s = Value(test)
         P.Step()
         if s > score + EPS then
             cur, score = test, s
@@ -376,16 +415,66 @@ local function Run(job, gather, locks, progress)
         return improved
     end
 
-    for pass = 1, PASSES do
-        progress("search", pass, PASSES)
-        local a = SinglePass()
-        local b = PairPass(FINGER1, FINGER2)
-        local c = PairPass(TRINKET1, TRINKET2)
-        local d = WeaponPass()
-        local e = SetPass()
-        if running ~= job then return nil end
-        if not (a or b or c or d or e) then break end
+    -- The passes from a setup on, at a price for the goal: cur is the best set found. False when the search was stopped.
+    local function Search(from, at)
+        cur, price = from, at
+        score = Value(cur)
+        for pass = 1, PASSES do
+            progress("search", pass, PASSES)
+            local a = SinglePass()
+            local b = PairPass(FINGER1, FINGER2)
+            local c = PairPass(TRINKET1, TRINKET2)
+            local d = WeaponPass()
+            local e = SetPass()
+            if running ~= job then return false end
+            if not (a or b or c or d or e) then break end
+        end
+        return true
     end
+    if not Search(cur, 0) then return nil end
+
+    local reached
+    if goal then
+        local best, bestScore -- the best set that reaches the goal
+        local function Reaches(setup)
+            local s, have = Eval(setup, goal.stat)
+            if Missing(have) > EPS then return false end
+            if not best or s > bestScore then best, bestScore = setup, s end
+            return true
+        end
+        if not Reaches(cur) then
+            local s, have = Eval(cur, goal.stat)
+            -- the first price makes all that is missing worth a small part of the set, the last one many sets
+            local low, high = 0, math.max(math.abs(s), 1) / Missing(have) / 16
+            local lowSet = cur
+            local ok = false
+            for _ = 1, PRICE_STEPS do
+                if not Search(cur, high) then return nil end
+                ok = Reaches(cur)
+                if ok then break end
+                low, high, lowSet = high, high * 2, cur
+            end
+            if ok then
+                for _ = 1, PRICE_REFINE do
+                    local mid = (low + high) / 2
+                    if not Search(lowSet, mid) then return nil end
+                    if Reaches(cur) then high = mid else low, lowSet = mid, cur end
+                end
+            end
+            -- what is worn stays in the running where it reaches the goal
+            Reaches(fromWorn)
+            if best then
+                -- once more from the best one, at a price no score makes up for: what the goal has to spare goes
+                -- into score
+                if not Search(best, high * 1000) then return nil end
+                Reaches(cur)
+                cur = best
+            end
+        end
+        local _, have = Eval(cur, goal.stat)
+        reached = { stat = goal.stat, value = goal.value, have = have, met = Missing(have) <= EPS }
+    end
+    score = Eval(cur)
 
     local base = Eval(worn)
     local stats
@@ -395,21 +484,25 @@ local function Run(job, gather, locks, progress)
         local ok, s = pcall(GSI_OptimizationEngine.CalculateStats, GSI_OptimizationEngine, setup)
         if ok then stats = s end
     end
-    return { setup = cur, score = score, base = base, worn = wornOpt, stats = stats }
+    return { setup = cur, score = score, base = base, worn = wornOpt, stats = stats, goal = reached }
 end
 
 -- Starts a search, stopping the one under way. gather() runs inside the search and returns the item IDs of every
 -- slot (it may call GSI_SetPlanner.Step between slots); locks: { [slot] = itemID }; progress(phase, done, total);
 -- done(result) with { setup = { [slot] = option }, score, base, worn = { [slot] = option }, stats }, or nil when the
--- search failed or was stopped.
-function P:Start(gather, locks, progress, done)
+-- search failed or was stopped. opts.level: the level the set is for (nil: the player's); opts.goal: { stat, value }, a
+-- stat and how much of it the set is to reach before anything else (counted as OptimizationEngine:EvaluateSetup's
+-- countStat), and the result's goal tells how far it got: { stat, value, have, met }.
+function P:Start(gather, locks, progress, done, opts)
     local job = {}
     running = job
-    local co = coroutine.create(function() return Run(job, gather, locks or {}, progress or function() end) end)
+    opts = opts or {}
+    local co = coroutine.create(function() return Run(job, gather, locks or {}, progress or function() end, opts) end)
     local function Resume()
         if running ~= job then return end
         sliceStart = clock()
-        local ok, result = coroutine.resume(co)
+        -- the level holds for this slice only: between two of them the rest of the addon runs
+        local ok, result = GSI_ClassicData:AtLevel(opts.level, coroutine.resume, co)
         if not ok then
             running = nil
             if done then done(nil) end
