@@ -163,7 +163,8 @@ local SIM_COVERS = {
 -- What simbot's enchant sweep found the enchantment's procs worth to the spec scored (LibForeverTrinketData's
 -- EnchantSimValues): value and the stat it counts in, or nil where the sweep did not sim it for that spec (no
 -- sim code for it, a tank scored for survival, a healer tree no template leads in, a healer played for damage).
-local function SimmedValue(enchantID, overrideSpecIndex, overrideMode)
+-- slotID: the weapon slot it goes on, for the off hand's own value where the sweep simmed one.
+local function SimmedValue(enchantID, overrideSpecIndex, overrideMode, slotID)
     local LFTD = LibStub and LibStub("LibForeverTrinketData-1.0", true)
     local SW = GSI_StatWeights
     if not (LFTD and LFTD.GetEnchantSimValue and SW and GSI_ItemScore and GSI_ItemScore.SimSpecKey) then return nil end
@@ -175,7 +176,7 @@ local function SimmedValue(enchantID, overrideSpecIndex, overrideMode)
         simSpec = SIM_HEALERS[class or ""] and SIM_HEALERS[class][specIndex or 0]
     end
     if not simSpec then return nil end
-    return LFTD:GetEnchantSimValue(enchantID, simSpec)
+    return LFTD:GetEnchantSimValue(enchantID, simSpec, slotID)
 end
 
 -- What a SpecEnchants entry is worth to the spec scored (the active one unless overrideSpecIndex): its stats, nil
@@ -202,15 +203,16 @@ local function AttackSide(overrideSpecIndex, overrideMode, healer)
     return specIndex == 3 and "Melee" or "Ranged"
 end
 
--- An enchantment's score for the spec and mode (the item it is on: itemLink, for a weapon's speed). Where the
--- enchant sweep simmed it for the spec, what the sim found its procs worth (never below 0), its own stats and the
--- survival part of its hand-made value; elsewhere its SpecEnchants value, else its KnownEnchants or generated stats.
-function GSI_EnchantBonus:ScoreEnchant(enchantID, itemLink, overrideSpecIndex, overrideMode)
+-- An enchantment's score for the spec and mode (the item it is on: itemLink, for a weapon's speed; slotID, the slot
+-- that item is in, for a value simmed per hand: a dual wielder's temporary enchantments). Where the enchant sweep
+-- simmed it for the spec, what the sim found its procs worth (never below 0), its own stats and the survival part of
+-- its hand-made value; elsewhere its SpecEnchants value, else its KnownEnchants or generated stats.
+function GSI_EnchantBonus:ScoreEnchant(enchantID, itemLink, overrideSpecIndex, overrideMode, slotID)
     if not enchantID or enchantID == 0 then return 0 end
     local weights = GSI_StatWeights and GSI_StatWeights:GetWeights(overrideSpecIndex, overrideMode) or {}
     local enchantStats, handMade
     local score = 0
-    local simmed, ref = SimmedValue(enchantID, overrideSpecIndex, overrideMode)
+    local simmed, ref = SimmedValue(enchantID, overrideSpecIndex, overrideMode, slotID)
     local simScore = simmed and GSI_ItemScore.SimPointsScore and GSI_ItemScore:SimPointsScore(math.max(0, simmed), ref, weights)
     local specEntry = self.SpecEnchants[enchantID]
     if simScore then

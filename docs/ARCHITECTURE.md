@@ -84,7 +84,8 @@ milliseconds a frame, scored as one set with caps and set bonuses; with a stat
 goal each missing point has a price in score, raised until the goal is reached),
 `EnchantAdvisor` (the enchantments that fit the gear worn, best first, and
 the temporary ones of the weapons worn (stones and oils; firestones,
-spellstones, scrolls of imbue), what their reagents cost (for an item a quest
+spellstones, scrolls of imbue, poisons), each scored for the hand it goes on
+where simbot simmed the off hand apart, what their reagents cost (for an item a quest
 gives, what the quest asks for): Auctionator's last scan, vendors' prices, and
 the two picks for each item: the best one, and a cheaper one that keeps at
 least half of its gain).
