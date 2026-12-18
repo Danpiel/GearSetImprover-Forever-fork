@@ -69,20 +69,25 @@ of set bonuses that change a class ability, by set ID and piece count:
 race, talents), `TooltipScanner` (stats from tooltips in any client language),
 `TooltipCache` (the scores' revision: the number the score caches follow; no
 tooltip line is kept), `CapMath` (hit and expertise caps and tiers), `EnchantBonus`
-(what an enchantment gives: hand-made values, else the generated ones; a proc
-whose worth depends on the class and talent tree, as Insight's, by spec; where
-simbot's enchant sweep simmed a proc for the spec, `EnchantSimValues`, the sim
-in place of the hand-made value),
+(what an enchantment gives: the generated stats, hand-made values for procs and
+for the enchantments of raids Forever has not opened; a proc whose worth
+depends on the class and talent tree, as Insight's, by spec; where simbot's
+enchant sweep simmed a proc for the spec, `EnchantSimValues`, the sim in place
+of the hand-made value; each stat for the spec: healing beside spell damage
+only for healers, attack speed, crit or hit of some attacks only for the specs
+whose attacks they are),
 `SocketBonus`, `SetBonus`, `ItemScore` (one item's score),
 `OptimizationEngine` (the best set across slots), `CompareEngine` (an item
 against what is worn), `SetPlanner` (the best whole set out of gear not owned
 yet, for Gear to get: a search over the candidates of every slot, a few
 milliseconds a frame, scored as one set with caps and set bonuses; with a stat
 goal each missing point has a price in score, raised until the goal is reached),
-`EnchantAdvisor` (the enchantments that fit the gear worn, best first,
-what their reagents cost: Auctionator's last scan, vendors' prices, and the
-two picks for each item: the best one, and a cheaper one that keeps at least
-half of its gain).
+`EnchantAdvisor` (the enchantments that fit the gear worn, best first, and
+the temporary ones of the weapons worn (stones and oils; firestones,
+spellstones, scrolls of imbue), what their reagents cost (for an item a quest
+gives, what the quest asks for): Auctionator's last scan, vendors' prices, and
+the two picks for each item: the best one, and a cheaper one that keeps at
+least half of its gain).
 
 **Features**: `TooltipHook`, `ItemOverlay`, `UpgradeToast`, `MinimapButton`,
 `SideTab`, `MerchantOverlay`, `JunkTab`, `EquipManager`, `MacroPresets`,
@@ -275,7 +280,7 @@ survival profiles and AoE profiles without a rotation stay hand-made.
 | `Libs/LibForeverTrinketData-1.0/Data/Trinkets.lua`, `Data/Locales/Trinkets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips, `wowsims-trinkets.json` (`build.js --wowsims <db.json>`), `manual.js` |
 | `Libs/LibForeverTrinketData-1.0/Data/Gear.lua` | `tools/forever-data/build.js` | the English Wowhead tooltips of the items in `gear-ids.txt` (from the catalog: `build.js --gear-ids`), `wowsims-gear.json` (`build.js --wowsims <db.json>`), `manual.js` |
 | `Libs/LibForeverItemData-1.0/Data/Items.lua` | `tools/forever-data/items.js` | wowsims/forever `db.json` |
-| `Libs/LibForeverItemData-1.0/Data/Enchants.lua` | `tools/forever-data/enchants.js` | wowsims/forever `db.json` (what each enchantment gives and goes on, where its formula or item comes from); LibForeverProfessions' `dataset/forever-professions.json` (a release tag of https://github.com/Danpiel/LibForeverProfessions: the enchanting recipes, their reagents, trainers' and vendors' prices) |
+| `Libs/LibForeverItemData-1.0/Data/Enchants.lua` | `tools/forever-data/enchants.js` | wowsims/forever `db.json` (what each enchantment gives and goes on, where its formula or item comes from; the temporary enchantments of weapons among its consumables); LibForeverProfessions' `dataset/forever-professions.json` (a release tag of https://github.com/Danpiel/LibForeverProfessions: the recipes, their reagents, trainers' and vendors' prices); `enchant-sources.json` (what the quests that give an arcanum or a mantle ask for and what vendors ask for the mantles: Wowhead's WoW Forever pages) |
 | `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json`; the open raids' bosses and their drops from LibForeverLoot's `dataset/forever-loot.json` (a release tag of https://github.com/Danpiel/LibForeverLoot) |
 | `Libs/LibForeverTrinketData-1.0/Data/BiS.lua` | `tools/forever-data/bis.js` | Wowhead Best in Slot guides |
 | `Libs/LibForeverLoot/` (the whole folder) | `tools/forever-data/loot.js` | a release tag of [LibForeverLoot](https://github.com/Danpiel/LibForeverLoot), whose CI rebuilds it every day from the game's tables, EG Link and AllTheThings |

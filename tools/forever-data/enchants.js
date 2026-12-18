@@ -20,22 +20,39 @@ if (!src || !profSrc) {
 }
 const db = JSON.parse(fs.readFileSync(src, 'utf8'));
 const prof = JSON.parse(fs.readFileSync(profSrc, 'utf8'));
+// What the quests that give an enchantment item ask for, and what vendors ask for such items (Wowhead's WoW Forever
+// pages; neither wowsims nor LibForeverProfessions has them)
+const extra = JSON.parse(fs.readFileSync(path.join(__dirname, 'enchant-sources.json'), 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 
 // wowsims Stat index -> [GearSetImprover stat key, rating per percent] (as catalog.js reads items); 29 Health counts
-// as Stamina (10 health a point), 30 Mana as Mana
+// as Stamina (15 health a point: WoW Forever's since 1 December 2026), 30 Mana as Mana, 38 armor as Armor
 const STATS = {
   0: ['Strength'], 1: ['Agility'], 2: ['Stamina'], 3: ['Intellect'], 13: ['Spirit'],
   6: ['ArcaneSpellPower'], 7: ['FireSpellPower'], 8: ['FrostSpellPower'], 9: ['HolySpellPower'],
   10: ['NatureSpellPower'], 11: ['ShadowSpellPower'], 12: ['SpellPenetration'],
   16: ['FeralAttackPower'], 17: ['Hit', 10], 18: ['Crit', 14], 19: ['Haste', 10],
   20: ['ArmorPenetration'], 21: ['AvoidanceReduction', 10], 22: ['Defense'], 23: ['Block', 5],
-  24: ['BlockValue'], 25: ['Dodge', 12], 26: ['Parry', 15], 27: ['Armor'], 28: ['Armor'], 29: ['Stamina', 10],
+  24: ['BlockValue'], 25: ['Dodge', 12], 26: ['Parry', 15], 27: ['Armor'], 28: ['Armor'], 29: ['Stamina', 15],
   30: ['Mana'], 31: ['MP5'],
   32: ['ArcaneResist'], 33: ['FireResist'], 34: ['FrostResist'], 35: ['NatureResist'], 36: ['ShadowResist'],
+  38: ['Armor'],
 };
-const PSEUDO = { 4: 'Dodge', 5: 'Parry', 12: 'Hit', 13: 'Hit', 14: 'Crit', 15: 'Crit', 16: 'Block', 20: 'Haste', 22: 'Haste', 27: 'AvoidanceReduction' };
+// wowsims PseudoStat index -> key, in percent: dodge, parry, block, expertise
+const PSEUDO = { 4: 'Dodge', 5: 'Parry', 16: 'Block', 27: 'AvoidanceReduction' };
+// Hit, crit and haste in percent, as wowsims PseudoStat indexes of melee attacks, ranged attacks and spells. One that
+// holds for all three is the key itself (Hit, Crit, Haste), as a rating's; one that holds for some of them only is a
+// key for each it holds for (MeleeHaste, RangedHaste, SpellHaste, ...), which GearSetImprover counts for the specs whose
+// attacks they are: Iron Counterweight's attack speed is nothing to a caster's staff.
+const SIDED = { Hit: [12, 24, 13], Crit: [14, 25, 15], Haste: [20, 21, 22] };
+const SIDES = ['Melee', 'Ranged', 'Spell'];
 const r3 = v => Math.round(v * 1000) / 1000;
+
+function Sided(add, key, [m, r, sp]) {
+  if (!m && !r && !sp) return;
+  if (m === r && r === sp) { add(key, m); return; }
+  [m, r, sp].forEach((v, i) => add(SIDES[i] + key, v));
+}
 
 function Stats(e) {
   const st = e.stats || [], out = {};
@@ -47,9 +64,9 @@ function Stats(e) {
   const heal = st[4] || 0, dmg = st[5] || 0;
   add('SpellPower', dmg);
   if (heal > dmg) add('HealingPower', heal);
-  const ps = e.pseudoStats || [], best = {};
-  for (const [i, k] of Object.entries(PSEUDO)) if (ps[i]) best[k] = Math.max(best[k] || 0, ps[i]);
-  for (const [k, v] of Object.entries(best)) add(k, v);
+  const ps = e.pseudoStats || [];
+  for (const [i, k] of Object.entries(PSEUDO)) add(k, ps[i] || 0);
+  for (const [k, idx] of Object.entries(SIDED)) Sided(add, k, idx.map(i => ps[i] || 0));
   if (e.weaponDamage) out.wd = r3(e.weaponDamage);
   return out;
 }
@@ -125,8 +142,11 @@ for (const e of sorted) {
     else if (recipe.auto) entry += ',tr=0';
     made = recipe;
   } else if (e.itemId) {
-    // armor kits, scopes, spikes, arcanums: the item, and what makes it where a profession does
+    // armor kits, scopes, spikes, arcanums: the item, and what makes it where a profession does (its name the
+    // game's: wowsims calls the five Lesser Arcanums of Burning Steppes "Lesser Arcane Amalgamation")
     fromItem++;
+    const own = prof.items[String(e.itemId)];
+    if (own && own.name) entry = entry.replace(`n=${q(e.name)}`, `n=${q(own.name)}`);
     entry += `,item=${e.itemId}`;
     if (e.lvl) entry += `,lv=${e.lvl}`;
     made = recipeByItem.get(e.itemId);
@@ -139,6 +159,15 @@ for (const e of sorted) {
     for (const [id] of made.reagents) reagentIDs.add(id);
     priced++;
   }
+  // an item a quest gives: what the quest asks for stands as its reagents (rq), the price of the item's making
+  if (!recipe && !(made && made.reagents && made.reagents.length)) {
+    const asks = (e.sources || []).map(x => x.quest && extra.quests[String(x.quest.id)]).find(Boolean);
+    if (asks) {
+      entry += `,r={${reagents(asks)}},rq=1`;
+      for (const [id] of asks) reagentIDs.add(id);
+      priced++;
+    }
+  }
   const parts = Sources(e, recipe);
   if (!parts.length && !(recipe && (recipe.trainer !== undefined || recipe.auto))) {
     // no source and no trainer: nothing says where it comes from now
@@ -149,8 +178,43 @@ for (const e of sorted) {
   n++;
 }
 
-const vendor = [...reagentIDs].filter(id => prof.vendor_prices[String(id)]).sort((a, b) => a - b)
-  .map(id => `[${id}]=${prof.vendor_prices[String(id)]}`).join(',');
+// Temporary enchantments on a weapon (wowsims' consumables of the kinds imbue and weapon imbue): sharpening stones,
+// weightstones and oils, firestones, spellstones, a mage's scrolls of imbue, poisons. The weapons each takes are the
+// subclasses and inventory types of its spell's SpellEquippedItems masks (none: any).
+const TRADE = { 171: 1, 164: 2, 333: 3, 202: 4, 165: 8, 186: 9, 393: 10, 197: 11 }; // LibForeverProfessions -> wowsims
+const bits = mask => { const out = []; for (let i = 0; i < 31; i++) if (mask & (1 << i)) out.push(i); return out; };
+let temp = '', nTemp = 0;
+for (const c of db.consumables.filter(x => (x.type === 6 || x.type === 13) && x.temporaryEnchant).sort((a, b) => a.id - b.id)) {
+  const te = c.temporaryEnchant, st = Stats(te);
+  if (Object.keys(st).length && !stats.has(te.effectId)) stats.set(te.effectId, st);
+  const own = prof.items[String(c.id)];
+  let entry = `e=${te.effectId},n=${q((own && own.name) || c.name)},item=${c.id},ty=${c.type}`;
+  if (c.lvl) entry += `,lv=${c.lvl}`;
+  if (c.classAllowlist && c.classAllowlist.length) entry += `,c={${c.classAllowlist.join(',')}}`;
+  if (c.weaponSubclassMask) entry += `,ws={${bits(c.weaponSubclassMask).join(',')}}`;
+  if (c.weaponInventoryTypeMask) entry += `,wl={${bits(c.weaponInventoryTypeMask).join(',')}}`;
+  const made = recipeByItem.get(c.id), parts = [];
+  if (made) {
+    entry += `,pr=${made.prof},sk=${made.skill || 0}`;
+    if (made.recipe_item) entry += `,fi=${made.recipe_item}`;
+    if (made.trainer !== undefined) entry += `,tr=${made.trainer}`;
+    else if (made.auto) entry += ',tr=0';
+    if (made.reagents && made.reagents.length) {
+      entry += `,r={${reagents(made.reagents)}}`;
+      for (const [id] of made.reagents) reagentIDs.add(id);
+    }
+    if (TRADE[made.prof]) parts.push(`{"c",${TRADE[made.prof]},${made.spell || 0}}`);
+    parts.push(...Sources({}, made));
+  }
+  if (parts.length) entry += `,src={${parts.join(',')}}`;
+  temp += `    {${entry}},\n`;
+  nTemp++;
+}
+
+const vendorPrices = Object.assign({}, prof.vendor_prices, extra.vendor);
+const vendorIDs = [...new Set([...reagentIDs, ...Object.keys(extra.vendor).map(Number)])];
+const vendor = vendorIDs.filter(id => vendorPrices[String(id)]).sort((a, b) => a - b)
+  .map(id => `[${id}]=${vendorPrices[String(id)]}`).join(',');
 const statLines = [...stats.entries()].sort((a, b) => a[0] - b[0]).map(([id, s]) =>
   `  [${id}]={${Object.keys(s).sort().map(k => `${k}=${s[k]}`).join(',')}},`).join('\n');
 const names = kind => [...used[kind].entries()].sort((a, b) => a[0] - b[0]).map(([id, nm]) => `[${id}]=${q(nm)}`).join(',');
@@ -168,8 +232,10 @@ const lua = `-- LibForeverItemData-1.0: the enchantments that can be had in WoW 
 -- tables, EG Link by Efficient Games, CC BY 4.0, and AllTheThings, MIT), build
 -- ${prof.build}, on ${today}. Do not edit by hand.
 -- lib.EnchantStats[effect] = what an enchantment gives (GearSetImprover keys;
---   wd: flat damage on the weapon's hits), for the enchantments that give
---   stats. Tables: scores read it for every enchanted item.
+--   wd: flat damage on the weapon's hits; Melee*, Ranged*, Spell* Hit, Crit
+--   and Haste: percent for those attacks only, as attack speed), for the
+--   enchantments that give stats. Tables: scores read it for every enchanted
+--   item.
 -- lib.Enchants: kept as text, as the catalog is (as tables it takes about
 --   250 KB and only the enchantment picks read it); its first read makes the
 --   tables (LibForeverItemData-1.0.lua).
@@ -182,9 +248,16 @@ const lua = `-- LibForeverItemData-1.0: the enchantments that can be had in WoW 
 --   the skill, fi = the formula item, tr = a trainer's price in copper (0:
 --   learnt with the profession or price unknown); an item that puts it on:
 --   item, lv = its level, pr = the profession that makes it; r = { reagent,
---   count, ... } of the recipe; src = where the formula or the item comes
---   from, as the catalog's sources (Catalog.lua).
---   vendor[item] = what a vendor asks for a reagent, in copper.
+--   count, ... } of the recipe (rq = 1: what the quest that gives the item
+--   asks for); src = where the formula or the item comes from, as the
+--   catalog's sources (Catalog.lua).
+--   temp = one entry a temporary enchantment of a weapon, the item that puts
+--   it on: e = its effect, n, item, ty = wowsims ConsumableType (6 stone or
+--   oil, 13 firestone, spellstone, scroll of imbue, poison: a weapon holds
+--   one of each), lv, c; ws = { weapon subclasses it takes }, wl = { inventory
+--   types it takes } (none: any); pr, sk, fi, tr, r, src as above.
+--   vendor[item] = what a vendor asks for a reagent or an enchantment item, in
+--   copper.
 local lib = LibStub and LibStub("LibForeverItemData-1.0", true)
 if not lib then return end
 lib.EnchantStats = {
@@ -199,8 +272,10 @@ lib.EnchantsSource = ${LongString(`return {
   vendor = {${vendor}},
   list = {
 ${list}  },
+  temp = {
+${temp}  },
 }`)}
 `;
 fs.writeFileSync(OUT, lua);
 console.log(`Enchants.lua: ${n} enchantments (${fromRecipe} enchanting recipes, ${fromItem} items), ${priced} with reagents, ` +
-  `${stats.size} with stats, ${vendor ? vendor.split(',').length : 0} reagents vendors sell`);
+  `${nTemp} temporary ones, ${stats.size} with stats, ${vendor ? vendor.split(',').length : 0} items vendors sell`);

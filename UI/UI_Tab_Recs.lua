@@ -1769,9 +1769,15 @@ end
 
 -- Where an enchantment comes from: the trainer, where its formula or its item comes from (LibForeverLoot's drops of
 -- it first, as in the slots' lists), what makes the item
+-- LibForeverProfessions' profession IDs (an enchantment entry's pr) as the catalog's (PROFESSIONS)
+local TRADE = { [171] = 1, [164] = 2, [333] = 3, [202] = 4, [165] = 8, [186] = 9, [393] = 10, [197] = 11 }
+
 local function EnchantSourceLines(x, lfl)
     local lines = {}
-    if x.tr then
+    local trade = x.pr and x.pr ~= 333 and PROFESSIONS[TRADE[x.pr] or 0]
+    if x.tr and trade then
+        lines[1] = x.tr > 0 and string.format(L["%s trainer (%s)"], trade, Money(x.tr)) or string.format(L["%s trainer"], trade)
+    elseif x.tr then
         lines[1] = x.tr > 0 and string.format(L["Enchanting trainer (%s)"], Money(x.tr)) or L["Enchanting trainer"]
     end
     local names = GSI_EnchantAdvisor:Names()
@@ -1798,9 +1804,9 @@ local function EnchantTip(r, tt)
     if o.gain > 0.05 then tt:AddLine(string.format(L["%+.1f to the item's score"], o.gain), 0.2, 1, 0.2) end
     local cost = A:OptionCost(o)
     if cost and cost.item then
-        tt:AddDoubleLine(L["Auction house"], Money(cost.total), 1, 0.82, 0, 1, 1, 1)
+        tt:AddDoubleLine(cost.from == "vendor" and L["Vendor"] or L["Auction house"], Money(cost.total), 1, 0.82, 0, 1, 1, 1)
     elseif x.r then
-        tt:AddLine(L["Reagents"], 1, 0.82, 0)
+        tt:AddLine(x.rq and L["The quest asks for"] or L["Reagents"], 1, 0.82, 0)
         for _, p in ipairs(cost and cost.parts or {}) do
             local name = GetItemInfo(p.id) or ("#" .. p.id)
             local price = p.unit and Money(p.unit * p.count) or "|cff888888?|r"
@@ -1867,60 +1873,77 @@ function GSI_UI:UpdateEnchants(parent, lfl)
         if not (cost and cost.complete) then sum.complete = false end
     end
     local y, n, better, swapped = 0, 0, 0, 0
+    -- A row for an item's picks: opts best first (A:Options, A:TempOptions), nowName the enchantment on it now, note
+    -- the slot's label; temp: a temporary enchantment, whose price is for one use and which the sets' sums leave out
+    local function Pick(opts, nowName, note, temp)
+        local top, cheaper = A:Picks(opts)
+        local best = cheapSet and cheaper or top
+        n = n + 1
+        if top.gain > A.MIN_GAIN and not temp then
+            Count(sums.best, top)
+            Count(sums.cheaper, cheaper or top)
+            if cheaper then swapped = swapped + 1 end
+        end
+        local r = Row(parent, n)
+        r:ClearAllPoints()
+        r:SetPoint("TOPLEFT", 0, -y)
+        r:SetPoint("TOPRIGHT", -4, -y)
+        r.id, r.link, r.worn, r.planSlot, r.locked, r.opens, r.wishSlot = nil, nil, nil, nil, nil, nil, nil
+        r.lock:Hide()
+        r.ench, r.tip = best, EnchantTip
+        r.nowName = nowName
+        r.cheaper = cheapSet and cheaper ~= nil
+        r.otherPick = cheaper and (cheapSet and top or cheaper) or nil
+        r.others = {}
+        for _, o in ipairs(opts) do
+            if o ~= best and o ~= r.otherPick and #r.others < 4 then r.others[#r.others + 1] = o end
+        end
+        A:RequestItems(best.x)
+        r.icon:SetTexture(A:Icon(best.x))
+        r.name:SetText(A:Name(best.x))
+        local qc = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[best.x.q or 1]
+        if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
+        local lines = EnchantSourceLines(best.x, lfl)
+        r.sources = lines
+        if r.cheaper then
+            -- what it saves and gives up instead of where it comes from (the tooltip has that)
+            local was = A:OptionCost(top)
+            r.src:SetText(string.format(L["Saves %s, %.1f weaker than the best"],
+                Money(was.total - A:OptionCost(best).total) .. (was.complete and "" or "+"), top.gain - best.gain))
+        else
+            r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
+        end
+        if best.gain > A.MIN_GAIN then
+            if not temp then better = better + 1 end
+            r.delta:SetText(string.format("|cff33ff33%+.1f|r", best.gain))
+            local cost = CostText(A:OptionCost(best))
+            if cost then note = note .. "  " .. cost .. (temp and (" " .. L["per use"]) or "") end
+        else
+            r.delta:SetText("|cff888888-|r")
+            note = note .. "  " .. L["On it already"]
+        end
+        r.note:SetText(note)
+        r:Show()
+        y = y + 42
+    end
+    local items = 0
     for _, slotID in ipairs(A.SLOTS) do
         local opts, _, current = A:Options(slotID)
         if opts and #opts > 0 then
-            local top, cheaper = A:Picks(opts)
-            local best = cheapSet and cheaper or top
-            n = n + 1
-            if top.gain > A.MIN_GAIN then
-                Count(sums.best, top)
-                Count(sums.cheaper, cheaper or top)
-                if cheaper then swapped = swapped + 1 end
-            end
-            local r = Row(parent, n)
-            r:ClearAllPoints()
-            r:SetPoint("TOPLEFT", 0, -y)
-            r:SetPoint("TOPRIGHT", -4, -y)
-            r.id, r.link, r.worn, r.planSlot, r.locked, r.opens, r.wishSlot = nil, nil, nil, nil, nil, nil, nil
-            r.lock:Hide()
-            r.ench, r.tip = best, EnchantTip
+            items = items + 1
             local now = current and current > 0 and A:Entry(current, slotID)
-            r.nowName = (now and A:Name(now)) or ((current or 0) > 0 and string.format(L["Enchantment #%d"], current)) or nil
-            r.cheaper = cheapSet and cheaper ~= nil
-            r.otherPick = cheaper and (cheapSet and top or cheaper) or nil
-            r.others = {}
-            for _, o in ipairs(opts) do
-                if o ~= best and o ~= r.otherPick and #r.others < 4 then r.others[#r.others + 1] = o end
+            Pick(opts, (now and A:Name(now)) or ((current or 0) > 0 and string.format(L["Enchantment #%d"], current)) or nil,
+                SlotLabel(slotID) or "")
+        end
+    end
+    -- the weapons' temporary enchantments, a row for each kind a weapon takes one of (a stone or oil; a firestone,
+    -- spellstone or scroll of imbue)
+    for _, slotID in ipairs(A.TEMP_SLOTS) do
+        for _, kind in ipairs(A.TEMP_KINDS) do
+            local opts, _, nowEntry = A:TempOptions(slotID, kind)
+            if opts and #opts > 0 then
+                Pick(opts, nowEntry and A:Name(nowEntry) or nil, (SlotLabel(slotID) or "") .. " · " .. L["Temporary"], true)
             end
-            A:RequestItems(best.x)
-            r.icon:SetTexture(A:Icon(best.x))
-            r.name:SetText(A:Name(best.x))
-            local qc = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[best.x.q or 1]
-            if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
-            local lines = EnchantSourceLines(best.x, lfl)
-            r.sources = lines
-            if r.cheaper then
-                -- what it saves and gives up instead of where it comes from (the tooltip has that)
-                local was = A:OptionCost(top)
-                r.src:SetText(string.format(L["Saves %s, %.1f weaker than the best"],
-                    Money(was.total - A:OptionCost(best).total) .. (was.complete and "" or "+"), top.gain - best.gain))
-            else
-                r.src:SetText(lines[1] .. ((#lines > 1) and string.format(" |cff888888(+%d)|r", #lines - 1) or ""))
-            end
-            local note = SlotLabel(slotID) or ""
-            if best.gain > A.MIN_GAIN then
-                better = better + 1
-                r.delta:SetText(string.format("|cff33ff33%+.1f|r", best.gain))
-                local cost = CostText(A:OptionCost(best))
-                if cost then note = note .. "  " .. cost end
-            else
-                r.delta:SetText("|cff888888-|r")
-                note = note .. "  " .. L["On it already"]
-            end
-            r.note:SetText(note)
-            r:Show()
-            y = y + 42
         end
     end
     for i = n + 1, #parent.rows do parent.rows[i]:Hide() end
@@ -1931,7 +1954,7 @@ function GSI_UI:UpdateEnchants(parent, lfl)
     end
     local text
     if not cheapSet then
-        text = string.format(L["Enchantments: %d of your %d items that take one can get a better one."], better, n)
+        text = string.format(L["Enchantments: %d of your %d items that take one can get a better one."], better, items)
     elseif swapped > 0 then
         text = string.format(L["Cheaper enchantments for %d of %d items, the best ones for the rest."], swapped, better)
     elseif A:HasAuctionPrices() then

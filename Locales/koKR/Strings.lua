@@ -1380,3 +1380,27 @@ GSI_AddTranslations("koKR", {
     ["In the set: %s of %s"] = "세트: %s / %s",
     ["In the set: %s of %s, the most found"] = "세트: %s / %s, 찾은 최대치",
 })
+
+-- Added 2026-12-18
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Recs.lua
+    ["Raids"] = "공격대",
+    ["Dungeons"] = "던전",
+    ["Open world"] = "야외",
+    ["Best enchantments"] = "최고의 마법부여",
+    ["For each item the enchantment that adds the most, whatever it costs."] = "아이템마다 가격과 상관없이 가장 많이 올려 주는 마법부여입니다.",
+    ["Cheaper enchantments"] = "더 저렴한 마법부여",
+    ["For each item the enchantment that saves the most for what it gives up, with at least half of the best one's gain. Where nothing cheaper is worth it, the best one stays."] = "아이템마다 잃는 것에 비해 가장 많이 절약되는 마법부여로, 최고 마법부여 상승치의 절반 이상을 유지합니다. 더 저렴하면서 쓸 만한 것이 없으면 최고 마법부여가 그대로 남습니다.",
+    ["%s trainer (%s)"] = "%s 전문가 (%s)",
+    ["%s trainer"] = "%s 전문가",
+    ["The quest asks for"] = "퀘스트 요구 사항",
+    ["The best one"] = "최고",
+    ["Cheaper"] = "더 저렴함",
+    ["%+.1f for %s"] = "%+.1f, 비용 %s",
+    ["Saves %s, %.1f weaker than the best"] = "%s 절약, 최고보다 %.1f 낮음",
+    ["per use"] = "1회당",
+    ["Temporary"] = "임시",
+    ["Cheaper enchantments for %d of %d items, the best ones for the rest."] = "아이템 %d개(총 %d개 중)에 더 저렴한 마법부여, 나머지는 최고의 마법부여입니다.",
+    ["Nothing cheaper is worth it: these are the best enchantments."] = "더 저렴하면서 쓸 만한 것이 없습니다: 이것이 최고의 마법부여입니다.",
+    ["Choosing cheaper enchantments needs prices: load Auctionator and scan the auction house with it."] = "더 저렴한 마법부여를 고르려면 가격이 필요합니다: Auctionator를 켜고 경매장을 검색하세요.",
+})
