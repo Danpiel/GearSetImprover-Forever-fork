@@ -1551,6 +1551,19 @@ function GSI_UI:SkinScrollBar(scrollFrame)
     end
 end
 
+-- The window can be made wider: a scroll frame's content keeps the scroll frame's width less
+-- `inset`, so rows anchored to both of its sides widen with the window. The width the content was
+-- built with holds until the scroll frame has a size.
+function GSI_UI:FitScrollChild(scroll, child, inset)
+    inset = inset or 0
+    local function Fit()
+        local width = scroll:GetWidth()
+        if width and width > inset then child:SetWidth(width - inset) end
+    end
+    scroll:HookScript("OnSizeChanged", Fit)
+    Fit()
+end
+
 function GSI_UI:SkinItemIcon(iconTexture, parentFrame, quality)
     if self ~= GSI_UI then
         iconTexture, parentFrame, quality = self, iconTexture, parentFrame

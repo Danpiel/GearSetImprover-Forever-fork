@@ -642,6 +642,33 @@ local function run(locale, style)
     runTimers()
     if not (GSI_UI.mainFrame and GSI_UI.mainFrame:IsShown()) then problem("the window did not open") end
 
+    stage = label .. " window size and place"
+    -- The grip resizes the window and the header moves it; both save the size and place for every
+    -- character. They are put back from what is saved, whatever it holds, and Reset forgets them.
+    try("resize, move and reset the window", function()
+        local f = GSI_UI.mainFrame
+        local saved = rawget(_G, "GearSetImproverDB")
+        if not f.resizeGrip then problem("the window has no resize grip") return end
+        saved.window = nil
+        fire(f.resizeGrip, "OnMouseDown", "LeftButton")
+        fire(f.resizeGrip, "OnMouseUp", "LeftButton")
+        local w = saved.window
+        if type(w) ~= "table" or not (w.width and w.height and w.left and w.top) then
+            problem("resizing did not save the window's size and place")
+        end
+        saved.window = nil
+        fire(f.header, "OnDragStart", "LeftButton")
+        fire(f.header, "OnDragStop")
+        if type(saved.window) ~= "table" then problem("moving did not save the window's place") end
+        for _, value in ipairs({ { width = 1200, height = 800, left = 40, top = 900 },
+            { width = 99999, height = -5, left = -300, top = 99999 }, { width = "wide" }, "junk" }) do
+            saved.window = value
+            GSI_UI:ApplyWindowGeometry()
+        end
+        GSI_UI:ResetWindowGeometry()
+        if saved.window ~= nil then problem("Reset size and position kept the saved size and place") end
+    end)
+
     stage = label .. " what's new"
     -- This login was a first install: it got the guide, and the news of this version count as seen.
     -- An account that ran an older version sees them once, at its next login, and not again.
