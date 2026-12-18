@@ -4,19 +4,20 @@
 //   node tools/weights/update.js [result.json ...] [--report report.md] [--date YYYY-MM-DD]
 //   node tools/weights/update.js --check
 //
-// A result is what a sim run printed, of any of the five kinds (told apart by content):
+// A result is what a sim run printed, of any of the six kinds (told apart by content):
 //   * stat weights: sim-weights.json of the GitHub workflow "Sim weights" (tools/simweights);
 //   * trinket values: the JSON of simbot's "trinkets" Job on hive;
 //   * relic values: the JSON of simbot's "trinkets -kind relic" Job;
 //   * set bonus values: the JSON of simbot's "trinkets -kind set" Job;
-//   * enchant values: the JSON of simbot's "trinkets -kind enchant" Job.
+//   * enchant values: the JSON of simbot's "trinkets -kind enchant" Job;
+//   * temporary enchant values (oils, poisons): the JSON of simbot's "trinkets -kind enchantvalue" Job.
 // Each one is merged into tools/weights/results/ (stat weights by profile, values by spec: a run of a
 // few profiles or specs replaces only those), and the addon's files are written whole from the results:
 //   Weights/Profiles_Sim.lua
 //   Libs/LibForeverTrinketData-1.0/Data/SimValues.lua
 //   Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua
 //   Libs/LibForeverTrinketData-1.0/Data/SetSimValues.lua
-//   Libs/LibForeverTrinketData-1.0/Data/EnchantSimValues.lua
+//   Libs/LibForeverTrinketData-1.0/Data/EnchantSimValues.lua (enchant and temporary enchant values)
 // Without a result it only writes the files again. --check writes nothing and fails when a file is not
 // what the results give (CI: nobody edited a generated file or a result by hand without the other).
 // --date: the day of a trinket, relic, set or enchant run, when it is not today. Node.js, no packages.
@@ -32,7 +33,11 @@ const FILES = {
   relics: { results: path.join(RESULTS, 'relics.json'), lua: path.join(ROOT, 'Libs', 'LibForeverTrinketData-1.0', 'Data', 'RelicSimValues.lua') },
   sets: { results: path.join(RESULTS, 'setbonuses.json'), lua: path.join(ROOT, 'Libs', 'LibForeverTrinketData-1.0', 'Data', 'SetSimValues.lua') },
   enchants: { results: path.join(RESULTS, 'enchants.json'), lua: path.join(ROOT, 'Libs', 'LibForeverTrinketData-1.0', 'Data', 'EnchantSimValues.lua') },
+  // written into the enchants' Lua file, beside their procs
+  tempEnchants: { results: path.join(RESULTS, 'enchantvalues.json') },
 };
+// The temporary enchantments of weapons GSI offers (its temp list), for their effect IDs
+const ENCHANT_DATA = path.join(ROOT, 'Libs', 'LibForeverItemData-1.0', 'Data', 'Enchants.lua');
 const CONFIG = path.join(ROOT, 'tools', 'simweights', 'config.json');
 const rel = f => path.relative(ROOT, f).split(path.sep).join('/');
 
@@ -54,7 +59,9 @@ const results = {
   relics: fs.existsSync(FILES.relics.results) ? readJson(FILES.relics.results) : { specs: {} },
   sets: fs.existsSync(FILES.sets.results) ? readJson(FILES.sets.results) : { specs: {} },
   enchants: fs.existsSync(FILES.enchants.results) ? readJson(FILES.enchants.results) : { specs: {} },
+  tempEnchants: fs.existsSync(FILES.tempEnchants.results) ? readJson(FILES.tempEnchants.results) : { specs: {} },
 };
+const fail = msg => { console.error(msg); process.exit(1); };
 
 // ------------------------------------------------------------ taking a run's result
 const problems = [];
@@ -132,6 +139,53 @@ function takeSets(sims, file) {
   console.log(`${file}: set bonus values of ${specs} spec(s), ${n} values`);
 }
 
+// The temporary enchantments of weapons in LibForeverItemData's Data/Enchants.lua (its temp list, text in a long
+// string): the item that puts each on -> its effect ID, the ID GSI scores it by (EnchantAdvisor's temporary rows)
+let tempByItem = null;
+function tempEnchantIDs() {
+  if (tempByItem) return tempByItem;
+  const text = fs.existsSync(ENCHANT_DATA) ? fs.readFileSync(ENCHANT_DATA, 'utf8') : '';
+  const at = text.search(/^ *temp = \{$/m);
+  if (at < 0) fail(`${rel(ENCHANT_DATA)} has no temp list: GSI offers no temporary enchantment to put the values on`);
+  const end = text.indexOf('\n  },', at);
+  tempByItem = new Map();
+  for (const m of text.slice(at, end < 0 ? undefined : end).matchAll(/\{e=(\d+),n="(?:[^"\\]|\\.)*",item=(\d+)[,}]/g)) {
+    tempByItem.set(Number(m[2]), Number(m[1]));
+  }
+  return tempByItem;
+}
+
+// simbot trinkets -kind enchantvalue: as -kind enchant, plus imbues: [ { item, name, effect, skip, implemented, slot } ],
+// the temporary enchantments of weapons (stones, oils, poisons ...) by the item that puts each on. Effect: the
+// enchantment whole against the hand without one of its kind, in points of ref; the run's items (the permanent
+// enchantments whole, their stats included) are not taken, GSI scores those by their stats and -kind enchant's procs.
+// Only the imbues the sim has code for count: one of stats alone (Wizard Oil) GSI scores by its stats, which come
+// with nothing beside them that the sim would add. Only the main hand: a dual wielder's off hand was simmed with the
+// main hand's template enchantment left on, and GSI keeps one value per enchantment and spec. The values go in by the
+// effect ID of the item's enchantment, as GSI scores it.
+function takeTempEnchants(sims, file) {
+  const ids = tempEnchantIDs();
+  let specs = 0, n = 0;
+  for (const s of sims) {
+    if (s.base < MIN_BASE_DPS) { console.log(`${file}: skipped ${s.spec.key}: base ${Math.round(s.base)} DPS`); continue; }
+    const imbues = (s.imbues || []).filter(v => v.implemented && !v.skip && v.slot === 'main hand');
+    if (!imbues.length) continue;
+    const spec = { ref: s.ref, iterations: s.iterations, source: { date: today }, items: {} };
+    if (s.sim && s.sim.ref && s.sim.ref !== 'dev') spec.source.wowsims = s.sim.ref.slice(0, 7);
+    for (const v of imbues) {
+      const name = String(v.name).replace(/\n/g, ' ');
+      const e = ids.get(Number(v.item));
+      if (!e) fail(`${file}: ${s.spec.key}: ${name} (item ${v.item}) is not in the temp list of ${rel(ENCHANT_DATA)}`);
+      if (spec.items[e]) fail(`${file}: ${s.spec.key}: ${name} and ${spec.items[e].name} put on the same enchantment ${e}`);
+      spec.items[e] = { value: Math.round(v.effect * 10) / 10, name, item: Number(v.item), slot: v.slot };
+      n++;
+    }
+    results.tempEnchants.specs[s.spec.key] = spec;
+    specs++;
+  }
+  console.log(`${file}: temporary enchant values of ${specs} spec(s), ${n} values`);
+}
+
 for (const file of inputs) {
   const j = readJson(file);
   if (j && Array.isArray(j.profiles)) takeStats(j, file);
@@ -140,6 +194,7 @@ for (const file of inputs) {
     if (kinds.size > 1) { console.error(`${file}: sweeps of several kinds in one file (${[...kinds].join(', ')})`); process.exit(1); }
     const kind = [...kinds][0];
     if (kind === 'set') takeSets(j, file);
+    else if (kind === 'enchantvalue' && Array.isArray(j[0].imbues)) takeTempEnchants(j, file);
     else if ((kind === '' || kind === 'relic' || kind === 'enchant') && Array.isArray(j[0].items)) {
       takeValues(j, { relic: 'relics', enchant: 'enchants' }[kind] || 'trinkets', file);
     }
@@ -290,23 +345,51 @@ if GSI_Config.ApplySimWeights then GSI_Config:ApplySimWeights(GSI_Config.SimWeig
 // ------------------------------------------------------------ SimValues.lua, RelicSimValues.lua, EnchantSimValues.lua
 const ENCHANT_HEADER = `-- LibForeverTrinketData-1.0: enchant effect values simmed with wowsims
 -- Generated by tools/weights/update.js from tools/weights/results/enchants.json
--- (simbot's "trinkets -kind enchant" runs; tools/weights/README.md). Do not edit by hand.
+-- and enchantvalues.json (simbot's "trinkets -kind enchant" and "-kind
+-- enchantvalue" runs; tools/weights/README.md). Do not edit by hand.
 -- specs[wowsims spec] = { ref = stat the values count in, iterations,
 --   items = { [enchant effect ID] = procs' DPS in points of ref } }
 -- Each value: the spec's template gear with the enchant on the item of its
 -- slot (a weapon's on the main hand), against that item bare with only the
 -- enchant's own stats, the same fights for both. Only the enchants the sim
 -- has code for (or simbot's model of: Grand Crusader, Grand Inquisitor), on
--- a template item that takes them.
+-- a template item that takes them. The temporary enchants of weapons
+-- (oils, poisons; marked temporary) have no stats of their own: each is the
+-- enchant on the main hand against that hand without one of its kind, the
+-- off hand's as the template has it.
 local lib = LibStub and LibStub("LibForeverTrinketData-1.0", true)
 if not lib then return end
 lib.EnchantSimValues = {
 `;
+// The enchant sweep's procs and the temporary enchants' values as one list by spec and effect ID. The two kinds'
+// effect IDs are apart in the game, so an ID in both is an error, as is a spec whose two runs count in two stats.
+// A temporary enchant's value is kept under the effect ID its item puts on now (Enchants.lua's temp list).
+function enchantSpecs() {
+  const out = {};
+  for (const [key, s] of Object.entries(results.enchants.specs)) out[key] = { ...s, items: { ...s.items } };
+  const temps = Object.entries(results.tempEnchants.specs);
+  const ids = temps.length ? tempEnchantIDs() : null;
+  for (const [key, t] of temps) {
+    const s = out[key] || (out[key] = { ...t, items: {} });
+    if (s.ref !== t.ref) fail(`${key}: enchant values in ${s.ref}, temporary enchant values in ${t.ref}`);
+    for (const [id, v] of Object.entries(t.items)) {
+      if (ids.get(v.item) !== Number(id)) {
+        fail(`${rel(FILES.tempEnchants.results)}: ${key}: ${v.name} (item ${v.item}) puts on enchantment ${ids.get(v.item)} in ${rel(ENCHANT_DATA)}, not ${id}`);
+      }
+      if (s.items[id]) fail(`${key}: enchantment ${id} is both ${s.items[id].name} and the temporary ${v.name}`);
+      s.items[id] = { ...v, temp: true, iterations: t.iterations };
+    }
+  }
+  return out;
+}
 function buildValues(kind) {
   const relics = kind === 'relics';
-  const specs = Object.keys(results[kind].specs).sort().map(k => [k, results[kind].specs[k]]);
-  // the newest run among the specs: the file's wowsims and date
-  const newest = specs.map(([, s]) => s.source || {}).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0] || {};
+  const all = kind === 'enchants' ? enchantSpecs() : results[kind].specs;
+  const specs = Object.keys(all).sort().map(k => [k, all[k]]);
+  // the newest run among the specs (for enchants, the temporary enchants' runs too): the file's wowsims and date
+  const runs = specs.map(([, s]) => s.source || {});
+  if (kind === 'enchants') for (const t of Object.values(results.tempEnchants.specs)) runs.push(t.source || {});
+  const newest = runs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0] || {};
   let lua = kind === 'enchants' ? ENCHANT_HEADER : relics ? `-- LibForeverTrinketData-1.0: relic effect values simmed with wowsims
 -- Generated by tools/weights/update.js from tools/weights/results/relics.json
 -- (simbot's "trinkets -kind relic" runs; tools/weights/README.md). Do not edit by hand.
@@ -334,8 +417,12 @@ lib.SimValues = {
   lua += `    date = "${newest.date || ''}",\n    specs = {\n`;
   for (const [key, s] of specs) {
     lua += `        ${key} = { ref = "${s.ref}", iterations = ${s.iterations}, items = {\n`;
-    for (const id of Object.keys(s.items).map(Number).sort((a, b) => a - b)) {
-      lua += `            [${id}] = ${s.items[id].value}, -- ${s.items[id].name}\n`;
+    // the temporary enchants after the others, each with its run's iterations where they are not the spec's
+    const order = id => (s.items[id].temp ? 1 : 0);
+    for (const id of Object.keys(s.items).map(Number).sort((a, b) => order(a) - order(b) || a - b)) {
+      const v = s.items[id];
+      const note = v.temp ? ` (temporary${v.iterations !== s.iterations ? `, ${v.iterations} iterations` : ''})` : '';
+      lua += `            [${id}] = ${v.value}, -- ${v.name}${note}\n`;
     }
     lua += '        } },\n';
   }
@@ -462,6 +549,7 @@ const outputs = [
   [FILES.relics.results, valuesJson('relics')],
   [FILES.sets.results, valuesJson('sets', 'sets')],
   [FILES.enchants.results, valuesJson('enchants')],
+  [FILES.tempEnchants.results, valuesJson('tempEnchants')],
   [FILES.stats.lua, buildProfilesSim()],
   [FILES.trinkets.lua, buildValues('trinkets')],
   [FILES.relics.lua, buildValues('relics')],
@@ -477,7 +565,7 @@ if (check) {
   }
   for (const p of problems) console.error(p);
   if (stale || problems.length) process.exit(1);
-  console.log(`weights: ${Object.keys(results.stats.profiles).length} simmed profiles, ${Object.keys(results.trinkets.specs).length} specs of trinket values, ${Object.keys(results.relics.specs).length} of relic values, ${Object.keys(results.sets.specs).length} of set bonus values, ${Object.keys(results.enchants.specs).length} of enchant values; the addon's files match the results`);
+  console.log(`weights: ${Object.keys(results.stats.profiles).length} simmed profiles, ${Object.keys(results.trinkets.specs).length} specs of trinket values, ${Object.keys(results.relics.specs).length} of relic values, ${Object.keys(results.sets.specs).length} of set bonus values, ${Object.keys(results.enchants.specs).length} of enchant values, ${Object.keys(results.tempEnchants.specs).length} of temporary enchant values; the addon's files match the results`);
   process.exit(0);
 }
 
