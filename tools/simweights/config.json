@@ -74,7 +74,7 @@
       "pseudo": []
     },
     "healer": {
-      "stats": ["StatIntellect", "StatSpirit", "StatHealingPower", "StatCritRating", "StatHasteRating", "StatMP5"],
+      "stats": ["StatIntellect", "StatSpirit", "StatHealingPower", "StatCritRating", "StatHasteRating", "StatMP5", "StatMana"],
       "pseudo": []
     }
   },

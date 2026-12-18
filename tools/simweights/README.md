@@ -138,8 +138,8 @@ priest's Holy and Discipline builds. Their setups are the fork's own
   back by cast time and by heals that land on full health, where only bigger
   or sooner heals help. So each healer with a `throughput` share in the config
   is simmed a second time with 1,000,000 mana more (`throughputMana`): the
-  mana left never falls near the pacing line, no cast waits, and Spirit, MP5
-  and the mana of Intellect add nothing, while healing power, crit, haste and
+  mana left never falls near the pacing line, no cast waits, and Spirit, MP5,
+  mana and the mana of Intellect add nothing, while healing power, crit, haste and
   what Spirit heals itself (the druid's Bloom) count. Incoming damage, where
   the wowsims has it (`target_dummy_damage`), is left out of this sim: heals
   capped by the damage to heal would weigh nothing. The result keeps both
@@ -154,8 +154,22 @@ priest's Holy and Discipline builds. Their setups are the fork's own
   casts no filler between Penance and Renews, so its haste with mana to spare
   stays low.
 - **Weights:** HPS against healing power (1.00): intellect, spirit, healing
-  power, crit and haste per 1%, MP5, from each sim. The sim heals the raid,
-  not a tank, so a healer's AoE profile (`also`) takes the same weights.
+  power, crit and haste per 1%, MP5 and mana, from each sim. Mana is weighed
+  on its own because gear can give it alone (the Lesser Arcanum of
+  Rumination's 150 mana); without the weight that scored nothing for a
+  healer. Its ± is per point of mana, as every weight's is per point, so it
+  is loose for a stat worth about a tenth of healing power. The
+  sim heals the raid, not a tank, so a healer's AoE profile (`also`) takes
+  the same weights.
+- **Against simbot's whole-value enchant sweep** (`simbot trinkets -kind
+  enchantvalue`): the sweep sims a healer mana-paced only, at the template's
+  3 minutes. It reads Intellect, Spirit, MP5 and mana 2-3 times as high as
+  GSI's mixed weights, and haste at or below 0 for the Holy priest and the
+  druid, because it is the paced half alone and shorter, not because the
+  sims disagree: on 18 December 2026 its MP5, which the fight's length does
+  not change, was within 3-15% of the paced sim's for the priest, the
+  paladin and the druid. GSI keeps the mix: without overheal, the paced sim
+  turns every point of mana into healing, the most mana can be worth.
 - **Race** without a healing racial (Tauren druids and shamans, Dwarf
   paladins, Undead priests): GSI adds a Human's spirit itself.
 
