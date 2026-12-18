@@ -1561,6 +1561,47 @@ local function run(locale, style)
         if not ok then error(err, 0) end
     end)
 
+    -- A temporary enchantment of procs states no stats, so it is worth what simbot's sweep found it adds
+    -- (EnchantSimValues, under the effect ID its item puts on) or nothing. With its value Shadow Oil is the best oil
+    -- for a Retribution paladin's sword, over Wizard Oil's 24 spell damage, as in the sweep (134.9 attack power).
+    try("simmed temporary enchantments", function()
+        local A = GSI_EnchantAdvisor
+        local LFTD = LibStub("LibForeverTrinketData-1.0")
+        local saved, worn = LFTD.EnchantSimValues, GetInventoryItemLink
+        GetInventoryItemLink = function(unit, slot) if slot == 16 then return fakeLink(50016) end return worn(unit, slot) end
+        local function scores()
+            local opts = A:TempOptions(16, 6, 3, "ST") or {}
+            local out = {}
+            for _, o in ipairs(opts) do out[o.x.n] = o.score end
+            return out, opts[1] and opts[1].x.n
+        end
+        local unsimmed, simmed, top, ap
+        local ok, err = pcall(function()
+            GSI_ClassicData._cachedPlayerClass = "PALADIN"
+            LFTD.EnchantSimValues = { specs = {} }
+            unsimmed = scores()
+            LFTD.EnchantSimValues = { specs = {
+                paladin_retribution = { ref = "AttackPower", iterations = 1, items = { [25] = 134.9 } },
+            } }
+            simmed, top = scores()
+            ap = GSI_StatWeights:GetWeights(3, "ST").AttackPower
+        end)
+        GSI_ClassicData._cachedPlayerClass = nil
+        LFTD.EnchantSimValues = saved
+        GetInventoryItemLink = worn
+        if not ok then error(err, 0) end
+        if unsimmed["Shadow Oil"] then problem("Shadow Oil scores for Retribution without a simmed value") end
+        local shadow, wizard = simmed["Shadow Oil"], simmed["Wizard Oil"]
+        if not (shadow and math.abs(shadow - 134.9 * (ap or 0)) < 1e-6) then
+            problem(("Shadow Oil scores %s for Retribution, not its simmed 134.9 attack power"):format(tostring(shadow)))
+        end
+        if not (wizard and wizard > 0) then problem("Wizard Oil scores nothing for Retribution") end
+        if top ~= "Shadow Oil" or not ((shadow or 0) > (wizard or 0)) then
+            problem(("Retribution's sword: best oil %s, Shadow Oil %s, Wizard Oil %s"):format(tostring(top),
+                tostring(shadow), tostring(wizard)))
+        end
+    end)
+
     -- A simmed enchantment value (EnchantSimValues: the procs, in points of a reference stat) takes the place of
     -- the hand-made one for the spec it was simmed for, with the survival part of the hand-made value beside it
     -- (Lifestealing's Stamina); never below 0; a tank scored for survival, and a healer tree the sweep did not
