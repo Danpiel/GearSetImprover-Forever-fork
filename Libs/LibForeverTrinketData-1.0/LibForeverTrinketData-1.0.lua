@@ -60,8 +60,9 @@
 --   lib:GetEnchantSimValue(enchantID, specKey) -> value, ref: what wowsims
 --                                           says an enchantment's procs add
 --                                           (enchantID: an item link's enchant
---                                           ID), its own stats left out, in
---                                           points of ref
+--                                           ID), its own stats left out (a
+--                                           temporary enchantment's whole: it
+--                                           has none), in points of ref
 --                                           (Data\EnchantSimValues.lua), or nil
 --   lib:GetBiSTrinkets(guide)            -> { { itemID, tier }, ... }: the
 --                                           trinkets of Wowhead's Forever BiS

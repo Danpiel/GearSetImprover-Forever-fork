@@ -10,6 +10,7 @@ from one of two places:
 | Simmed relic values (librams, idols, totems) | `results/relics.json` | `Libs/LibForeverTrinketData-1.0/Data/RelicSimValues.lua` |
 | Simmed set bonus values | `results/setbonuses.json` | `Libs/LibForeverTrinketData-1.0/Data/SetSimValues.lua` |
 | Simmed enchantment values (procs) | `results/enchants.json` | `Libs/LibForeverTrinketData-1.0/Data/EnchantSimValues.lua` |
+| Simmed values of temporary weapon enchantments with procs (oils, poisons) | `results/enchantvalues.json` | `Libs/LibForeverTrinketData-1.0/Data/EnchantSimValues.lua`, beside the procs |
 | Hand-made base profiles (tank survival, AoE without a rotation, everything a sim does not measure) | `Weights/Profiles_Core.lua`, `Weights/Profiles_<armor>.lua` | the same files |
 | Hand-made item overrides, and set bonuses that change a class ability | `Weights/Overrides.lua` | the same file |
 | Hand-made enchantment values (where no sim covers the spec) | `Scoring/EnchantBonus.lua` | the same file |
@@ -28,18 +29,19 @@ copy.
      About 35 minutes for all profiles; `only` sims some of them.
    - Trinket, relic, set bonus and enchantment values: simbot's `trinkets`
      Job on hive (`scripts/trinkets.sh ids.txt sim-trinkets.json -iterations
-     5000`, and the same with `-kind relic`, `-kind set` and `-kind enchant`,
-     the last with `-iterations 20000`). `ids.txt` is every trinket ID with a
+     5000`, and the same with `-kind relic`, `-kind set`, `-kind enchant`
+     with `-iterations 20000` and `-kind enchantvalue`, which sims the
+     temporary enchantments of weapons). `ids.txt` is every trinket ID with a
      Use or proc effect in `Data/Trinkets.lua`; for relics, sets and
      enchantments an empty file sims all of them (every enchantment with a
      proc or with effect code in the sim).
 2. **Take the result.** One command for any of them, any number at once:
 
    ```
-   node tools/weights/update.js sim-weights.json sim-trinkets.json sim-relics.json sim-sets.json sim-enchants.json
+   node tools/weights/update.js sim-weights.json sim-trinkets.json sim-relics.json sim-sets.json sim-enchants.json sim-enchantvalues.json
    ```
 
-   It tells the five kinds apart by content, puts each into `results/`
+   It tells the six kinds apart by content, puts each into `results/`
    (stat weights by profile, values by spec: a run of a few profiles or specs
    replaces only those and keeps the rest), and writes the five Lua files
    again from all results. `--report report.md` writes the stat-weight report;
@@ -95,6 +97,20 @@ results) count; for the others GSI keeps its hand-made value
 one for that spec; the hand-made value's survival part (Lifestealing's
 Stamina) still counts beside it, and tanks scored for survival keep the
 hand-made value.
+
+**Temporary enchantment values** (`results/enchantvalues.json`, from
+`-kind enchantvalue`): the temporary enchantments of weapons that the sim has
+code for, by the enchant ID their item puts on (Data/Enchants.lua's `temp`
+list in LibForeverItemData; `update.js` fails on an item it does not find
+there). Such an enchantment states no stats, so its value is the whole of it:
+on the main hand, against that hand without one of its kind, the template's
+other consumables kept. Only the main hand's value is taken: GSI keeps one
+value per enchantment and spec, and a dual wielder's off hand was simmed with
+the main hand's template enchantment on. The run's permanent enchantments
+(each whole, its stats included) are not taken, and nor are oils and stones of
+stats alone (Wizard Oil), which GSI scores by their stats. They go into
+`EnchantSimValues.lua` beside the procs, marked temporary; an enchant ID in
+both lists, or a spec whose two runs count in different stats, fails.
 
 ## Releases
 

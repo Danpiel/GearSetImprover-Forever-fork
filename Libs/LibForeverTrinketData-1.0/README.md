@@ -93,8 +93,11 @@ link): the enchantment on the template item of its slot that takes it (a
 weapon's on the main hand), against that item bare with only the
 enchantment's own stats, the same fights; only enchantments wowsims has code
 for, and Grand Crusader and Grand Inquisitor, which simbot models at
-Crusader's rate. GSI uses the healer specs' relic and enchantment values, in
-healing power.
+Crusader's rate. The same file holds the temporary enchantments of weapons
+that wowsims has code for (Shadow Oil, Frost Oil, the rogues' poisons), by the
+enchant ID their item puts on: each on the main hand against that hand
+without one of its kind, the whole of it, as they have no stats of their own.
+GSI uses the healer specs' relic and enchantment values, in healing power.
 
 The four files are generated from the results kept in the addon's
 `tools/weights/results`. To refresh, sim in simbot-hive (a Job on hive) and
