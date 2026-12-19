@@ -2,8 +2,9 @@
 -- GearSetImprover -- UI_SpecCards.lua (WoW Forever)
 -- The spec cards on the Sets page of the Macros & Sets tab: per spec, the
 -- lines item tooltips show for it, its Equipment Sets with the weights each
--- one turns on, and its talent group. The switches about specs and sets are
--- on the Settings tab (UI_Tab_Settings.lua).
+-- one turns on, and its talent group; for a druid, a card under them with the
+-- set Cat, Bear and Moonkin Form put on. The switches about specs and sets
+-- are on the Settings tab (UI_Tab_Settings.lua).
 -- ============================================================
 
 GSI_UI = GSI_UI or {}
@@ -162,22 +163,9 @@ function GSI_UI:DrawSpecCards(scrollChild, host)
         end
     end
 
-    -- "+ Add set": the character's sets that are not on the card yet
-    local function OpenAddPicker(anchor, specIndex)
-        local sets = GSI_UI.GetEquipmentSetList and GSI_UI:GetEquipmentSetList() or {}
-        local have = {}
-        if GSI_UI.GetSpecSets then
-            for _, n in ipairs((GSI_UI:GetSpecSets(specIndex))) do have[n] = true end
-        end
-        local entries = {}
-        for _, s in ipairs(sets) do
-            if not have[s.name] then
-                entries[#entries + 1] = { name = s.name, label = s.name, icon = s.icon }
-            end
-        end
-        if #entries == 0 then
-            entries[1] = { label = L["|cff888888No other Equipment Sets|r"] }
-        end
+    -- The list under a button: entries { label =, icon =, value = }. An entry with an icon shows
+    -- it; a click on one with a value (false counts) calls onPick(value).
+    local function ShowPicker(anchor, entries, onPick)
         for i, e in ipairs(entries) do
             local b = picker.items[i]
             if not b then
@@ -195,13 +183,10 @@ function GSI_UI:DrawSpecCards(scrollChild, host)
             end
             b:SetText(e.label)
             b.icon:SetTexture(e.icon or 134400)
-            b.icon:SetShown(e.name ~= nil)
+            b.icon:SetShown(e.icon ~= nil)
             b:SetScript("OnClick", function()
                 picker:Hide()
-                if e.name and GSI_UI.ToggleSpecSet then
-                    GSI_UI:ToggleSpecSet(specIndex, e.name)
-                    SpecSetsChanged()
-                end
+                if e.value ~= nil then onPick(e.value) end
             end)
             b:Show()
         end
@@ -212,6 +197,48 @@ function GSI_UI:DrawSpecCards(scrollChild, host)
         picker:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
         picker:Show()
         if picker.Raise then picker:Raise() end
+    end
+
+    -- "+ Add set": the character's sets that are not on the card yet
+    local function OpenAddPicker(anchor, specIndex)
+        local sets = GSI_UI.GetEquipmentSetList and GSI_UI:GetEquipmentSetList() or {}
+        local have = {}
+        if GSI_UI.GetSpecSets then
+            for _, n in ipairs((GSI_UI:GetSpecSets(specIndex))) do have[n] = true end
+        end
+        local entries = {}
+        for _, s in ipairs(sets) do
+            if not have[s.name] then
+                entries[#entries + 1] = { value = s.name, label = s.name, icon = s.icon or 134400 }
+            end
+        end
+        if #entries == 0 then
+            entries[1] = { label = L["|cff888888No other Equipment Sets|r"] }
+        end
+        ShowPicker(anchor, entries, function(name)
+            if GSI_UI.ToggleSpecSet then
+                GSI_UI:ToggleSpecSet(specIndex, name)
+                SpecSetsChanged()
+            end
+        end)
+    end
+
+    -- A form's set: Auto (the form's spec's set), none, or one of the character's sets. AUTO
+    -- stands for Auto in the list, so no set's name can be taken for it.
+    local AUTO = {}
+    local function OpenFormPicker(anchor, form)
+        local entries = {
+            { value = AUTO, label = string.format(L["Auto: the %s set"], form.specName) },
+            { value = false, label = L["None: the gear stays"] },
+        }
+        for _, s in ipairs(GSI_UI.GetEquipmentSetList and GSI_UI:GetEquipmentSetList() or {}) do
+            entries[#entries + 1] = { value = s.name, label = s.name, icon = s.icon or 134400 }
+        end
+        ShowPicker(anchor, entries, function(value)
+            if value == AUTO then value = nil end
+            GSI_UI:SetFormSetChoice(form.key, value)
+            if RefreshSetRows then RefreshSetRows() end
+        end)
     end
 
     local function ModeButtonText(mode)
@@ -402,6 +429,104 @@ function GSI_UI:DrawSpecCards(scrollChild, host)
     local SET_ROW_TOP = -66
     local SET_ROW_STEP = 26
 
+    -- Druids: the set each form puts on (SpecSets.lua), on a card under the specs' cards. The
+    -- switch that turns it on is on the Settings tab; the card says whether it is on.
+    local formCard
+    if playerClass == "DRUID" and self.GetDruidForms then
+        formCard = CreateFrame("Frame", nil, scrollChild, BACKDROP_TEMPLATE)
+        formCard:SetPoint("TOPLEFT", cards[#cards], "BOTTOMLEFT", 0, -CARD_GAP)
+        formCard:SetPoint("RIGHT", scrollChild, "RIGHT", 0, 0)
+        SkinFrame(formCard, "well")
+
+        formCard.icon = formCard:CreateTexture(nil, "ARTWORK")
+        formCard.icon:SetSize(20, 20)
+        formCard.icon:SetPoint("TOPLEFT", formCard, "TOPLEFT", 10, -8)
+        formCard.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        formCard.icon:SetTexture(132115) -- Cat Form
+
+        formCard.title = self:CreateText(formCard, "CARD_TITLE", L["Druid forms"])
+        formCard.title:SetPoint("LEFT", formCard.icon, "RIGHT", 8, 0)
+
+        formCard.status = self:CreateText(formCard, "SMALL", "")
+        formCard.status:SetPoint("TOPLEFT", formCard, "TOPLEFT", 38, -40)
+        formCard.status:SetPoint("RIGHT", formCard, "RIGHT", -10, 0)
+        formCard.status:SetJustifyH("LEFT")
+        if formCard.status.SetWordWrap then formCard.status:SetWordWrap(false) end
+
+        formCard.rows = {}
+        local y = SET_ROW_TOP
+        for idx, form in ipairs(self:GetDruidForms()) do
+            local specData = classData and classData.specs and classData.specs[form.spec]
+            form.specName = (specData and specData.name) and L[specData.name] or string.format(L["Spec %d"], form.spec)
+
+            local r = CreateFrame("Frame", nil, formCard)
+            r:SetHeight(22)
+            r:SetPoint("TOPLEFT", formCard, "TOPLEFT", 38, y)
+            r:SetPoint("RIGHT", formCard, "RIGHT", -10, 0)
+            r.form = form
+
+            r.icon = r:CreateTexture(nil, "ARTWORK")
+            r.icon:SetSize(16, 16)
+            r.icon:SetPoint("LEFT", r, "LEFT", 0, 0)
+            r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            r.icon:SetTexture(form.icon)
+
+            r.set = CreateFrame("Button", nil, r, BACKDROP_TEMPLATE)
+            r.set:SetSize(240, 20)
+            r.set:SetPoint("RIGHT", r, "RIGHT", 0, 0)
+            r.set:SetText(" ")
+            SkinButton(r.set, nil, false)
+            r.set:SetScript("OnClick", function(selfBtn)
+                if picker:IsShown() then picker:Hide() return end
+                GameTooltip:Hide()
+                OpenFormPicker(selfBtn, form)
+            end)
+            r.set:SetScript("OnEnter", function(selfBtn)
+                GameTooltip:SetOwner(selfBtn, "ANCHOR_RIGHT")
+                GameTooltip:AddLine(string.format(L["The set %s puts on"], form.label), 1, 0.82, 0)
+                GameTooltip:AddLine(string.format(L["Auto: the %s set for the weights it is scored with now, else its first set. None: this form leaves your gear as it is. Or pick any of your sets."], form.specName), 1, 1, 1, true)
+                GameTooltip:Show()
+            end)
+            r.set:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+            r.name = self:CreateText(r, "BODY", form.label)
+            r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0)
+            r.name:SetPoint("RIGHT", r.set, "LEFT", -8, 0)
+            r.name:SetJustifyH("LEFT")
+            if r.name.SetWordWrap then r.name:SetWordWrap(false) end
+
+            formCard.rows[idx] = r
+            y = y - SET_ROW_STEP
+        end
+        formCard:SetHeight(-y + 6)
+    end
+
+    local function RefreshFormCard()
+        if not formCard then return end
+        formCard.status:SetText(GSI_UI:IsFormSetAutoEquip()
+            and L["On: shifting into a form puts on its set, after combat if you are fighting."]
+            or ("|cff888888" .. L["Off: turn it on in Settings > General, under Spec and gear."] .. "|r"))
+        local now = GSI_UI:GetDruidForm()
+        for _, r in ipairs(formCard.rows) do
+            local form = r.form
+            r.name:SetText(form.key == now and (form.label .. "  |cff40ff9e" .. L["In this form now"] .. "|r") or form.label)
+            local name, how = GSI_UI:GetFormSet(form.key)
+            local exists = name and C_EquipmentSet and C_EquipmentSet.GetEquipmentSetID
+                and C_EquipmentSet.GetEquipmentSetID(name)
+            if how == "none" then
+                r.set:SetText("|cff888888" .. L["None: the gear stays"] .. "|r")
+            elseif not name then
+                r.set:SetText("|cff888888" .. L["Auto: no set yet"] .. "|r")
+            elseif not exists then
+                r.set:SetText(string.format(L["|cffff4444%s (missing)|r"], name))
+            elseif how == "auto" then
+                r.set:SetText(string.format(L["Auto: %s"], name))
+            else
+                r.set:SetText(name)
+            end
+        end
+    end
+
     local function LayoutCard(card, activeSpec)
         local i = card.specIndex
         local names, isManual = {}, false
@@ -518,6 +643,7 @@ function GSI_UI:DrawSpecCards(scrollChild, host)
                 end
             end
         end
+        RefreshFormCard()
     end
     GSI_UI.RefreshSpecSetRows = function()
         if UpdateCards then UpdateCards() else RefreshSetRows() end
@@ -530,6 +656,8 @@ function GSI_UI:DrawSpecCards(scrollChild, host)
         pcall(setsWatcher.RegisterEvent, setsWatcher, "ACTIVE_TALENT_GROUP_CHANGED")
         pcall(setsWatcher.RegisterEvent, setsWatcher, "PLAYER_TALENT_UPDATE")
         pcall(setsWatcher.RegisterEvent, setsWatcher, "EQUIPMENT_SWAP_FINISHED")
+        -- The form card marks the form the druid is in
+        if formCard then pcall(setsWatcher.RegisterEvent, setsWatcher, "UPDATE_SHAPESHIFT_FORM") end
         local queued = false
         setsWatcher:SetScript("OnEvent", function()
             if not host:IsVisible() or queued then return end
@@ -555,10 +683,12 @@ function GSI_UI:DrawSpecCards(scrollChild, host)
         -- Each card has the height its rows gave it: the scroll child holds them all
         local height = 0
         for _, card in ipairs(cards) do height = height + card:GetHeight() + CARD_GAP end
+        if formCard then height = height + formCard:GetHeight() + CARD_GAP end
         scrollChild:SetHeight(math.max(height, 10))
     end
 
-    local section = {}
+    -- formCard: for the checks (tools/check/ui.lua)
+    local section = { formCard = formCard }
     function section:Refresh()
         UpdateCards()
     end

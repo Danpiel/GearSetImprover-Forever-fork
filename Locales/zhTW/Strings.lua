@@ -1440,3 +1440,24 @@ GSI_AddTranslations("zhTW", {
     ["Other players' gear"] = "其他玩家的裝備",
     ["Hover over a player to score their gear for their spec"] = "滑鼠指向玩家，依其專精為其裝備評分",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("zhTW", {
+    -- UI/UI_SpecCards.lua
+    ["Auto: the %s set"] = "自動:%s的方案",
+    ["None: the gear stays"] = "無:裝備不變",
+    ["Druid forms"] = "德魯伊形態",
+    ["The set %s puts on"] = "%s穿上的方案",
+    ["Auto: the %s set for the weights it is scored with now, else its first set. None: this form leaves your gear as it is. Or pick any of your sets."] = "自動:%s目前評分所用權重的方案,否則為其第一個方案。無:此形態不更換裝備。也可以選擇你的任一方案。",
+    ["On: shifting into a form puts on its set, after combat if you are fighting."] = "已開啟:變形時穿上該形態的方案,戰鬥中則在戰鬥結束後穿上。",
+    ["Off: turn it on in Settings > General, under Spec and gear."] = "已關閉:在 設定 > 一般 的「專精與裝備」中開啟。",
+    ["In this form now"] = "目前處於此形態",
+    ["Auto: no set yet"] = "自動:尚無方案",
+    -- Features/SpecSets.lua
+    ["Cat Form"] = "獵豹形態",
+    ["Bear Form"] = "熊形態",
+    ["Moonkin Form"] = "梟獸形態",
+    -- UI/UI_Tab_Settings.lua
+    ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "變為獵豹、熊或梟獸形態時穿上其方案",
+    ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "變形時穿上該形態的方案,戰鬥中則在戰鬥結束後穿上。在「巨集與方案」的「方案」頁底部為每個形態選擇方案;自動使用該形態對應專精(野性戰鬥(獵豹)、野性戰鬥(熊)、平衡)的方案。人形、旅行形態和水棲形態不會更換裝備。",
+})

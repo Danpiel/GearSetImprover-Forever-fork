@@ -222,6 +222,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
             { "ItemOverlay",       function() if GSI_ItemOverlay then GSI_ItemOverlay:Initialize() end end },
             { "WishList",          function() if GSI_WishList then GSI_WishList:Initialize() end end },
             { "InspectScore",      function() if GSI_InspectScore then GSI_InspectScore:Initialize() end end },
+            { "FormSets",          function() if GSI_SpecSets then GSI_SpecSets:InitFormSets() end end },
         }
 
         for _, m in ipairs(modules) do

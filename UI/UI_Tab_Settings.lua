@@ -345,6 +345,17 @@ local function BuildGeneralPage(page)
         L["After a spec change the spec's set goes on (after combat if you are fighting); with several sets you pick one. Its weights go on with it."],
         function() return GSI_UI:IsSpecSetAutoEquip() end,
         function(v) DB().specSetAutoEquip = v end)
+    -- Druids only; which set each form puts on is chosen on the Sets page of Macros & Sets
+    if GSI_ClassicData:GetPlayerClass() == "DRUID" then
+        AddCheck(page, L["Shifting into Cat, Bear or Moonkin Form puts on its set"],
+            L["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."],
+            function() return GSI_UI:IsFormSetAutoEquip() end,
+            function(v)
+                DB().formSetAutoEquip = v
+                GSI_SpecSets:ApplyFormSets()
+                if GSI_UI.RefreshSpecSetRows then pcall(GSI_UI.RefreshSpecSetRows) end
+            end)
+    end
     AddCheck(page, L["A set you put on turns its spec and weights on"],
         L["Putting on one of the sets on the spec pages (with the Equipment Manager, another addon or GSI) makes its spec the one scored and turns its weights on. The spec your talents play goes back to Auto."],
         function() return GSI_UI:IsSetChangesWeights() end,

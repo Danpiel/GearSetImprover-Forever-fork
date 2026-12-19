@@ -526,3 +526,24 @@ GSI_AddTranslations("ruRU", {
     ["Other players' gear"] = "Экипировка других игроков",
     ["Hover over a player to score their gear for their spec"] = "Наведите на игрока, и GSI оценит его вещи под его спек",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_SpecCards.lua
+    ["Auto: the %s set"] = "Авто: комплект «%s»",
+    ["None: the gear stays"] = "Нет: экипировка не меняется",
+    ["Druid forms"] = "Облики друида",
+    ["The set %s puts on"] = "%s: какой комплект надевать",
+    ["Auto: the %s set for the weights it is scored with now, else its first set. None: this form leaves your gear as it is. Or pick any of your sets."] = "Авто: комплект специализации «%s» для весов, по которым она сейчас оценивается, иначе её первый комплект. Нет: в этом облике экипировка не меняется. Или выберите любой из своих комплектов.",
+    ["On: shifting into a form puts on its set, after combat if you are fighting."] = "Включено: при смене облика надевается его комплект, в бою — после боя.",
+    ["Off: turn it on in Settings > General, under Spec and gear."] = "Выключено: включите в Настройки > Общее, раздел «Специализация и экипировка».",
+    ["In this form now"] = "Сейчас в этом облике",
+    ["Auto: no set yet"] = "Авто: комплекта пока нет",
+    -- Features/SpecSets.lua
+    ["Cat Form"] = "Облик кошки",
+    ["Bear Form"] = "Облик медведя",
+    ["Moonkin Form"] = "Облик лунного совуха",
+    -- UI/UI_Tab_Settings.lua
+    ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "Облик кошки, медведя или лунного совуха надевает свой комплект",
+    ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "Комплект облика надевается, когда вы принимаете облик, в бою — после боя. Комплект каждого облика выбирается внизу страницы «Комплекты» на вкладке «Макросы и комплекты»; «Авто» берёт комплект специализации облика (Кошка, Медведь, Баланс). Обычный, походный и водный облики ничего не меняют.",
+})

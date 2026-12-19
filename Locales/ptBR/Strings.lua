@@ -1440,3 +1440,24 @@ GSI_AddTranslations("ptBR", {
     ["Other players' gear"] = "Equipamento de outros jogadores",
     ["Hover over a player to score their gear for their spec"] = "Passe o cursor sobre um jogador para avaliar o equipamento dele para a especialização dele",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("ptBR", {
+    -- UI/UI_SpecCards.lua
+    ["Auto: the %s set"] = "Auto: o conjunto de %s",
+    ["None: the gear stays"] = "Nenhum: o equipamento fica",
+    ["Druid forms"] = "Formas de druida",
+    ["The set %s puts on"] = "O conjunto que a %s equipa",
+    ["Auto: the %s set for the weights it is scored with now, else its first set. None: this form leaves your gear as it is. Or pick any of your sets."] = "Auto: o conjunto de %s para os pesos com que é pontuado agora; senão, o primeiro conjunto. Nenhum: esta forma deixa seu equipamento como está. Ou escolha qualquer um dos seus conjuntos.",
+    ["On: shifting into a form puts on its set, after combat if you are fighting."] = "Ligado: ao mudar de forma, o conjunto dela é equipado, após o combate se você estiver lutando.",
+    ["Off: turn it on in Settings > General, under Spec and gear."] = "Desligado: ligue em Configurações > Geral, em Especialização e equipamento.",
+    ["In this form now"] = "Nesta forma agora",
+    ["Auto: no set yet"] = "Auto: ainda sem conjunto",
+    -- Features/SpecSets.lua
+    ["Cat Form"] = "Forma de Felino",
+    ["Bear Form"] = "Forma de Urso",
+    ["Moonkin Form"] = "Forma de Luniscante",
+    -- UI/UI_Tab_Settings.lua
+    ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "A Forma de Felino, de Urso ou de Luniscante equipa seu conjunto",
+    ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "O conjunto da forma é equipado quando você muda de forma, após o combate se estiver lutando. Escolha o conjunto de cada forma no fim da página Conjuntos em Macros e conjuntos; Auto usa o conjunto da especialização da forma (Feral Gato, Feral Urso, Equilíbrio). As formas normal, de viagem e aquática não mudam nada.",
+})
