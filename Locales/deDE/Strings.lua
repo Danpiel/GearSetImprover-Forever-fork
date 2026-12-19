@@ -838,3 +838,9 @@ GSI_AddTranslations("deDE", {
     ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "Katzen-, Bären- oder Mondkingestalt legt ihr Set an",
     ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "Das Set der Gestalt wird beim Gestaltwandeln angelegt, im Kampf erst nach dem Kampf. Das Set jeder Gestalt wählst du unten auf der Seite Sets unter Makros & Sets; Auto nimmt das Set der Spezialisierung der Gestalt (Wildheit Katze, Wildheit Bär, Gleichgewicht). Normal-, Reise- und Wassergestalt ändern nichts.",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Modals.lua
+    ["Cat, Bear and Moonkin Form can put on a set of their own"] = "Katzen-, Bären- und Mondkingestalt können ein eigenes Set anlegen",
+})

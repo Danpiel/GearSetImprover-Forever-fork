@@ -1461,3 +1461,9 @@ GSI_AddTranslations("koKR", {
     ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "표범, 곰, 달빛야수 변신 시 그 변신의 세트 장착",
     ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "변신하면 그 변신의 세트를 장착하며, 전투 중이면 전투가 끝난 뒤에 장착합니다. 각 변신의 세트는 매크로와 세트의 세트 페이지 아래쪽에서 고릅니다. 자동은 변신에 맞는 전문화(야성 표범, 야성 곰, 조화)의 세트를 씁니다. 평소 모습, 여행 변신, 바다표범 변신은 아무것도 바꾸지 않습니다.",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Modals.lua
+    ["Cat, Bear and Moonkin Form can put on a set of their own"] = "표범, 곰, 달빛야수 변신이 각자의 세트를 장착할 수 있음",
+})

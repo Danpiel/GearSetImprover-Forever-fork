@@ -1461,3 +1461,9 @@ GSI_AddTranslations("frFR", {
     ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "La forme de félin, d'ours ou de sélénien équipe son ensemble",
     ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "L'ensemble de la forme est équipé quand vous la prenez, après le combat si vous combattez. Choisissez l'ensemble de chaque forme en bas de la page Ensembles de Macros et ensembles ; Auto prend l'ensemble de la spécialisation de la forme (Chat farouche, Ours farouche, Équilibre). Les formes normale, de voyage et aquatique ne changent rien.",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("frFR", {
+    -- UI/UI_Modals.lua
+    ["Cat, Bear and Moonkin Form can put on a set of their own"] = "Les formes de félin, d'ours et de sélénien peuvent équiper leur propre ensemble",
+})

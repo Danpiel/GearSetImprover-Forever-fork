@@ -1461,3 +1461,9 @@ GSI_AddTranslations("itIT", {
     ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "La Forma Felina, d'Orso o di Lunagufo equipaggia il suo set",
     ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "Il set della forma viene equipaggiato quando cambi forma, dopo il combattimento se stai combattendo. Scegli il set di ogni forma in fondo alla pagina Set di Macro e Set; Auto prende il set della spec della forma (Ferino Gatto, Ferino Orso, Equilibrio). Le forme normale, di viaggio e acquatica non cambiano nulla.",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("itIT", {
+    -- UI/UI_Modals.lua
+    ["Cat, Bear and Moonkin Form can put on a set of their own"] = "Le Forme Felina, d'Orso e di Lunagufo possono equipaggiare un proprio set",
+})
