@@ -817,3 +817,24 @@ GSI_AddTranslations("deDE", {
     ["Other players' gear"] = "Ausrüstung anderer Spieler",
     ["Hover over a player to score their gear for their spec"] = "Mauszeiger auf einen Spieler: GSI bewertet seine Ausrüstung für seine Spezialisierung",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("deDE", {
+    -- UI/UI_SpecCards.lua
+    ["Auto: the %s set"] = "Auto: das Set von %s",
+    ["None: the gear stays"] = "Keins: Ausrüstung bleibt",
+    ["Druid forms"] = "Druidengestalten",
+    ["The set %s puts on"] = "Das Set, das %s anlegt",
+    ["Auto: the %s set for the weights it is scored with now, else its first set. None: this form leaves your gear as it is. Or pick any of your sets."] = "Auto: das Set von %s für die Gewichtung, mit der gerade bewertet wird, sonst das erste Set. Keins: Diese Gestalt lässt deine Ausrüstung, wie sie ist. Oder wähle eines deiner Sets.",
+    ["On: shifting into a form puts on its set, after combat if you are fighting."] = "An: Beim Gestaltwandeln wird das Set der Gestalt angelegt, im Kampf erst danach.",
+    ["Off: turn it on in Settings > General, under Spec and gear."] = "Aus: Einschalten unter Einstellungen > Allgemein, Spezialisierung und Ausrüstung.",
+    ["In this form now"] = "Jetzt in dieser Gestalt",
+    ["Auto: no set yet"] = "Auto: noch kein Set",
+    -- Features/SpecSets.lua
+    ["Cat Form"] = "Katzengestalt",
+    ["Bear Form"] = "Bärengestalt",
+    ["Moonkin Form"] = "Mondkingestalt",
+    -- UI/UI_Tab_Settings.lua
+    ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "Katzen-, Bären- oder Mondkingestalt legt ihr Set an",
+    ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "Das Set der Gestalt wird beim Gestaltwandeln angelegt, im Kampf erst nach dem Kampf. Das Set jeder Gestalt wählst du unten auf der Seite Sets unter Makros & Sets; Auto nimmt das Set der Spezialisierung der Gestalt (Wildheit Katze, Wildheit Bär, Gleichgewicht). Normal-, Reise- und Wassergestalt ändern nichts.",
+})

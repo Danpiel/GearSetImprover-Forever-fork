@@ -1440,3 +1440,24 @@ GSI_AddTranslations("itIT", {
     ["Other players' gear"] = "Equipaggiamento degli altri giocatori",
     ["Hover over a player to score their gear for their spec"] = "Passa il cursore su un giocatore per valutare il suo equipaggiamento per la sua specializzazione",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("itIT", {
+    -- UI/UI_SpecCards.lua
+    ["Auto: the %s set"] = "Auto: il set di %s",
+    ["None: the gear stays"] = "Nessuno: l'equipaggiamento resta",
+    ["Druid forms"] = "Forme del druido",
+    ["The set %s puts on"] = "Il set che equipaggia la %s",
+    ["Auto: the %s set for the weights it is scored with now, else its first set. None: this form leaves your gear as it is. Or pick any of your sets."] = "Auto: il set di %s per i pesi con cui è valutata ora, altrimenti il suo primo set. Nessuno: questa forma lascia l'equipaggiamento com'è. Oppure scegli uno dei tuoi set.",
+    ["On: shifting into a form puts on its set, after combat if you are fighting."] = "Attivo: cambiando forma si equipaggia il suo set, dopo il combattimento se stai combattendo.",
+    ["Off: turn it on in Settings > General, under Spec and gear."] = "Disattivo: attivalo in Impostazioni > Generale, sotto Spec ed equipaggiamento.",
+    ["In this form now"] = "Ora in questa forma",
+    ["Auto: no set yet"] = "Auto: ancora nessun set",
+    -- Features/SpecSets.lua
+    ["Cat Form"] = "Forma Felina",
+    ["Bear Form"] = "Forma d'Orso",
+    ["Moonkin Form"] = "Forma di Lunagufo",
+    -- UI/UI_Tab_Settings.lua
+    ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "La Forma Felina, d'Orso o di Lunagufo equipaggia il suo set",
+    ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "Il set della forma viene equipaggiato quando cambi forma, dopo il combattimento se stai combattendo. Scegli il set di ogni forma in fondo alla pagina Set di Macro e Set; Auto prende il set della spec della forma (Ferino Gatto, Ferino Orso, Equilibrio). Le forme normale, di viaggio e acquatica non cambiano nulla.",
+})

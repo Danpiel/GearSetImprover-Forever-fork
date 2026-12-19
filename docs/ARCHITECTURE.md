@@ -92,7 +92,10 @@ least half of its gain).
 
 **Features**: `TooltipHook`, `ItemOverlay`, `UpgradeToast`, `MinimapButton`,
 `SideTab`, `MerchantOverlay`, `JunkTab`, `EquipManager`, `MacroPresets`,
-`SpecSets`, `WishList` (the items starred in Gear to get, per character in
+`SpecSets` (the sets of each spec; for a druid who turns it on in Settings,
+the set Cat, Bear and Moonkin Form each put on when the druid shifts, chosen
+per character on the Sets page, `GearSetImproverDB.formSets`), `WishList` (the
+items starred in Gear to get, per character in
 `GearSetImproverDB.wishlist`: the list on screen, the glow on a wished item in
 the loot and roll windows, the message once it is yours, the search in
 Auctionator). An entry keeps the name and the sources it was starred with, so

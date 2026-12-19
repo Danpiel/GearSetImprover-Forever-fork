@@ -1440,3 +1440,24 @@ GSI_AddTranslations("esES", {
     ["Other players' gear"] = "Equipo de otros jugadores",
     ["Hover over a player to score their gear for their spec"] = "Pasa el cursor sobre un jugador para valorar su equipo para su especialización",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("esES", {
+    -- UI/UI_SpecCards.lua
+    ["Auto: the %s set"] = "Auto: el conjunto de %s",
+    ["None: the gear stays"] = "Ninguno: el equipo se queda",
+    ["Druid forms"] = "Formas de druida",
+    ["The set %s puts on"] = "El conjunto que equipa la %s",
+    ["Auto: the %s set for the weights it is scored with now, else its first set. None: this form leaves your gear as it is. Or pick any of your sets."] = "Auto: el conjunto de %s para los pesos con los que se puntúa ahora; si no, su primer conjunto. Ninguno: esta forma deja tu equipo como está. O elige cualquiera de tus conjuntos.",
+    ["On: shifting into a form puts on its set, after combat if you are fighting."] = "Activado: al cambiar de forma se equipa su conjunto, tras el combate si estás luchando.",
+    ["Off: turn it on in Settings > General, under Spec and gear."] = "Desactivado: actívalo en Ajustes > General, en Especialización y equipo.",
+    ["In this form now"] = "En esta forma ahora",
+    ["Auto: no set yet"] = "Auto: aún sin conjunto",
+    -- Features/SpecSets.lua
+    ["Cat Form"] = "Forma felina",
+    ["Bear Form"] = "Forma de oso",
+    ["Moonkin Form"] = "Forma de lechúcico lunar",
+    -- UI/UI_Tab_Settings.lua
+    ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "La forma felina, de oso o de lechúcico lunar equipa su conjunto",
+    ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "El conjunto de la forma se equipa al cambiar de forma, tras el combate si estás luchando. Elige el conjunto de cada forma al final de la página Conjuntos en Macros y conjuntos; Auto toma el conjunto de la especialización de la forma (Feral gato, Feral oso, Equilibrio). Las formas normal, de viaje y acuática no cambian nada.",
+})

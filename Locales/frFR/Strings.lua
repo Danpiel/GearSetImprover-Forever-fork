@@ -1440,3 +1440,24 @@ GSI_AddTranslations("frFR", {
     ["Other players' gear"] = "Équipement des autres joueurs",
     ["Hover over a player to score their gear for their spec"] = "Survolez un joueur pour noter son équipement pour sa spécialisation",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("frFR", {
+    -- UI/UI_SpecCards.lua
+    ["Auto: the %s set"] = "Auto : l'ensemble de %s",
+    ["None: the gear stays"] = "Aucun : l'équipement reste",
+    ["Druid forms"] = "Formes de druide",
+    ["The set %s puts on"] = "L'ensemble que la %s équipe",
+    ["Auto: the %s set for the weights it is scored with now, else its first set. None: this form leaves your gear as it is. Or pick any of your sets."] = "Auto : l'ensemble de %s pour les pondérations utilisées en ce moment, sinon son premier ensemble. Aucun : cette forme laisse votre équipement tel quel. Ou choisissez l'un de vos ensembles.",
+    ["On: shifting into a form puts on its set, after combat if you are fighting."] = "Activé : prendre une forme équipe son ensemble, après le combat si vous combattez.",
+    ["Off: turn it on in Settings > General, under Spec and gear."] = "Désactivé : activez-le dans Paramètres > Général, section Spécialisation et équipement.",
+    ["In this form now"] = "Sous cette forme actuellement",
+    ["Auto: no set yet"] = "Auto : pas encore d'ensemble",
+    -- Features/SpecSets.lua
+    ["Cat Form"] = "Forme de félin",
+    ["Bear Form"] = "Forme d'ours",
+    ["Moonkin Form"] = "Forme de sélénien",
+    -- UI/UI_Tab_Settings.lua
+    ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "La forme de félin, d'ours ou de sélénien équipe son ensemble",
+    ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "L'ensemble de la forme est équipé quand vous la prenez, après le combat si vous combattez. Choisissez l'ensemble de chaque forme en bas de la page Ensembles de Macros et ensembles ; Auto prend l'ensemble de la spécialisation de la forme (Chat farouche, Ours farouche, Équilibre). Les formes normale, de voyage et aquatique ne changent rien.",
+})

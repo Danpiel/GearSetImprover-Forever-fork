@@ -2193,6 +2193,175 @@ local function run(locale, style)
     rawget(_G, "GearSetImproverDB").weightMode = savedMode
     GSI_OptimizationEngine:ResetCache()
 
+    -- A druid (Features/SpecSets.lua, UI/UI_SpecCards.lua): Settings has the switch for the forms and the Sets page
+    -- a card that picks each form's set. With the switch on, shifting into a form puts on its set: Auto the set of
+    -- the form's spec for the mode it is scored in, else the one picked on the card, or none; in combat when the
+    -- combat ends, for the form the druid is in then. Leaving a form, travel form and the switch off change nothing.
+    stage = label .. " druid forms"
+    do
+        local L, db = GSI_L, rawget(_G, "GearSetImproverDB")
+        -- What the druid's clicks change. The spec lists start empty (Auto) and the weights in single target,
+        -- and are put so again after the clicks
+        local was, keep = {}, {}
+        local KEYS = { "weightMode", "tankMode", "formSets", "formSetAutoEquip", "specSets", "specSetModes",
+            "specTalentGroups", "specAuto", "selectedSpec", "feralSpec" }
+        for _, k in ipairs(KEYS) do keep[k] = { db[k] } end
+        local function freshSpecs()
+            db.specSets, db.specSetModes, db.specTalentGroups, db.weightMode, db.tankMode = nil, nil, nil, "ST", nil
+        end
+        local refreshRows = GSI_UI.RefreshSpecSetRows
+        local function swap(name, value)
+            if was[name] == nil then was[name] = { rawget(_G, name) } end
+            rawset(_G, name, value)
+        end
+        local function preset(name) return GSI_SpecSets.PresetSetName({ name = name }) end
+        local catST, catAoE, bear, balance = preset("GSI: Cat ST"), preset("GSI: Cat AoE"), preset("GSI: Bear Def"),
+            preset("GSI: Balance")
+        local SETS = { catST, catAoE, bear, balance, "Mine" }
+        local ids = {}
+        for i, n in ipairs(SETS) do ids[n] = i end
+        local formID, combat, used = nil, false, {}
+        local cachedClass = GSI_ClassicData._cachedPlayerClass
+        GSI_ClassicData._cachedPlayerClass = nil
+        swap("UnitClass", function() return "Druid", "DRUID", 11 end)
+        swap("GetShapeshiftFormID", function() return formID end)
+        swap("InCombatLockdown", function() return combat end)
+        swap("C_EquipmentSet", setmetatable({
+            GetEquipmentSetIDs = function() local t = {} for i = 1, #SETS do t[i] = i end return t end,
+            GetEquipmentSetID = function(name) return ids[name] end,
+            GetEquipmentSetInfo = function(id) if SETS[id] then return SETS[id], 134400, id, false end end,
+            UseEquipmentSet = function(id) used[#used + 1] = SETS[id] return true end,
+        }, { __index = C_EquipmentSet }))
+        db.weightMode, db.tankMode, db.formSets, db.formSetAutoEquip = "ST", nil, nil, nil
+        freshSpecs()
+        GSI_StatWeights:InvalidateSpecCache()
+        -- Puts the druid in a form (nil: none) with the event the client sends, and gives the sets that went on
+        local function shift(id, event)
+            formID = id
+            for i = #used, 1, -1 do used[i] = nil end
+            fireEvent(event or "UPDATE_SHAPESHIFT_FORM")
+            runTimers()
+            return table.concat(used, ", ")
+        end
+
+        try("the druid's switch for the forms is on Settings, off by default", function()
+            local before = #created
+            local host = CreateFrame("Frame", nil, UIParent)
+            GSI_UI:DrawSettings(host)
+            GSI_UI:UpdateSettings(host)
+            local label
+            for i = before + 1, #created do
+                if rawget(created[i], "__text") == L["Shifting into Cat, Bear or Moonkin Form puts on its set"] then label = true end
+            end
+            if not label then problem("a druid's Settings have no switch for the forms") end
+            clickNew(before, "druid settings", host)
+            host:Hide()
+            if GSI_UI:IsFormSetAutoEquip() then problem("the forms' switch is on by default or stayed on") end
+        end)
+
+        GSI_SpecSets:InitFormSets()
+        try("the switch off: a shift changes nothing", function()
+            shift(nil)
+            if shift(1) ~= "" then problem("Cat Form put on a set with the switch off") end
+        end)
+
+        try("the Sets page picks each form's set", function()
+            local before = #created
+            local host = CreateFrame("Frame", nil, UIParent)
+            local holder = CreateFrame("Frame", nil, host)
+            local cards = GSI_UI:DrawSpecCards(holder, host)
+            cards:Refresh()
+            runTimers()
+            local card = cards.formCard
+            if not (card and #card.rows == 3) then problem("a druid's Sets page has no card with three forms") return end
+            local cat, bearRow = card.rows[1], card.rows[2]
+            if cat.set:GetText() ~= string.format(L["Auto: %s"], catST) then
+                problem("Cat Form's Auto is not the Cat ST set: " .. tostring(cat.set:GetText()))
+            end
+            clickNew(before, "druid sets page", host)
+            freshSpecs()
+            local picker = GSI_UI.specSetPicker
+            -- Opens the form's list and clicks the entry with that text
+            local function pick(row, text)
+                picker:Hide()
+                row.set:Click()
+                if not picker:IsShown() then problem("the form's list did not open") return end
+                for _, b in ipairs(picker.items) do
+                    if b:IsShown() and b:GetText() == text then
+                        b:Click()
+                        runTimers()
+                        return
+                    end
+                end
+                problem("the form's list has no entry " .. text)
+            end
+            pick(cat, "Mine")
+            if GSI_UI:GetFormSetChoice("cat") ~= "Mine" or cat.set:GetText() ~= "Mine" then
+                problem("picking a set for Cat Form did not keep it")
+            end
+            local none = L["None: the gear stays"]
+            pick(bearRow, none)
+            if GSI_UI:GetFormSetChoice("bear") ~= false or bearRow.set:GetText() ~= "|cff888888" .. none .. "|r" then
+                problem("None for Bear Form was not kept")
+            end
+            pick(bearRow, string.format(L["Auto: the %s set"], L["Feral Bear"]))
+            if GSI_UI:GetFormSetChoice("bear") ~= nil then problem("Auto for Bear Form was not kept") end
+            pick(bearRow, none)
+            host:Hide()
+        end)
+
+        try("with the switch on, a shift puts on the form's set", function()
+            db.formSetAutoEquip = true
+            GSI_SpecSets:ApplyFormSets()
+            shift(nil)
+            local put = shift(1)
+            if put ~= "Mine" then problem("Cat Form put on '" .. put .. "', not the set picked for it") end
+            if shift(5) ~= "" then problem("Bear Form with None put on a set") end
+            put = shift(31)
+            if put ~= balance then problem("Moonkin Form on Auto put on '" .. put .. "', not the Balance set") end
+            if shift(3) ~= "" or shift(nil) ~= "" then problem("travel form or leaving a form put on a set") end
+            GSI_UI:SetFormSetChoice("cat", nil)
+            put = shift(1)
+            if put ~= catST then problem("Cat Form on Auto put on '" .. put .. "', not the Cat ST set") end
+            db.weightMode = "AOE"
+            shift(nil)
+            put = shift(1)
+            if put ~= catAoE then problem("Cat Form on Auto in AoE put on '" .. put .. "', not the Cat AoE set") end
+            db.weightMode = "ST"
+
+            shift(nil)
+            combat = true
+            if shift(1) .. shift(31) ~= "" then problem("a shift in combat put on a set") end
+            combat = false
+            put = shift(31, "PLAYER_REGEN_ENABLED")
+            if put ~= balance then problem("the end of combat put on '" .. put .. "', not the set of the form the druid is in") end
+            if shift(31, "PLAYER_REGEN_ENABLED") ~= "" then problem("a second end of combat put on a set again") end
+
+            -- A client without form IDs, or with another number for the form: its spell says which it is
+            swap("GetShapeshiftFormID", nil)
+            swap("GetShapeshiftForm", function() return 2 end)
+            swap("GetShapeshiftFormInfo", function() return 132276, true, true, 9634 end)
+            if GSI_UI:GetDruidForm() ~= "bear" then problem("Dire Bear Form is not read from its spell") end
+            swap("GetShapeshiftFormID", function() return 99 end)
+            if GSI_UI:GetDruidForm() ~= "bear" then problem("a form with an unknown ID is not read from its spell") end
+            swap("GetShapeshiftFormInfo", function() return 132144, true, true, 783 end)
+            if GSI_UI:GetDruidForm() ~= nil then problem("travel form is read as one of the three forms") end
+            swap("GetShapeshiftFormID", function() return formID end)
+
+            db.formSetAutoEquip = false
+            GSI_SpecSets:ApplyFormSets()
+            shift(nil)
+            if shift(1) ~= "" then problem("a shift put on a set after the switch was turned off") end
+        end)
+
+        for name, value in pairs(was) do rawset(_G, name, value[1]) end
+        GSI_ClassicData._cachedPlayerClass = cachedClass
+        for k, v in pairs(keep) do db[k] = v[1] end
+        GSI_UI.RefreshSpecSetRows = refreshRows
+        GSI_StatWeights:InvalidateSpecCache()
+        GSI_OptimizationEngine:ResetCache()
+    end
+
     stage = label .. " commands"
     for _, cmd in ipairs({ "", "", "gear", "best", "get", "weights", "macros", "cleanup", "help", "tutorial", "whatsnew", "changelog", "credits", "settings", "rating" }) do
         try("/gsi " .. cmd, function() GSI_UI:HandleSlashCommand(cmd) end)

@@ -1440,3 +1440,24 @@ GSI_AddTranslations("koKR", {
     ["Other players' gear"] = "다른 플레이어의 장비",
     ["Hover over a player to score their gear for their spec"] = "플레이어에게 마우스를 올리면 그 전문화 기준으로 장비를 평가",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("koKR", {
+    -- UI/UI_SpecCards.lua
+    ["Auto: the %s set"] = "자동: %s 세트",
+    ["None: the gear stays"] = "없음: 장비 유지",
+    ["Druid forms"] = "드루이드 변신",
+    ["The set %s puts on"] = "%s 시 장착할 세트",
+    ["Auto: the %s set for the weights it is scored with now, else its first set. None: this form leaves your gear as it is. Or pick any of your sets."] = "자동: 지금 평가에 쓰는 가중치에 맞는 %s 세트, 없으면 첫 번째 세트. 없음: 이 변신은 장비를 바꾸지 않습니다. 또는 내 세트 중 하나를 고르세요.",
+    ["On: shifting into a form puts on its set, after combat if you are fighting."] = "켜짐: 변신하면 그 변신의 세트를 장착합니다. 전투 중이면 전투가 끝난 뒤에 장착합니다.",
+    ["Off: turn it on in Settings > General, under Spec and gear."] = "꺼짐: 설정 > 일반의 전문화와 장비에서 켜세요.",
+    ["In this form now"] = "현재 이 변신 중",
+    ["Auto: no set yet"] = "자동: 아직 세트 없음",
+    -- Features/SpecSets.lua
+    ["Cat Form"] = "표범 변신",
+    ["Bear Form"] = "곰 변신",
+    ["Moonkin Form"] = "달빛야수 변신",
+    -- UI/UI_Tab_Settings.lua
+    ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "표범, 곰, 달빛야수 변신 시 그 변신의 세트 장착",
+    ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "변신하면 그 변신의 세트를 장착하며, 전투 중이면 전투가 끝난 뒤에 장착합니다. 각 변신의 세트는 매크로와 세트의 세트 페이지 아래쪽에서 고릅니다. 자동은 변신에 맞는 전문화(야성 표범, 야성 곰, 조화)의 세트를 씁니다. 평소 모습, 여행 변신, 바다표범 변신은 아무것도 바꾸지 않습니다.",
+})

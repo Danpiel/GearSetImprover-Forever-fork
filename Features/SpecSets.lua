@@ -2,8 +2,8 @@
 -- GearSetImprover - SpecSets.lua (WoW Forever)
 -- Per character (by GUID): the Equipment Sets of each spec and the weights
 -- each set turns on, the names of the sets GSI saves, the "which set?"
--- prompt, dual spec (talent group per spec, /gsi go, /gsi toggle) and the
--- set <-> weights links.
+-- prompt, dual spec (talent group per spec, /gsi go, /gsi toggle), the
+-- set <-> weights links and the sets of the druid forms.
 -- ============================================================
 
 GSI_SpecSets = GSI_SpecSets or {}
@@ -466,6 +466,14 @@ local function MigratePresetSetNames()
             end
         end
     end
+    -- The sets chosen for the druid forms too
+    local formsKey = SpecSetCharKey(db and db.formSets)
+    local forms = db and db.formSets and db.formSets[formsKey]
+    if type(forms) == "table" then
+        for form, name in pairs(forms) do
+            if type(name) == "string" and renamed[name] then forms[form] = renamed[name] end
+        end
+    end
 
     local shown = {}
     for old, new in pairs(renamed) do shown[#shown + 1] = old .. " -> " .. new end
@@ -790,8 +798,9 @@ end
 
 -- Puts on one Equipment Manager set (after combat when fighting) and turns
 -- on the weights of the mode it was saved for. Returns true when it is on
--- or was just equipped.
-function GSI_UI:EquipNamedSet(setName, specIndex, verbose)
+-- or was just equipped. forLabel: what the chat line says the set is for
+-- (a druid form), instead of the spec's name.
+function GSI_UI:EquipNamedSet(setName, specIndex, verbose, forLabel)
     if not (setName and C_EquipmentSet and C_EquipmentSet.GetEquipmentSetID and C_EquipmentSet.UseEquipmentSet) then
         return false
     end
@@ -815,7 +824,8 @@ function GSI_UI:EquipNamedSet(setName, specIndex, verbose)
     end
     local ok = pcall(C_EquipmentSet.UseEquipmentSet, setID)
     if ok then
-        print(string.format(L["|cff00ff00[GearSetImprover]|r Equipped set '|cffffcc00%s|r' for |cff00ff00%s|r."], setName, L[SpecDisplayName(specIndex)]))
+        print(string.format(L["|cff00ff00[GearSetImprover]|r Equipped set '|cffffcc00%s|r' for |cff00ff00%s|r."], setName,
+            forLabel or L[SpecDisplayName(specIndex)]))
     end
     return ok
 end
@@ -1174,6 +1184,178 @@ do
         end)
         pcall(swapFrame.RegisterEvent, swapFrame, "EQUIPMENT_SWAP_FINISHED")
     end
+end
+
+-- ---------------------------------------------------------------
+-- Druid forms: shifting into Cat, Bear or Moonkin Form puts on that form's
+-- set (Settings, GearSetImproverDB.formSetAutoEquip, default off). Each
+-- form's set is chosen per character on the Sets page:
+-- GearSetImproverDB.formSets["Name-Realm"][form] = set name, or false for
+-- none (the form leaves the gear as it is). Not chosen is Auto: the set of
+-- the form's spec (Feral Cat, Feral Bear, Balance) for the mode that spec is
+-- scored in, else its first set. Gear cannot change in combat: when the
+-- combat ends, the set of the form the druid is in then goes on. Caster,
+-- travel and aquatic form change nothing.
+-- ---------------------------------------------------------------
+
+-- ids: the client's form IDs (GetShapeshiftFormID; Dire Bear Form is 8).
+-- spells: the form spells, for a client that gives no form ID.
+local DRUID_FORMS = {
+    { key = "cat", spec = 3, icon = 132115, ids = { [1] = true }, spells = { [768] = true } },
+    { key = "bear", spec = 2, icon = 132276, ids = { [5] = true, [8] = true }, spells = { [5487] = true, [9634] = true } },
+    { key = "moonkin", spec = 1, icon = 136036, ids = { [31] = true }, spells = { [24858] = true } },
+}
+
+local function FormInfo(form)
+    for _, f in ipairs(DRUID_FORMS) do
+        if f.key == form then return f end
+    end
+    return nil
+end
+
+local function FormLabel(form)
+    if form == "cat" then return L["Cat Form"] end
+    if form == "bear" then return L["Bear Form"] end
+    return L["Moonkin Form"]
+end
+
+-- The forms, for the Sets page: { { key =, spec =, icon =, label = }, ... }
+function GSI_UI:GetDruidForms()
+    local out = {}
+    for _, f in ipairs(DRUID_FORMS) do
+        out[#out + 1] = { key = f.key, spec = f.spec, icon = f.icon, label = FormLabel(f.key) }
+    end
+    return out
+end
+
+function GSI_UI:IsFormSetAutoEquip()
+    return (GearSetImproverDB and GearSetImproverDB.formSetAutoEquip == true) and true or false
+end
+
+-- The form the player is in now ("cat", "bear", "moonkin"), or nil: no form,
+-- or another one. By the form's ID, else by its spell (a client without form
+-- IDs, or with other numbers for them).
+function GSI_UI:GetDruidForm()
+    if type(GetShapeshiftFormID) == "function" then
+        local ok, id = pcall(GetShapeshiftFormID)
+        if ok and id then
+            for _, f in ipairs(DRUID_FORMS) do
+                if f.ids[id] then return f.key end
+            end
+        end
+    end
+    if type(GetShapeshiftForm) == "function" and type(GetShapeshiftFormInfo) == "function" then
+        local ok, index = pcall(GetShapeshiftForm)
+        if ok and type(index) == "number" and index > 0 then
+            local okI, _, _, _, spellID = pcall(GetShapeshiftFormInfo, index)
+            if okI and spellID then
+                for _, f in ipairs(DRUID_FORMS) do
+                    if f.spells[spellID] then return f.key end
+                end
+            end
+        end
+    end
+    return nil
+end
+
+local function StoredFormSets(create)
+    if create and not GearSetImproverDB then GearSetImproverDB = {} end
+    local db = GearSetImproverDB
+    if not db then return nil end
+    local key = SpecSetCharKey(db.formSets)
+    if create then
+        db.formSets = db.formSets or {}
+        db.formSets[key] = db.formSets[key] or {}
+    end
+    return db.formSets and db.formSets[key]
+end
+
+-- What was chosen for a form: a set name, false (none) or nil (Auto)
+function GSI_UI:GetFormSetChoice(form)
+    local t = StoredFormSets()
+    local v = t and t[form]
+    if v == false then return false end
+    if type(v) == "string" and v ~= "" then return v end
+    return nil
+end
+
+-- value: a set name, false (none) or nil (back to Auto)
+function GSI_UI:SetFormSetChoice(form, value)
+    if not FormInfo(form) then return end
+    if value ~= false and (type(value) ~= "string" or value == "") then value = nil end
+    StoredFormSets(true)[form] = value
+end
+
+-- The set a form puts on, or nil, and how it was found: "chosen", "auto"
+-- or "none". A chosen set is given even when it no longer exists.
+function GSI_UI:GetFormSet(form)
+    local f = FormInfo(form)
+    if not f then return nil, "none" end
+    local choice = self:GetFormSetChoice(form)
+    if choice == false then return nil, "none" end
+    if choice then return choice, "chosen" end
+    local modeNow = CurrentModeFor(f.spec)
+    local want = CanonMode(modeNow)
+    local first
+    for _, name in ipairs((self:GetSpecSets(f.spec, modeNow))) do
+        if SetExists(name) then
+            if self:GetSetMode(f.spec, name) == want then return name, "auto" end
+            first = first or name
+        end
+    end
+    return first, "auto"
+end
+
+local function EquipFormSet(form)
+    local name = GSI_UI:GetFormSet(form)
+    if not name then return false end
+    return GSI_UI:EquipNamedSet(name, FormInfo(form).spec, false, FormLabel(form))
+end
+
+-- The form seen last (a key, or false for none of the three) and whether a
+-- shift in combat waits for the combat to end
+local formFrame, lastForm, formAfterCombat = nil, false, false
+
+local function OnFormEvent(_, event)
+    local form = GSI_UI:GetDruidForm() or false
+    local was = lastForm
+    lastForm = form
+    if event == "PLAYER_REGEN_ENABLED" then
+        if not formAfterCombat then return end
+        formAfterCombat = false
+        if form then EquipFormSet(form) end
+        return
+    end
+    -- A loading screen only notes the form; leaving a form changes nothing
+    if event == "PLAYER_ENTERING_WORLD" or was == form or not form then return end
+    if InCombatLockdown and InCombatLockdown() then
+        formAfterCombat = true
+        return
+    end
+    EquipFormSet(form)
+end
+
+-- Listens for shifts while the setting is on, from the form the player is in
+-- now (called at login and when the setting changes)
+function GSI_SpecSets:ApplyFormSets()
+    if not formFrame then return end
+    formAfterCombat = false
+    lastForm = GSI_UI:GetDruidForm() or false
+    if GSI_UI:IsFormSetAutoEquip() then
+        for _, ev in ipairs({ "UPDATE_SHAPESHIFT_FORM", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD" }) do
+            pcall(formFrame.RegisterEvent, formFrame, ev)
+        end
+    else
+        formFrame:UnregisterAllEvents()
+    end
+end
+
+-- At login (GearSetImprover.lua): druids only
+function GSI_SpecSets:InitFormSets()
+    if formFrame or PlayerClassKey() ~= "DRUID" or not CreateFrame then return end
+    formFrame = CreateFrame("Frame")
+    formFrame:SetScript("OnEvent", OnFormEvent)
+    self:ApplyFormSets()
 end
 
 -- ---------------------------------------------------------------
