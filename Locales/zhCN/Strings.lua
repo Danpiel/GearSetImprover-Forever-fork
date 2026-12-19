@@ -1461,3 +1461,9 @@ GSI_AddTranslations("zhCN", {
     ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "变为猎豹、熊或枭兽形态时穿戴其方案",
     ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "变形时穿戴该形态的方案，战斗中则在战斗结束后穿戴。在“宏与方案”的“方案”页底部为每个形态选择方案；自动使用该形态对应专精（野性猎豹、野性熊、平衡）的方案。人形、旅行形态和水栖形态不会更换装备。",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Modals.lua
+    ["Cat, Bear and Moonkin Form can put on a set of their own"] = "猎豹、熊和枭兽形态可以各自穿戴专属方案",
+})

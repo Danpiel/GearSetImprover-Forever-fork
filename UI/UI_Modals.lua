@@ -336,11 +336,13 @@ end
 -- (GearSetImproverDB.whatsNewSeen keeps the version it last opened for), and
 -- from the What's new button of the sidebar or /gsi whatsnew. The Changelog
 -- window has the long version.
-local WHATS_NEW_VERSION = "2.5.0"
+local WHATS_NEW_VERSION = "2.6.0"
 
--- The main changes since the last version that had a What's new (2.0.0)
+-- The main changes since the last version that had a What's new of its own (2.0.0)
 local function WhatsNewItems()
     return {
+        { icon = "Interface\\Icons\\Ability_Druid_CatForm",
+          title = L["Druid forms"], text = L["Cat, Bear and Moonkin Form can put on a set of their own"] },
         { icon = "Interface\\Icons\\INV_Misc_Book_11",
           title = L["Text size"], text = L["From 90 to 140%, in Settings > General > Window"] },
         { icon = "Interface\\Icons\\INV_Misc_Spyglass_02",

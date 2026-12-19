@@ -1461,3 +1461,9 @@ GSI_AddTranslations("esES", {
     ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "La forma felina, de oso o de lechúcico lunar equipa su conjunto",
     ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "El conjunto de la forma se equipa al cambiar de forma, tras el combate si estás luchando. Elige el conjunto de cada forma al final de la página Conjuntos en Macros y conjuntos; Auto toma el conjunto de la especialización de la forma (Feral gato, Feral oso, Equilibrio). Las formas normal, de viaje y acuática no cambian nada.",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("esES", {
+    -- UI/UI_Modals.lua
+    ["Cat, Bear and Moonkin Form can put on a set of their own"] = "Las formas felina, de oso y de lechúcico lunar pueden equipar su propio conjunto",
+})

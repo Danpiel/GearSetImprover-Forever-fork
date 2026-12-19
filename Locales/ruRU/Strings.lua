@@ -547,3 +547,9 @@ GSI_AddTranslations("ruRU", {
     ["Shifting into Cat, Bear or Moonkin Form puts on its set"] = "Облик кошки, медведя или лунного совуха надевает свой комплект",
     ["The form's set goes on as you shift, after combat if you are fighting. Choose each form's set at the bottom of the Sets page on Macros & Sets; Auto takes the set of the form's spec (Feral Cat, Feral Bear, Balance). Caster, travel and aquatic form change nothing."] = "Комплект облика надевается, когда вы принимаете облик, в бою — после боя. Комплект каждого облика выбирается внизу страницы «Комплекты» на вкладке «Макросы и комплекты»; «Авто» берёт комплект специализации облика (Кошка, Медведь, Баланс). Обычный, походный и водный облики ничего не меняют.",
 })
+
+-- Added 2026-12-19
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Modals.lua
+    ["Cat, Bear and Moonkin Form can put on a set of their own"] = "Облики кошки, медведя и лунного совуха могут надевать свой комплект",
+})

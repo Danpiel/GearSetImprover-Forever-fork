@@ -1,3 +1,19 @@
+# GearSetImprover Forever v2.6.0
+
+### Druid Forms Put On Their Own Set
+
+* **Druid forms:** Cat, Bear and Moonkin Form can each put on a set of their own when you shift. *Settings -> General -> Spec and gear* turns it on. It is off by default, and only druids see it.
+* **Choosing the sets:** a new *Druid forms* card at the bottom of *Macros & Sets -> Sets* picks each form's set:
+  * *Auto*, the default: the set of the form's spec (Feral Cat, Feral Bear, Balance) for the weights it is scored with now;
+  * *None*: the form leaves your gear as it is;
+  * any of your sets.
+* **In combat** the gear cannot change. When the combat ends, the set of the form you are in then goes on. Caster, travel and aquatic form change nothing.
+* **Spec and weights:** with *A set you put on turns its spec and weights on*, a form's set turns its spec on too, so Bear Form scores your gear as Feral Bear.
+* **What's new** has a row for the druid forms.
+* **Localization:** every new text in all 9 languages.
+
+---
+
 # GearSetImprover Forever v2.5.0
 
 ### Other Players' Gear, Text Size, Lighter Armor by Default
