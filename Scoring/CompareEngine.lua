@@ -700,19 +700,23 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
         end
     end
 
-    if equipLoc == "INVTYPE_FINGER" then
-        -- Compare against the weaker ring (or empty slot) first so ties replace the weaker slot
-        local obj1 = setupObjs[INVSLOT_FINGER1]
-        local obj2 = setupObjs[INVSLOT_FINGER2]
-        local sc1 = (obj1 and obj1.link) and ((GSI_ItemScore and GSI_ItemScore:Calculate(obj1.link, specIndex, nil, effectiveMode, INVSLOT_FINGER1)) or 0) or -1
-        local sc2 = (obj2 and obj2.link) and ((GSI_ItemScore and GSI_ItemScore:Calculate(obj2.link, specIndex, nil, effectiveMode, INVSLOT_FINGER2)) or 0) or -1
+    if equipLoc == "INVTYPE_FINGER" or equipLoc == "INVTYPE_TRINKET" then
+        -- Compare against the weaker ring or trinket (or empty slot) first so ties replace the weaker slot
+        local slot1, slot2 = INVSLOT_FINGER1, INVSLOT_FINGER2
+        if equipLoc == "INVTYPE_TRINKET" then
+            slot1, slot2 = INVSLOT_TRINKET1, INVSLOT_TRINKET2
+        end
+        local obj1 = setupObjs[slot1]
+        local obj2 = setupObjs[slot2]
+        local sc1 = (obj1 and obj1.link) and ((GSI_ItemScore and GSI_ItemScore:Calculate(obj1.link, specIndex, nil, effectiveMode, slot1)) or 0) or -1
+        local sc2 = (obj2 and obj2.link) and ((GSI_ItemScore and GSI_ItemScore:Calculate(obj2.link, specIndex, nil, effectiveMode, slot2)) or 0) or -1
 
         if sc1 <= sc2 then
-            TestReplacement(INVSLOT_FINGER1)
-            TestReplacement(INVSLOT_FINGER2)
+            TestReplacement(slot1)
+            TestReplacement(slot2)
         else
-            TestReplacement(INVSLOT_FINGER2)
-            TestReplacement(INVSLOT_FINGER1)
+            TestReplacement(slot2)
+            TestReplacement(slot1)
         end
     elseif equipLoc == "INVTYPE_WEAPON" then
         TestReplacement(INVSLOT_MAINHAND)

@@ -1844,6 +1844,53 @@ local function run(locale, style)
     GetInventoryItemLink, GetInventoryItemID = wornLink, wornID
     GSI_CompareEngine:ResetCache()
 
+    -- A ring or a trinket goes where it adds most: in the weaker one's place, whichever slot that is, or in
+    -- the empty slot, where it adds its whole score; two equal ones give the first slot. The one worn in the
+    -- second slot, compared with itself, shows no difference.
+    stage = label .. " paired slots"
+    for _, pair in ipairs({
+        { name = "ring", first = INVSLOT_FINGER1, second = INVSLOT_FINGER2 },
+        { name = "trinket", first = INVSLOT_TRINKET1, second = INVSLOT_TRINKET2 },
+    }) do
+        local first, second = pair.first, pair.second
+        local strong, strong2, weak = fakeLink(10000 + first), fakeLink(10100 + first), fakeLink(20000 + first)
+        local candidate = fakeLink(10200 + first)   -- as strong as the strong ones
+        local function compare(item, worn1, worn2)
+            GetInventoryItemLink = function(unit, slot)
+                if slot == first then return worn1 end
+                if slot == second then return worn2 end
+                return wornLink(unit, slot)
+            end
+            GetInventoryItemID = function(unit, slot)
+                if slot == first or slot == second then return itemId(slot == first and worn1 or worn2) end
+                return wornID(unit, slot)
+            end
+            GSI_CompareEngine:ResetCache()
+            local link, _, score, delta, _, slot = GSI_CompareEngine:Compare(item)
+            return slot, delta, link, score
+        end
+        try("a " .. pair.name .. " is compared with both worn", function()
+            local slot, gain, link = compare(candidate, strong, weak)
+            assert(slot == second and link == weak and gain > 0,
+                string.format("the weaker one is second: slot %s, %s", tostring(slot), tostring(gain)))
+            local slot1, gain1, link1 = compare(candidate, weak, strong)
+            assert(slot1 == first and link1 == weak and math.abs(gain1 - gain) < 0.01,
+                string.format("the weaker one is first: slot %s, %s, not %s", tostring(slot1), tostring(gain1), tostring(gain)))
+            for empty, want in pairs({ [first] = first, [second] = second }) do
+                local at, delta, over, score = compare(weak, empty ~= first and strong or nil,
+                    empty ~= second and strong or nil)
+                assert(at == want and over == nil and delta > 0 and math.abs(delta - score) < 0.1,
+                    string.format("slot %d empty: slot %s, %s of %s", empty, tostring(at), tostring(delta), tostring(score)))
+            end
+            local tie, none = compare(candidate, strong, strong2)
+            assert(tie == first and none == 0, string.format("two equal ones: slot %s, %s", tostring(tie), tostring(none)))
+            local own, same = compare(weak, strong, weak)
+            assert(own == second and same == 0, string.format("the second one itself: slot %s, %s", tostring(own), tostring(same)))
+        end)
+    end
+    GetInventoryItemLink, GetInventoryItemID = wornLink, wornID
+    GSI_CompareEngine:ResetCache()
+
     -- Set bonuses without stats: the hand-made values (GSI_Overrides.Sets) fit the set data, and a
     -- whole set, a partial one and the next piece's tooltip line count a bonus that changes an
     -- ability (Battlegear of Glory 5: Bloodrage) and one that procs (Battlegear of Heroism 4). The
