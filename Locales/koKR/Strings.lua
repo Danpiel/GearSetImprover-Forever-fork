@@ -1467,3 +1467,12 @@ GSI_AddTranslations("koKR", {
     -- UI/UI_Modals.lua
     ["Cat, Bear and Moonkin Form can put on a set of their own"] = "표범, 곰, 달빛야수 변신이 각자의 세트를 장착할 수 있음",
 })
+
+-- Added 2026-12-21
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Recs.lua
+    ["the other faction's"] = "다른 진영 전용",
+    ["binds when picked up: for %s only"] = "획득 시 귀속: %s 전용",
+    ["Show unavailable"] = "획득 불가 표시",
+    ["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."] = "캐릭터가 얻을 수 없는 장비도 표시합니다: 다른 진영의 PvP 보상, 상인, 퀘스트, 평판, 그리고 배우지 않은 전문 기술로 만드는 획득 시 귀속 제작품. 출처는 빨간색으로 표시됩니다.",
+})

@@ -332,6 +332,14 @@ bosses drop something in it, and the other drops as the open world's. Its copy
 here is updated with a release of it, not by hand:
 `node tools/forever-data/loot.js <LibForeverLoot checkout> [tag]`.
 
+Gear to get lists only what the character can get. Beside the other
+faction's vendors, quests and reputations (the catalog's sides), it leaves out
+the other side's PvP rewards (LibForeverLoot's `GetItemSide`) and crafted gear
+that binds when picked up, of a profession the character has not (the client's
+`bindType`, once the item's data is in, against `GetProfessions` and the skill
+lines). "Show unavailable" lists those too, their sources in red with why; the
+best set is always made of what the character can get.
+
 ## Checks
 
 `bash tools/check/all.sh` runs everything CI runs:

@@ -88,6 +88,9 @@ end
 
 local PROFESSIONS = { [1] = L["Alchemy"], [2] = L["Blacksmithing"], [3] = L["Enchanting"], [4] = L["Engineering"],
     [8] = L["Leatherworking"], [9] = L["Mining"], [10] = L["Skinning"], [11] = L["Tailoring"] }
+-- The professions by their skill line (the client's, and LibForeverProfessions' IDs: an enchantment entry's pr) as
+-- the catalog numbers them (PROFESSIONS)
+local TRADE = { [171] = 1, [164] = 2, [333] = 3, [202] = 4, [165] = 8, [186] = 9, [393] = 10, [197] = 11 }
 
 local function LFID() return LibStub and LibStub("LibForeverItemData-1.0", true) end
 -- The newest copy of LibForeverLoot any addon loaded (GSI embeds one: Libs\LibForeverLoot)
@@ -352,15 +355,99 @@ local function ItemSources(e, id, lfl)
     return out
 end
 
--- The item's sources the character can use (the other faction's vendors and quests left out)
-local function OwnSources(all, side)
-    if not all then return nil end
-    local out = {}
-    for _, s in ipairs(all) do
-        local sSide = (s[1] == "q" or s[1] == "v") and s[4] or (s[1] == "r" and s[4]) or 0
-        if not sSide or sSide == 0 or side == 0 or sSide == side then out[#out + 1] = s end
+-- The professions the character has, as the catalog numbers them: { [profession] = true }; nil where the client
+-- tells none, and then no craft is left out for its profession
+local function KnownProfessions()
+    local out, told = {}, false
+    if GetProfessions and GetProfessionInfo then
+        local ok, a, b, c, d, e = pcall(GetProfessions)
+        if ok then
+            for _, index in pairs({ a, b, c, d, e }) do
+                local got, _, _, _, _, _, _, line = pcall(GetProfessionInfo, index)
+                if got and TRADE[line] then
+                    out[TRADE[line]] = true
+                    told = true
+                end
+            end
+        end
     end
-    return out
+    -- (the skill lines: the professions by their names in the client's language)
+    if GetNumSkillLines and GetSkillLineInfo then
+        local names = {}
+        for line, prof in pairs(TRADE) do
+            if C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillDisplayName then
+                local ok, name = pcall(C_TradeSkillUI.GetTradeSkillDisplayName, line)
+                if ok and type(name) == "string" and name ~= "" then names[name] = prof end
+            end
+            names[PROFESSIONS[prof]] = prof
+        end
+        local count = GetNumSkillLines() or 0
+        for i = 1, count do
+            local name, isHeader = GetSkillLineInfo(i)
+            if name and not isHeader and names[name] then out[names[name]] = true end
+        end
+        told = told or count > 0
+    end
+    return told and out or nil
+end
+
+-- Whether an item binds when picked up (a crafted one is then its crafter's own); false while the client loads it
+local BIND_ON_PICKUP = (Enum and Enum.ItemBind and Enum.ItemBind.OnAcquire) or 1
+local function BindsOnPickup(id)
+    local bind = select(14, GetItemInfo(id))
+    if bind == nil and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+    return bind == BIND_ON_PICKUP
+end
+
+-- The side a PvP reward is for, as LibForeverLoot marks it (GetItemSide): 1 the Alliance, 2 the Horde, 0 both
+local SIDE_NUMBER = { Alliance = 1, Horde = 2 }
+local function PvPSide(id, lfl)
+    if not (id and lfl and lfl.GetItemSide) then return 0 end
+    local ok, side = pcall(lfl.GetItemSide, lfl, id)
+    return ok and SIDE_NUMBER[side or ""] or 0
+end
+
+-- Why a source of an item is of no use to the character, or nil: the other faction's vendors, quests, reputations and
+-- PvP rewards; a craft of a profession it has not, for an item that binds when picked up (whoever crafts it keeps it).
+-- profs: KnownProfessions(), nil to let every craft be.
+local function WhyNot(s, id, side, lfl, profs)
+    local k = s[1]
+    local sSide = 0
+    if k == "q" or k == "v" or k == "r" then
+        sSide = s[4] or 0
+    elseif k == "p" then
+        sSide = PvPSide(id, lfl)
+    end
+    if side ~= 0 and sSide ~= 0 and sSide ~= side then return L["the other faction's"] end
+    if k == "c" and profs and id and not profs[s[2]] and BindsOnPickup(id) then
+        return string.format(L["binds when picked up: for %s only"], PROFESSIONS[s[2]] or L["Crafting"])
+    end
+end
+
+-- The item's sources the character can use; with keepAll the others too, after them. why: { [source] = why it is
+-- of no use }, nil when every source is of use.
+local function Usable(all, side, id, lfl, profs, keepAll)
+    if not all then return nil, nil end
+    local out, bad, why = {}, {}, nil
+    for _, s in ipairs(all) do
+        local reason = WhyNot(s, id, side, lfl, profs)
+        if reason then
+            why = why or {}
+            why[s] = reason
+            bad[#bad + 1] = s
+        else
+            out[#out + 1] = s
+        end
+    end
+    if keepAll then
+        for _, s in ipairs(bad) do out[#out + 1] = s end
+    end
+    return out, why
+end
+
+-- The item's sources the character can use: the other faction's vendors, quests, reputations and PvP rewards left out
+local function OwnSources(all, side, id, lfl)
+    return (Usable(all, side, id, lfl, nil, false))
 end
 
 -- The catalog's zones that are a dungeon or a raid: { [zone] = "dungeon" or "raid" }, the zones where a boss
@@ -500,8 +587,10 @@ local function Shortlist(list, keep, goal, more)
 end
 
 -- The slot's candidates: { id, quick, src, opens, below }, best quick score first, then those a stat goal adds. below:
--- for a level under the range's first one (such items are shown only where they beat the gear of the range).
-local function Collect(slot, st)
+-- for a level under the range's first one (such items are shown only where they beat the gear of the range). What
+-- the character cannot get (Usable) is left out, unless the tab shows it (st.showUnavailable; never for the best set:
+-- forPlan).
+local function Collect(slot, st, forPlan)
     local lib = LFID()
     local cat = lib and lib.Catalog
     if not cat then return {}, 0 end
@@ -511,6 +600,8 @@ local function Collect(slot, st)
     local maxLevel = to or (st.level == "any" and 999) or (st.level == "plus5" and level + 5) or level
     local _, _, classID = UnitClass("player")
     local side = PlayerFaction()
+    local profs = KnownProfessions()
+    local keepAll = st.showUnavailable and not forPlan
     local now = (GetServerTime and GetServerTime()) or time()
     local dual = slot.dualWield and GSI_ClassicData and GSI_ClassicData.CanDualWield and GSI_ClassicData:CanDualWield()
     local hide = st.hideKinds
@@ -530,11 +621,11 @@ local function Collect(slot, st)
             end
             if classOK then
                 local all = ItemSources(e, id, lfl)
-                local src = OwnSources(all, side)
+                local src = Usable(all, side, id, lfl, profs, keepAll)
                 -- shown when any of its sources is of a ticked kind
                 local kindOK = allKinds or (not hide.world and not (all and #all > 0))
                 if not kindOK and src then src, kindOK = TickedFirst(cat, src, hide, lfl) end
-                -- every source of it belongs to the other faction: not for this character
+                -- no source of it is of use to this character (the other faction's, a craft it cannot make): not for it
                 if kindOK and not (all and #all > 0 and src and #src == 0) then
                     local usable = true
                     if GSI_OptimizationEngine and GSI_OptimizationEngine.IsItemUsableForPlayer then
@@ -580,7 +671,7 @@ local function WishCandidates(cat, lfl)
         local e = cat.items[w.id]
         list[#list + 1] = {
             id = w.id, entry = e or { q = w.quality, r = 0 }, wishSlot = w.slot, srcLines = w.src,
-            src = e and OwnSources(ItemSources(e, w.id, lfl), side) or nil,
+            src = e and OwnSources(ItemSources(e, w.id, lfl), side, w.id, lfl) or nil,
             opens = (e and e.o and e.o > now) and e.o or nil,
         }
     end
@@ -1045,6 +1136,30 @@ function GSI_UI:DrawRecommendations(parent)
         State().hideLater = cb:GetChecked() and true or nil
         GSI_UI:UpdateRecommendations(parent, true)
     end)
+    -- What the character cannot get: left out, or shown with its sources in red (a slot's list only: the best set
+    -- is made of what it can get)
+    local unavail = CreateFrame("CheckButton", nil, filters, "UICheckButtonTemplate")
+    unavail:SetSize(28, 20)
+    unavail:SetPoint("TOPLEFT", filters, "TOPLEFT", 290, -58)
+    if self.SkinCheckbox then self:SkinCheckbox(unavail) end
+    unavail.label = self:CreateText(unavail, "SMALL", L["Show unavailable"], "LEFT")
+    unavail.label:SetPoint("LEFT", unavail, "RIGHT", 8, 0)
+    unavail.label:SetPoint("RIGHT", filters, "RIGHT", 0, 0)
+    unavail.label:SetWordWrap(false)
+    later.label:SetPoint("RIGHT", unavail, "LEFT", -8, 0)
+    unavail:SetChecked(st.showUnavailable and true or false)
+    unavail:SetScript("OnClick", function(cb)
+        State().showUnavailable = cb:GetChecked() and true or nil
+        GSI_UI:UpdateRecommendations(parent, true)
+    end)
+    unavail:SetScript("OnEnter", function(cb)
+        GameTooltip:SetOwner(cb, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine(L["Show unavailable"], 1, 1, 1)
+        GameTooltip:AddLine(L["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."], 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    unavail:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    parent.unavailBox = unavail
     parent.filters = filters
     parent.filterButtons = { kindBtn, levelBtn, fromBox, toBox, goalBtn, goalBox }
     parent.slotFilters = { kindBtn, levelBtn, fromBox, dash, toBox, goalBtn, goalText, later }
@@ -1372,6 +1487,7 @@ local function RefreshViewControls(parent, view)
     local wish = view == "wish"
     local filtered = view == "slot" or view == "plan"
     for _, w in ipairs(parent.slotFilters or {}) do w:SetShown(filtered) end
+    if parent.unavailBox then parent.unavailBox:SetShown(view == "slot") end
     if parent.goalBox then parent.goalBox:SetShown(filtered and SavedGoal().stat ~= nil) end
     if parent.filters then parent.filters:SetHeight(filtered and 80 or 52) end
     for _, w in ipairs(parent.planFilters or {}) do w:SetShown(view == "plan") end
@@ -1444,7 +1560,7 @@ local function PlanGather(st)
         local ids = {}
         for _, slot in ipairs(SLOTS) do
             if slot.types then
-                local list = Collect(slot, st)
+                local list = Collect(slot, st, true)
                 local keep = (slot.types[12] or slot.types[14]) and #list or (PLAN_RAW[slot.id] or PLAN_RAW.default)
                 local out = {}
                 for i, c in ipairs(Shortlist(list, keep, StatGoal() or { stat = "Defense" }, PLAN_GOAL)) do out[i] = c.id end
@@ -1463,7 +1579,7 @@ local function PlanSourceLines(parent, o)
     local cat, lfl = parent.planCat, parent.planLfl
     local lines = {}
     local e = cat and cat.items[o.id]
-    local src = e and OwnSources(ItemSources(e, o.id, lfl), PlayerFaction())
+    local src = e and OwnSources(ItemSources(e, o.id, lfl), PlayerFaction(), o.id, lfl)
     for _, s in ipairs(src and TickedFirst(cat, src, State().hideKinds, lfl) or {}) do
         lines[#lines + 1] = SourceText(cat, s, lfl)
     end
@@ -1771,9 +1887,6 @@ end
 
 -- Where an enchantment comes from: the trainer, where its formula or its item comes from (LibForeverLoot's drops of
 -- it first, as in the slots' lists), what makes the item
--- LibForeverProfessions' profession IDs (an enchantment entry's pr) as the catalog's (PROFESSIONS)
-local TRADE = { [171] = 1, [164] = 2, [333] = 3, [202] = 4, [165] = 8, [186] = 9, [393] = 10, [197] = 11 }
-
 local function EnchantSourceLines(x, lfl)
     local lines = {}
     local trade = x.pr and x.pr ~= 333 and PROFESSIONS[TRADE[x.pr] or 0]
@@ -1784,7 +1897,7 @@ local function EnchantSourceLines(x, lfl)
     end
     local names = GSI_EnchantAdvisor:Names()
     local all = ItemSources({ src = x.src }, x.fi or x.item, lfl)
-    for _, s in ipairs(OwnSources(all, PlayerFaction()) or {}) do
+    for _, s in ipairs(OwnSources(all, PlayerFaction(), x.fi or x.item, lfl) or {}) do
         lines[#lines + 1] = SourceText(names, s, lfl)
     end
     if #lines == 0 then lines[1] = L["World drop or unknown source"] end
@@ -2087,10 +2200,21 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
 
     -- Rows: by GSI gain in every slot (upgrades first), those still loading left out until they are scored. With a
     -- stat goal the items that leave less of it missing go first.
+    -- A scored item's data is in, and with it whether it binds when picked up: its sources are looked at again
+    -- (Usable), what is of no use to the character left out, or with "Show unavailable" kept and marked
     local scored, loading = {}, 0
+    local profs, side = not wish and KnownProfessions(), PlayerFaction()
     for _, c in ipairs(parent.candidates) do
         if c.gsi then
-            scored[#scored + 1] = c
+            local keep = true
+            if not wish and c.src and #c.src > 0 then
+                -- (shown: the sources of use first, so that the row names one; the others after them, in red)
+                local usable, why = Usable(c.src, side, c.id, lfl, profs, st.showUnavailable)
+                c.why = why
+                c.src = usable
+                keep = #usable > 0
+            end
+            if keep then scored[#scored + 1] = c end
         elseif c.gsi == nil then
             loading = loading + 1
         end
@@ -2146,6 +2270,7 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
     for i = 1, n do
         local c = scored[i]
         sig[i] = c.id .. ":" .. string.format("%.1f", c.gsi.delta) .. ":" .. (GetItemInfo(c.id) and 1 or 0)
+            .. (c.why and ":x" or "")
     end
     sig = (goal and (goal.stat .. goal.value) or "") .. "|" .. table.concat(sig, ",")
     parent.drawnFresh = true
@@ -2173,7 +2298,10 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
         -- sources: the first one on the row, all of them in the tooltip
         local lines = {}
-        for _, s in ipairs(c.src or {}) do lines[#lines + 1] = SourceText(cat, s, lfl) end
+        for _, s in ipairs(c.src or {}) do
+            local line, why = SourceText(cat, s, lfl), c.why and c.why[s]
+            lines[#lines + 1] = why and string.format("|cffff6f6f%s (%s)|r", line, why) or line
+        end
         if #lines == 0 then
             for _, line in ipairs(c.srcLines or {}) do lines[#lines + 1] = line end
         end
