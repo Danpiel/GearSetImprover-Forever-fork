@@ -1848,7 +1848,7 @@ function GSI_OptimizationEngine:EvaluateSetup(setup, overrideSpecIndex, override
         if hitCapCfg then
             local isAoEProfile = (v22Profile and v22Profile.isAoEProfile) or (effectiveMode == "AOE")
             local usesSpellHit = IsCasterSpec(role, class, specIndex) or (caps and caps.SPELL_HIT ~= nil and caps.HIT == nil)
-            local capThreshold = hitCapCfg.cap_total_pct or hitCapCfg.cap_total or (usesSpellHit and 16 or 9)
+            local capThreshold = hitCapCfg.cap_total_pct or hitCapCfg.cap_total or (usesSpellHit and 16 or 8)
             if usesSpellHit and not isAoEProfile and capThreshold >= 16 and GSI_Config and GSI_Config.Caps and GSI_Config.Caps.SpellHitCap then
                 capThreshold = GSI_Config.Caps.SpellHitCap
             end

@@ -38,10 +38,10 @@ GSI_Config:RegisterProfiles({
                 ["cap_total_pct"] = 24.60,
                 ["above_w"] = 0.00,
                 tiers = {
-                    { from_pct = 0, to_pct = 9, w = 14.40, note = "9 % Gelb-Hit-Cap für Finsterer Stoß" },
-                    { from_pct = 9, to_pct = 24.60, w = 5.20, note = "Skaliert White-Hits und Kampfpotenzial" },
+                    { from_pct = 0, to_pct = 8, w = 14.40, note = "8 % Gelb-Hit-Cap für Finsterer Stoß" },
+                    { from_pct = 8, to_pct = 24.60, w = 5.20, note = "Skaliert White-Hits und Kampfpotenzial" },
                 },
-                ["note"] = "DW-Hit: 9 % Gelb, 24.6 % White-Cap.",
+                ["note"] = "DW-Hit: 8 % Gelb, 24.6 % White-Cap.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -102,10 +102,10 @@ GSI_Config:RegisterProfiles({
                 ["cap_total_pct"] = 27.00,
                 ["above_w"] = 0.00,
                 tiers = {
-                    { from_pct = 0, to_pct = 9, w = 14.20, note = "9 % Gelb-Hit-Cap für Meucheln und Mutilate" },
-                    { from_pct = 9, to_pct = 27, w = 4.80, note = "Skaliert White-Hits und Gift-Procs der Beidhändigkeit" },
+                    { from_pct = 0, to_pct = 8, w = 14.20, note = "8 % Gelb-Hit-Cap für Meucheln und Mutilate" },
+                    { from_pct = 8, to_pct = 27, w = 4.80, note = "Skaliert White-Hits und Gift-Procs der Beidhändigkeit" },
                 },
-                ["note"] = "DW-Hit: 9 % Gelb, 27 % White-Cap.",
+                ["note"] = "DW-Hit: 8 % Gelb, 27 % White-Cap.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -161,10 +161,10 @@ GSI_Config:RegisterProfiles({
                 ["cap_total_pct"] = 27.00,
                 ["above_w"] = 0.00,
                 tiers = {
-                    { from_pct = 0, to_pct = 9, w = 13.80, note = "Gelbes Nahkampf-Hit-Cap gegen Stufe 63 Raidbosse" },
-                    { from_pct = 9, to_pct = 27.00, w = 4.60, note = "Skaliert White-Hits bis zum DW-White-Cap" },
+                    { from_pct = 0, to_pct = 8, w = 13.80, note = "Gelbes Nahkampf-Hit-Cap gegen Stufe 63 Raidbosse" },
+                    { from_pct = 8, to_pct = 27.00, w = 4.60, note = "Skaliert White-Hits bis zum DW-White-Cap" },
                 },
-                ["note"] = "9 % Gelb-Hit, 27 % White-Cap.",
+                ["note"] = "8 % Gelb-Hit, 27 % White-Cap.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -228,10 +228,10 @@ GSI_Config:RegisterProfiles({
         caps = {
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9.00,
+                ["cap_total_pct"] = 8.00,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Hit-Cap für Zweihand-Verstärker (kein Dual Wield!).",
+                ["note"] = "8 % Hit-Cap für Zweihand-Verstärker (kein Dual Wield!).",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",

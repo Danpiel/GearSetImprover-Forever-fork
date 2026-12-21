@@ -51,10 +51,10 @@ GSI_Config:RegisterProfiles({
         caps = {
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9,
+                ["cap_total_pct"] = 8,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "Gelbes Nahkampf-Hit-Cap 9 % gegen Stufe 63 Raidbosse.",
+                ["note"] = "Gelbes Nahkampf-Hit-Cap 8 % gegen Stufe 63 Raidbosse.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -125,10 +125,10 @@ GSI_Config:RegisterProfiles({
             },
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9,
+                ["cap_total_pct"] = 8,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Gelb-Hit-Cap für verlässliche Spott- und Schildschlag-Treffer.",
+                ["note"] = "8 % Gelb-Hit-Cap für verlässliche Spott- und Schildschlag-Treffer.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -193,10 +193,10 @@ GSI_Config:RegisterProfiles({
             },
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9,
+                ["cap_total_pct"] = 8,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Gelb-Hit garantiert verlässliche Aggro-Applikation.",
+                ["note"] = "8 % Gelb-Hit garantiert verlässliche Aggro-Applikation.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -258,10 +258,10 @@ GSI_Config:RegisterProfiles({
         caps = {
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9,
+                ["cap_total_pct"] = 8,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Nahkampf-Hit für Siegel- und Richturteil-Treffer.",
+                ["note"] = "8 % Nahkampf-Hit für Siegel- und Richturteil-Treffer.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -333,10 +333,10 @@ GSI_Config:RegisterProfiles({
             },
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9,
+                ["cap_total_pct"] = 8,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Hit für verlässliche Treffer.",
+                ["note"] = "8 % Hit für verlässliche Treffer.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -405,10 +405,10 @@ GSI_Config:RegisterProfiles({
             },
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9,
+                ["cap_total_pct"] = 8,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Hit für unfehlbare Holy-Strike- und Richturteil-TPS.",
+                ["note"] = "8 % Hit für unfehlbare Holy-Strike- und Richturteil-TPS.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -507,10 +507,10 @@ GSI_Config:RegisterProfiles({
         caps = {
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9.00,
+                ["cap_total_pct"] = 8.00,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Distanz-Hit gegen Raidbosse.",
+                ["note"] = "8 % Distanz-Hit gegen Raidbosse.",
             },
             ["WEAPON_SKILL"] = {
                 ["stat"] = "WEAPON_SKILL",

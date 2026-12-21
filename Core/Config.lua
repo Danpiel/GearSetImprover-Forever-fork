@@ -942,7 +942,7 @@ GSI_Config.Rules = {
 }
 
 GSI_Config.Caps = {
-    MeleeHitCap           = 9.0,   -- Yellow hit cap vs. raid bosses (9% base miss)
+    MeleeHitCap           = 8.0,   -- Yellow hit cap vs. raid bosses (8% base miss in Forever)
     SpellHitCap           = 16.0,  -- Caster hit cap vs. raid bosses (16% base miss)
     AvoidanceReductionCap = 5.6,   -- v2.2: Boss dodge/parry avoidance reduction cap (5.6% flat)
     TankDefenseCap        = 440,   -- Crit immunity defense skill cap for tanks

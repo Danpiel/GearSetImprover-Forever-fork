@@ -1230,7 +1230,7 @@ local function BuildRadarAxes()
     end
     local currentLevelCap = usesSpellHit and 4 or 5
     local caps = GSI_Config and GSI_Config.Caps or {}
-    local raidBossCap = usesSpellHit and (caps.SpellHitCap or 16) or (caps.MeleeHitCap or 9)
+    local raidBossCap = usesSpellHit and (caps.SpellHitCap or 16) or (caps.MeleeHitCap or 8)
     local hitTargets = {
         current = hit,
         currentLevelCap = currentLevelCap,
