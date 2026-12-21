@@ -15,7 +15,9 @@ WoW Forever item data as a standalone library:
   slot, level, stats, item set and sources (drop: boss and zone, quest,
   vendor, craft, reputation, PvP), from wowsims/forever: the classic raids
   Forever has not opened are left out, loot of raids that open on a date
-  carries the date.
+  carries the date. The gear Forever's professions make that wowsims has not
+  (its own new recipes, low level crafts) is added from LibForeverProfessions'
+  recipes and the items' Wowhead tooltips.
 
 - the enchantments that can be had in WoW Forever: what each gives, in the
   stat keys above (`lib.EnchantStats`, tables from load), and (`lib.Enchants`,
