@@ -158,9 +158,12 @@ end
 -- ------------------------------------------------------------
 -- An Equipment Manager set as a setup, so a tooltip line for another spec
 -- can compare the item with that spec's own gear instead of what is worn.
--- Slots the set ignores keep the worn item. Each set item is looked up by its
--- item ID: worn first, then the bags, then the bank as last seen, else its
--- plain link.
+-- Slots the set ignores, or holds nothing in, keep the worn item: a set saved
+-- before the player had a weapon, a cloak or rings would otherwise make every
+-- item for those slots look better by its whole score. A worn item the set
+-- already holds in another slot (a ring moved to the other finger) is not
+-- counted twice. Each set item is looked up by its item ID: worn first, then
+-- the bags, then the bank as last seen, else its plain link.
 -- Made anew for every comparison, so it holds the set's items where they
 -- are now; only the bank's links are remembered (below), as the bank cannot
 -- be read while it is closed.
@@ -322,12 +325,14 @@ local function BuildSetSetup(setID)
     end
     local bagByID = nil
     local setup = {}
+    local open, setItemIDs = {}, {}
     for _, slotID in ipairs(equipSlots) do
         local id = ids[slotID]
         local link = nil
-        if ignored[slotID] then
-            link = worn[slotID]
-        elseif type(id) == "number" and id > 1 then
+        if ignored[slotID] or not (type(id) == "number" and id > 1) then
+            open[#open + 1] = slotID
+        else
+            setItemIDs[id] = true
             link = GSI_CompareEngine:GetEquipmentSetItemLink(locations[slotID], id)
             if not link and GetInventoryItemID and GetInventoryItemID("player", slotID) == id then
                 link = worn[slotID]
@@ -344,6 +349,13 @@ local function BuildSetSetup(setID)
             link = link or select(2, GetItemInfo(id)) or ("item:" .. id)
         end
         if link then
+            setup[slotID] = { link = link, source = "equipped", slot = slotID }
+        end
+    end
+    for _, slotID in ipairs(open) do
+        local link = worn[slotID]
+        local id = link and tonumber(link:match("item:(%d+)"))
+        if link and not (id and setItemIDs[id]) then
             setup[slotID] = { link = link, source = "equipped", slot = slotID }
         end
     end
