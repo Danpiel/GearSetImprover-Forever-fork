@@ -14,7 +14,7 @@
 ## Author: GSI Team
 ## Version: 2.7.2
 ## X-Curse-Project-ID: 1711424
-## SavedVariables: GearSetImproverDB, GearSetImproverLog
+## SavedVariables: GearSetImproverDB, GearSetImproverLog, LibDanpielUIDB
 ## IconTexture: Interface\AddOns\GearSetImprover\Textures\icon.png
 ## AddonCompartmentFunc: GearSetImprover_OnAddonCompartmentClick
 ## OptionalDeps: Ace3, EllesmereUI, simple-disenchant-tooltip, Blackthornes_TS, TradeSkillMaster, Auctionizer, Auctionator, LibForeverLoot
@@ -49,6 +49,7 @@ Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_ruRU.lua [AllowLoadTextLoca
 Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_zhCN.lua [AllowLoadTextLocale zhCN]
 Libs\LibForeverTrinketData-1.0\Data\Locales\Trinkets_zhTW.lua [AllowLoadTextLocale zhTW]
 Libs\LibForeverLoot\lib.xml
+Libs\LibDanpielUI\LibDanpielUI.lua
 
 # Translations of the addon's own texts
 Locales\Locales.lua
@@ -114,6 +115,7 @@ UI\UI_Tab_Macros.lua
 Features\JunkTab.lua
 UI\UI_Modals.lua
 UI\UI_Tab_Settings.lua
+UI\UI_SharedSettings.lua
 Features\SideTab.lua
 Features\MerchantOverlay.lua
 Features\MinimapButton.lua

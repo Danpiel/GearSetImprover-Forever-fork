@@ -66,7 +66,9 @@ local function tocFiles(locale)
     return files
 end
 
+-- (Libs/LibDanpielUI is a window, not data: tools/check/ui.lua loads it)
 local function isData(path)
+    if path:match("^Libs/LibDanpielUI/") then return false end
     return path:match("^Libs/") or path:match("^Locales/") or path:match("^Weights/Profiles_[%w_]+%.lua$")
 end
 

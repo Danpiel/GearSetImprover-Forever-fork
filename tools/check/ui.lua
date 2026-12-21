@@ -662,12 +662,14 @@ local function run(locale, style)
     newWidget("Frame", "MapQuestInfoRewardsFrame").RewardButtons = {}
 
     stage = label .. " load"
+    -- Every file of an addon gets the same table, as in the client
+    local addonTable = {}
     for _, path in ipairs(tocFiles(locale)) do
         local chunk, err = loadfile(path)
         if not chunk then
             problem(tostring(err))
         else
-            try(path, chunk, "GearSetImprover", {})
+            try(path, function() chunk("GearSetImprover", addonTable) end)
         end
     end
     if type(rawget(_G, "GSI_UI")) ~= "table" then
@@ -716,6 +718,28 @@ local function run(locale, style)
         end
         GSI_UI:ResetWindowGeometry()
         if saved.window ~= nil then problem("Reset size and position kept the saved size and place") end
+    end)
+
+    stage = label .. " shared settings"
+    -- GSI's page in the shared settings window (/daddons): it opens, every switch goes on and off,
+    -- and the values are the ones they were
+    try("shared settings", function()
+        local shared = rawget(_G, "LibDanpielUI_1")
+        shared:Menu("GearSetImprover")
+        local host = shared.frame.hosts.GearSetImprover
+        local switches = 0
+        for _, w in ipairs({ unpack(created) }) do
+            if rawget(w, "__kind") == "CheckButton" and rawget(w, "__parent") == host then
+                switches = switches + 1
+                local was = w:GetChecked()
+                w:Click()
+                if w:GetChecked() == was then problem("switch " .. switches .. " of the shared settings does not change") end
+                w:Click()
+                if w:GetChecked() ~= was then problem("switch " .. switches .. " of the shared settings does not change back") end
+            end
+        end
+        if switches ~= 10 then problem("the shared settings have " .. switches .. " switches, not 10") end
+        shared.frame:Hide()
     end)
 
     stage = label .. " text size"
