@@ -1467,3 +1467,15 @@ GSI_AddTranslations("itIT", {
     -- UI/UI_Modals.lua
     ["Cat, Bear and Moonkin Form can put on a set of their own"] = "Le Forme Felina, d'Orso e di Lunagufo possono equipaggiare un proprio set",
 })
+
+-- Added 2026-12-21
+GSI_AddTranslations("itIT", {
+    -- UI/UI_Tab_Recs.lua
+    ["the other faction's"] = "dell'altra fazione",
+    ["binds when picked up: for %s only"] = "si vincola alla raccolta: solo per %s",
+    ["Show unavailable"] = "Mostra non disponibili",
+    ["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."] = "Anche l'equipaggiamento che il tuo personaggio non può ottenere: ricompense PvP, mercanti, missioni e reputazioni dell'altra fazione, e oggetti creati che si vincolano alla raccolta di una professione che non hai. Le loro fonti sono in rosso.",
+    -- UI/UI_Modals.lua
+    ["Only what you can get"] = "Solo ciò che puoi ottenere",
+    ["The other side's PvP gear and crafts you cannot use left out"] = "Senza l'equipaggiamento PvP dell'altra parte né creazioni inutilizzabili",
+})

@@ -553,3 +553,15 @@ GSI_AddTranslations("ruRU", {
     -- UI/UI_Modals.lua
     ["Cat, Bear and Moonkin Form can put on a set of their own"] = "Облики кошки, медведя и лунного совуха могут надевать свой комплект",
 })
+
+-- Added 2026-12-21
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Recs.lua
+    ["the other faction's"] = "другой фракции",
+    ["binds when picked up: for %s only"] = "персональный: только для профессии «%s»",
+    ["Show unavailable"] = "Показывать недоступные",
+    ["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."] = "Также снаряжение, которое ваш персонаж получить не может: награды PvP, торговцы, задания и репутации другой фракции, а также созданные вещи, которые становятся персональными при получении, если у вас нет нужной профессии. Их источники выделены красным.",
+    -- UI/UI_Modals.lua
+    ["Only what you can get"] = "Только доступное",
+    ["The other side's PvP gear and crafts you cannot use left out"] = "Без PvP-снаряжения другой стороны и чужого персонального крафта",
+})

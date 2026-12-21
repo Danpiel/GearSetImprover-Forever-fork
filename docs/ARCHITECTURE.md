@@ -313,7 +313,7 @@ survival profiles and AoE profiles without a rotation stay hand-made.
 | `Libs/LibForeverTrinketData-1.0/Data/Gear.lua` | `tools/forever-data/build.js` | the English Wowhead tooltips of the items in `gear-ids.txt` (from the catalog: `build.js --gear-ids`), `wowsims-gear.json` (`build.js --wowsims <db.json>`), `manual.js` |
 | `Libs/LibForeverItemData-1.0/Data/Items.lua` | `tools/forever-data/items.js` | wowsims/forever `db.json` |
 | `Libs/LibForeverItemData-1.0/Data/Enchants.lua` | `tools/forever-data/enchants.js` | wowsims/forever `db.json` (what each enchantment gives and goes on, where its formula or item comes from; the temporary enchantments of weapons among its consumables); LibForeverProfessions' `dataset/forever-professions.json` (a release tag of https://github.com/Danpiel/LibForeverProfessions: the recipes, their reagents, trainers' and vendors' prices); `enchant-sources.json` (what the quests that give an arcanum or a mantle ask for and what vendors ask for the mantles: Wowhead's WoW Forever pages) |
-| `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json`; the open raids' bosses and their drops from LibForeverLoot's `dataset/forever-loot.json` (a release tag of https://github.com/Danpiel/LibForeverLoot) |
+| `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json`; the open raids' bosses and their drops from LibForeverLoot's `dataset/forever-loot.json` (a release tag of https://github.com/Danpiel/LibForeverLoot); the gear Forever's professions make that `db.json` has not (its own new recipes, low level crafts) from LibForeverProfessions' `dataset/forever-professions.json` and the items' English Wowhead tooltips (`catalog.js --craft-ids` writes `craft-ids.txt`, `fetch.js items craft-ids.txt enUS` caches them) |
 | `Libs/LibForeverTrinketData-1.0/Data/BiS.lua` | `tools/forever-data/bis.js` | Wowhead Best in Slot guides |
 | `Libs/LibForeverLoot/` (the whole folder) | `tools/forever-data/loot.js` | a release tag of [LibForeverLoot](https://github.com/Danpiel/LibForeverLoot), whose CI rebuilds it every day from the game's tables, EG Link and AllTheThings |
 | `Locales/<locale>/Strings.lua` (new keys) | `tools/l10n.js` | `L["..."]` in the code |
@@ -331,6 +331,14 @@ raid's drop from a dungeon's; a catalog zone counts as the instance whose
 bosses drop something in it, and the other drops as the open world's. Its copy
 here is updated with a release of it, not by hand:
 `node tools/forever-data/loot.js <LibForeverLoot checkout> [tag]`.
+
+Gear to get lists only what the character can get. Beside the other
+faction's vendors, quests and reputations (the catalog's sides), it leaves out
+the other side's PvP rewards (LibForeverLoot's `GetItemSide`) and crafted gear
+that binds when picked up, of a profession the character has not (the client's
+`bindType`, once the item's data is in, against `GetProfessions` and the skill
+lines). "Show unavailable" lists those too, their sources in red with why; the
+best set is always made of what the character can get.
 
 ## Checks
 

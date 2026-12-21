@@ -286,6 +286,17 @@ scoreWidget.deltaPill = CreatePill(scoreWidget, L["OPTIMAL"], "ACCENT")
 scoreWidget.deltaPill:SetPoint("RIGHT", -6, 0)
 scoreWidget.val:SetPoint("RIGHT", scoreWidget.deltaPill, "LEFT", -8, 0)
 
+-- The widget as wide as its label, the score and the pill need, never narrower than the layout's 244: the label and
+-- the pill are longer in other languages ("ОЦЕНКА GSI", "ОПТИМАЛЬНО"), the score grows a digit, and the text size can
+-- be raised. The spec and mode buttons left of it move along.
+local function TextWidth(fs)
+    return (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth()) or fs:GetStringWidth() or 0
+end
+local function FitScoreWidget(w)
+    local need = 12 + TextWidth(w.lbl) + 8 + TextWidth(w.val) + 8 + (w.deltaPill:GetWidth() or 0) + 6 + 4
+    w:SetWidth(math.max(244, math.ceil(need)))
+end
+
 function GSI_UI:UpdateTitleScore()
     if not mainFrame or not mainFrame.scoreWidget then return end
     local score = 0
@@ -307,6 +318,7 @@ function GSI_UI:UpdateTitleScore()
     else
         mainFrame.scoreWidget.deltaPill:SetPillStyle(L["OPTIMAL"], "ACCENT")
     end
+    FitScoreWidget(mainFrame.scoreWidget)
 end
 
 -- ----------------------------------------------------------------------------

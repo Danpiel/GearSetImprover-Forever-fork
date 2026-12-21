@@ -844,3 +844,15 @@ GSI_AddTranslations("deDE", {
     -- UI/UI_Modals.lua
     ["Cat, Bear and Moonkin Form can put on a set of their own"] = "Katzen-, Bären- und Mondkingestalt können ein eigenes Set anlegen",
 })
+
+-- Added 2026-12-21
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Tab_Recs.lua
+    ["the other faction's"] = "der anderen Fraktion",
+    ["binds when picked up: for %s only"] = "beim Aufheben gebunden: nur für %s",
+    ["Show unavailable"] = "Nicht erhältliche zeigen",
+    ["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."] = "Auch Ausrüstung, die dein Charakter nicht bekommen kann: PvP-Belohnungen, Händler, Quests und Rufe der anderen Fraktion sowie hergestellte Ausrüstung, die beim Aufheben gebunden wird, aus einem Beruf, den du nicht hast. Ihre Quellen sind rot.",
+    -- UI/UI_Modals.lua
+    ["Only what you can get"] = "Nur, was du bekommst",
+    ["The other side's PvP gear and crafts you cannot use left out"] = "Ohne PvP-Ausrüstung der Gegenseite und Herstellung, die du nicht nutzen kannst",
+})

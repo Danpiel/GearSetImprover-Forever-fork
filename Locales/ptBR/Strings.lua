@@ -1467,3 +1467,15 @@ GSI_AddTranslations("ptBR", {
     -- UI/UI_Modals.lua
     ["Cat, Bear and Moonkin Form can put on a set of their own"] = "As Formas de Felino, de Urso e de Luniscante podem equipar seu próprio conjunto",
 })
+
+-- Added 2026-12-21
+GSI_AddTranslations("ptBR", {
+    -- UI/UI_Tab_Recs.lua
+    ["the other faction's"] = "da outra facção",
+    ["binds when picked up: for %s only"] = "vinculado ao ser coletado: somente para %s",
+    ["Show unavailable"] = "Mostrar indisponíveis",
+    ["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."] = "Também o equipamento que seu personagem não pode obter: recompensas JxJ, vendedores, missões e reputações da outra facção, e itens criados vinculados ao serem coletados de uma profissão que você não tem. As fontes deles ficam em vermelho.",
+    -- UI/UI_Modals.lua
+    ["Only what you can get"] = "Só o que você pode obter",
+    ["The other side's PvP gear and crafts you cannot use left out"] = "Sem o equipamento JxJ do outro lado nem criações que você não pode usar",
+})
