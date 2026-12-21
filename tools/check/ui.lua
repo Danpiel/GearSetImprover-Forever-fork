@@ -416,6 +416,10 @@ STUBS.C_Container = {
         if type(item) == "string" then return item end
         if item then return fakeLink(item) end
     end,
+    GetContainerItemID = function(bag, slot)
+        local item = bag == 0 and bagItems[slot]
+        if item then return itemId(item) end
+    end,
 }
 STUBS.C_AddOns = {
     GetAddOnMetadata = function() return "0.0.0" end,
@@ -1800,7 +1804,9 @@ local function run(locale, style)
             return { isPlayer = true, isBags = true, bag = 0, slot = 2 }
         end
         GSI_CompareEngine:ResetCache()
-        local setup = GSI_CompareEngine:GetSetSetup("Variant test", 1, "ST")
+        -- a spec not played: the spec played would take the stronger head worn in its place
+        local notPlayed = (GSI_StatWeights:GetActiveSpecIndex() == 1) and 2 or 1
+        local setup = GSI_CompareEngine:GetSetSetup("Variant test", notPlayed, "ST")
         assert(setup and setup[INVSLOT_HEAD] and setup[INVSLOT_HEAD].link == saved, "wrong variant used for set scoring")
         local items = GSI_UI:ScanBagsForJunk()
         assert(#items == 1 and items[1].link == spare, "the spare suffix should be listed and the saved suffix protected")
@@ -1831,6 +1837,93 @@ local function run(locale, style)
         assert(math.abs(delta - wornDelta) < 0.01,
             string.format("against the set %.2f, against the gear worn %.2f", delta, wornDelta))
     end)
+    -- A set saved long ago, behind the gear worn in every slot, each slot one of the ways a set falls behind:
+    -- the slot empty, ignored, an item the player no longer has (not worn, not in the bags, not in the bank
+    -- as last seen) or an older one still in the bags. For the spec played, an item from the bags is compared
+    -- with the gear worn in each slot, as its line without the set would; for another spec the set keeps its
+    -- older items, and a slot it cannot fill keeps the item worn, as putting the set on leaves it.
+    try("a set behind the gear worn compares the spec played with the gear worn, in every slot", function()
+        local active = GSI_StatWeights:GetActiveSpecIndex()
+        local other = (active == 1) and 2 or 1
+        local slots = {}
+        for slot in pairs(EQUIP_LOC) do slots[#slots + 1] = slot end
+        table.sort(slots)
+        local KINDS = { "empty", "ignored", "missing", "older" }
+        local ids, ignoredSlots, kindOf = {}, {}, {}
+        bagItems = {}
+        for i, slot in ipairs(slots) do
+            local kind = KINDS[(i - 1) % #KINDS + 1]
+            kindOf[slot] = kind
+            if kind == "empty" then
+                ids[slot] = 0
+            elseif kind == "ignored" then
+                ids[slot], ignoredSlots[slot] = 1, true
+            elseif kind == "missing" then
+                ids[slot] = 29000 + slot
+            else
+                ids[slot] = 20000 + slot
+                bagItems[#bagItems + 1] = fakeLink(20000 + slot)
+            end
+        end
+        C_EquipmentSet = setmetatable({
+            GetEquipmentSetIDs = function() return { 3 } end,
+            GetEquipmentSetID = function(name) if name == "Long ago" then return 3 end end,
+            GetItemIDs = function() return ids end,
+            GetItemLocations = function() return {} end,
+            GetIgnoredSlots = function() return ignoredSlots end,
+        }, { __index = equipmentSets })
+        local bankWas = GearSetImproverDB.bankLinks
+        GearSetImproverDB.bankLinks = { [UnitGUID("player")] = {} }   -- the bank was seen, and it is empty
+        GSI_CompareEngine:ResetCache()
+
+        local setup = GSI_CompareEngine:GetSetSetup("Long ago", other, "ST")
+        assert(setup, "the set has no setup")
+        for _, slot in ipairs(slots) do
+            local want = (kindOf[slot] == "older") and fakeLink(20000 + slot) or fakeLink(10000 + slot)
+            local got = setup[slot] and setup[slot].link
+            if got ~= want then
+                problem(string.format("spec not played, slot %d (%s): the set holds %s", slot, kindOf[slot], tostring(got)))
+            end
+        end
+
+        local setupNow, base = GSI_CompareEngine:GetSetSetup("Long ago", active, "ST")
+        for _, slot in ipairs(slots) do
+            local hovered = fakeLink(20000 + slot)
+            local _, _, _, delta = GSI_CompareEngine:Compare(hovered, setupNow, base, active, "ST")
+            local _, _, _, wornDelta = GSI_CompareEngine:Compare(hovered, nil, nil, active, "ST")
+            if not (delta and wornDelta and math.abs(delta - wornDelta) < 0.01) then
+                problem(string.format("spec played, slot %d (%s): %s against the set, %s against the gear worn",
+                    slot, kindOf[slot], tostring(delta), tostring(wornDelta)))
+            end
+        end
+        GearSetImproverDB.bankLinks = bankWas
+    end)
+    -- The spec played wears something weaker for a while (a riding trinket, a fishing pole): its set's
+    -- stronger item stays what an item is compared with
+    local wornLink, wornID = GetInventoryItemLink, GetInventoryItemID
+    try("a set stronger than the gear worn stays the comparison", function()
+        local active = GSI_StatWeights:GetActiveSpecIndex()
+        bagItems = { fakeLink(10001) }
+        GetInventoryItemLink = function(unit, slot)
+            if slot == INVSLOT_HEAD then return fakeLink(20001) end
+            return wornLink(unit, slot)
+        end
+        GetInventoryItemID = function(unit, slot)
+            if slot == INVSLOT_HEAD then return 20001 end
+            return wornID(unit, slot)
+        end
+        C_EquipmentSet = setmetatable({
+            GetEquipmentSetIDs = function() return { 4 } end,
+            GetEquipmentSetID = function(name) if name == "Better" then return 4 end end,
+            GetItemIDs = function() return { [INVSLOT_HEAD] = 10001 } end,
+            GetItemLocations = function() return {} end,
+        }, { __index = equipmentSets })
+        GSI_CompareEngine:ResetCache()
+        local setup = GSI_CompareEngine:GetSetSetup("Better", active, "ST")
+        local head = setup and setup[INVSLOT_HEAD] and setup[INVSLOT_HEAD].link
+        assert(head == fakeLink(10001), "the set's stronger head gave way to the weaker one worn: " .. tostring(head))
+    end)
+    GetInventoryItemLink, GetInventoryItemID = wornLink, wornID
     C_EquipmentSet, EquipmentManager_GetLocationData = equipmentSets, decodeLocation
     bagItems = {}
     GSI_CompareEngine:ResetCache()
