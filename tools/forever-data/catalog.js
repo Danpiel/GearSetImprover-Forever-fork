@@ -11,19 +11,32 @@
 // tables, EG Link's drops, CC BY 4.0, and AllTheThings, MIT): inside the raids
 // it lists, its bosses replace wowsims's drop sources, and a boss's tier
 // tokens add the tier pieces they buy.
-//   node catalog.js <wowsims checkout>/assets/database/db.json <LibForeverLoot>/dataset/forever-loot.json
+// The gear Forever's professions make that wowsims's database does not have (its own new recipes, low level
+// crafts) comes from LibForeverProfessions' recipes (https://github.com/Danpiel/LibForeverProfessions, MIT: what
+// each makes, the profession and the spell) and each item's English Wowhead tooltip (slot, armor or weapon type,
+// levels, stats), which fetch.js caches: --craft-ids writes their list, craft-ids.txt, first.
+//   node catalog.js <wowsims>/assets/database/db.json <LibForeverLoot>/dataset/forever-loot.json \
+//       <LibForeverProfessions>/dataset/forever-professions.json [--craft-ids]
+//   node fetch.js items craft-ids.txt enUS     (after --craft-ids, then catalog.js again without it)
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const P = require('./parse');
 
 const OUT = path.join(__dirname, '..', '..', 'Libs', 'LibForeverItemData-1.0', 'Data', 'Catalog.lua');
-const [src, lootSrc] = process.argv.slice(2);
-if (!src || !lootSrc) {
-  console.error('usage: node catalog.js <wowsims>/assets/database/db.json <LibForeverLoot>/dataset/forever-loot.json');
+const CRAFT_IDS = path.join(__dirname, 'craft-ids.txt');
+const TOOLTIPS = path.join(__dirname, 'cache', 'items', 'enUS');
+const args = process.argv.slice(2);
+const craftIds = args.includes('--craft-ids');
+const [src, lootSrc, profSrc] = args.filter(a => !a.startsWith('--'));
+if (!src || !lootSrc || !profSrc) {
+  console.error('usage: node catalog.js <wowsims>/assets/database/db.json <LibForeverLoot>/dataset/forever-loot.json ' +
+    '<LibForeverProfessions>/dataset/forever-professions.json [--craft-ids]');
   process.exit(2);
 }
 const db = JSON.parse(fs.readFileSync(src, 'utf8'));
 const loot = JSON.parse(fs.readFileSync(lootSrc, 'utf8'));
+const prof = JSON.parse(fs.readFileSync(profSrc, 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 
 const CLOSED = new Set(['Molten Core', 'Blackwing Lair', "Zul'Gurub", "Ruins of Ahn'Qiraj", "Ahn'Qiraj", "Temple of Ahn'Qiraj", 'Naxxramas']);
@@ -101,6 +114,23 @@ for (const inst of loot.instances) {
 }
 if (tokens !== Object.keys(TOKENS).length) console.warn(`LibForeverLoot has ${tokens} of the ${Object.keys(TOKENS).length} tier tokens`);
 
+// LibForeverProfessions' professions (skill lines) as wowsims's Profession: 1 alchemy, 2 blacksmithing,
+// 3 enchanting, 4 engineering, 8 leatherworking, 9 mining, 10 skinning, 11 tailoring
+const PROFESSION = { 171: 1, 164: 2, 333: 3, 202: 4, 165: 8, 186: 9, 393: 10, 197: 11 };
+// item -> [profession, spell] of the first recipe that makes it
+const CRAFTED = new Map();
+for (const p of prof.professions) {
+  if (!PROFESSION[p.id]) continue;
+  for (const r of p.recipes) if (r.item && !CRAFTED.has(r.item)) CRAFTED.set(r.item, [PROFESSION[p.id], r.spell || 0]);
+}
+const inWowsims = new Set(db.items.map(it => it.id));
+const extraCrafts = [...CRAFTED.keys()].filter(id => !inWowsims.has(id)).sort((a, b) => a - b);
+if (craftIds) {
+  fs.writeFileSync(CRAFT_IDS, extraCrafts.join('\n') + '\n');
+  console.log(`craft-ids.txt: ${extraCrafts.length} items Forever's professions make that wowsims's database has not`);
+  process.exit(0);
+}
+
 const q = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 const r3 = v => Math.round(v * 1000) / 1000;
 // A Lua long string, with a bracket level the text does not close
@@ -108,6 +138,66 @@ function LongString(s) {
   let eq = '==';
   while (s.includes(']' + eq + ']')) eq += '=';
   return '[' + eq + '[' + s + ']' + eq + ']';
+}
+
+// A crafted item wowsims's database has not, read from its English Wowhead tooltip into a catalog entry as wowsims's
+// would be: { t, q, r, l, h, w, rw, a, c, dps, set, s }; null for what is not gear (bags, kits, shirts), undefined
+// when the tooltip is not in the cache.
+const SLOT_TYPE = { Head: 1, Neck: 2, Shoulder: 3, Back: 4, Chest: 5, Wrist: 6, Hands: 7, Waist: 8, Legs: 9, Feet: 10,
+  Finger: 11, Trinket: 12, 'One-Hand': 13, 'Main Hand': 13, 'Off Hand': 13, 'Two-Hand': 13, 'Held In Off-hand': 13,
+  Ranged: 14, Thrown: 14, Relic: 14 };
+const HAND = { 'Main Hand': 1, 'One-Hand': 2, 'Off Hand': 3, 'Held In Off-hand': 3, 'Two-Hand': 4 };
+// the client's item subclasses: weapons (class 2) as wowsims's WeaponType or RangedWeaponType, armor (class 4) as its
+// ArmorType, shields, off-hand frills and relics
+const WEAPON = { 0: 1, 1: 1, 4: 4, 5: 4, 6: 6, 7: 9, 8: 9, 10: 8, 13: 3, 15: 2 };
+const RANGED = { 2: 1, 3: 3, 16: 4, 18: 2, 19: 5 };
+const RELIC = { 7: 7, 8: 6, 9: 8 };
+const CLASS_ID = { Warrior: 1, Paladin: 2, Hunter: 3, Rogue: 4, Priest: 5, Shaman: 7, Mage: 8, Warlock: 9, Druid: 11 };
+const PRIMARY = { Strength: 1, Agility: 1, Stamina: 1, Intellect: 1, Spirit: 1 };
+function TooltipEntry(id) {
+  const file = path.join(TOOLTIPS, id + '.json');
+  if (!fs.existsSync(file)) return undefined;
+  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const tt = j.tooltip || '';
+  const slotM = tt.match(/<table width="100%"><tr><td>([^<]+)<\/td>(?:<th>([\s\S]*?)<\/th>)?<\/tr><\/table>/);
+  const t = slotM && SLOT_TYPE[slotM[1].trim()];
+  if (!t) return null;
+  const slot = slotM[1].trim();
+  const sc = tt.match(/<!--scstart(\d+):(\d+)-->/);
+  const cls = sc ? +sc[1] : -1, sub = sc ? +sc[2] : -1;
+  const e = { t, q: j.quality || 1 };
+  const num = re => { const m = tt.match(re); return m ? +m[1] : 0; };
+  e.l = num(/<!--ilvl-->(\d+)/);
+  e.r = num(/<!--rlvl-->(\d+)/);
+  if (!e.r && e.l && e.q >= 2) e.r = Math.max(1, Math.min(60, e.l - 5));
+  if (t === 13) {
+    e.h = HAND[slot] || 2;
+    if (cls === 2) e.w = WEAPON[sub];
+    else if (cls === 4) e.w = sub === 6 ? 7 : 5;
+  } else if (t === 14) {
+    e.rw = cls === 2 ? RANGED[sub] : RELIC[sub];
+  } else if (cls === 4 && sub >= 1 && sub <= 4) {
+    e.a = sub;
+  } else if (t === 4) {
+    e.a = 1;
+  }
+  const classes = [...(tt.match(/Classes:([\s\S]*?)<br/) || ['', ''])[1].matchAll(/>([A-Z][a-z]+)</g)].map(m => CLASS_ID[m[1]]).filter(Boolean);
+  if (classes.length) e.c = classes;
+  const dps = tt.match(/\(([\d.]+) damage per second\)/);
+  if (dps) e.dps = r3(+dps[1]);
+  const set = tt.match(/\/item-set=(\d+)/);
+  if (set) e.set = +set[1];
+  // stats: armor, the "+N Stat" lines, and what the Equip lines give (parse.js)
+  const stats = {};
+  const add = (k, v) => { if (v) stats[k] = r3((stats[k] || 0) + v); };
+  add('Armor', num(/<!--amr-->(\d+)/));
+  for (const m of tt.matchAll(/<!--stat\d+-->\+(\d+) (\w+)/g)) if (PRIMARY[m[2]]) add(m[2], +m[1]);
+  for (const m of tt.matchAll(/\+(\d+) (Fire|Frost|Nature|Shadow|Arcane) Resistance/g)) add(m[2] + 'Resist', +m[1]);
+  for (const m of tt.matchAll(/<span class="q2">Equip: ([\s\S]*?)<\/span>(?=<br>|<!--|<\/td>)/g)) {
+    for (const [k, v] of Object.entries(P.Stats(P.Clean(m[1])) || {})) add(k, v);
+  }
+  if (Object.keys(stats).length) e.s = stats;
+  return e;
 }
 
 let items = '', n = 0, skipped = 0, dated = 0;
@@ -176,12 +266,41 @@ for (const it of db.items.sort((a, b) => a.id - b.id)) {
   n++;
 }
 
+// The crafted gear wowsims has not: from the Wowhead tooltips fetch.js cached (craft-ids.txt)
+let crafts = 0, notGear = 0, notCached = 0;
+const extraRows = [];
+for (const id of extraCrafts) {
+  const e = TooltipEntry(id);
+  if (e === undefined) { notCached++; continue; }
+  if (e === null) { notGear++; continue; }
+  const [profession, spell] = CRAFTED.get(id);
+  let line = `[${id}]={t=${e.t},q=${e.q},r=${e.r}`;
+  for (const k of ['l', 'h', 'w', 'rw', 'a']) if (e[k]) line += `,${k}=${e[k]}`;
+  if (e.c) line += `,c={${e.c.join(',')}}`;
+  if (e.dps) line += `,dps=${e.dps}`;
+  if (e.set) line += `,set=${e.set}`;
+  const keys = Object.keys(e.s || {}).sort();
+  if (keys.length) line += ',s={' + keys.map(k => `${k}=${e.s[k]}`).join(',') + '}';
+  line += `,src={{"c",${profession},${spell}}}`;
+  extraRows.push([id, '    ' + line + '},\n']);
+  crafts++;
+  n++;
+}
+// (most of those are not gear: potions, bags, kits; fetch them all to be sure none is left out)
+if (notCached) console.log(`${notCached} items of craft-ids.txt have no tooltip in the cache: node fetch.js items craft-ids.txt enUS`);
+// (every entry in ID order, wowsims's and the crafted ones)
+const allRows = [...items.split(/(?<=\n)/).filter(Boolean).map(l => [+l.match(/\[(\d+)\]/)[1], l]), ...extraRows]
+  .sort((a, b) => a[0] - b[0]);
+items = allRows.map(r => r[1]).join('');
+
 const names = kind => [...used[kind].entries()].sort((a, b) => a[0] - b[0]).map(([id, nm]) => `[${id}]=${q(nm)}`).join(',');
 const lua = `-- LibForeverItemData-1.0: the gear that can be had in WoW Forever
 -- Generated by tools/forever-data/catalog.js from wowsims/forever's item
--- database (MIT) and, for the open raids' bosses, LibForeverLoot's dataset
--- (MIT; from the game's tables, EG Link's drops by Efficient Games, CC BY 4.0,
--- and AllTheThings, MIT), build ${loot.build}, on ${today}. Do not edit by hand.
+-- database (MIT); for the open raids' bosses, LibForeverLoot's dataset (MIT;
+-- from the game's tables, EG Link's drops by Efficient Games, CC BY 4.0, and
+-- AllTheThings, MIT); for the gear Forever's professions make that wowsims has
+-- not, LibForeverProfessions' recipes (MIT) and the items' Wowhead tooltips;
+-- build ${loot.build}, on ${today}. Do not edit by hand.
 -- items[itemID] = { t = wowsims ItemType (1 head ... 12 trinket, 13 weapon,
 --   14 ranged), q = quality, r = required level, l = item level, h = hand type
 --   (1 main, 2 one, 3 off, 4 two hand), w / rw = weapon / ranged type, a = armor
@@ -209,4 +328,4 @@ ${items}  },
 `;
 fs.writeFileSync(OUT, lua);
 const raidItems = [...RAID.keys()].filter(id => items.includes(`[${id}]=`)).length;
-console.log(`Catalog.lua: ${n} items (${dated} from raids opening later, ${raidItems} of the ${RAID.size} items ${raids} open raids drop in LibForeverLoot), ${skipped} from closed raids left out`);
+console.log(`Catalog.lua: ${n} items (${dated} from raids opening later, ${raidItems} of the ${RAID.size} items ${raids} open raids drop in LibForeverLoot), ${skipped} from closed raids left out; ${crafts} crafted items wowsims has not, from their tooltips (${notGear} of craft-ids.txt not gear)`);
