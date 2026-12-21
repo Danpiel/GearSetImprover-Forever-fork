@@ -1805,6 +1805,32 @@ local function run(locale, style)
         local items = GSI_UI:ScanBagsForJunk()
         assert(#items == 1 and items[1].link == spare, "the spare suffix should be listed and the saved suffix protected")
     end)
+    -- A set saved before the player had the two-hander and the ring worn now: its main hand is empty (0),
+    -- its first ring slot too, and the ring worn there is the set's second one. A weaker two-hander from
+    -- the bags loses against the set as it does against the weapon worn, instead of gaining its whole score.
+    try("a slot the set left empty keeps the item worn", function()
+        local weaker = fakeLink(20016)
+        bagItems = { weaker }
+        C_EquipmentSet = setmetatable({
+            GetEquipmentSetIDs = function() return { 2 } end,
+            GetEquipmentSetID = function(name) if name == "Saved earlier" then return 2 end end,
+            GetItemIDs = function()
+                return { [INVSLOT_HEAD] = 10001, [INVSLOT_MAINHAND] = 0, [INVSLOT_FINGER2] = 10011 }
+            end,
+            GetItemLocations = function() return {} end,
+        }, { __index = equipmentSets })
+        GSI_CompareEngine:ResetCache()
+        local setup, base = GSI_CompareEngine:GetSetSetup("Saved earlier", 1, "ST")
+        assert(setup, "the set has no setup")
+        local mh = setup[INVSLOT_MAINHAND]
+        assert(mh and mh.link == fakeLink(10016), "the set's empty main hand does not hold the weapon worn")
+        assert(setup[INVSLOT_FINGER1] == nil, "the ring worn is counted twice: in both of the set's ring slots")
+        local _, _, _, delta = GSI_CompareEngine:Compare(weaker, setup, base, 1, "ST")
+        local _, _, _, wornDelta = GSI_CompareEngine:Compare(weaker, nil, nil, 1, "ST")
+        assert(delta and delta < 0, "a weaker two-hander gains against the set: " .. tostring(delta))
+        assert(math.abs(delta - wornDelta) < 0.01,
+            string.format("against the set %.2f, against the gear worn %.2f", delta, wornDelta))
+    end)
     C_EquipmentSet, EquipmentManager_GetLocationData = equipmentSets, decodeLocation
     bagItems = {}
     GSI_CompareEngine:ResetCache()
