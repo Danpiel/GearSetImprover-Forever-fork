@@ -312,7 +312,7 @@ local function BuildGeneralPage(page)
 
     AddHeader(page, L["SCORING"])
     AddFlagCheck(page, L["Ignore item enchants"],
-        L["Scores and comparisons leave enchants out, so an item is judged by itself."],
+        L["Your scores and comparisons leave enchants out, so an item is judged by itself. Another player's gear on their tooltip is scored with its enchants."],
         "ignoreEnchants", true,
         function(v)
             GSI_Config.IgnoreEnchants = v

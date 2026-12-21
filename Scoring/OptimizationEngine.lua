@@ -1263,11 +1263,7 @@ local function GetItemSetupEntry(link, specIndex, effectiveMode, slotID, class, 
 
     -- 3. Enchants & Sockets (Note: single-item SetBonus preview is deliberately omitted here;
     --    full-setup set bonuses are evaluated once across the complete setup!)
-    local ignoreEnchants = GearSetImproverDB and GearSetImproverDB.ignoreEnchants
-    if ignoreEnchants == nil then
-        ignoreEnchants = (GSI_Config and GSI_Config.IgnoreEnchants ~= false)
-    end
-    if not ignoreEnchants and GSI_EnchantBonus and GSI_EnchantBonus.GetEnchantScore then
+    if GSI_EnchantBonus and GSI_EnchantBonus:Counted() then
         score = score + (GSI_EnchantBonus:GetEnchantScore(link, specIndex, effectiveMode) or 0)
     end
     if GSI_SocketBonus and GSI_SocketBonus.GetSocketScore then

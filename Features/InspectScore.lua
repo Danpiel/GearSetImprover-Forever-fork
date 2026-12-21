@@ -17,8 +17,10 @@
 -- addon's request, so its answer still reaches it.
 -- The gear is scored as the GSI window scores the player's (its total),
 -- with that player's class, race, level and talents in the player's place
--- (GSI_OptimizationEngine:EvaluateFor). A result is kept per player (GUID)
--- for five minutes. Off: GearSetImproverDB.inspectScores == false.
+-- (GSI_OptimizationEngine:EvaluateFor), and as it is worn: its enchantments
+-- count whatever "Ignore item enchants" says (GSI_EnchantBonus:Counted).
+-- A result is kept per player (GUID) for five minutes. Off:
+-- GearSetImproverDB.inspectScores == false.
 
 GSI_InspectScore = {}
 

@@ -2025,11 +2025,14 @@ local function run(locale, style)
     end
     local realTooltip = rawget(_G, "GameTooltip")
     local savedMode = rawget(_G, "GearSetImproverDB").weightMode
+    local savedIgnore = rawget(_G, "GearSetImproverDB").ignoreEnchants
     try("score another player's gear on their tooltip", function()
         local IS, OE, SW, CD = GSI_InspectScore, GSI_OptimizationEngine, GSI_StatWeights, GSI_ClassicData
         local db = rawget(_G, "GearSetImproverDB")
-        -- single target, the mode the other player is scored in (the stages above left AoE on)
+        -- single target, the mode the other player is scored in (the stages above left AoE on); enchantments left
+        -- out of the player's scores, the default
         db.weightMode = "ST"
+        db.ignoreEnchants = true
         local ownSetup = OE:GetCurrentSetup()
         local ownScore = OE:EvaluateSetup(ownSetup)
         local ownSpec = SW:GetActiveSpecIndex()
@@ -2059,7 +2062,15 @@ local function run(locale, style)
             IS:OnInspectReady(other)
             IS:OnInspectReady(other)
         end)
-        setGlobal("GetInventoryItemLink", function(u, slot) return playerLink(u == "mouseover" and "player" or u, slot) end)
+        -- the other player's head carries an enchantment the player's has not: Arcanum of Focus, +8 spell damage
+        local function enchanted(link)
+            return (link:gsub("item:(%d+):", function(id) return "item:" .. id .. ":2544" end, 1))
+        end
+        setGlobal("GetInventoryItemLink", function(u, slot)
+            local link = playerLink(u == "mouseover" and "player" or u, slot)
+            if u == "mouseover" and slot == INVSLOT_HEAD and link then return enchanted(link) end
+            return link
+        end)
         setGlobal("GetInventoryItemID", function(u, slot) return playerID(u == "mouseover" and "player" or u, slot) end)
         -- the inspected talents: the mage tree's three groups, most points in the tree of the player's spec number
         local ranks = { [1] = 5, [2] = 0, [3] = 3 }
@@ -2143,6 +2154,40 @@ local function run(locale, style)
             if lines ~= 1 then problem("the tooltip has " .. lines .. " GSI lines, not one:\n" .. shown()) end
             -- the same gear is worth something else to a warrior, who wants its Strength
             if r.score == ownScore then problem("the mage's gear was scored with the warrior's weights") end
+            -- their gear is scored as worn: the head's enchantment counts though "Ignore item enchants" is on,
+            -- and the same head on the player still scores without it
+            local who = { class = "MAGE", level = 60, race = "Gnome", raceName = "Gnome", spec = r.spec,
+                talents = GSI_TalentIntegration:ReadInspectSnapshot("MAGE") }
+            local mode = SW:ResolveActiveMode("MAGE", r.spec, "ST")
+            local worn, bare = {}, {}
+            for _, slot in ipairs(CD.EQUIP_SLOTS) do
+                local link = GetInventoryItemLink("mouseover", slot)
+                if link then
+                    worn[slot] = { link = link, source = "inspect", slot = slot }
+                    bare[slot] = { link = playerLink("player", slot), source = "inspect", slot = slot }
+                end
+            end
+            local withEnchant = OE:EvaluateFor(who, worn, r.spec, mode)
+            local without = OE:EvaluateFor(who, bare, r.spec, mode)
+            if math.abs(withEnchant - r.score) > 0.01 then
+                problem(string.format("the tooltip's score %.2f is not the worn gear's %.2f", r.score, withEnchant))
+            end
+            if not (withEnchant > without) then
+                problem(string.format("the other player's enchantment counts nothing: %.2f with it, %.2f without",
+                    withEnchant, without))
+            end
+            local ownEnchanted = {}
+            for slot, item in pairs(ownSetup) do ownEnchanted[slot] = item end
+            local head = ownSetup[INVSLOT_HEAD]
+            if head then
+                local copy = {}
+                for k, v in pairs(head) do copy[k] = v end
+                copy.link = enchanted(head.link)
+                ownEnchanted[INVSLOT_HEAD] = copy
+            end
+            if OE:EvaluateSetup(ownEnchanted) ~= ownScore then
+                problem("the player's own enchantment counted with \"Ignore item enchants\" on")
+            end
         end
         if OE:EvaluateSetup(ownSetup) ~= ownScore then problem("scoring another player changed the player's own score") end
         if CD:GetPlayerClass() ~= "WARRIOR" or SW:GetActiveSpecIndex() ~= ownSpec then
@@ -2191,6 +2236,7 @@ local function run(locale, style)
     for name, value in pairs(savedGlobals) do rawset(_G, name, value[1]) end
     for k, fn in pairs(savedTraits) do C_Traits[k] = fn end
     rawget(_G, "GearSetImproverDB").weightMode = savedMode
+    rawget(_G, "GearSetImproverDB").ignoreEnchants = savedIgnore
     GSI_OptimizationEngine:ResetCache()
 
     -- A druid (Features/SpecSets.lua, UI/UI_SpecCards.lua): Settings has the switch for the forms and the Sets page

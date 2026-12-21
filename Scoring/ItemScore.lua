@@ -998,11 +998,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
     end
 
     -- 4. Enchants, Sockets, and Set Bonuses
-    local ignoreEnchants = GearSetImproverDB and GearSetImproverDB.ignoreEnchants
-    if ignoreEnchants == nil then
-        ignoreEnchants = (GSI_Config and GSI_Config.IgnoreEnchants ~= false)
-    end
-    if not ignoreEnchants and GSI_EnchantBonus and GSI_EnchantBonus.GetEnchantScore then
+    if GSI_EnchantBonus and GSI_EnchantBonus:Counted() then
         score = score + (GSI_EnchantBonus:GetEnchantScore(itemLink, specIndex, overrideMode) or 0)
     end
     if GSI_SocketBonus and GSI_SocketBonus.GetSocketScore then

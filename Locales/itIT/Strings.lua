@@ -18,7 +18,7 @@ GSI_AddTranslations("itIT", {
     ["Silent mode (no chat output)"] = "Modalità silenziosa (nessun messaggio in chat)",
     ["SCORING"] = "PUNTEGGIO",
     ["Ignore item enchants"] = "Ignora gli incantamenti degli oggetti",
-    ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "Punteggi e confronti non considerano gli incantamenti, così un oggetto è valutato per sé stesso.",
+    ["Your scores and comparisons leave enchants out, so an item is judged by itself. Another player's gear on their tooltip is scored with its enchants."] = "I tuoi punteggi e confronti non considerano gli incantamenti, così un oggetto è valutato per sé stesso. L'equipaggiamento di un altro giocatore nel suo tooltip è valutato con i suoi incantamenti.",
     ["Include situational effects"] = "Includi effetti situazionali",
     ["Ignore item level requirements"] = "Ignora i requisiti di livello degli oggetti",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Gli oggetti sopra il tuo livello contano come utilizzabili: Il Migliore nello Zaino e i suoi pulsanti Equipaggia li propongono, e le notifiche di miglioramento li mostrano per quanto sopra il tuo livello siano. Il gioco decide se si può indossare un oggetto; uno rifiutato torna nello zaino. I tooltip e la Pulizia li confrontano sempre.",

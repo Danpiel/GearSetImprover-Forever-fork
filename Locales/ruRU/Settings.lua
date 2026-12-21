@@ -97,7 +97,7 @@ GSI_AddTranslations("ruRU", {
     ["Silent mode (no chat output)"] = "Тихий режим (без вывода в чат)",
     ["SCORING"] = "ОЦЕНКА",
     ["Ignore item enchants"] = "Игнорировать чары предметов",
-    ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "Оценки и сравнения не учитывают чары, поэтому предмет оценивается сам по себе.",
+    ["Your scores and comparisons leave enchants out, so an item is judged by itself. Another player's gear on their tooltip is scored with its enchants."] = "Ваши оценки и сравнения не учитывают чары, поэтому предмет оценивается сам по себе. Экипировка другого игрока в его подсказке оценивается вместе с чарами.",
     ["Include situational effects"] = "Учитывать ситуативные эффекты",
     ["Save Equipment Sets when GSI equips gear"] = "Сохранять комплекты, когда GSI надевает экипировку",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip сохраняет надетое как комплект специализации («Кошка», «Исцеление АоЕ», ...).",

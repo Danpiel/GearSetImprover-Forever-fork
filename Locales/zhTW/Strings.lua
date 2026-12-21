@@ -18,7 +18,7 @@ GSI_AddTranslations("zhTW", {
     ["Silent mode (no chat output)"] = "靜默模式(不顯示聊天訊息)",
     ["SCORING"] = "評分",
     ["Ignore item enchants"] = "忽略物品附魔",
-    ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "分數與比較不計入附魔,只評估物品本身。",
+    ["Your scores and comparisons leave enchants out, so an item is judged by itself. Another player's gear on their tooltip is scored with its enchants."] = "你的分數與比較不計入附魔，只評估物品本身。其他玩家滑鼠提示中的裝備評分會計入其附魔。",
     ["Include situational effects"] = "計入情境效果",
     ["Ignore item level requirements"] = "忽略物品等級需求",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "高於你等級的物品視為可用:「背包最佳裝備」及其裝備按鈕會提供這些物品,升級通知也會顯示它們,無論高出多少級。能否穿上由遊戲決定,被拒絕的物品會回到背包。滑鼠提示與清理一律會比較這些物品。",

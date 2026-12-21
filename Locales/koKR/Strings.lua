@@ -18,7 +18,7 @@ GSI_AddTranslations("koKR", {
     ["Silent mode (no chat output)"] = "조용한 모드 (대화창 출력 없음)",
     ["SCORING"] = "점수 계산",
     ["Ignore item enchants"] = "아이템 마법부여 무시",
-    ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "점수와 비교에서 마법부여를 제외하여 아이템 자체만으로 평가합니다.",
+    ["Your scores and comparisons leave enchants out, so an item is judged by itself. Another player's gear on their tooltip is scored with its enchants."] = "내 점수와 비교에서는 마법부여를 제외하여 아이템 자체만으로 평가합니다. 다른 플레이어의 툴팁에 표시되는 장비 점수에는 마법부여가 포함됩니다.",
     ["Include situational effects"] = "상황별 효과 포함",
     ["Ignore item level requirements"] = "아이템 요구 레벨 무시",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "레벨보다 높은 아이템도 사용 가능한 것으로 취급합니다. 가방 내 최고 장비와 장착 버튼이 해당 아이템을 제안하고, 장비 획득 알림도 레벨 차이와 관계없이 표시합니다. 장착 가능 여부는 게임이 결정하며, 거부된 아이템은 가방으로 돌아갑니다. 툴팁과 정리는 항상 이런 아이템을 비교합니다.",

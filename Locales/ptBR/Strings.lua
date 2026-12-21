@@ -18,7 +18,7 @@ GSI_AddTranslations("ptBR", {
     ["Silent mode (no chat output)"] = "Modo silencioso (sem mensagens no bate-papo)",
     ["SCORING"] = "PONTUAÇÃO",
     ["Ignore item enchants"] = "Ignorar encantamentos dos itens",
-    ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "As pontuações e comparações deixam os encantamentos de fora, então cada item é avaliado por si só.",
+    ["Your scores and comparisons leave enchants out, so an item is judged by itself. Another player's gear on their tooltip is scored with its enchants."] = "Suas pontuações e comparações deixam os encantamentos de fora, então cada item é avaliado por si só. O equipamento de outro jogador na dica dele é pontuado com os encantamentos.",
     ["Include situational effects"] = "Incluir efeitos situacionais",
     ["Ignore item level requirements"] = "Ignorar requisitos de nível dos itens",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "Itens acima do seu nível contam como utilizáveis: Melhor na Bolsa e seus botões Equipar os oferecem, e os alertas de melhoria os mostram, por mais acima do seu nível que estejam. O jogo decide se um item pode ser equipado; um item que ele recusar volta para a bolsa. As dicas de item e a Limpeza sempre os comparam.",

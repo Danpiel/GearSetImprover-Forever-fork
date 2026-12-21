@@ -18,7 +18,7 @@ GSI_AddTranslations("zhCN", {
     ["Silent mode (no chat output)"] = "静默模式（不输出聊天信息）",
     ["SCORING"] = "评分",
     ["Ignore item enchants"] = "忽略物品附魔",
-    ["Scores and comparisons leave enchants out, so an item is judged by itself."] = "评分和比较不计入附魔，物品只按自身属性评判。",
+    ["Your scores and comparisons leave enchants out, so an item is judged by itself. Another player's gear on their tooltip is scored with its enchants."] = "你的评分和比较不计入附魔，物品只按自身属性评判。其他玩家鼠标提示中的装备评分计入其附魔。",
     ["Include situational effects"] = "计入情境效果",
     ["Ignore item level requirements"] = "忽略物品等级需求",
     ["Items above your level count as usable: Best in Bag and its Equip buttons offer them, and upgrade toasts show them however far above your level they are. The game decides whether one can be put on; an item it refuses goes back to the bag. Tooltips and Clean-up always compare them."] = "高于你等级的物品视为可用：“背包最佳”及其装备按钮会提供它们，升级提示也会显示它们，无论比你的等级高多少。能否穿戴由游戏决定；被拒绝的物品会回到背包。鼠标提示和清理始终会对其进行比较。",
