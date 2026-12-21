@@ -1,6 +1,7 @@
 -- luacheck for GearSetImprover (WoW Forever, Lua 5.1). Run from WSL in the repo root: luacheck .
 max_line_length = false
-exclude_files = { "Libs/", "tools/" }
+-- .claude/worktrees/: other copies of the repository that agents check out inside it (git ignores them)
+exclude_files = { "Libs/", "tools/", ".claude/worktrees/" }
 -- Style only: unused arguments/locals/values, shadowing, empty if, whitespace
 ignore = { "131", "21.", "23.", "311", "42.", "43.", "542", "6.." }
 -- The addon defines its own globals (GSI_*, SavedVariables, slash commands)
