@@ -1,3 +1,11 @@
+# GearSetImprover Forever v2.7.2
+
+### Trinkets Compared With Both Worn
+
+* **The second trinket counts:** a trinket is compared with both trinkets you wear, as a ring is with both rings, and goes where it adds most: in the weaker one's place, or in an empty slot, where it adds its whole score. Before, it was compared with the first trinket only, so an upgrade over the second one could show as a loss. This holds for the tooltip, *Gear to get*, the upgrade notices, the bag arrows and *Clean-up*.
+
+---
+
 # GearSetImprover Forever v2.7.1
 
 ### Melee & Ranged Hit Cap Fix (8%)
