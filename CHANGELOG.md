@@ -1,3 +1,11 @@
+# GearSetImprover Forever v2.7.1
+
+### Melee & Ranged Hit Cap Fix (8%)
+
+* **Raid boss melee & ranged hit cap updated to 8%:** WoW Forever (1.60.1) removed the legacy Classic 1% hit suppression penalty against level 63 raid bosses. Updated `MeleeHitCap`, scoring/UI fallbacks, and all melee/ranged spec profiles (including Enhancement Shaman, Warriors, Paladins, Rogues, Feral Druids, and Hunters) from 9% to 8%.
+
+---
+
 # GearSetImprover Forever v2.7.0
 
 ### Only What You Can Get

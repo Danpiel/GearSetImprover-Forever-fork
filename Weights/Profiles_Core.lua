@@ -27,7 +27,7 @@ GSI_Config.Rules_v2_2 = {
         "Feral Cat/Bear: Shields and Held In Off-Hand items = Score 0",
         "Feral: Auto-attack DPS in Cat/Bear uses equipped weapon DPS (normalized to 1.0s Cat / 2.5s Bear)"
     },
-    ["hit_cap_note"] = "Hit/Crit on Forever items are flat percentage values. Raid boss caps (Level 63): Yellow Hit 9%, Dual-Wield White Cap 24.6-27%, Spell Hit 16%.",
+    ["hit_cap_note"] = "Hit/Crit on Forever items are flat percentage values. Raid boss caps (Level 63): Yellow Hit 8%, Dual-Wield White Cap 24.6-27%, Spell Hit 16%.",
     ["spell_power_item_line"] = "Caster items use 'Increases spell power': maps 1:1 to SPELL_DMG for DPS and HealingPower for healers.",
     ["avoid_red"] = {
         ["unit"] = "flat percent",
@@ -256,7 +256,7 @@ end
 -- gets one (ItemScore then takes its threshold from GSI_Config.Caps). Stats the sim did not measure keep the
 -- profile's values.
 local SIM_CAP_KEYS = { Hit = { "HIT", "SPELL_HIT" }, AvoidanceReduction = { "AVOID_RED" } }
-local SIM_DEFAULT_CAP = { HIT = 9, SPELL_HIT = 16, AVOID_RED = 5.6 }
+local SIM_DEFAULT_CAP = { HIT = 8, SPELL_HIT = 16, AVOID_RED = 5.6 }
 
 local function SetProfileWeight(p, stat, v)
     for raw in pairs(p.weights) do

@@ -41,10 +41,10 @@ GSI_Config:RegisterProfiles({
         caps = {
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9.00,
+                ["cap_total_pct"] = 8.00,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Hit-Cap.",
+                ["note"] = "8 % Hit-Cap.",
             },
             ["WEAPON_SKILL"] = {
                 ["stat"] = "WEAPON_SKILL",
@@ -104,10 +104,10 @@ GSI_Config:RegisterProfiles({
                 ["cap_total_pct"] = 27.00,
                 ["above_w"] = 0.00,
                 tiers = {
-                    { from_pct = 0, to_pct = 9, w = 13.90, note = "Gelbes Nahkampf-Hit-Cap für Mongoose Bite und Raptor Strike" },
-                    { from_pct = 9, to_pct = 27, w = 4.50, note = "Skaliert White-Hits der Beidhändigkeit" },
+                    { from_pct = 0, to_pct = 8, w = 13.90, note = "Gelbes Nahkampf-Hit-Cap für Mongoose Bite und Raptor Strike" },
+                    { from_pct = 8, to_pct = 27, w = 4.50, note = "Skaliert White-Hits der Beidhändigkeit" },
                 },
-                ["note"] = "Dual-Wield Melee: 9 % Gelb-Cap, 27 % White-Cap.",
+                ["note"] = "Dual-Wield Melee: 8 % Gelb-Cap, 27 % White-Cap.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",

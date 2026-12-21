@@ -409,10 +409,10 @@ GSI_Config:RegisterProfiles({
         caps = {
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9.00,
+                ["cap_total_pct"] = 8.00,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Gelb-Hit-Cap gegen Raidbosse.",
+                ["note"] = "8 % Gelb-Hit-Cap gegen Raidbosse.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -477,10 +477,10 @@ GSI_Config:RegisterProfiles({
             },
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9.00,
+                ["cap_total_pct"] = 8.00,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Gelb-Hit.",
+                ["note"] = "8 % Gelb-Hit.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",
@@ -546,10 +546,10 @@ GSI_Config:RegisterProfiles({
             },
             ["HIT"] = {
                 ["stat"] = "HIT",
-                ["cap_total_pct"] = 9.00,
+                ["cap_total_pct"] = 8.00,
                 ["above_w"] = 0.00,
                 tiers = {},
-                ["note"] = "9 % Hit verhindert Verfehlen von Lacerate und Zermalmen.",
+                ["note"] = "8 % Hit verhindert Verfehlen von Lacerate und Zermalmen.",
             },
             ["AVOID_RED"] = {
                 ["stat"] = "AVOID_RED",

@@ -866,7 +866,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
                 local capThreshold = hitCapCfg.cap_total_pct or hitCapCfg.cap_total
                 if not capThreshold then
                     capThreshold = usesSpellHit and ((GSI_Config and GSI_Config.Caps and GSI_Config.Caps.SpellHitCap) or 16)
-                        or ((GSI_Config and GSI_Config.Caps and GSI_Config.Caps.MeleeHitCap) or 9)
+                        or ((GSI_Config and GSI_Config.Caps and GSI_Config.Caps.MeleeHitCap) or 8)
                 elseif usesSpellHit and not isAoEProfile and capThreshold >= 16 and GSI_Config and GSI_Config.Caps and GSI_Config.Caps.SpellHitCap then
                     capThreshold = GSI_Config.Caps.SpellHitCap
                 end
