@@ -1467,3 +1467,12 @@ GSI_AddTranslations("zhCN", {
     -- UI/UI_Modals.lua
     ["Cat, Bear and Moonkin Form can put on a set of their own"] = "猎豹、熊和枭兽形态可以各自穿戴专属方案",
 })
+
+-- Added 2026-12-21
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Tab_Recs.lua
+    ["the other faction's"] = "另一阵营专属",
+    ["binds when picked up: for %s only"] = "拾取后绑定：仅限%s",
+    ["Show unavailable"] = "显示无法获得的",
+    ["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."] = "也显示角色无法获得的装备：另一阵营的PvP奖励、商人、任务和声望，以及你没有的专业制造的拾取后绑定装备。它们的来源显示为红色。",
+})
