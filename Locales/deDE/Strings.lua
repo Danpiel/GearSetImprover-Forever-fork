@@ -852,4 +852,7 @@ GSI_AddTranslations("deDE", {
     ["binds when picked up: for %s only"] = "beim Aufheben gebunden: nur für %s",
     ["Show unavailable"] = "Nicht erhältliche zeigen",
     ["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."] = "Auch Ausrüstung, die dein Charakter nicht bekommen kann: PvP-Belohnungen, Händler, Quests und Rufe der anderen Fraktion sowie hergestellte Ausrüstung, die beim Aufheben gebunden wird, aus einem Beruf, den du nicht hast. Ihre Quellen sind rot.",
+    -- UI/UI_Modals.lua
+    ["Only what you can get"] = "Nur, was du bekommst",
+    ["The other side's PvP gear and crafts you cannot use left out"] = "Ohne PvP-Ausrüstung der Gegenseite und Herstellung, die du nicht nutzen kannst",
 })

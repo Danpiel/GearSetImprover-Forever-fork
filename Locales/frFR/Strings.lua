@@ -1475,4 +1475,7 @@ GSI_AddTranslations("frFR", {
     ["binds when picked up: for %s only"] = "lié quand ramassé : uniquement pour %s",
     ["Show unavailable"] = "Afficher l'inaccessible",
     ["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."] = "Aussi l'équipement que votre personnage ne peut pas obtenir : récompenses JcJ, marchands, quêtes et réputations de l'autre faction, et objets fabriqués liés quand ramassés d'un métier que vous n'avez pas. Leurs sources sont en rouge.",
+    -- UI/UI_Modals.lua
+    ["Only what you can get"] = "Seulement l'accessible",
+    ["The other side's PvP gear and crafts you cannot use left out"] = "Sans l'équipement JcJ de l'autre camp ni l'artisanat inutilisable",
 })

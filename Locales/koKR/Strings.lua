@@ -1475,4 +1475,7 @@ GSI_AddTranslations("koKR", {
     ["binds when picked up: for %s only"] = "획득 시 귀속: %s 전용",
     ["Show unavailable"] = "획득 불가 표시",
     ["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."] = "캐릭터가 얻을 수 없는 장비도 표시합니다: 다른 진영의 PvP 보상, 상인, 퀘스트, 평판, 그리고 배우지 않은 전문 기술로 만드는 획득 시 귀속 제작품. 출처는 빨간색으로 표시됩니다.",
+    -- UI/UI_Modals.lua
+    ["Only what you can get"] = "얻을 수 있는 것만",
+    ["The other side's PvP gear and crafts you cannot use left out"] = "상대 진영 PvP 장비와 쓸 수 없는 제작품 제외",
 })

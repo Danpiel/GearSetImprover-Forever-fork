@@ -561,4 +561,7 @@ GSI_AddTranslations("ruRU", {
     ["binds when picked up: for %s only"] = "персональный: только для профессии «%s»",
     ["Show unavailable"] = "Показывать недоступные",
     ["Also the gear your character cannot get: the other faction's PvP rewards, vendors, quests and reputations, and crafted gear that binds when picked up, of a profession you do not have. Their sources are in red."] = "Также снаряжение, которое ваш персонаж получить не может: награды PvP, торговцы, задания и репутации другой фракции, а также созданные вещи, которые становятся персональными при получении, если у вас нет нужной профессии. Их источники выделены красным.",
+    -- UI/UI_Modals.lua
+    ["Only what you can get"] = "Только доступное",
+    ["The other side's PvP gear and crafts you cannot use left out"] = "Без PvP-снаряжения другой стороны и чужого персонального крафта",
 })

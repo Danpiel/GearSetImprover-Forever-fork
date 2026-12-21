@@ -1,3 +1,18 @@
+# GearSetImprover Forever v2.7.0
+
+### Only What You Can Get
+
+* **Your side's PvP gear only:** *Gear to get* leaves out the other side's PvP rewards: rank rewards, what honor buys and the other side's battleground faction. LibForeverLoot 2026.12.21 marks each PvP reward the Alliance's, the Horde's or both sides', and GSI takes the side from it. The other faction's vendors, quests and reputations were left out already.
+* **Crafts you can use:** crafted gear that binds when picked up is left out unless you have the profession that makes it: an enchanter's idols are not for a druid to buy. Gear that binds when equipped stays, since crafters can sell it.
+* **Show unavailable:** a new box beside *Hide raids not open yet* lists what your character cannot get too, its sources in red with the reason. The best set is always made of what you can get.
+* **Forever's new crafted gear:** the gear Forever's professions make that wowsims's database lacks is in the catalog now, 347 items: the Azure and Cloudy sets, the engineers' belts (Gizmo Girdle, Clanking Cord) and the low level crafts, with their stats from Wowhead. Before, *Gear to get* never offered them.
+* **Gear score in the header:** the score at the top right is no longer cut in Russian or with a larger text size: its box grows to fit.
+* **Raid drops** from LibForeverLoot 2026.12.21, which also knows the creatures and chests that drop an item.
+* **What's new** has a row for it.
+* **Localization:** every new text in all 9 languages.
+
+---
+
 # GearSetImprover Forever v2.6.0
 
 ### Druid Forms Put On Their Own Set
