@@ -356,7 +356,7 @@ local function WhatsNewItems()
         { icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
           title = L["Where to get it"], text = L["Each item's source and boss, the new raids included"] },
         { icon = "Interface\\Icons\\Trade_Engraving",
-          title = L["Enchants"], text = L["The best for each item, poisons and oils for each hand"] },
+          title = L["Enchants"], text = L["The best for each item; a click lists all, armor kits included"] },
         { icon = "Interface\\Icons\\INV_Misc_Gear_01",
           title = L["Simmed weights"], text = L["Stats, trinkets, sets and enchants from fresh sims"] },
         { icon = "Interface\\Icons\\INV_Misc_Bag_CoreFelclothBag",

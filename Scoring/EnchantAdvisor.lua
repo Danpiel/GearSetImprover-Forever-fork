@@ -78,7 +78,7 @@ local function ClassOK(x, classID)
     return false
 end
 
--- An enchantment an item puts on asks the item's level of the player (the client's where it has the item, else the
+-- An enchantment an item puts on asks a level of the player (the client's number where it has the item, else the
 -- data's)
 local function LevelOK(x, level)
     if not x.item then return true end
@@ -87,10 +87,23 @@ local function LevelOK(x, level)
     return req <= level
 end
 
+-- An armor kit asks an item level of what it goes on ("Only usable on items level 45 and above")
+local function ItemLevelOK(x, link)
+    if not x.il then return true end
+    local ilvl = select(4, GetItemInfo(link))
+    return type(ilvl) ~= "number" or ilvl >= x.il
+end
+
+-- Whether an enchantment comes from a raid WoW Forever has not opened: listed (Options' all), never a pick
+function A:IsLater(x)
+    return (x.ph or 1) > 1
+end
+
 -- The enchantments that fit the item worn in a slot, best first: { { x = entry, score, gain }, ... }; the score of
 -- the enchantment on the item now, its enchant ID (0: none) and the item's link. nil when nothing is worn there or
--- the data is not loaded.
-function A:Options(slotID, overrideSpecIndex, overrideMode)
+-- the data is not loaded. all: every one there is, with those the score has nothing for (faster boots, mining) and
+-- those of raids that are not open yet; without it only what can be had and adds to the score.
+function A:Options(slotID, overrideSpecIndex, overrideMode, all)
     local link = GetInventoryItemLink("player", slotID)
     local data = Data()
     local EB = GSI_EnchantBonus
@@ -105,13 +118,14 @@ function A:Options(slotID, overrideSpecIndex, overrideMode)
     -- one easiest to learn, from a trainer before a formula someone has seen somewhere
     local out, seen = {}, {}
     for _, x in ipairs(data.list) do
-        if Fits(x, loc, classID == 2 and sub or nil) and ClassOK(x, myClass) and LevelOK(x, level) then
+        if (all or not self:IsLater(x)) and Fits(x, loc, classID == 2 and sub or nil) and ClassOK(x, myClass)
+            and LevelOK(x, level) and ItemLevelOK(x, link) then
             local o = seen[x.e]
             if not o then
                 local score = EB:ScoreEnchant(x.e, link, overrideSpecIndex, overrideMode)
                 o = { x = x, score = score, gain = score - now }
                 seen[x.e] = o
-                if score > 0 then out[#out + 1] = o end
+                if all or score > 0 then out[#out + 1] = o end
             elseif (x.tr ~= nil and o.x.tr == nil) or (o.x.tr == nil and x.src ~= nil and o.x.src == nil) then
                 o.x = x
             end
@@ -168,8 +182,9 @@ end
 -- The temporary enchantments of a kind (A.TEMP_KINDS) that the weapon worn in a slot takes, best first, as Options
 -- gives the permanent ones; the one of the kind on it now counts as what the others are measured against. Each is
 -- scored for the hand it goes on: a rogue's poisons are simmed on each hand apart (Instant Poison is the main hand's
--- best, Deadly Poison the off hand's). nil when no weapon is worn there or the data is not loaded.
-function A:TempOptions(slotID, kind, overrideSpecIndex, overrideMode)
+-- best, Deadly Poison the off hand's). nil when no weapon is worn there or the data is not loaded. all: with those
+-- the score has nothing for, as in Options.
+function A:TempOptions(slotID, kind, overrideSpecIndex, overrideMode, all)
     local link = GetInventoryItemLink("player", slotID)
     local data = Data()
     local EB = GSI_EnchantBonus
@@ -184,7 +199,7 @@ function A:TempOptions(slotID, kind, overrideSpecIndex, overrideMode)
         if x.ty == kind and TempFits(x, loc, classID, sub) and ClassOK(x, myClass) and LevelOK(x, level) then
             local score = EB:ScoreEnchant(x.e, link, overrideSpecIndex, overrideMode, slotID)
             if x.e == current then now, nowEntry = score, x end
-            if score > 0 then out[#out + 1] = { x = x, score = score } end
+            if all or score > 0 then out[#out + 1] = { x = x, score = score } end
         end
     end
     for _, o in ipairs(out) do o.gain = o.score - now end

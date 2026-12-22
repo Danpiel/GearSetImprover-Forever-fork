@@ -19,7 +19,8 @@ WoW Forever item data as a standalone library:
   (its own new recipes, low level crafts) is added from LibForeverProfessions'
   recipes and the items' Wowhead tooltips.
 
-- the enchantments that can be had in WoW Forever: what each gives, in the
+- WoW Forever's enchantments (those of raids it has not opened marked `ph = 2`):
+  what each gives, in the
   stat keys above (`lib.EnchantStats`, tables from load), and (`lib.Enchants`,
   text until first read, like the catalog) what each goes on, its enchanting
   recipe or the item that puts it on, the reagents, a trainer's price and where

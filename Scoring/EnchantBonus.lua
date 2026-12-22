@@ -2,9 +2,8 @@
 -- GearSetImprover - EnchantBonus.lua (WoW Forever)
 -- Evaluates permanent enchantments by SpellItemEnchantment ID (ItemLink
 -- enchantID field): by the stats LibForeverItemData's Data/Enchants.lua has
--- for them (wowsims/forever, checked against the game's tables), procs, a
--- temporary enchantment wowsims has as effect code and the enchantments of
--- raids WoW Forever has not opened by hand (KnownEnchants),
+-- for them (wowsims/forever, checked against the game's tables), procs, threat
+-- and what wowsims has as effect code by hand (KnownEnchants),
 -- procs whose worth depends on the class and talent tree by spec
 -- (SpecEnchants). A proc simbot has simmed for the spec scored
 -- (LibForeverTrinketData's EnchantSimValues) is worth what the sim found, in
@@ -19,10 +18,9 @@ local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemI
 
 -- Known SpellItemEnchantment IDs -> stat contributions, hand-made: they win over the generated stats. Only what the
 -- generated stats cannot say: procs as stats, what wowsims gives as effect code (the Elemental Sharpening Stone's crit),
--- and the enchantments of raids WoW Forever has not opened (Zul'Gurub,
--- Naxxramas, Ahn'Qiraj, Molten Core), which the generated data leaves out. An enchantment of stats alone that can be
--- had takes its generated stats (wowsims/forever, checked against the game's tables): a hand-made copy of them only
--- gets out of date. A proc's stats here are what it is worth where no sim covers the spec (a tank scored for
+-- threat, and Healing Power on a weapon, which the generated data leaves out (nothing says where its formula comes
+-- from). An enchantment of stats alone takes its generated stats (wowsims/forever, checked against the game's tables):
+-- a hand-made copy of them only gets out of date. A proc's stats here are what it is worth where no sim covers the spec (a tank scored for
 -- survival, a spec the enchant sweep did not sim); its survival part (Lifestealing's Stamina) counts beside a
 -- simmed value too.
 GSI_EnchantBonus.KnownEnchants = {
@@ -38,40 +36,8 @@ GSI_EnchantBonus.KnownEnchants = {
 
     -- Not in WoW Forever yet (raids it has not opened)
     [2505] = { HealingPower = 55 },                -- Weapon - Healing Power (+55 Healing, +19 Spell Damage)
-    [2523] = { Hit = 3 },                          -- Biznicks 247x128 Accurascope (+3% Hit)
-    [2503] = { Defense = 3 },                      -- Core Armor Kit (+3 Defense)
-    [2617] = { HealingPower = 35 },                -- Gloves - Healing Power (+35 Healing, +12 Spell Damage)
-    [2614] = { ShadowSpellPower = 20 },            -- Gloves - Shadow Power (+20 Shadow Spell Damage)
-    [2615] = { FrostSpellPower = 20 },             -- Gloves - Frost Power (+20 Frost Spell Damage)
-    [2616] = { FireSpellPower = 20 },              -- Gloves - Fire Power (+20 Fire Spell Damage)
     [2613] = { Threat = 2 },                       -- Gloves - Threat (+2% Threat)
-    [2622] = { Dodge = 1 },                        -- Cloak - Dodge (+1% Dodge)
     [2621] = { Threat = -2 },                      -- Cloak - Subtlety (-2% Threat)
-    [2583] = { Stamina = 10, Defense = 7, BlockValue = 15 },               -- Presence of Might (Warrior)
-    [2584] = { Stamina = 10, Defense = 7, HealingPower = 24 },             -- Syncretist's Sigil (Paladin)
-    [2585] = { AttackPower = 28, Dodge = 1 },                              -- Death's Embrace (Rogue)
-    [2586] = { RangedAttackPower = 24, Stamina = 10, Hit = 1 },            -- Falcon's Call (Hunter)
-    [2587] = { Intellect = 15, SpellPower = 13 },                          -- Vodouisant's Vigilant Embrace (Shaman)
-    [2588] = { SpellPower = 18, Hit = 1 },                                 -- Presence of Sight (Mage)
-    [2589] = { SpellPower = 18, Stamina = 10 },                            -- Hoodoo Hex (Warlock)
-    [2590] = { Stamina = 10, MP5 = 4, HealingPower = 24 },                 -- Prophetic Aura (Priest)
-    [2591] = { Stamina = 10, Intellect = 10, HealingPower = 24 },          -- Animist's Caress (Druid)
-    [2604] = { HealingPower = 33 },                -- Zandalar Signet of Serenity (+33 Healing)
-    [2605] = { SpellPower = 18 },                  -- Zandalar Signet of Mojo (+18 Spell Power)
-    [2606] = { AttackPower = 30 },                 -- Zandalar Signet of Might (+30 Attack Power)
-    [2715] = { HealingPower = 31, MP5 = 5 },       -- Resilience of the Scourge (+31 Healing, +5 MP5)
-    [2716] = { Stamina = 16, Armor = 100 },        -- Fortitude of the Scourge (+16 Stamina, +100 Armor)
-    [2717] = { AttackPower = 26, Crit = 1 },       -- Might of the Scourge (+26 Attack Power, +1% Crit)
-    [2721] = { SpellPower = 15, Crit = 1 },        -- Power of the Scourge (+15 Spell Power, +1% Spell Crit)
-}
-
--- Universal "+Spell Power" enchants that grant both Spell Damage & Healing and route to HealingPower for healers
-GSI_EnchantBonus.UniversalSPEnchants = {
-    [2587] = true, -- Vodouisant's Vigilant Embrace (+13 Spell Damage & Healing)
-    [2588] = true, -- Presence of Sight (+18 Spell Damage & Healing)
-    [2589] = true, -- Hoodoo Hex (+18 Spell Damage & Healing)
-    [2605] = true, -- Zandalar Signet of Mojo (+18 Spell Damage & Healing)
-    [2721] = true, -- Power of the Scourge (+15 Spell Damage & Healing)
 }
 
 -- Enchantments whose worth no one set of stats can say, because it depends on the class and talent tree: what each
@@ -253,14 +219,11 @@ function GSI_EnchantBonus:ScoreEnchant(enchantID, itemLink, overrideSpecIndex, o
             -- hand-made ones name the healing alone, and count the third of it that is damage, as items do.
             skip = true
         elseif stat == "SpellPower" and healer then
-            if handMade then
-                -- hand-made "+Spell Power" enchantments of damage and healing alike (UniversalSPEnchants) heal
-                if self.UniversalSPEnchants[enchantID] then w = weights.HealingPower or 1.0 end
-            elseif enchantStats.HealingPower then
-                -- a generated healing enchantment carries its healing apart: its smaller spell damage does not heal
+            if enchantStats.HealingPower then
+                -- a healing enchantment carries its healing apart: its smaller spell damage does not heal
                 skip = true
             else
-                -- spell damage and healing alike, generated: healing for a healer
+                -- spell damage and healing alike: healing for a healer
                 w = weights.HealingPower or 1.0
             end
         end
