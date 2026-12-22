@@ -217,6 +217,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
             { "SetBonus",          function() GSI_SetBonus:UpdateEquippedSets() end },
             { "TooltipHook",       function() GSI_TooltipHook:Initialize() end },
             { "UI",                function() GSI_UI:Initialize() end },
+            { "SharedSettings",    function() GSI_UI:RegisterSharedSettings() end },
             { "MinimapButton",     function() if GSI_MinimapButton then GSI_MinimapButton:Initialize() end end },
             { "UpgradeToast",      function() if GSI_UpgradeToast then GSI_UpgradeToast:Initialize() end end },
             { "ItemOverlay",       function() if GSI_ItemOverlay then GSI_ItemOverlay:Initialize() end end },

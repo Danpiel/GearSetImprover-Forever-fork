@@ -20,7 +20,7 @@ from it, and a release is cut from it.
 | `Features/` | What the player sees or triggers outside the main window: tooltip lines, bag and merchant overlays, toasts, minimap button, equipping, macros, spec sets, clean-up, the wish list. | yes |
 | `UI/` | The main window: design system (`UI_Shared.lua`), shell, tabs (the settings are one of them), modals. | yes |
 | `Locales/` | Translations of the addon's own texts, one folder per language (`Locales/README.md`). | yes |
-| `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog, enchantments), `LibForeverTrinketData-1.0` (trinkets, the Use and proc effects of other gear, simmed values, BiS lists), `LibForeverLoot` (dungeons, raids, their bosses and what each drops, with the chances players saw: a copy of a release of its own repository), `LibStub`. | yes, with their licences, without READMEs |
+| `Libs/` | Embedded libraries with generated game data: `LibForeverItemData-1.0` (sets, item stats, gear catalog, enchantments), `LibForeverTrinketData-1.0` (trinkets, the Use and proc effects of other gear, simmed values, BiS lists), `LibForeverLoot` (dungeons, raids, their bosses and what each drops, with the chances players saw: a copy of a release of its own repository), `LibStub`; and one without data, `LibDanpielUI` (the settings window several addons share, `/daddons`: a copy of its own repository, https://github.com/Danpiel/LibDanpielUI; GSI's page in it is `UI/UI_SharedSettings.lua`). | yes, with their licences, without READMEs |
 | `Fonts/`, `Textures/` | Assets the code names. | yes |
 | `tools/` | Development only: checks, the weights tool, the sim tool, data generators, localization, release packer. | no |
 | `docs/` | This page. | no |
