@@ -1220,6 +1220,49 @@ local function run(locale, style)
                         rawset(_G, "Auctionator", nil)
                         total(cheaper)
                         total(best)
+                        -- The whole list for an item: a click on the chest's row opens it, with the armor kits, what
+                        -- the score has nothing for and what is not to be had yet, which is never a pick; a second
+                        -- click closes it. An armor kit asks the player's level its tooltip names, not its item level.
+                        local kit
+                        for _, e in ipairs(data.list) do if e.e == 8719 then kit = e end end
+                        if not (kit and kit.lv == 60 and kit.il == 45) then
+                            problem("Wild Leather Armor Kit does not ask level 60 and an item of level 45")
+                        end
+                        local function listed(opts)
+                            local by = {}
+                            for _, o in ipairs(opts or {}) do by[o.x.e] = o end
+                            return by
+                        end
+                        local picksOf, allOf = listed(A:Options(5)), listed(A:Options(5, nil, nil, true))
+                        if not (picksOf[8719] and picksOf[8491]) then problem("the chest's picks have no armor kits") end
+                        if picksOf[2503] then problem("Core Armor Kit is a pick before its raid opens") end
+                        if not (allOf[2503] and A:IsLater(allOf[2503].x)) then problem("the chest's whole list has no Core Armor Kit") end
+                        if not listed(A:Options(8, nil, nil, true))[911] then problem("the feet's whole list has no Minor Speed") end
+                        local function shown()
+                            local count, chest = 0, nil
+                            for _, r in ipairs(frame.rows or {}) do
+                                if r:IsShown() and r.ench then
+                                    count = count + 1
+                                    if r.foldKey == "slot5" then chest = r end
+                                    r:GetScript("OnEnter")(r)
+                                    r:GetScript("OnLeave")(r)
+                                end
+                            end
+                            return count, chest
+                        end
+                        local whole = 0
+                        for _ in pairs(allOf) do whole = whole + 1 end
+                        local closed, chest = shown()
+                        if not chest then problem("the chest has no enchantment row") return end
+                        chest:GetScript("OnClick")(chest, "LeftButton")
+                        runTimers()
+                        local opened, again = shown()
+                        if opened ~= closed + whole then
+                            problem(string.format("the chest's row opens to %d enchantments, not %d", opened - closed, whole))
+                        end
+                        again:GetScript("OnClick")(again, "LeftButton")
+                        runTimers()
+                        if shown() ~= closed then problem("a second click does not close the list of enchantments") end
                         -- back to the slot the tab opened on, for the clicks below
                         frame.slotButtons[1]:GetScript("OnClick")(frame.slotButtons[1], "LeftButton")
                         runTimers()

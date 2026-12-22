@@ -1424,7 +1424,6 @@ GSI_AddTranslations("frFR", {
     ["The whole set to get; a star puts an item on the list"] = "Tout l'ensemble à obtenir ; une étoile met l'objet dans la liste",
     ["Where to get it"] = "Où l'obtenir",
     ["Each item's source and boss, the new raids included"] = "Source et boss de chaque objet, nouveaux raids compris",
-    ["The best for each item, poisons and oils for each hand"] = "Le meilleur pour chaque objet, poisons et huiles pour chaque main",
     ["Simmed weights"] = "Poids simulés",
     ["Stats, trinkets, sets and enchants from fresh sims"] = "Caractéristiques, bijoux, ensembles et enchantements de simulations récentes",
     ["Ratings on icons"] = "Cotes sur les icônes",
@@ -1478,4 +1477,18 @@ GSI_AddTranslations("frFR", {
     -- UI/UI_Modals.lua
     ["Only what you can get"] = "Seulement l'accessible",
     ["The other side's PvP gear and crafts you cannot use left out"] = "Sans l'équipement JcJ de l'autre camp ni l'artisanat inutilisable",
+})
+
+-- Added 2026-12-22
+GSI_AddTranslations("frFR", {
+    -- UI/UI_Tab_Recs.lua
+    ["All stats"] = "Toutes les caractéristiques",
+    ["All resistances"] = "Toutes les résistances",
+    ["Weapon damage"] = "Dégâts de l'arme",
+    ["Cannot be had yet: its raid is not open."] = "Pas encore disponible : son raid n'est pas ouvert.",
+    ["Click: close the list."] = "Clic : fermer la liste.",
+    ["Click: every enchantment, armor kit and other improvement for this item."] = "Clic : tous les enchantements, renforts d'armure et autres améliorations pour cet objet.",
+    ["Not open yet"] = "Pas encore ouvert",
+    -- UI/UI_Modals.lua
+    ["The best for each item; a click lists all, armor kits included"] = "Le meilleur par objet ; un clic les montre tous, renforts compris",
 })

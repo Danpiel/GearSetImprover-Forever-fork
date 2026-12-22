@@ -69,8 +69,8 @@ of set bonuses that change a class ability, by set ID and piece count:
 race, talents), `TooltipScanner` (stats from tooltips in any client language),
 `TooltipCache` (the scores' revision: the number the score caches follow; no
 tooltip line is kept), `CapMath` (hit and expertise caps and tiers), `EnchantBonus`
-(what an enchantment gives: the generated stats, hand-made values for procs and
-for the enchantments of raids Forever has not opened; a proc whose worth
+(what an enchantment gives: the generated stats, hand-made values for procs
+and threat; a proc whose worth
 depends on the class and talent tree, as Insight's, by spec; where simbot's
 enchant sweep simmed a proc for the spec, `EnchantSimValues`, the sim in place
 of the hand-made value; each stat for the spec: healing beside spell damage
@@ -88,7 +88,9 @@ spellstones, scrolls of imbue, poisons), each scored for the hand it goes on
 where simbot simmed the off hand apart, what their reagents cost (for an item a quest
 gives, what the quest asks for): Auctionator's last scan, vendors' prices, and
 the two picks for each item: the best one, and a cheaper one that keeps at
-least half of its gain).
+least half of its gain; for the whole list of an item also what the score has
+nothing for and what comes from raids Forever has not opened, `ph = 2` in the
+data, which is never a pick).
 
 **Features**: `TooltipHook`, `ItemOverlay`, `UpgradeToast`, `MinimapButton`,
 `SideTab`, `MerchantOverlay`, `JunkTab`, `EquipManager`, `MacroPresets`,
@@ -312,7 +314,7 @@ survival profiles and AoE profiles without a rotation stay hand-made.
 | `Libs/LibForeverTrinketData-1.0/Data/Trinkets.lua`, `Data/Locales/Trinkets_*.lua` | `tools/forever-data/build.js` | Wowhead tooltips, `wowsims-trinkets.json` (`build.js --wowsims <db.json>`), `manual.js` |
 | `Libs/LibForeverTrinketData-1.0/Data/Gear.lua` | `tools/forever-data/build.js` | the English Wowhead tooltips of the items in `gear-ids.txt` (from the catalog: `build.js --gear-ids`), `wowsims-gear.json` (`build.js --wowsims <db.json>`), `manual.js` |
 | `Libs/LibForeverItemData-1.0/Data/Items.lua` | `tools/forever-data/items.js` | wowsims/forever `db.json` |
-| `Libs/LibForeverItemData-1.0/Data/Enchants.lua` | `tools/forever-data/enchants.js` | wowsims/forever `db.json` (what each enchantment gives and goes on, where its formula or item comes from; the temporary enchantments of weapons among its consumables); LibForeverProfessions' `dataset/forever-professions.json` (a release tag of https://github.com/Danpiel/LibForeverProfessions: the recipes, their reagents, trainers' and vendors' prices); `enchant-sources.json` (what the quests that give an arcanum or a mantle ask for and what vendors ask for the mantles: Wowhead's WoW Forever pages) |
+| `Libs/LibForeverItemData-1.0/Data/Enchants.lua` | `tools/forever-data/enchants.js` | wowsims/forever `db.json` (what each enchantment gives and goes on, where its formula or item comes from; the temporary enchantments of weapons among its consumables); LibForeverProfessions' `dataset/forever-professions.json` (a release tag of https://github.com/Danpiel/LibForeverProfessions: the recipes, their reagents, trainers' and vendors' prices); `enchant-sources.json` (what the quests that give an arcanum or a mantle ask for, what vendors ask for the mantles, and the level and item level the armor kits, scopes and other items ask for: Wowhead's WoW Forever pages) |
 | `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json`; the open raids' bosses and their drops from LibForeverLoot's `dataset/forever-loot.json` (a release tag of https://github.com/Danpiel/LibForeverLoot); the gear Forever's professions make that `db.json` has not (its own new recipes, low level crafts) from LibForeverProfessions' `dataset/forever-professions.json` and the items' English Wowhead tooltips (`catalog.js --craft-ids` writes `craft-ids.txt`, `fetch.js items craft-ids.txt enUS` caches them) |
 | `Libs/LibForeverTrinketData-1.0/Data/BiS.lua` | `tools/forever-data/bis.js` | Wowhead Best in Slot guides |
 | `Libs/LibForeverLoot/` (the whole folder) | `tools/forever-data/loot.js` | a release tag of [LibForeverLoot](https://github.com/Danpiel/LibForeverLoot), whose CI rebuilds it every day from the game's tables, EG Link and AllTheThings |

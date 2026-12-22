@@ -1424,7 +1424,6 @@ GSI_AddTranslations("zhCN", {
     ["The whole set to get; a star puts an item on the list"] = "整套待获取装备；星标把物品加入心愿单",
     ["Where to get it"] = "获取途径",
     ["Each item's source and boss, the new raids included"] = "每件物品的来源和首领，包括新团队副本",
-    ["The best for each item, poisons and oils for each hand"] = "每件物品的最佳附魔，每只手的毒药和油",
     ["Simmed weights"] = "模拟权重",
     ["Stats, trinkets, sets and enchants from fresh sims"] = "属性、饰品、套装和附魔来自最新模拟",
     ["Ratings on icons"] = "图标上的评分",
@@ -1478,4 +1477,18 @@ GSI_AddTranslations("zhCN", {
     -- UI/UI_Modals.lua
     ["Only what you can get"] = "只显示可获得的",
     ["The other side's PvP gear and crafts you cannot use left out"] = "不含另一阵营的PvP装备和你无法使用的制造品",
+})
+
+-- Added 2026-12-22
+GSI_AddTranslations("zhCN", {
+    -- UI/UI_Tab_Recs.lua
+    ["All stats"] = "所有属性",
+    ["All resistances"] = "所有抗性",
+    ["Weapon damage"] = "武器伤害",
+    ["Cannot be had yet: its raid is not open."] = "尚无法获得：其团队副本尚未开放。",
+    ["Click: close the list."] = "点击：关闭列表。",
+    ["Click: every enchantment, armor kit and other improvement for this item."] = "点击：显示此物品可用的所有附魔、护甲片和其他强化。",
+    ["Not open yet"] = "尚未开放",
+    -- UI/UI_Modals.lua
+    ["The best for each item; a click lists all, armor kits included"] = "每件物品的最佳附魔；点击列出全部，包括护甲片",
 })

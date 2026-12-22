@@ -510,7 +510,6 @@ GSI_AddTranslations("ruRU", {
     ["The whole set to get; a star puts an item on the list"] = "Весь комплект на вынос; звёздочка кладёт вещь в список",
     ["Where to get it"] = "Где добыть",
     ["Each item's source and boss, the new raids included"] = "Источник и босс каждой вещи, включая новые рейды",
-    ["The best for each item, poisons and oils for each hand"] = "Лучшие для каждой вещи, яды и масла для каждой руки",
     ["Simmed weights"] = "Веса из симуляций",
     ["Stats, trinkets, sets and enchants from fresh sims"] = "Статы, аксессуары, сеты и чары по свежим симуляциям",
     ["Ratings on icons"] = "Рейтинг на иконках",
@@ -564,4 +563,18 @@ GSI_AddTranslations("ruRU", {
     -- UI/UI_Modals.lua
     ["Only what you can get"] = "Только доступное",
     ["The other side's PvP gear and crafts you cannot use left out"] = "Без PvP-снаряжения другой стороны и чужого персонального крафта",
+})
+
+-- Added 2026-12-22
+GSI_AddTranslations("ruRU", {
+    -- UI/UI_Tab_Recs.lua
+    ["All stats"] = "Все характеристики",
+    ["All resistances"] = "Все сопротивления",
+    ["Weapon damage"] = "Урон оружия",
+    ["Cannot be had yet: its raid is not open."] = "Пока не получить: рейд ещё не открыт.",
+    ["Click: close the list."] = "Клик: закрыть список.",
+    ["Click: every enchantment, armor kit and other improvement for this item."] = "Клик: все чары, накладки и другие улучшения для этой вещи.",
+    ["Not open yet"] = "Ещё не открыто",
+    -- UI/UI_Modals.lua
+    ["The best for each item; a click lists all, armor kits included"] = "Лучшие для каждой вещи; по клику все, с накладками",
 })

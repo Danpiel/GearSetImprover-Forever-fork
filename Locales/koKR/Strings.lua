@@ -1424,7 +1424,6 @@ GSI_AddTranslations("koKR", {
     ["The whole set to get; a star puts an item on the list"] = "얻을 세트 전체; 별표로 아이템을 목록에 추가",
     ["Where to get it"] = "획득처",
     ["Each item's source and boss, the new raids included"] = "모든 아이템의 출처와 보스, 새 공격대 포함",
-    ["The best for each item, poisons and oils for each hand"] = "아이템마다 최고의 마법부여, 양손 각각의 독과 오일",
     ["Simmed weights"] = "시뮬레이션 가중치",
     ["Stats, trinkets, sets and enchants from fresh sims"] = "최신 시뮬레이션의 능력치, 장신구, 세트, 마법부여",
     ["Ratings on icons"] = "아이콘 위 평가",
@@ -1478,4 +1477,18 @@ GSI_AddTranslations("koKR", {
     -- UI/UI_Modals.lua
     ["Only what you can get"] = "얻을 수 있는 것만",
     ["The other side's PvP gear and crafts you cannot use left out"] = "상대 진영 PvP 장비와 쓸 수 없는 제작품 제외",
+})
+
+-- Added 2026-12-22
+GSI_AddTranslations("koKR", {
+    -- UI/UI_Tab_Recs.lua
+    ["All stats"] = "모든 능력치",
+    ["All resistances"] = "모든 저항력",
+    ["Weapon damage"] = "무기 공격력",
+    ["Cannot be had yet: its raid is not open."] = "아직 얻을 수 없음: 해당 공격대가 열리지 않았습니다.",
+    ["Click: close the list."] = "클릭: 목록 닫기.",
+    ["Click: every enchantment, armor kit and other improvement for this item."] = "클릭: 이 아이템에 쓸 수 있는 모든 마법부여, 방어구 키트 및 기타 강화.",
+    ["Not open yet"] = "아직 열리지 않음",
+    -- UI/UI_Modals.lua
+    ["The best for each item; a click lists all, armor kits included"] = "아이템마다 최고의 마법부여, 클릭하면 방어구 키트까지 모두 표시",
 })

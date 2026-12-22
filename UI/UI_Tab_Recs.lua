@@ -1411,6 +1411,10 @@ local function Row(parent, i)
         GSI_UI:RefreshWishStar(r)
     end)
     r.star = star
+    -- An enchantment's row opens to every enchantment for its item (foldKey, UpdateEnchants)
+    r.fold = GSI_UI:CreateText(r, "VALUE", "", "CENTER")
+    r.fold:SetPoint("CENTER", r, "RIGHT", -17, 0)
+    r.fold:Hide()
     r:SetScript("OnEnter", function(self)
         self.hl:Show()
         -- a row of its own kind (an enchantment) draws its own tooltip
@@ -1436,6 +1440,13 @@ local function Row(parent, i)
     end)
     r:SetScript("OnLeave", function(self) self.hl:Hide(); GameTooltip:Hide() end)
     r:SetScript("OnClick", function(self)
+        if self.foldKey then
+            parent.enchOpen = parent.enchOpen or {}
+            parent.enchOpen[self.foldKey] = not parent.enchOpen[self.foldKey] or nil
+            GameTooltip:Hide()
+            GSI_UI:UpdateRecommendations(parent, false)
+            return
+        end
         if not self.id then return end
         local _, link = GetItemInfo(self.link or self.id)
         link = link or ("item:" .. self.id)
@@ -1640,7 +1651,8 @@ function GSI_UI:DrawPlan(parent)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 0, -y)
         r:SetPoint("TOPRIGHT", -4, -y)
-        r.planSlot, r.wishSlot, r.opens, r.tip = slotID, slotID, nil, nil
+        r.planSlot, r.wishSlot, r.opens, r.tip, r.foldKey = slotID, slotID, nil, nil, nil
+        r.fold:Hide()
         r.locked = locks[slotID] ~= nil
         r.note:SetText(SlotLabel(slotID) or "")
         if o then
@@ -1904,6 +1916,43 @@ local function EnchantSourceLines(x, lfl)
     return lines
 end
 
+-- What an enchantment gives, as text ("+10 Stamina, +4 Defense"), nil where it states no stats (a proc, faster
+-- boots). The stats in percent; what holds for melee, ranged attacks or spells only goes by the stat's own name.
+local PERCENT = { Hit = true, Crit = true, Haste = true, Dodge = true, Parry = true, Block = true,
+    AvoidanceReduction = true }
+local ALL_STATS = { "Strength", "Agility", "Stamina", "Intellect", "Spirit" }
+local ALL_RESISTS = { "FireResist", "NatureResist", "FrostResist", "ShadowResist", "ArcaneResist" }
+local function EnchantStatsText(x)
+    local lib = LFID()
+    local stats = lib and lib.EnchantStats and lib.EnchantStats[x.e]
+    if not stats then return nil end
+    local left, parts = {}, {}
+    for k, v in pairs(stats) do
+        local base = k:match("^Melee(%u%l+)$") or k:match("^Ranged(%u%l+)$") or k:match("^Spell(%u%l+)$")
+        left[(base and PERCENT[base]) and base or k] = v
+    end
+    -- five alike read as one
+    local function Alike(keys, label)
+        local v = left[keys[1]]
+        for _, k in ipairs(keys) do if not v or left[k] ~= v then return end end
+        for _, k in ipairs(keys) do left[k] = nil end
+        parts[1] = string.format("+%g %s", v, label)
+    end
+    Alike(ALL_STATS, L["All stats"])
+    Alike(ALL_RESISTS, L["All resistances"])
+    local names = {}
+    for k in pairs(left) do names[#names + 1] = k end
+    table.sort(names, function(a, b)
+        if (a == "Armor") ~= (b == "Armor") then return b == "Armor" end -- an armor kit's armor after its stats
+        return a < b
+    end)
+    for _, k in ipairs(names) do
+        local label = k == "wd" and L["Weapon damage"] or GSI_UI.STAT_DISPLAY_NAMES[k] or k
+        parts[#parts + 1] = string.format("%+g%s %s", left[k], PERCENT[k] and "%" or "", (label:gsub("%s*%b()", "")))
+    end
+    return table.concat(parts, ", ")
+end
+
 -- An enchantment row's tooltip: the enchantment, what is on the item now, the reagents and their prices, where it
 -- comes from, the next best ones
 local function EnchantTip(r, tt)
@@ -1917,6 +1966,7 @@ local function EnchantTip(r, tt)
     tt:AddLine(" ")
     tt:AddDoubleLine(L["On the item now"], r.nowName or L["Nothing"], 1, 0.82, 0, 1, 1, 1)
     if o.gain > 0.05 then tt:AddLine(string.format(L["%+.1f to the item's score"], o.gain), 0.2, 1, 0.2) end
+    if A:IsLater(x) then tt:AddLine(L["Cannot be had yet: its raid is not open."], 1, 0.6, 0.2, true) end
     local cost = A:OptionCost(o)
     if cost and cost.item then
         tt:AddDoubleLine(cost.from == "vendor" and L["Vendor"] or L["Auction house"], Money(cost.total), 1, 0.82, 0, 1, 1, 1)
@@ -1951,6 +2001,11 @@ local function EnchantTip(r, tt)
     -- the pick of the other set, where it is another one, then the next best ones
     if r.otherPick then Others(r.cheaper and L["The best one"] or L["Cheaper"], { r.otherPick }) end
     Others(L["Also good"], r.others)
+    if r.foldKey then
+        tt:AddLine(" ")
+        tt:AddLine(r.open and L["Click: close the list."]
+            or L["Click: every enchantment, armor kit and other improvement for this item."], 0.6, 0.6, 0.6, true)
+    end
 end
 
 -- What a set of enchantments adds to the score and costs, as text: "+42.5 for 12g 30s"
@@ -1961,7 +2016,8 @@ local function SetSumText(sum)
 end
 
 -- The enchantments on screen: a row for each item worn that takes one, with the pick of the set chosen: the best for
--- the spec (the one on it, when nothing beats it), or the cheaper one (the best, where nothing cheaper is worth it)
+-- the spec (the one on it, when nothing beats it), or the cheaper one (the best, where nothing cheaper is worth it).
+-- A click on a row opens every enchantment there is for its item under it (parent.enchOpen).
 function GSI_UI:UpdateEnchants(parent, lfl)
     local A = GSI_EnchantAdvisor
     if parent.drawnSlot ~= "ench" then
@@ -1988,38 +2044,69 @@ function GSI_UI:UpdateEnchants(parent, lfl)
         if not (cost and cost.complete) then sum.complete = false end
     end
     local y, n, better, swapped = 0, 0, 0, 0
+    -- The next row with an enchantment on it, indented by x: its icon, name and quality
+    local function Next(o, nowName, x)
+        n = n + 1
+        local r = Row(parent, n)
+        r:ClearAllPoints()
+        r:SetPoint("TOPLEFT", x, -y)
+        r:SetPoint("TOPRIGHT", -4, -y)
+        r.id, r.link, r.worn, r.planSlot, r.locked, r.opens, r.wishSlot = nil, nil, nil, nil, nil, nil, nil
+        r.lock:Hide()
+        r.ench, r.tip, r.nowName = o, EnchantTip, nowName
+        r.cheaper, r.otherPick, r.others, r.foldKey, r.open = false, nil, {}, nil, nil
+        r.fold:Hide()
+        A:RequestItems(o.x)
+        r.icon:SetTexture(A:Icon(o.x))
+        r.name:SetText(A:Name(o.x))
+        local qc = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[o.x.q or 1]
+        if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
+        r.sources = EnchantSourceLines(o.x, lfl)
+        r:Show()
+        y = y + 42
+        return r
+    end
+    -- A row of an item's whole list: what the enchantment gives and where it comes from; "-" for one the score has
+    -- nothing for
+    local function ListRow(o, current, nowName, temp)
+        local r = Next(o, nowName, 24)
+        local stats = EnchantStatsText(o.x)
+        r.src:SetText((stats and (stats .. "  ") or "") .. "|cff888888" .. r.sources[1] .. "|r")
+        if o.score <= 0 then
+            r.delta:SetText("|cff888888-|r")
+        else
+            r.delta:SetText(string.format(o.gain > A.MIN_GAIN and "|cff33ff33%+.1f|r" or "|cff888888%+.1f|r", o.gain))
+        end
+        local cost = CostText(A:OptionCost(o))
+        if o.x.e == current then
+            r.note:SetText(L["On it already"])
+        elseif A:IsLater(o.x) then
+            r.note:SetText("|cffff9933" .. L["Not open yet"] .. "|r")
+        else
+            r.note:SetText(cost and (cost .. (temp and (" " .. L["per use"]) or "")) or "")
+        end
+    end
     -- A row for an item's picks: opts best first (A:Options, A:TempOptions), nowName the enchantment on it now, note
-    -- the slot's label; temp: a temporary enchantment, whose price is for one use and which the sets' sums leave out
-    local function Pick(opts, nowName, note, temp)
+    -- the slot's label; temp: a temporary enchantment, whose price is for one use and which the sets' sums leave out;
+    -- key: the row's place in parent.enchOpen, all(): the whole list for the item and the enchant ID on it now
+    local function Pick(opts, nowName, note, temp, key, all)
         local top, cheaper = A:Picks(opts)
         local best = cheapSet and cheaper or top
-        n = n + 1
         if top.gain > A.MIN_GAIN and not temp then
             Count(sums.best, top)
             Count(sums.cheaper, cheaper or top)
             if cheaper then swapped = swapped + 1 end
         end
-        local r = Row(parent, n)
-        r:ClearAllPoints()
-        r:SetPoint("TOPLEFT", 0, -y)
-        r:SetPoint("TOPRIGHT", -4, -y)
-        r.id, r.link, r.worn, r.planSlot, r.locked, r.opens, r.wishSlot = nil, nil, nil, nil, nil, nil, nil
-        r.lock:Hide()
-        r.ench, r.tip = best, EnchantTip
-        r.nowName = nowName
+        local r = Next(best, nowName, 0)
         r.cheaper = cheapSet and cheaper ~= nil
         r.otherPick = cheaper and (cheapSet and top or cheaper) or nil
-        r.others = {}
         for _, o in ipairs(opts) do
             if o ~= best and o ~= r.otherPick and #r.others < 4 then r.others[#r.others + 1] = o end
         end
-        A:RequestItems(best.x)
-        r.icon:SetTexture(A:Icon(best.x))
-        r.name:SetText(A:Name(best.x))
-        local qc = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[best.x.q or 1]
-        if qc then r.name:SetTextColor(qc.r, qc.g, qc.b) end
-        local lines = EnchantSourceLines(best.x, lfl)
-        r.sources = lines
+        local lines = r.sources
+        r.foldKey, r.open = key, parent.enchOpen and parent.enchOpen[key]
+        r.fold:SetText(r.open and "|cffaaaaaa-|r" or "|cffaaaaaa+|r")
+        r.fold:Show()
         if r.cheaper then
             -- what it saves and gives up instead of where it comes from (the tooltip has that)
             local was = A:OptionCost(top)
@@ -2038,8 +2125,10 @@ function GSI_UI:UpdateEnchants(parent, lfl)
             note = note .. "  " .. L["On it already"]
         end
         r.note:SetText(note)
-        r:Show()
-        y = y + 42
+        if r.open then
+            local list, current = all()
+            for _, o in ipairs(list or {}) do ListRow(o, current, nowName, temp) end
+        end
     end
     local items = 0
     for _, slotID in ipairs(A.SLOTS) do
@@ -2048,7 +2137,9 @@ function GSI_UI:UpdateEnchants(parent, lfl)
             items = items + 1
             local now = current and current > 0 and A:Entry(current, slotID)
             Pick(opts, (now and A:Name(now)) or ((current or 0) > 0 and string.format(L["Enchantment #%d"], current)) or nil,
-                SlotLabel(slotID) or "")
+                SlotLabel(slotID) or "", false, "slot" .. slotID, function()
+                    return A:Options(slotID, nil, nil, true), current
+                end)
         end
     end
     -- the weapons' temporary enchantments, a row for each kind a weapon takes one of (a stone or oil; a firestone,
@@ -2057,7 +2148,10 @@ function GSI_UI:UpdateEnchants(parent, lfl)
         for _, kind in ipairs(A.TEMP_KINDS) do
             local opts, _, nowEntry = A:TempOptions(slotID, kind)
             if opts and #opts > 0 then
-                Pick(opts, nowEntry and A:Name(nowEntry) or nil, (SlotLabel(slotID) or "") .. " · " .. L["Temporary"], true)
+                Pick(opts, nowEntry and A:Name(nowEntry) or nil, (SlotLabel(slotID) or "") .. " · " .. L["Temporary"], true,
+                    "temp" .. slotID .. "-" .. kind, function()
+                        return A:TempOptions(slotID, kind, nil, nil, true), nowEntry and nowEntry.e
+                    end)
             end
         end
     end
@@ -2288,7 +2382,8 @@ function GSI_UI:UpdateRecommendations(parent, recollect)
         r:SetPoint("TOPLEFT", 0, -y)
         r:SetPoint("TOPRIGHT", -4, -y)
         r.id, r.opens, r.wishSlot = c.id, c.opens, c.wishSlot
-        r.link, r.worn, r.planSlot, r.locked, r.tip = nil, nil, nil, nil, nil
+        r.link, r.worn, r.planSlot, r.locked, r.tip, r.foldKey = nil, nil, nil, nil, nil, nil
+        r.fold:Hide()
         r.lock:Hide()
         local name, _, quality = GetItemInfo(c.id)
         local _, _, _, _, icon = GetItemInfoInstant(c.id)

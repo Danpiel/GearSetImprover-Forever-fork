@@ -801,7 +801,6 @@ GSI_AddTranslations("deDE", {
     ["The whole set to get; a star puts an item on the list"] = "Das ganze Set zum Holen; ein Stern setzt den Gegenstand auf die Liste",
     ["Where to get it"] = "Wo es zu holen ist",
     ["Each item's source and boss, the new raids included"] = "Quelle und Boss jedes Gegenstands, auch der neuen Schlachtzüge",
-    ["The best for each item, poisons and oils for each hand"] = "Das Beste für jeden Gegenstand, Gifte und Öle für jede Hand",
     ["Simmed weights"] = "Simulierte Gewichte",
     ["Stats, trinkets, sets and enchants from fresh sims"] = "Werte, Schmuckstücke, Sets und Verzauberungen aus neuen Sims",
     ["Ratings on icons"] = "Bewertung auf Symbolen",
@@ -855,4 +854,18 @@ GSI_AddTranslations("deDE", {
     -- UI/UI_Modals.lua
     ["Only what you can get"] = "Nur, was du bekommst",
     ["The other side's PvP gear and crafts you cannot use left out"] = "Ohne PvP-Ausrüstung der Gegenseite und Herstellung, die du nicht nutzen kannst",
+})
+
+-- Added 2026-12-22
+GSI_AddTranslations("deDE", {
+    -- UI/UI_Tab_Recs.lua
+    ["All stats"] = "Alle Werte",
+    ["All resistances"] = "Alle Widerstände",
+    ["Weapon damage"] = "Waffenschaden",
+    ["Cannot be had yet: its raid is not open."] = "Noch nicht zu bekommen: Der Schlachtzug ist nicht geöffnet.",
+    ["Click: close the list."] = "Klick: Liste schließen.",
+    ["Click: every enchantment, armor kit and other improvement for this item."] = "Klick: alle Verzauberungen, Rüstungssets und anderen Verbesserungen für diesen Gegenstand.",
+    ["Not open yet"] = "Noch nicht offen",
+    -- UI/UI_Modals.lua
+    ["The best for each item; a click lists all, armor kits included"] = "Das Beste je Gegenstand; ein Klick zeigt alle, auch Rüstungssets",
 })
