@@ -2220,7 +2220,7 @@ local function run(locale, style)
         local IS, OE, SW, CD = GSI_InspectScore, GSI_OptimizationEngine, GSI_StatWeights, GSI_ClassicData
         local db = rawget(_G, "GearSetImproverDB")
         -- single target, the mode the other player is scored in (the stages above left AoE on); enchantments left
-        -- out of the player's scores, the default
+        -- out of the scores, the default
         db.weightMode = "ST"
         db.ignoreEnchants = true
         local ownSetup = OE:GetCurrentSetup()
@@ -2253,8 +2253,8 @@ local function run(locale, style)
             IS:OnInspectReady(other)
         end)
         -- the other player's head carries an enchantment the player's has not: Arcanum of Focus, +8 spell damage
-        local function enchanted(link)
-            return (link:gsub("item:(%d+):", function(id) return "item:" .. id .. ":2544" end, 1))
+        local function enchanted(link, enchantID)
+            return (link:gsub("item:(%d+):", function(id) return "item:" .. id .. ":" .. (enchantID or 2544) end, 1))
         end
         setGlobal("GetInventoryItemLink", function(u, slot)
             local link = playerLink(u == "mouseover" and "player" or u, slot)
@@ -2344,8 +2344,8 @@ local function run(locale, style)
             if lines ~= 1 then problem("the tooltip has " .. lines .. " GSI lines, not one:\n" .. shown()) end
             -- the same gear is worth something else to a warrior, who wants its Strength
             if r.score == ownScore then problem("the mage's gear was scored with the warrior's weights") end
-            -- their gear is scored as worn: the head's enchantment counts though "Ignore item enchants" is on,
-            -- and the same head on the player still scores without it
+            -- one rule for enchantments: the head's counts in neither player's score with "Ignore item enchants"
+            -- on, and in both with it off
             local who = { class = "MAGE", level = 60, race = "Gnome", raceName = "Gnome", spec = r.spec,
                 talents = GSI_TalentIntegration:ReadInspectSnapshot("MAGE") }
             local mode = SW:ResolveActiveMode("MAGE", r.spec, "ST")
@@ -2362,9 +2362,9 @@ local function run(locale, style)
             if math.abs(withEnchant - r.score) > 0.01 then
                 problem(string.format("the tooltip's score %.2f is not the worn gear's %.2f", r.score, withEnchant))
             end
-            if not (withEnchant > without) then
-                problem(string.format("the other player's enchantment counts nothing: %.2f with it, %.2f without",
-                    withEnchant, without))
+            if withEnchant ~= without then
+                problem(string.format("the other player's enchantment counted with \"Ignore item enchants\" on: "
+                    .. "%.2f with it, %.2f without", withEnchant, without))
             end
             local ownEnchanted = {}
             for slot, item in pairs(ownSetup) do ownEnchanted[slot] = item end
@@ -2372,12 +2372,38 @@ local function run(locale, style)
             if head then
                 local copy = {}
                 for k, v in pairs(head) do copy[k] = v end
-                copy.link = enchanted(head.link)
+                copy.link = enchanted(head.link, 1506) -- Arcanum of Voracity, +8 Strength
                 ownEnchanted[INVSLOT_HEAD] = copy
             end
             if OE:EvaluateSetup(ownEnchanted) ~= ownScore then
                 problem("the player's own enchantment counted with \"Ignore item enchants\" on")
             end
+
+            -- off: both count, and the score kept from before is made again
+            db.ignoreEnchants = false
+            OE:ResetCache()
+            IS:ResetScores()
+            local counted = OE:EvaluateFor(who, worn, r.spec, mode)
+            if not (counted > without) then
+                problem(string.format("the other player's enchantment counts nothing: %.2f with it, %.2f without",
+                    counted, without))
+            end
+            if head and not (OE:EvaluateSetup(ownEnchanted) > OE:EvaluateSetup(ownSetup)) then
+                problem("the player's own enchantment counts nothing with \"Ignore item enchants\" off")
+            end
+            hover("Player-1-00000002")
+            runTimers()
+            r = IS:GetResult("Player-1-00000002")
+            if not (r and r.state == "done" and math.abs(r.score - counted) < 0.01) then
+                problem("the kept score did not follow the enchantment setting: " .. tostring(r and r.score))
+            end
+            db.ignoreEnchants = true
+            OE:ResetCache()
+            IS:ResetScores()
+            hover("Player-1-00000002")
+            runTimers()
+            r = IS:GetResult("Player-1-00000002")
+            asked = 1
         end
         if OE:EvaluateSetup(ownSetup) ~= ownScore then problem("scoring another player changed the player's own score") end
         if CD:GetPlayerClass() ~= "WARRIOR" or SW:GetActiveSpecIndex() ~= ownSpec then

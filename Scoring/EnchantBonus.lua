@@ -275,12 +275,10 @@ function GSI_EnchantBonus:ScoreEnchant(enchantID, itemLink, overrideSpecIndex, o
     return score
 end
 
--- Whether the enchantments on gear count in its score now. The player's own scores and comparisons leave them out
--- while "Ignore item enchants" is on (the default: an item is judged by itself, and a new one comes without one).
--- Another player's gear scored in the player's place (GSI_ClassicData:AsCharacter, the inspect score) is judged as
--- it is worn: with its enchantments, whatever that setting says.
+-- Whether the enchantments on gear count in its score: one rule for every score GSI shows (item tooltips and icons,
+-- the window's total, another player's gear on their tooltip), so they can be held against each other. Not while
+-- "Ignore item enchants" is on (the default: an item is judged by itself, and a new one comes without one).
 function GSI_EnchantBonus:Counted()
-    if GSI_ClassicData and GSI_ClassicData.LookingAs and GSI_ClassicData:LookingAs() then return true end
     local ignore = GearSetImproverDB and GearSetImproverDB.ignoreEnchants
     if ignore == nil then ignore = (GSI_Config and GSI_Config.IgnoreEnchants ~= false) end
     return not ignore

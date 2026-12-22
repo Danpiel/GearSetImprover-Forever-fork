@@ -82,7 +82,7 @@ GSI_AddTranslations("deDE", {
     ["Silent mode (no chat output)"] = "Stiller Modus (keine Chatausgabe)",
     ["SCORING"] = "WERTUNG",
     ["Ignore item enchants"] = "Verzauberungen von Gegenständen ignorieren",
-    ["Your scores and comparisons leave enchants out, so an item is judged by itself. Another player's gear on their tooltip is scored with its enchants."] = "Deine Wertungen und Vergleiche lassen Verzauberungen aus, sodass ein Gegenstand für sich allein beurteilt wird. Die Ausrüstung eines anderen Spielers in seinem Tooltip wird mit ihren Verzauberungen bewertet.",
+    ["Scores leave enchants out, so an item is judged by itself: on item tooltips and icons, in GSI's window and in the score of another player's gear alike. Off, they count in all of these."] = "Wertungen lassen Verzauberungen aus, sodass ein Gegenstand für sich allein beurteilt wird: in Tooltips und auf Symbolen von Gegenständen, im GSI-Fenster und ebenso in der Wertung der Ausrüstung anderer Spieler. Ausgeschaltet zählen sie überall dort mit.",
     ["Include situational effects"] = "Situationsabhängige Effekte einbeziehen",
     ["Save Equipment Sets when GSI equips gear"] = "Ausrüstungssets speichern, wenn GSI Ausrüstung anlegt",
     ["/gsi equip saves what it put on as the spec's set (\"Cat ST\", \"Resto AoE\", ...)."] = "/gsi equip speichert das Angelegte als Set der Spezialisierung (\"Katze ST\", \"Wiederherst. AoE\", ...).",

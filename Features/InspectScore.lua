@@ -17,8 +17,8 @@
 -- addon's request, so its answer still reaches it.
 -- The gear is scored as the GSI window scores the player's (its total),
 -- with that player's class, race, level and talents in the player's place
--- (GSI_OptimizationEngine:EvaluateFor), and as it is worn: its enchantments
--- count whatever "Ignore item enchants" says (GSI_EnchantBonus:Counted).
+-- (GSI_OptimizationEngine:EvaluateFor). Its enchantments count when the
+-- player's own do ("Ignore item enchants", GSI_EnchantBonus:Counted).
 -- A result is kept per player (GUID) for five minutes. Off:
 -- GearSetImproverDB.inspectScores == false.
 
@@ -421,6 +421,13 @@ end
 -- A result, for the checks (tools/check/ui.lua)
 function M:GetResult(guid)
     return results[guid]
+end
+
+-- Forgets the scores kept, after a setting they were made with changed: the next hover asks for the gear again
+function M:ResetScores()
+    for guid, r in pairs(results) do
+        if r.state == "done" then results[guid] = nil end
+    end
 end
 
 -- Starts or stops listening, after the setting changed (on or off)

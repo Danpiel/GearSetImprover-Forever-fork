@@ -312,10 +312,11 @@ local function BuildGeneralPage(page)
 
     AddHeader(page, L["SCORING"])
     AddFlagCheck(page, L["Ignore item enchants"],
-        L["Your scores and comparisons leave enchants out, so an item is judged by itself. Another player's gear on their tooltip is scored with its enchants."],
+        L["Scores leave enchants out, so an item is judged by itself: on item tooltips and icons, in GSI's window and in the score of another player's gear alike. Off, they count in all of these."],
         "ignoreEnchants", true,
         function(v)
             GSI_Config.IgnoreEnchants = v
+            GSI_InspectScore:ResetScores()
             ResetScores()
         end)
     -- Never set, it follows the content (on in dungeons and raids): the box shows what applies now

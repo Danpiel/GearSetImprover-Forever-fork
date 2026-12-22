@@ -128,10 +128,9 @@ player's place for one call. `GetPlayerClass`, `GetLevel`, `GetRace`,
 `GSI_StatWeights:GetActiveSpecIndex` and `GSI_TalentIntegration:GetSnapshot`
 then answer for it (its talents are the ones read when its inspect came,
 `ReadInspectSnapshot`), and the optimizer's cap baseline counts only its
-talents, race and level: the client's hit and defense are the player's. Its
-gear is scored as it is worn, with its enchantments, whatever "Ignore item
-enchants" says for the player's own scores (`GSI_EnchantBonus:Counted`). The
-engines' caches do not say whom they were filled for, so
+talents, race and level: the client's hit and defense are the player's.
+Enchantments follow one rule in every score, the player's and another's: "Ignore
+item enchants", asked through `GSI_EnchantBonus:Counted`. The engines' caches do not say whom they were filled for, so
 `GSI_OptimizationEngine:EvaluateFor` puts the player's aside while it runs.
 Code reached from `EvaluateSetup` reads the character through `ClassicData`,
 not from the "player" unit.
