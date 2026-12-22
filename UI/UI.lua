@@ -286,6 +286,25 @@ scoreWidget.deltaPill = CreatePill(scoreWidget, L["OPTIMAL"], "ACCENT")
 scoreWidget.deltaPill:SetPoint("RIGHT", -6, 0)
 scoreWidget.val:SetPoint("RIGHT", scoreWidget.deltaPill, "LEFT", -8, 0)
 
+-- What the score's colour means, on hovering it. The clicks go on to the header, which moves the window.
+if scoreWidget.SetMouseMotionEnabled then
+    scoreWidget:SetMouseMotionEnabled(true)
+    if scoreWidget.SetMouseClickEnabled then scoreWidget:SetMouseClickEnabled(false) end
+    scoreWidget:SetScript("OnEnter", function(w)
+        if not (w.scale and GameTooltip) then return end
+        GameTooltip:SetOwner(w, "ANCHOR_BOTTOM")
+        GameTooltip:ClearLines()
+        GameTooltip:AddLine(L["The color shows how high the score is for your spec, from gray to orange like item quality."],
+            1, 1, 1, true)
+        GameTooltip:AddDoubleLine(L["Best set of rare items"], string.format("%d", w.scale[2]), 0.8, 0.8, 0.8,
+            GSI_ScoreColor:RGB(3))
+        GameTooltip:AddDoubleLine(L["Best set of all gear"], string.format("%d", w.scale[3]), 0.8, 0.8, 0.8,
+            GSI_ScoreColor:RGB(5))
+        GameTooltip:Show()
+    end)
+    scoreWidget:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+end
+
 -- The widget as wide as its label, the score and the pill need, never narrower than the layout's 244: the label and
 -- the pill are longer in other languages ("ОЦЕНКА GSI", "ОПТИМАЛЬНО"), the score grows a digit, and the text size can
 -- be raised. The spec and mode buttons left of it move along.
@@ -300,17 +319,27 @@ end
 function GSI_UI:UpdateTitleScore()
     if not mainFrame or not mainFrame.scoreWidget then return end
     local score = 0
+    local quality, scale
     if GSI_OptimizationEngine and GSI_OptimizationEngine.EvaluateSetup then
+        local setup
         local ok, s = pcall(function()
-            local setup = GSI_OptimizationEngine:GetCurrentSetup()
+            setup = GSI_OptimizationEngine:GetCurrentSetup()
             return GSI_OptimizationEngine:EvaluateSetup(setup)
         end)
         if ok and type(s) == "number" then
             score = s
+            local okColor, q, sc = pcall(GSI_ScoreColor.OfSetup, GSI_ScoreColor, setup, score)
+            if okColor then quality, scale = q, sc end
         end
     end
 
     mainFrame.scoreWidget.val:SetText(string.format("%.1f", score))
+    mainFrame.scoreWidget.scale = scale
+    if quality then
+        mainFrame.scoreWidget.val:SetTextColor(GSI_ScoreColor:RGB(quality))
+    else
+        mainFrame.scoreWidget.val:SetTextColor(unpack(T.textPrimary))
+    end
 
     local lastGain = GSI_UI.lastTotalGain or 0
     if lastGain and lastGain > 0.05 then

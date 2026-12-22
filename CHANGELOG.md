@@ -4,6 +4,7 @@
 
 * **The second trinket counts:** a trinket is compared with both trinkets you wear, as a ring is with both rings, and goes where it adds most: in the weaker one's place, or in an empty slot, where it adds its whole score. Before, it was compared with the first trinket only, so an upgrade over the second one could show as a loss. This holds for the tooltip, *Gear to get*, the upgrade notices, the bag arrows and *Clean-up*.
 * **One rule for enchants:** every score GSI shows treats enchants alike: item tooltips and icons, the total in the window and the score of another player's gear on their tooltip. *Ignore item enchants* (*Settings -> General*) leaves them out of all of these, or counts them in all of these when off.
+* **The score's color:** the total in the window, on the minimap button and side tab, and on another player's tooltip is colored like item quality, gray to orange, by how high it is **for the spec**. Purple starts where the spec's best set of rare items ends, orange near the best set there is. Scores of two specs cannot be compared by the number; the color can. Your own weights have no color.
 
 ---
 

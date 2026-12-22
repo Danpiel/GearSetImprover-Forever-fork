@@ -63,7 +63,8 @@ hand-made profile of every spec and mode), `Profiles_Sim` (generated: simmed
 weights laid over the hand-made ones at load), `RaceBonus` (racials),
 `Overrides` (hand-made values of procs and special effects, by item ID, and
 of set bonuses that change a class ability, by set ID and piece count:
-`GSI_Overrides.Sets`).
+`GSI_Overrides.Sets`), `ScoreScale` (generated: what each spec's best sets come
+to by GSI's score, in each mode).
 
 **Scoring**: `StatWeights` (the weights in force: profile, custom values,
 race, talents), `TooltipScanner` (stats from tooltips in any client language),
@@ -77,7 +78,8 @@ of the hand-made value; each stat for the spec: healing beside spell damage
 only for healers, attack speed, crit or hit of some attacks only for the specs
 whose attacks they are),
 `SocketBonus`, `SetBonus`, `ItemScore` (one item's score),
-`OptimizationEngine` (the best set across slots), `CompareEngine` (an item
+`OptimizationEngine` (the best set across slots), `ScoreColor` (how high a
+set's score is for its spec, as an item quality), `CompareEngine` (an item
 against what is worn), `SetPlanner` (the best whole set out of gear not owned
 yet, for Gear to get: a search over the candidates of every slot, a few
 milliseconds a frame, scored as one set with caps and set bonuses; with a stat
@@ -316,6 +318,7 @@ survival profiles and AoE profiles without a rotation stay hand-made.
 | `Libs/LibForeverItemData-1.0/Data/Enchants.lua` | `tools/forever-data/enchants.js` | wowsims/forever `db.json` (what each enchantment gives and goes on, where its formula or item comes from; the temporary enchantments of weapons among its consumables); LibForeverProfessions' `dataset/forever-professions.json` (a release tag of https://github.com/Danpiel/LibForeverProfessions: the recipes, their reagents, trainers' and vendors' prices); `enchant-sources.json` (what the quests that give an arcanum or a mantle ask for and what vendors ask for the mantles: Wowhead's WoW Forever pages) |
 | `Libs/LibForeverItemData-1.0/Data/Catalog.lua` | `tools/forever-data/catalog.js` | wowsims/forever `db.json`; the open raids' bosses and their drops from LibForeverLoot's `dataset/forever-loot.json` (a release tag of https://github.com/Danpiel/LibForeverLoot); the gear Forever's professions make that `db.json` has not (its own new recipes, low level crafts) from LibForeverProfessions' `dataset/forever-professions.json` and the items' English Wowhead tooltips (`catalog.js --craft-ids` writes `craft-ids.txt`, `fetch.js items craft-ids.txt enUS` caches them) |
 | `Libs/LibForeverTrinketData-1.0/Data/BiS.lua` | `tools/forever-data/bis.js` | Wowhead Best in Slot guides |
+| `Weights/ScoreScale.lua` | simbot's `go run ./cmd/gsiscale -addon <this checkout>` (under two minutes, sims nothing) | the addon itself: its weights, item values and gear catalog, run outside the game. Again when these change much; a few points move no colour |
 | `Libs/LibForeverLoot/` (the whole folder) | `tools/forever-data/loot.js` | a release tag of [LibForeverLoot](https://github.com/Danpiel/LibForeverLoot), whose CI rebuilds it every day from the game's tables, EG Link and AllTheThings |
 | `Locales/<locale>/Strings.lua` (new keys) | `tools/l10n.js` | `L["..."]` in the code |
 | `tools/luacheck/wow_forever.lua` | `tools/luacheck-globals.js` | `/gsi dumpapi` in game |

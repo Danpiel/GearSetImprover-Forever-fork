@@ -2201,6 +2201,39 @@ local function run(locale, style)
     LFTD.SetSimValues = setSimValues
     GSI_OptimizationEngine:ResetCache()
 
+    -- The score's colour (Scoring/ScoreColor.lua): every spec has a scale in each of its modes, its sets rise with
+    -- their quality, and the qualities start where they should; own weights have none
+    do
+        local SC, SW = GSI_ScoreColor, GSI_StatWeights
+        for class, data in pairs(GSI_ClassicData.Classes) do
+            for spec in pairs(data.specs) do
+                local tank = SW:ResolveActiveMode(class, spec, "ST") ~= "ST"
+                for _, m in ipairs(tank and { "Survival", "DMG" } or { "ST", "AOE", "DPS" }) do
+                    local mode = SW:ResolveActiveMode(class, spec, m)
+                    local s = GSI_ScoreScale[class .. ":" .. spec .. ":" .. mode]
+                    if not (s and 0 < s[1] and s[1] < s[2] and s[2] < s[3]) then
+                        problem("no score scale for " .. class .. ":" .. spec .. ":" .. mode .. " (Weights/ScoreScale.lua)")
+                    end
+                end
+            end
+        end
+        local scale = { 400, 600, 1000 }
+        for score, want in pairs({ [0] = 0, [119] = 0, [120] = 1, [239] = 1, [240] = 2, [499] = 2, [500] = 3, [599] = 3,
+            [600] = 4, [899] = 4, [900] = 5 }) do
+            local got = SC:Quality(score, scale)
+            if got ~= want then problem("a score of " .. score .. " has quality " .. got .. ", not " .. want) end
+        end
+        if SC:Paint("a |cffffffff1.0|r |cffffffffb|r", 5):find("|cffffffff1.0", 1, true) then
+            problem("the score's colour code was not changed")
+        end
+        local db = GearSetImproverDB
+        local was = db.customWeights
+        db.customWeights = { ["MAGE-3:ST"] = { Intellect = 1 } }
+        if SC:GetScale("MAGE", 3, "ST") then problem("own weights have a score scale") end
+        if not SC:GetScale("MAGE", 2, "ST") then problem("another spec lost its scale to own weights") end
+        db.customWeights = was
+    end
+
     -- Another player under the cursor (Features/InspectScore.lua): once the cursor has rested on them GSI asks for
     -- an inspect, reads the answer and scores their gear for the spec their talents play, and writes it on their
     -- tooltip. The other player is a mage wearing the player's own gear, with the spec number the player's spec
@@ -2341,6 +2374,12 @@ local function run(locale, style)
             if type(r.score) ~= "number" or not shown():find(string.format("%.1f", r.score), 1, true) then
                 problem("the tooltip does not show the score " .. tostring(r.score) .. ":\n" .. shown())
             end
+            -- its colour: by the mage spec's own scale
+            local SC = GSI_ScoreColor
+            local scale = SC:GetScale("MAGE", r.spec, SW:ResolveActiveMode("MAGE", r.spec, "ST"))
+            if not (scale and r.quality == SC:Quality(r.score, scale) and r.color) then
+                problem("the other player's score has quality " .. tostring(r.quality))
+            end
             if lines ~= 1 then problem("the tooltip has " .. lines .. " GSI lines, not one:\n" .. shown()) end
             -- the same gear is worth something else to a warrior, who wants its Strength
             if r.score == ownScore then problem("the mage's gear was scored with the warrior's weights") end
@@ -2396,6 +2435,11 @@ local function run(locale, style)
             r = IS:GetResult("Player-1-00000002")
             if not (r and r.state == "done" and math.abs(r.score - counted) < 0.01) then
                 problem("the kept score did not follow the enchantment setting: " .. tostring(r and r.score))
+            end
+            -- the colour is of the gear without its enchantments, whether they count or not
+            local q = SC:OfSetup(worn, 1e6, r.spec, mode, who)
+            if not (r and r.quality == SC:Quality(without, scale) and q == r.quality) then
+                problem("the enchantments changed the score's colour: " .. tostring(r and r.quality) .. ", " .. tostring(q))
             end
             db.ignoreEnchants = true
             OE:ResetCache()

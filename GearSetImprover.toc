@@ -86,6 +86,7 @@ Weights\Profiles_Cloth.lua
 Weights\Profiles_Sim.lua
 Core\ClassicData.lua
 Weights\RaceBonus.lua
+Weights\ScoreScale.lua
 Core\TalentIntegration.lua
 Scoring\StatWeights.lua
 Scoring\EnchantBonus.lua
@@ -97,6 +98,7 @@ Scoring\TooltipScanner.lua
 Scoring\CapMath.lua
 Scoring\ItemScore.lua
 Scoring\OptimizationEngine.lua
+Scoring\ScoreColor.lua
 Scoring\CompareEngine.lua
 Scoring\SetPlanner.lua
 Scoring\EnchantAdvisor.lua

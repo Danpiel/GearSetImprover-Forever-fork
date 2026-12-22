@@ -881,12 +881,14 @@ function GSI_SideTab:Initialize()
             GameTooltip:AddLine(L["Gear optimization & Best Available Gear."], 0.9, 0.9, 0.9, true)
 
             if GSI_OptimizationEngine and GSI_OptimizationEngine.EvaluateSetup then
-                local okScore, score = pcall(function()
+                local okScore, score, quality = pcall(function()
                     local setup = GSI_OptimizationEngine:GetCurrentSetup()
-                    return GSI_OptimizationEngine:EvaluateSetup(setup)
+                    local s = GSI_OptimizationEngine:EvaluateSetup(setup)
+                    return s, (GSI_ScoreColor:OfSetup(setup, s))
                 end)
                 if okScore and type(score) == "number" and score > 0 then
-                    GameTooltip:AddLine(string.format(L["Gear Score: |cffffffff%.1f|r"], score), 0.2, 1, 0.2)
+                    GameTooltip:AddLine(GSI_ScoreColor:Paint(string.format(L["Gear Score: |cffffffff%.1f|r"], score), quality),
+                        0.2, 1, 0.2)
                 end
             end
 

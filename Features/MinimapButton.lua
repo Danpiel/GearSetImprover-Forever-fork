@@ -164,11 +164,12 @@ button:SetScript("OnEnter", function(self)
         modeLabel = (GSI_UI and GSI_UI.GetModeLabel and GSI_UI:GetModeLabel(wMode)) or wMode
     end
 
-    local score = nil
+    local score, quality = nil, nil
     if GSI_OptimizationEngine and GSI_OptimizationEngine.EvaluateSetup then
         pcall(function()
             local setup = GSI_OptimizationEngine:GetCurrentSetup()
             score = GSI_OptimizationEngine:EvaluateSetup(setup, specIndex, activeModeArg)
+            quality = GSI_ScoreColor:OfSetup(setup, score, specIndex, activeModeArg)
         end)
     end
 
@@ -181,7 +182,8 @@ button:SetScript("OnEnter", function(self)
         GameTooltip:AddLine(string.format(L["Profile: |cff00ff00%s|r (%s)"], specName, modeLabel), 0.9, 0.9, 0.9)
     end
     if score and type(score) == "number" then
-        GameTooltip:AddLine(string.format(L["Current GSI Score: |cff00ff00%.1f|r (%s)"], score, modeLabel), 1, 1, 1)
+        GameTooltip:AddLine(GSI_ScoreColor:Paint(
+            string.format(L["Current GSI Score: |cff00ff00%.1f|r (%s)"], score, modeLabel), quality), 1, 1, 1)
     end
 
     GameTooltip:AddLine(" ")
