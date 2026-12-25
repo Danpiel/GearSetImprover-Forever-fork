@@ -104,6 +104,16 @@ local TALENT_DEFINITIONS = {
         tab = 1, tier = 2, col = 4,
     },
 
+    -- Defense skill talents (4 a rank)
+    ANTICIPATION_WARRIOR = {
+        class = "WARRIOR", node = 105975, spell = 12297, max = 5,
+        patterns = { "anticipation", "antizipation" },
+    },
+    ANTICIPATION_PALADIN = {
+        class = "PALADIN", node = 105636, spell = 20096, max = 5,
+        patterns = { "anticipation", "antizipation" },
+    },
+
     -- Scaling & specialty talents
     MENTAL_DEXTERITY = {
         class = "SHAMAN", node = 104755, spell = 415140, max = 3,
@@ -793,6 +803,15 @@ function GSI_TalentIntegration:GetSchoolHitTalentBonus(class, specIndex, school,
     return 0
 end
 
+-- Defense skill from talents (Anticipation: 4 a rank)
+function GSI_TalentIntegration:GetDefenseTalentBonus(class, explicitConfigID)
+    class = class or ResolvePlayerClass()
+    local def = (class == "WARRIOR" and TALENT_DEFINITIONS.ANTICIPATION_WARRIOR)
+        or (class == "PALADIN" and TALENT_DEFINITIONS.ANTICIPATION_PALADIN)
+    local r = def and self:GetTalentRankByDef(def, explicitConfigID)
+    return (r and r > 0) and math_min(20, r * 4) or 0
+end
+
 -- Forever 1.60.1 general Hit talent bonus (percentage, e.g. 6.0 for 6% Hit)
 function GSI_TalentIntegration:GetClassHitTalentBonus(class, specIndex, explicitConfigID)
     class = class or ResolvePlayerClass()
@@ -819,7 +838,8 @@ function GSI_TalentIntegration:GetClassHitTalentBonus(class, specIndex, explicit
     elseif class == "PALADIN" then
         local rPrec = self:GetTalentRankByDef(TALENT_DEFINITIONS.PRECISION_PALADIN, explicitConfigID)
         if rPrec and rPrec > 0 then bonus = bonus + math_min(3.0, rPrec * 1.0) end
-    elseif class == "DRUID" and specIndex == 1 then
+    elseif class == "DRUID" then
+        -- spell and melee hit, in every form
         local r = self:GetTalentRankByDef(TALENT_DEFINITIONS.NATURES_REACH, explicitConfigID)
         if r and r > 0 then bonus = bonus + math_min(4.0, r * 2.0) end
     end

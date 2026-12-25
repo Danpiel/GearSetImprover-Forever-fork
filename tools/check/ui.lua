@@ -269,7 +269,9 @@ local function itemInfo(item)
 end
 -- What is on an item: the worn ones have more of it than anything in the bags, so the plate there
 -- scores worse than what is worn
+local statsNow   -- a check's own stats (item) while it needs them, else nil: the addon keeps itemStats from load
 local function itemStats(item)
+    if statsNow then return statsNow(item) end
     local id = itemId(item)
     if id then return { ITEM_MOD_STRENGTH_SHORT = (id < 20000) and 40 or 10 } end
 end
@@ -1994,6 +1996,130 @@ local function run(locale, style)
     C_EquipmentSet, EquipmentManager_GetLocationData = equipmentSets, decodeLocation
     bagItems = {}
     GSI_CompareEngine:ResetCache()
+
+    -- Dual spec: a spec's line reads the talents of the group that plays the spec and the gear of its set, not the
+    -- talents active now and the gear worn. The set and its spec's talents together pass a cap the set alone does
+    -- not reach, and the stat past the cap is worth next to nothing on the item compared: so with either group
+    -- active and either gear worn, the score and the difference are the same.
+    stage = label .. " set and talents of the spec compared"
+    for _, case in ipairs({
+        -- a Cat with 6% hit on the set and 4% from Nature's Reach; 8% is the cap
+        { what = "hit of a Cat set", class = "DRUID", classID = 11, tree = 1089, spec = 3, lead = 2, other = 4, otherLead = 3,
+            node = 104929, ranks = 2, talentGives = 4, stat = "ITEM_MOD_HIT_RATING_SHORT", perItem = 10, rating = 10,
+            main = "ITEM_MOD_AGILITY_SHORT", mode = "ST" },
+        -- a Protection warrior with 126 defense on the set and 20 from Anticipation; 440 is the cap
+        { what = "defense of a tank set", class = "WARRIOR", classID = 1, tree = 1117, spec = 3, lead = 3, other = 1, otherLead = 1,
+            node = 105975, ranks = 5, talentGives = 20, stat = "ITEM_MOD_DEFENSE_SKILL_RATING_SHORT", perItem = 21, rating = 1,
+            main = "ITEM_MOD_STAMINA_SHORT", mode = "Survival", defense = true },
+    }) do
+        local SLOTS, CAPPED = { 1, 3, 5, 6, 7, 8, 9, 10 }, { [1] = true, [3] = true, [5] = true, [6] = true, [8] = true, [10] = true }
+        local SET, OTHER = 30100, 30200   -- + slot: the spec's set, the other spec's gear
+        local HOVERED = fakeLink(30307)
+        local db = rawget(_G, "GearSetImproverDB")
+        local group, worn, ranks = 1, SET, case.ranks
+        local restore = {}
+        local function swap(t, name, value)
+            restore[#restore + 1] = { t, name, rawget(t, name) }
+            rawset(t, name, value)
+        end
+        local function stats(item)
+            local id = itemId(item)
+            if not id then return nil end
+            local slot = id % 100
+            if id == 30307 then return { [case.main] = 5, [case.stat] = case.perItem } end
+            if id == SET + slot then return { [case.main] = 20, [case.stat] = CAPPED[slot] and case.perItem or nil } end
+            return { ITEM_MOD_INTELLECT_SHORT = 20 }
+        end
+        local function wornStat() return worn == SET and 6 * case.perItem / case.rating or 0 end
+        local function talentStat() return group == 1 and ranks * case.talentGives / case.ranks or 0 end
+        swap(_G, "UnitClass", function() return case.class, case.class, case.classID end)
+        statsNow = stats
+        swap(_G, "GetInventoryItemLink", function(_, slot)
+            for _, s in ipairs(SLOTS) do if s == slot then return fakeLink(worn + slot) end end
+        end)
+        swap(_G, "GetInventoryItemID", function(_, slot)
+            for _, s in ipairs(SLOTS) do if s == slot then return worn + slot end end
+        end)
+        -- the client's own numbers: the talents active and the gear worn
+        swap(_G, "GetHitModifier", function() return case.defense and 0 or talentStat() end)
+        swap(_G, "GetCombatRatingBonus", function() return case.defense and 0 or wornStat() end)
+        swap(_G, "UnitDefenseSkill", function() return 300, case.defense and talentStat() + wornStat() or 0 end)
+        swap(_G, "GetNumSpecGroups", function() return 2 end)
+        swap(GSI_StatWeights, "GetPrimaryTalentTab", function() return group == 1 and case.lead or case.otherLead end)
+        swap(C_SpecializationInfo, "GetActiveSpecGroup", function() return group end)
+        swap(C_SpecializationInfo, "GetCombatConfigIDForSpecGroup", function(g) return g end)
+        swap(C_ClassTalents, "GetActiveConfigID", function() return group end)
+        swap(C_Traits, "GetConfigInfo", function(cfg) if cfg == 1 or cfg == 2 then return { treeIDs = { case.tree } } end end)
+        swap(C_Traits, "GetTreeNodes", function() return { case.node } end)
+        swap(C_Traits, "GetNodeInfo", function(cfg, node)
+            if node == case.node then return { ranksPurchased = cfg == 1 and ranks or 0, maxRanks = case.ranks } end
+        end)
+        swap(C_Traits, "GetGroupDisplayInfoByTreeID", function()
+            return { { groupID = 1, orderIndex = 1 }, { groupID = 2, orderIndex = 2 }, { groupID = 3, orderIndex = 3 } }
+        end)
+        swap(C_Traits, "GetGroupCurrencyInfo", function(cfg)
+            return { { traitNodeGroupID = cfg == 1 and case.lead or case.otherLead, currencyInfos = { { spent = 31 } } } }
+        end)
+        swap(_G, "C_EquipmentSet", setmetatable({
+            GetEquipmentSetIDs = function() return { 5 } end,
+            GetEquipmentSetID = function(name) if name == "Of the spec" then return 5 end end,
+            GetItemIDs = function()
+                local ids = {}
+                for _, s in ipairs(SLOTS) do ids[s] = SET + s end
+                return ids
+            end,
+            GetItemLocations = function() return {} end,
+        }, { __index = equipmentSets }))
+        for _, k in ipairs({ "selectedSpec", "specAuto", "feralSpec", "specTalentGroups", "weightMode", "tankMode" }) do
+            swap(db, k, nil)
+        end
+        db.feralSpec, db.weightMode, db.tankMode = 3, "ST", "Survival"
+        local cachedClass = GSI_ClassicData._cachedPlayerClass
+        GSI_ClassicData._cachedPlayerClass = nil
+
+        local function forget()
+            GSI_TalentIntegration:Invalidate()
+            GSI_StatWeights:InvalidateSpecCache()
+            GSI_StatWeights:InvalidateCache()
+            GSI_ItemScore:ResetCache()
+            GSI_OptimizationEngine:ResetCache()
+            GSI_CompareEngine:ResetCache()
+        end
+        local function line(activeGroup, gear)
+            group, worn = activeGroup, gear
+            bagItems = {}
+            for i, s in ipairs(SLOTS) do bagItems[i] = fakeLink((gear == SET and OTHER or SET) + s) end
+            forget()
+            local setup, base = GSI_CompareEngine:GetSetSetup("Of the spec", case.spec, case.mode)
+            assert(setup and setup[7] and setup[7].link == fakeLink(SET + 7), "the set's legs are not in its setup")
+            local _, _, score, delta = GSI_CompareEngine:Compare(HOVERED, setup, base, case.spec, case.mode)
+            return score, delta
+        end
+        try(case.what, function()
+            local score, delta = line(1, SET)
+            if GSI_StatWeights:GetActiveSpecIndex() ~= case.spec then problem("the first group does not play the spec") end
+            for _, at in ipairs({
+                { "the other spec's talents and gear", 2, OTHER },
+                { "the other spec's talents", 2, SET },
+                { "the other spec's gear", 1, OTHER },
+            }) do
+                local s, d = line(at[2], at[3])
+                if math.abs(s - score) > 0.01 or math.abs(d - delta) > 0.01 then
+                    problem(string.format("%s: %.2f (%+.2f) with its own talents and gear on, %.2f (%+.2f) with %s",
+                        case.what, score, delta, s, d, at[1]))
+                end
+            end
+            ranks = 0
+            local below = line(2, OTHER)
+            if below <= score + 0.01 then
+                problem(string.format("%s: %.2f with the talent, %.2f without: the talent does not count", case.what, score, below))
+            end
+        end)
+        for i = #restore, 1, -1 do rawset(restore[i][1], restore[i][2], restore[i][3]) end
+        GSI_ClassicData._cachedPlayerClass = cachedClass
+        bagItems, statsNow = {}, nil
+        forget()
+    end
 
     -- The score lines are made from the items worn when the tooltip is drawn: a chest from the bags shows a
     -- loss against the stronger one worn, and once that very chest is worn, the next tooltip shows no

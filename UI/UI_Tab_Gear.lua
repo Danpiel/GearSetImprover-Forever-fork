@@ -1225,7 +1225,7 @@ local function BuildRadarAxes()
         and GSI_StatWeights:IsCasterSpec(specIndex) or false
     local hit = nil
     if GSI_ItemScore and GSI_ItemScore.GetCurrentHit then
-        local ok, value = pcall(GSI_ItemScore.GetCurrentHit, GSI_ItemScore, usesSpellHit, specIndex, role)
+        local ok, value = pcall(GSI_ItemScore.GetCurrentHit, GSI_ItemScore, usesSpellHit, specIndex)
         if ok and type(value) == "number" then hit = value end
     end
     local currentLevelCap = usesSpellHit and 4 or 5

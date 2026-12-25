@@ -40,19 +40,18 @@ local function GetResolvedPlayerClass()
     return select(2, UnitClass("player")) or "WARRIOR"
 end
 
--- Checks talent rank using both English and German patterns so hints work on EN & DE clients
-local function HasTalentRank(enPattern, dePattern)
-    if not GSI_TalentIntegration or not GSI_TalentIntegration.GetTalentRankByPattern then
-        return false
+-- Whether the build that plays specIndex has a talent, by its English or German name (GSI_TalentIntegration finds
+-- the talents it knows in every client language)
+local function HasTalentRank(specIndex, enPattern, dePattern)
+    local TI = GSI_TalentIntegration
+    if not (TI and TI.GetTalentRankByPattern) then return false end
+    local counted, configID = GSI_StatWeights:GetSpecTalents(specIndex)
+    if not counted then return false end
+    for _, pattern in ipairs({ enPattern, dePattern }) do
+        local r = TI:GetTalentRankByPattern(pattern, nil, nil, nil, nil, configID)
+        if r and r > 0 then return true end
     end
-    local r = GSI_TalentIntegration:GetTalentRankByPattern(enPattern)
-    if (not r or r == 0) and dePattern then
-        local rDE = GSI_TalentIntegration:GetTalentRankByPattern(dePattern)
-        if rDE and rDE > (r or 0) then
-            r = rDE
-        end
-    end
-    return r and r > 0
+    return false
 end
 
 -- The lines GSI wrote, font string -> its text: the duplicate guard finds
@@ -540,24 +539,24 @@ local function AppendScoreToTooltip(tooltip, itemLink, bagID, slotID, isEquipped
                     local hasMana = itemStats.Mana and itemStats.Mana > 0
 
                     if playerClass == "SHAMAN" and specIdx == 2 and hasInt then
-                        if not HasTalentRank("mental dexterity", "geistige gewandtheit") then
+                        if not HasTalentRank(specIdx, "mental dexterity", "geistige gewandtheit") then
                             AddHintOnce("SHAMAN_MD", L["  |cffffaa00Note: INT assumes 'Mental Dexterity' talent|r"])
                         end
                     elseif playerClass == "HUNTER" and (specIdx == 2 or specIdx == 3) and hasInt then
-                        if not HasTalentRank("careful aim", "sorgfältiges zielen") then
+                        if not HasTalentRank(specIdx, "careful aim", "sorgfältiges zielen") then
                             AddHintOnce("HUNTER_CA", L["  |cffffaa00Note: INT assumes 'Careful Aim' talent|r"])
                         end
                     elseif playerClass == "PALADIN" and specIdx == 1 and hasSpi then
-                        if not HasTalentRank("reverence", "ehrfurcht") then
+                        if not HasTalentRank(specIdx, "reverence", "ehrfurcht") then
                             AddHintOnce("PALADIN_REV", L["  |cffffaa00Note: SPI assumes 'Reverence' talent|r"])
                         end
                     elseif playerClass == "PALADIN" and specIdx == 3 and hasInt then
-                        if not HasTalentRank("champion of the light", "champion des lichts") then
+                        if not HasTalentRank(specIdx, "champion of the light", "champion des lichts") then
                             AddHintOnce("PALADIN_COTL", L["  |cffffaa00Note: INT assumes 'Champion of the Light' talent|r"])
                         end
                     elseif playerClass == "MAGE" and specIdx == 1 and (hasInt or hasMana) then
-                        local hasAB = HasTalentRank("arcane blast", "arkanschlag")
-                        local hasAW = HasTalentRank("arcane wrath", "arkaner zorn")
+                        local hasAB = HasTalentRank(specIdx, "arcane blast", "arkanschlag")
+                        local hasAW = HasTalentRank(specIdx, "arcane wrath", "arkaner zorn")
                         if hasInt then
                             if not hasAB and not hasAW then
                                 AddHintOnce("MAGE_ARC_BOTH", L["  |cffffaa00Note: INT assumes 'Arcane Blast' & 'Arcane Wrath'|r"])

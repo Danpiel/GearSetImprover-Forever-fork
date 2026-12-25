@@ -675,6 +675,15 @@ local function ResolveEvalConfigForSpec(specIndex, activeSpecIndex)
     return activeLead == SW:SpecTree(specIndex), nil
 end
 
+-- The talents a spec is scored with, for its weights and for the hit, defense and expertise they give: whether
+-- any count, and the config to read them from (nil: the active one). Another character (GSI_ClassicData:AsCharacter)
+-- has one build: the one it was inspected with.
+function GSI_StatWeights:GetSpecTalents(specIndex)
+    if GSI_ClassicData and GSI_ClassicData.LookingAs and GSI_ClassicData:LookingAs() then return true, nil end
+    local activeSpecIndex = self:GetActiveSpecIndex()
+    return ResolveEvalConfigForSpec(specIndex or activeSpecIndex, activeSpecIndex)
+end
+
 -- Returns a read-only cached weight table for hot scoring loops (do NOT mutate!)
 function GSI_StatWeights:GetWeightsReadOnly(overrideSpecIndex, overrideMode)
     local class = GetPlayerClass()
@@ -751,11 +760,7 @@ function GSI_StatWeights:GetWeightsReadOnly(overrideSpecIndex, overrideMode)
         end
 
         -- 5. Apply Talent Modifiers (only when evaluating active spec or a Dual-Spec bound configID).
-        -- Another character (GSI_ClassicData:AsCharacter) has one build: the one it was inspected with.
-        local canApplyTalents, evalConfigID = true, nil
-        if not (GSI_ClassicData and GSI_ClassicData.LookingAs and GSI_ClassicData:LookingAs()) then
-            canApplyTalents, evalConfigID = ResolveEvalConfigForSpec(specIndex, activeSpecIndex)
-        end
+        local canApplyTalents, evalConfigID = self:GetSpecTalents(specIndex)
         if canApplyTalents and GSI_TalentIntegration and GSI_TalentIntegration.GetStatModifiers then
             local talentMods = GSI_TalentIntegration:GetStatModifiers(evalConfigID)
             for stat, mod in pairs(talentMods) do

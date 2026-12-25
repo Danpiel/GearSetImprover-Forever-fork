@@ -1427,125 +1427,22 @@ local function GetBaselineCapStats(specIndex, effectiveMode, class, role)
     local v22ProfForCap = (GSI_Config and GSI_Config.GetProfileV22 and GSI_Config:GetProfileV22(class, specIndex, effectiveMode))
                        or (GSI_Config and GSI_Config.GetProfile and GSI_Config:GetProfile(class, specIndex, effectiveMode))
     local capMeta = v22ProfForCap and v22ProfForCap.caps
-    local specMeta = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[class]
-        and GSI_ClassicData.Classes[class].specs and GSI_ClassicData.Classes[class].specs[specIndex]
-    local usesSpellHit = IsCasterSpec(role, class, specIndex) or (capMeta and capMeta.SPELL_HIT ~= nil and capMeta.HIT == nil)
-    local isRangedSpec = (specMeta and specMeta.ranged == true)
-        or (class == "HUNTER" and (specIndex == 1 or specIndex == 2))
+    local usesSpellHit = IsCasterSpec(role, class, specIndex) or (capMeta and capMeta.SPELL_HIT ~= nil and capMeta.HIT == nil) or false
 
-    -- Racial & Talent Hit bonuses (matching ItemScore.lua universal vs school-specific separation)
-    local rHit = (GSI_RaceBonus and GSI_RaceBonus.GetRacialHitBonus and GetSafeNumber(GSI_RaceBonus:GetRacialHitBonus(), 0)) or 0
-    local universalTalentHit = 0
-    local schoolTalentHit = 0
-    if GSI_TalentIntegration and GSI_TalentIntegration.GetClassHitTalentBonus then
-        local tHit = GetSafeNumber(GSI_TalentIntegration:GetClassHitTalentBonus(class, specIndex), 0)
-        if tHit > 0 then
-            if class == "SHAMAN" then
-                universalTalentHit = tHit
-            elseif class == "ROGUE" or class == "HUNTER" or class == "PALADIN" then
-                if not usesSpellHit then
-                    universalTalentHit = tHit
-                end
-            elseif usesSpellHit then
-                schoolTalentHit = tHit
-            end
-        end
-        if usesSpellHit and GSI_TalentIntegration.GetSchoolHitTalentBonus then
-            if (class == "PALADIN" and specIndex == 1) or (class == "PRIEST" and specIndex ~= 3) then
-                schoolTalentHit = schoolTalentHit + GetSafeNumber(GSI_TalentIntegration:GetSchoolHitTalentBonus(class, specIndex, "Holy"), 0)
-            end
-        end
-    end
+    -- Hit without the setup: the spec's own talents, the race and buffs, whichever talent group is active
+    local nonSetupHit = trinketHit + GSI_ItemScore:GetPassiveHit(class, specIndex, usesSpellHit, equippedAllHit)
 
-    -- Query school-appropriate Hit API (parity with ItemScore.lua; never mix GetHitModifier into caster SpellHit).
-    -- It is the player's: another character's hit comes from its talents and race alone.
-    local apiHit = nil
-    if other then
-        -- none: the talents and race above are all of it
-    elseif usesSpellHit then
-        if type(GetSpellHitModifier) == "function" then
-            local ok, rawSpellHit = pcall(GetSpellHitModifier)
-            if ok then
-                apiHit = GetSafeNumber(rawSpellHit, nil)
-            end
-        end
-        if apiHit ~= nil and CR_HIT_SPELL and type(GetCombatRatingBonus) == "function" then
-            local ok, crBonus = pcall(GetCombatRatingBonus, CR_HIT_SPELL)
-            if ok then
-                apiHit = apiHit + GetSafeNumber(crBonus, 0)
-            end
-        end
-    elseif isRangedSpec then
-        if type(GetRangedHitModifier) == "function" then
-            local ok, rawRangedHit = pcall(GetRangedHitModifier)
-            if ok then
-                apiHit = GetSafeNumber(rawRangedHit, nil)
-            end
-        end
-        if apiHit == nil and type(GetHitModifier) == "function" then
-            local ok, rawHit = pcall(GetHitModifier)
-            if ok then
-                apiHit = GetSafeNumber(rawHit, nil)
-            end
-        end
-        if apiHit ~= nil and CR_HIT_RANGED and type(GetCombatRatingBonus) == "function" then
-            local ok, crBonus = pcall(GetCombatRatingBonus, CR_HIT_RANGED)
-            if ok then
-                apiHit = apiHit + GetSafeNumber(crBonus, 0)
-            end
-        end
-    else
-        if type(GetHitModifier) == "function" then
-            local ok, rawHit = pcall(GetHitModifier)
-            if ok then
-                apiHit = GetSafeNumber(rawHit, nil)
-            end
-        end
-        if apiHit ~= nil and CR_HIT_MELEE and type(GetCombatRatingBonus) == "function" then
-            local ok, crBonus = pcall(GetCombatRatingBonus, CR_HIT_MELEE)
-            if ok then
-                apiHit = apiHit + GetSafeNumber(crBonus, 0)
-            end
-        end
-    end
-
-    -- Determine non-setup Hit without double-counting talents/racials already reflected in API hit
-    local usedApiHit = (apiHit ~= nil)
-    local apiPassiveBonus = usedApiHit and math.max(0, apiHit - equippedAllHit) or 0
-    local extraUniversal = usedApiHit and math.max(0, (universalTalentHit + rHit) - apiPassiveBonus) or (universalTalentHit + rHit)
-    local remainingApiPassive = usedApiHit and math.max(0, apiPassiveBonus - (universalTalentHit + rHit)) or 0
-    local extraSchool = (usedApiHit and schoolTalentHit > 0 and remainingApiPassive >= schoolTalentHit) and 0 or schoolTalentHit
-    local nonSetupHit = trinketHit + apiPassiveBonus + extraUniversal + extraSchool
-
-    -- Defense baseline (Forever 1.60.1: UnitDefenseSkill before UnitDefense; parity with ItemScore.lua)
-    -- (another character: five points a level, its own level)
+    -- Defense without the setup, with the spec's own talents (another character: five points a level, its own
+    -- level, and its talents)
     local playerLevel = other and level or UnitLevel("player") or 60
     local baseLevelDef = playerLevel * 5
-    local nonSetupDef = baseLevelDef + trinketDef
-    local liveDefBase, liveDefTotal = nil, nil
-    if not other and type(UnitDefenseSkill) == "function" then
-        local ok, bDef, aDef = pcall(UnitDefenseSkill, "player")
-        if ok then
-            local safeB = GetSafeNumber(bDef, nil)
-            if safeB then
-                liveDefBase = safeB
-                liveDefTotal = safeB + GetSafeNumber(aDef, 0)
-            end
-        end
+    local passiveDef = (not other) and GSI_ItemScore:GetPassiveDefense(class, specIndex, equippedSetupDef + trinketDef)
+    if not passiveDef then
+        local counted, configID = GSI_StatWeights:GetSpecTalents(specIndex)
+        passiveDef = baseLevelDef
+            + (counted and GSI_TalentIntegration and GSI_TalentIntegration:GetDefenseTalentBonus(class, configID) or 0)
     end
-    if not other and not liveDefTotal and type(UnitDefense) == "function" then
-        local ok, bDef, aDef = pcall(UnitDefense, "player")
-        if ok then
-            local safeB = GetSafeNumber(bDef, nil)
-            if safeB then
-                liveDefBase = safeB
-                liveDefTotal = safeB + GetSafeNumber(aDef, 0)
-            end
-        end
-    end
-    if liveDefTotal then
-        nonSetupDef = math.max((liveDefBase or baseLevelDef) + trinketDef, liveDefTotal - equippedSetupDef)
-    end
+    local nonSetupDef = passiveDef + trinketDef
     -- at another level than the player's: five points of skill a level
     if level ~= playerLevel then
         nonSetupDef = nonSetupDef + (level - playerLevel) * 5
@@ -1553,10 +1450,7 @@ local function GetBaselineCapStats(specIndex, effectiveMode, class, role)
     end
 
     -- Avoidance Reduction talent reduction (Rogue Weapon Expertise)
-    local rogueTalentAvoid = 0
-    if class == "ROGUE" and GSI_TalentIntegration and GSI_TalentIntegration.GetRogueWeaponExpertiseReduction then
-        rogueTalentAvoid = GetSafeNumber(GSI_TalentIntegration:GetRogueWeaponExpertiseReduction(), 0)
-    end
+    local rogueTalentAvoid = GSI_ItemScore:GetTalentAvoidanceReduction(class, specIndex)
 
     -- Base Weapon Skill
     local baseWeaponSkill = 300

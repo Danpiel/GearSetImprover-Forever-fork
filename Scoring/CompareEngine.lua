@@ -114,6 +114,10 @@ local function EnsureSetupSnapshot(specIndex, effectiveMode)
         end
     end
 
+    if equipmentChanged and GSI_ItemScore and GSI_ItemScore.ResetScores then
+        -- the items' own scores were made in the gear worn before
+        GSI_ItemScore:ResetScores()
+    end
     if equipmentChanged and GSI_OptimizationEngine and GSI_OptimizationEngine.ResetCache then
         -- Sync OptimizationEngine BaselineCapCache if an equipment swap occurred silently
         GSI_OptimizationEngine:ResetCache()
@@ -618,6 +622,11 @@ local function BestPairScore(setupObjs, partnerSlot, itemLink, class, specIndex,
     return best
 end
 
+-- An item's own score in the gear it is compared in: a saved set's (setup), or the gear worn (nil)
+local function ScoreIn(setup, link, specIndex, effectiveMode, slotID)
+    return GSI_ItemScore and GSI_ItemScore:CalculateIn(setup, link, specIndex, nil, effectiveMode, slotID)
+end
+
 -- Compares itemLink against the best replacement slot in currentSetupObjs (or player's equipped gear).
 -- Returns: bestEquippedLink, bestEquippedScore, bestNewScore, finalDelta, isUpgrade, bestSlotID, isLevelTooHigh, minLevel,
 -- baseComplete. baseComplete is false when the gear compared with (the worn gear's score worked out here, or
@@ -661,7 +670,7 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
     local specIndex = overrideSpecIndex or (GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex()) or 1
     local effectiveMode = ResolveEffectiveMode(class, specIndex, overrideMode)
 
-    local newScore = GSI_ItemScore and GSI_ItemScore:Calculate(itemLink, specIndex, nil, effectiveMode, defaultSlot)
+    local newScore = ScoreIn(currentSetupObjs, itemLink, specIndex, effectiveMode, defaultSlot)
     if not newScore then
         return nil, nil, nil, nil, nil
     end
@@ -705,7 +714,7 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
         local eqLink = oldObj and oldObj.link
         local eqScore = 0
         if eqLink then
-            eqScore = (GSI_ItemScore and GSI_ItemScore:Calculate(eqLink, specIndex, nil, effectiveMode, slotID)) or 0
+            eqScore = ScoreIn(currentSetupObjs, eqLink, specIndex, effectiveMode, slotID) or 0
         end
 
         local savedOH = nil
@@ -730,7 +739,7 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
         if slotID == INVSLOT_MAINHAND and equipLoc == "INVTYPE_2HWEAPON" then
             savedOH = setupObjs[INVSLOT_OFFHAND]
             if savedOH and savedOH.link then
-                eqScore = eqScore + ((GSI_ItemScore and GSI_ItemScore:Calculate(savedOH.link, specIndex, nil, effectiveMode, INVSLOT_OFFHAND)) or 0)
+                eqScore = eqScore + (ScoreIn(currentSetupObjs, savedOH.link, specIndex, effectiveMode, INVSLOT_OFFHAND) or 0)
                 if not eqLink then
                     eqLink = savedOH.link
                 end
@@ -740,7 +749,7 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
             if mhLoc == "INVTYPE_2HWEAPON" then
                 savedMH = setupObjs[INVSLOT_MAINHAND]
                 if savedMH and savedMH.link then
-                    eqScore = eqScore + ((GSI_ItemScore and GSI_ItemScore:Calculate(savedMH.link, specIndex, nil, effectiveMode, INVSLOT_MAINHAND)) or 0)
+                    eqScore = eqScore + (ScoreIn(currentSetupObjs, savedMH.link, specIndex, effectiveMode, INVSLOT_MAINHAND) or 0)
                     if not eqLink then
                         eqLink = savedMH.link
                     end
@@ -787,7 +796,7 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
             if slotID == defaultSlot then
                 bestNewScore = newScore
             else
-                bestNewScore = (GSI_ItemScore and GSI_ItemScore:Calculate(itemLink, specIndex, nil, effectiveMode, slotID)) or newScore
+                bestNewScore = ScoreIn(currentSetupObjs, itemLink, specIndex, effectiveMode, slotID) or newScore
             end
         end
     end
@@ -800,8 +809,8 @@ function GSI_CompareEngine:Compare(itemLink, currentSetupObjs, baseFullScore, ov
         end
         local obj1 = setupObjs[slot1]
         local obj2 = setupObjs[slot2]
-        local sc1 = (obj1 and obj1.link) and ((GSI_ItemScore and GSI_ItemScore:Calculate(obj1.link, specIndex, nil, effectiveMode, slot1)) or 0) or -1
-        local sc2 = (obj2 and obj2.link) and ((GSI_ItemScore and GSI_ItemScore:Calculate(obj2.link, specIndex, nil, effectiveMode, slot2)) or 0) or -1
+        local sc1 = (obj1 and obj1.link) and (ScoreIn(currentSetupObjs, obj1.link, specIndex, effectiveMode, slot1) or 0) or -1
+        local sc2 = (obj2 and obj2.link) and (ScoreIn(currentSetupObjs, obj2.link, specIndex, effectiveMode, slot2) or 0) or -1
 
         if sc1 <= sc2 then
             TestReplacement(slot1)

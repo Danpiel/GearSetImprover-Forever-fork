@@ -77,7 +77,9 @@ enchant sweep simmed a proc for the spec, `EnchantSimValues`, the sim in place
 of the hand-made value; each stat for the spec: healing beside spell damage
 only for healers, attack speed, crit or hit of some attacks only for the specs
 whose attacks they are),
-`SocketBonus`, `SetBonus`, `ItemScore` (one item's score),
+`SocketBonus`, `SetBonus`, `ItemScore` (one item's score, in the gear worn or,
+with `CalculateIn`, in a saved set; hit, defense and expertise from talents are
+those of the talent group that plays the spec, `GSI_StatWeights:GetSpecTalents`),
 `OptimizationEngine` (the best set across slots), `ScoreColor` (how high a
 set's score is for its spec, as an item quality), `CompareEngine` (an item
 against what is worn), `SetPlanner` (the best whole set out of gear not owned

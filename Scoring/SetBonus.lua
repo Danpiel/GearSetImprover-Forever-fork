@@ -650,10 +650,10 @@ function GSI_SetBonus:GetNextPieceScoreByID(itemSetID, itemID, slots, weights, r
 end
 
 -- Single item set bonus evaluator (preview); specIndex: the spec scored for
--- (the active one by default)
-function GSI_SetBonus:GetSetBonusScore(itemLink, weights, role, specIndex)
+-- (the active one by default); setup: the gear it goes into (the gear worn by default)
+function GSI_SetBonus:GetSetBonusScore(itemLink, weights, role, specIndex, setup)
     if not itemLink then return 0 end
-    local prog = self:GetThresholdProgression(itemLink, nil, weights, role, nil, specIndex)
+    local prog = self:GetThresholdProgression(itemLink, setup, weights, role, nil, specIndex)
     if not prog then return 0 end
 
     -- If this set has reached its maximum allowed piece limit (e.g. 1 for crafted tier sets)

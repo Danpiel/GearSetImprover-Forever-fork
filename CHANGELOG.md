@@ -1,5 +1,12 @@
 # GearSetImprover Forever v2.7.2
 
+### Each Spec Compared With Its Own Talents And Set
+
+* **The same answer whatever you wear:** a tooltip line that compares an item with a spec's set counts the hit, defense, expertise, weapon skill, set bonuses and weapon type of **that set**. Before, the item itself was scored in the gear you had on: a cat's legs with hit looked like an upgrade while you wore healing gear, and a loss once the cat set was on.
+* **Talents of the spec's own group:** with two talent groups, the hit, defense and expertise from talents come from the group that plays the spec, not the one active now. The "assumes talent" notes on tooltips follow it too.
+* **Nature's Reach for every druid:** its 2/4% hit counts for Cat, Bear and Restoration, not only for Balance, so hit above the cap is no longer overrated for them.
+* **Anticipation** of warriors and paladins counts toward the defense cap of the spec that has it.
+
 ### Trinkets Compared With Both Worn
 
 * **The second trinket counts:** a trinket is compared with both trinkets you wear, as a ring is with both rings, and goes where it adds most: in the weaker one's place, or in an empty slot, where it adds its whole score. Before, it was compared with the first trinket only, so an upgrade over the second one could show as a loss. This holds for the tooltip, *Gear to get*, the upgrade notices, the bag arrows and *Clean-up*.

@@ -50,6 +50,19 @@ local ScoreCache = {}
 local PlayerTotalsCache = {}
 local NO_STATS = {} -- never written to
 
+-- The gear an item is scored in: the gear worn (nil), or a setup ({ [slotID] = { link = } }, a saved set) while
+-- CalculateIn runs. What an item's hit, defense, expertise and weapon skill add depends on how much the other
+-- gear has, and so do the set bonuses it completes and the weapon its skill is for.
+local lookSetup = nil
+
+local function GearLink(slotID)
+    if lookSetup then
+        local obj = lookSetup[slotID]
+        return obj and obj.link
+    end
+    return GetInventoryItemLink and GetInventoryItemLink("player", slotID)
+end
+
 local function IsItemCurrentlyEquipped(itemLink, targetSlotID)
     if GSI_TooltipScanner and GSI_TooltipScanner.IsItemCurrentlyEquipped then
         return GSI_TooltipScanner.IsItemCurrentlyEquipped(itemLink, targetSlotID)
@@ -100,30 +113,31 @@ local function GetSafeNumber(val, fallback)
     return fallback or 0
 end
 
--- Sums equipped item & set bonus totals once per cache invalidation cycle
-function GSI_ItemScore:GetEquippedGearTotals()
-    if PlayerTotalsCache.gearTotals then
-        return PlayerTotalsCache.gearTotals
-    end
-
+-- The capped stats the gear gives (GearLink's: items and set bonuses)
+local function SumGearTotals(self)
     local totals = { Hit = 0, Defense = 0, AvoidanceReduction = 0, WeaponSkill = 0 }
-    if GetInventoryItemLink then
-        for _, slotId in ipairs(EQUIP_SLOTS_ALL) do
-            local link = GetInventoryItemLink("player", slotId)
-            if link then
-                local s = self:GetParsedStats(link)
-                if s then
-                    if type(s.Hit) == "number" then totals.Hit = totals.Hit + s.Hit end
-                    if type(s.Defense) == "number" then totals.Defense = totals.Defense + s.Defense end
-                    if type(s.AvoidanceReduction) == "number" then totals.AvoidanceReduction = totals.AvoidanceReduction + s.AvoidanceReduction end
-                    if type(s.WeaponSkill) == "number" and s.WeaponSkillType ~= "UNKNOWN" then totals.WeaponSkill = totals.WeaponSkill + s.WeaponSkill end
-                end
+    local setCounts = lookSetup and {} or nil -- nil: the sets worn
+    for _, slotId in ipairs(EQUIP_SLOTS_ALL) do
+        local link = GearLink(slotId)
+        if link then
+            local s = self:GetParsedStats(link)
+            if s then
+                if type(s.Hit) == "number" then totals.Hit = totals.Hit + s.Hit end
+                if type(s.Defense) == "number" then totals.Defense = totals.Defense + s.Defense end
+                if type(s.AvoidanceReduction) == "number" then totals.AvoidanceReduction = totals.AvoidanceReduction + s.AvoidanceReduction end
+                if type(s.WeaponSkill) == "number" and s.WeaponSkillType ~= "UNKNOWN" then totals.WeaponSkill = totals.WeaponSkill + s.WeaponSkill end
+            end
+            local setName = setCounts and GSI_SetBonus and GSI_SetBonus:GetSetNameFromLink(link)
+            if setName then
+                local _, canonical = GSI_SetBonus:GetSetDefinition(setName)
+                setName = canonical or setName
+                setCounts[setName] = (setCounts[setName] or 0) + 1
             end
         end
     end
 
     if GSI_SetBonus and GSI_SetBonus.GetActiveSetBonusStats then
-        local ok, setStats = pcall(GSI_SetBonus.GetActiveSetBonusStats, GSI_SetBonus)
+        local ok, setStats = pcall(GSI_SetBonus.GetActiveSetBonusStats, GSI_SetBonus, setCounts)
         if ok and type(setStats) == "table" then
             if type(setStats.Hit) == "number" then totals.Hit = totals.Hit + setStats.Hit end
             if type(setStats.Defense) == "number" then totals.Defense = totals.Defense + setStats.Defense end
@@ -131,9 +145,26 @@ function GSI_ItemScore:GetEquippedGearTotals()
             if type(setStats.WeaponSkill) == "number" then totals.WeaponSkill = totals.WeaponSkill + setStats.WeaponSkill end
         end
     end
-
-    PlayerTotalsCache.gearTotals = totals
     return totals
+end
+
+-- The totals of the gear worn, summed once per cache invalidation cycle
+function GSI_ItemScore:GetEquippedGearTotals()
+    if not PlayerTotalsCache.gearTotals then
+        local was = lookSetup
+        lookSetup = nil
+        local ok, totals = pcall(SumGearTotals, self)
+        lookSetup = was
+        if not ok then error(totals, 0) end
+        PlayerTotalsCache.gearTotals = totals
+    end
+    return PlayerTotalsCache.gearTotals
+end
+
+-- The totals of the gear items are scored in
+local function GearTotals(self)
+    if lookSetup then return SumGearTotals(self) end
+    return self:GetEquippedGearTotals()
 end
 
 function GSI_ItemScore:GetEquippedHit(role)
@@ -208,153 +239,133 @@ function GSI_ItemScore:GetCurrentAvoidanceReduction()
     return val, avoidFromApi
 end
 
--- Resolves current player Hit % safely without double-counting passive or wrong-school talents
-local function GetEffectiveCurrentHit(self, class, specIndex, role, usesSpellHit)
-    local specMeta = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[class]
-        and GSI_ClassicData.Classes[class].specs and GSI_ClassicData.Classes[class].specs[specIndex]
-    local isRangedSpec = (specMeta and specMeta.ranged == true)
-        or (class == "HUNTER" and (specIndex == 1 or specIndex == 2))
-
-    local apiHit = nil
-    if usesSpellHit then
-        if type(GetSpellHitModifier) == "function" then
-            local ok, rawSpellHit = pcall(GetSpellHitModifier)
-            if ok then
-                apiHit = GetSafeNumber(rawSpellHit, nil)
-            end
+-- What the client says about the player's hit (%): gear, talents, race and buffs; nil when it does not say
+local function ClientHit(usesSpellHit, isRanged)
+    local function Read(getter, rating)
+        if type(getter) ~= "function" then return nil end
+        local ok, raw = pcall(getter)
+        local hit = ok and GetSafeNumber(raw, nil) or nil
+        if hit == nil then return nil end
+        if rating and type(GetCombatRatingBonus) == "function" then
+            local okR, bonus = pcall(GetCombatRatingBonus, rating)
+            if okR then hit = hit + GetSafeNumber(bonus, 0) end
         end
-        if apiHit ~= nil and CR_HIT_SPELL and type(GetCombatRatingBonus) == "function" then
-            local ok, crBonus = pcall(GetCombatRatingBonus, CR_HIT_SPELL)
-            if ok then
-                apiHit = apiHit + GetSafeNumber(crBonus, 0)
-            end
-        end
-    elseif isRangedSpec then
-        if type(GetRangedHitModifier) == "function" then
-            local ok, rawRangedHit = pcall(GetRangedHitModifier)
-            if ok then
-                apiHit = GetSafeNumber(rawRangedHit, nil)
-            end
-        end
-        if apiHit == nil and type(GetHitModifier) == "function" then
-            local ok, rawHit = pcall(GetHitModifier)
-            if ok then
-                apiHit = GetSafeNumber(rawHit, nil)
-            end
-        end
-        if apiHit ~= nil and CR_HIT_RANGED and type(GetCombatRatingBonus) == "function" then
-            local ok, crBonus = pcall(GetCombatRatingBonus, CR_HIT_RANGED)
-            if ok then
-                apiHit = apiHit + GetSafeNumber(crBonus, 0)
-            end
-        end
-    else
-        if type(GetHitModifier) == "function" then
-            local ok, rawHit = pcall(GetHitModifier)
-            if ok then
-                apiHit = GetSafeNumber(rawHit, nil)
-            end
-        end
-        if apiHit ~= nil and CR_HIT_MELEE and type(GetCombatRatingBonus) == "function" then
-            local ok, crBonus = pcall(GetCombatRatingBonus, CR_HIT_MELEE)
-            if ok then
-                apiHit = apiHit + GetSafeNumber(crBonus, 0)
-            end
-        end
+        return hit
     end
-
-    local equippedGearHit = self:GetEquippedHit(role) or 0
-    local usedApiHit = (apiHit ~= nil)
-    local baseHit = usedApiHit and apiHit or equippedGearHit
-
-    local racialHit = 0
-    if GSI_RaceBonus and GSI_RaceBonus.GetRacialHitBonus then
-        racialHit = GetSafeNumber(GSI_RaceBonus:GetRacialHitBonus(), 0)
+    if usesSpellHit then return Read(GetSpellHitModifier, CR_HIT_SPELL) end
+    if isRanged then
+        return Read(GetRangedHitModifier, CR_HIT_RANGED) or Read(GetHitModifier, CR_HIT_RANGED)
     end
-
-    -- Separate passive universal Hit talents (reflected in GetHitModifier) from school-specific spell Hit talents
-    local universalTalentHit = 0
-    local schoolTalentHit = 0
-    if GSI_TalentIntegration then
-        if GSI_TalentIntegration.GetClassHitTalentBonus then
-            local tHit = GetSafeNumber(GSI_TalentIntegration:GetClassHitTalentBonus(class, specIndex), 0)
-            if tHit > 0 then
-                if class == "SHAMAN" then
-                    -- Tidal Focus grants universal Hit for both Melee (Enhancement) and Spell (Elemental/Resto)
-                    universalTalentHit = tHit
-                elseif class == "ROGUE" or class == "HUNTER" or class == "PALADIN" then
-                    if not usesSpellHit then
-                        universalTalentHit = tHit
-                    end
-                elseif usesSpellHit then
-                    schoolTalentHit = tHit
-                end
-            end
-            -- Holy Precision / Divine Precision apply strictly to Holy caster/healer evaluations, never Melee or Shadow
-            if usesSpellHit and GSI_TalentIntegration.GetSchoolHitTalentBonus then
-                if (class == "PALADIN" and specIndex == 1) or (class == "PRIEST" and specIndex ~= 3) then
-                    local holyHit = GetSafeNumber(GSI_TalentIntegration:GetSchoolHitTalentBonus(class, specIndex, "Holy"), 0)
-                    schoolTalentHit = schoolTalentHit + holyHit
-                end
-            end
-        elseif GSI_TalentIntegration.GetTalentRankByPattern then
-            if class == "ROGUE" and not usesSpellHit then
-                local r = GSI_TalentIntegration:GetTalentRankByPattern("präzision") or GSI_TalentIntegration:GetTalentRankByPattern("precision") or 0
-                universalTalentHit = math.min(r, 3) * 1.0
-            elseif class == "HUNTER" and not usesSpellHit then
-                local r = GSI_TalentIntegration:GetTalentRankByPattern("sicherer stand") or GSI_TalentIntegration:GetTalentRankByPattern("surefooted") or 0
-                universalTalentHit = math.min(r, 3) * 1.0
-            elseif class == "PALADIN" then
-                if not usesSpellHit then
-                    local rPrec = GSI_TalentIntegration:GetTalentRankByPattern("präzision") or GSI_TalentIntegration:GetTalentRankByPattern("precision") or 0
-                    universalTalentHit = math.min(rPrec, 3) * 1.0
-                elseif specIndex == 1 then
-                    local rDiv = GSI_TalentIntegration:GetTalentRankByPattern("göttliche präzision") or GSI_TalentIntegration:GetTalentRankByPattern("divine precision") or 0
-                    schoolTalentHit = math.min(rDiv, 2) * 4.0
-                end
-            elseif class == "WARLOCK" and usesSpellHit then
-                local r = GSI_TalentIntegration:GetTalentRankByPattern("unterdrückung") or GSI_TalentIntegration:GetTalentRankByPattern("suppression") or 0
-                schoolTalentHit = math.min(r, 5) * 1.0
-            elseif class == "MAGE" and usesSpellHit then
-                local r = GSI_TalentIntegration:GetTalentRankByPattern("präzision") or GSI_TalentIntegration:GetTalentRankByPattern("precision") or 0
-                schoolTalentHit = math.min(r, 3) * 2.0
-            elseif class == "PRIEST" and usesSpellHit then
-                if specIndex == 3 then
-                    local r = GSI_TalentIntegration:GetTalentRankByPattern("schattenfokus") or GSI_TalentIntegration:GetTalentRankByPattern("shadow focus") or 0
-                    schoolTalentHit = math.min(r, 5) * 1.0
-                else
-                    local r = GSI_TalentIntegration:GetTalentRankByPattern("heilige präzision") or GSI_TalentIntegration:GetTalentRankByPattern("holy precision") or 0
-                    schoolTalentHit = math.min(r, 3) * 6.0
-                end
-            elseif class == "SHAMAN" then
-                local r = GSI_TalentIntegration:GetTalentRankByPattern("gezeitenfokus") or GSI_TalentIntegration:GetTalentRankByPattern("tidal focus") or 0
-                universalTalentHit = math.min(r, 5) * 1.0
-            elseif class == "DRUID" and specIndex == 1 and usesSpellHit then
-                local r = GSI_TalentIntegration:GetTalentRankByPattern("reichweite der natur") or GSI_TalentIntegration:GetTalentRankByPattern("nature's reach") or 0
-                schoolTalentHit = math.min(r, 2) * 2.0
-            end
-        end
-    end
-
-    local apiPassiveBonus = usedApiHit and math.max(0, baseHit - equippedGearHit) or 0
-    local extraUniversal = usedApiHit and math.max(0, (universalTalentHit + racialHit) - apiPassiveBonus) or (universalTalentHit + racialHit)
-    local remainingApiPassive = usedApiHit and math.max(0, apiPassiveBonus - (universalTalentHit + racialHit)) or 0
-    local extraSchool = (usedApiHit and schoolTalentHit > 0 and remainingApiPassive >= schoolTalentHit) and 0 or schoolTalentHit
-
-    return baseHit + extraUniversal + extraSchool
+    return Read(GetHitModifier, CR_HIT_MELEE)
 end
 
-function GSI_ItemScore:GetCurrentHit(usesSpellHit, overrideSpecIndex, overrideRole)
+-- The hit a config's talents give a spec: the talents for every attack and spell, and those for its spells only
+-- (some for one school, which the client's hit then lacks)
+local function TalentHit(class, specIndex, usesSpellHit, configID)
+    local TI = GSI_TalentIntegration
+    if not TI then return 0, 0 end
+    local everywhere, spells = GetSafeNumber(TI:GetClassHitTalentBonus(class, specIndex, configID), 0), 0
+    if class == "MAGE" or class == "WARLOCK" or class == "PRIEST" then
+        everywhere, spells = 0, usesSpellHit and everywhere or 0
+    end
+    -- Holy Precision / Divine Precision apply strictly to Holy caster/healer evaluations, never Melee or Shadow
+    if usesSpellHit and ((class == "PALADIN" and specIndex == 1) or (class == "PRIEST" and specIndex ~= 3)) then
+        spells = spells + GetSafeNumber(TI:GetSchoolHitTalentBonus(class, specIndex, "Holy", configID), 0)
+    end
+    return everywhere, spells
+end
+
+-- The hit (%) a spec has without gear: its talents, the race, and what else the client counts (buffs). The client
+-- answers for the talents active now: for a spec another talent group plays, those are taken out and its own put
+-- in. gearHit: the hit of the gear worn, which is in the client's number too. Another character scored in the
+-- player's place (GSI_ClassicData:AsCharacter) has its talents and race only.
+function GSI_ItemScore:GetPassiveHit(class, specIndex, usesSpellHit, gearHit)
+    local specMeta = GSI_ClassicData and GSI_ClassicData.Classes and GSI_ClassicData.Classes[class]
+        and GSI_ClassicData.Classes[class].specs and GSI_ClassicData.Classes[class].specs[specIndex]
+    local isRanged = (specMeta and specMeta.ranged == true)
+        or (class == "HUNTER" and (specIndex == 1 or specIndex == 2))
+    local racial = (GSI_RaceBonus and GSI_RaceBonus.GetRacialHitBonus
+        and GetSafeNumber(GSI_RaceBonus:GetRacialHitBonus(), 0)) or 0
+
+    local counted, configID = GSI_StatWeights:GetSpecTalents(specIndex)
+    local everywhere, spells = 0, 0
+    if counted then everywhere, spells = TalentHit(class, specIndex, usesSpellHit, configID) end
+
+    local other = GSI_ClassicData and GSI_ClassicData.LookingAs and GSI_ClassicData:LookingAs()
+    local clientHit = (not other) and ClientHit(usesSpellHit, isRanged) or nil
+    local rest = 0
+    if clientHit then
+        local nowEverywhere, nowSpells = everywhere, spells
+        if configID or not counted then
+            nowEverywhere, nowSpells = TalentHit(class, specIndex, usesSpellHit, nil)
+        end
+        rest = math.max(0, math.max(0, clientHit - (gearHit or 0)) - nowEverywhere - racial)
+        if nowSpells > 0 and rest >= nowSpells then rest = rest - nowSpells end
+    end
+    return everywhere + spells + racial + rest
+end
+
+-- The defense skill a spec has without gear, as GetPassiveHit: the client's number holds the active talents'.
+-- gearDefense: the defense of the gear worn. nil when the client does not say.
+function GSI_ItemScore:GetPassiveDefense(class, specIndex, gearDefense)
+    local base, total = nil, nil
+    for _, getter in ipairs({ UnitDefenseSkill or false, UnitDefense or false }) do
+        if not total and type(getter) == "function" then
+            local ok, bDef, aDef = pcall(getter, "player")
+            base = ok and GetSafeNumber(bDef, nil) or nil
+            if base then total = base + GetSafeNumber(aDef, 0) end
+        end
+    end
+    if not total then return nil end
+    local passive = math.max(base, total - (gearDefense or 0))
+    local counted, configID = GSI_StatWeights:GetSpecTalents(specIndex)
+    if GSI_TalentIntegration and (configID or not counted) then
+        passive = passive - GSI_TalentIntegration:GetDefenseTalentBonus(class)
+            + (counted and GSI_TalentIntegration:GetDefenseTalentBonus(class, configID) or 0)
+    end
+    return passive
+end
+
+-- The dodge and parry (%) a spec's talents take from enemies (Rogue Weapon Expertise)
+function GSI_ItemScore:GetTalentAvoidanceReduction(class, specIndex)
+    local TI = GSI_TalentIntegration
+    if class ~= "ROGUE" or not (TI and TI.GetRogueWeaponExpertiseReduction) then return 0 end
+    local counted, configID = GSI_StatWeights:GetSpecTalents(specIndex)
+    return counted and GetSafeNumber(TI:GetRogueWeaponExpertiseReduction(configID), 0) or 0
+end
+
+-- A spec's passive value, worked out once per cache invalidation cycle
+local function CachedPassive(key, fn, ...)
+    if GSI_ClassicData and GSI_ClassicData.LookingAs and GSI_ClassicData:LookingAs() then return fn(...) end
+    local v = PlayerTotalsCache[key]
+    if v == nil then
+        v = fn(...)
+        PlayerTotalsCache[key] = v
+    end
+    return v
+end
+
+-- The hit a spec has in the gear items are scored in
+local function GetEffectiveCurrentHit(self, class, specIndex, usesSpellHit)
+    return GearTotals(self).Hit + CachedPassive("hit:" .. specIndex .. ":" .. tostring(usesSpellHit),
+        self.GetPassiveHit, self, class, specIndex, usesSpellHit, self:GetEquippedGearTotals().Hit)
+end
+
+-- The same for defense
+local function GetEffectiveCurrentDefense(self, class, specIndex)
+    local passive = CachedPassive("defense:" .. specIndex, self.GetPassiveDefense, self, class, specIndex,
+        self:GetEquippedGearTotals().Defense)
+    return (passive or 300) + GearTotals(self).Defense
+end
+
+function GSI_ItemScore:GetCurrentHit(usesSpellHit, overrideSpecIndex)
     if type(usesSpellHit) ~= "boolean" then return nil end
     local class = (GSI_ClassicData and GSI_ClassicData.GetPlayerClass and GSI_ClassicData:GetPlayerClass())
         or select(2, UnitClass("player")) or "WARRIOR"
     local specIndex = overrideSpecIndex
         or (GSI_StatWeights and GSI_StatWeights.GetActiveSpecIndex and GSI_StatWeights:GetActiveSpecIndex())
         or 1
-    local role = overrideRole
-        or (GSI_StatWeights and GSI_StatWeights.GetRole and GSI_StatWeights:GetRole(specIndex))
-        or "dps"
-    return GetEffectiveCurrentHit(self, class, specIndex, role, usesSpellHit)
+    return GetEffectiveCurrentHit(self, class, specIndex, usesSpellHit)
 end
 
 -- Non-recursive linear base score helper used only to choose which multi-slot (e.g. Ring 1 vs Ring 2) an unequipped bag item replaces
@@ -406,14 +417,10 @@ local function EstimateLinearSlotScore(self, itemLink, slotID, class, specIndex,
     return sc
 end
 
--- Returns the Hit, Defense, AvoidanceReduction, and WeaponSkill currently contributed by the equipped slot(s) being replaced
+-- Returns the Hit, Defense, AvoidanceReduction, and WeaponSkill currently contributed by the slot(s) being replaced
 local function GetReplacedCapStats(self, itemLink, equipLoc, targetSlotID, isEquipped, stats, class, specIndex, role, weights)
     if isEquipped then
         return stats.Hit or 0, stats.Defense or 0, stats.AvoidanceReduction or 0, stats.WeaponSkill or 0
-    end
-
-    if not GetInventoryItemLink then
-        return 0, 0, 0, 0
     end
 
     local resolvedSlot = targetSlotID
@@ -426,7 +433,7 @@ local function GetReplacedCapStats(self, itemLink, equipLoc, targetSlotID, isEqu
             local bestSlot = slots[1]
             local bestScore = nil
             for _, sID in ipairs(slots) do
-                local eqLink = GetInventoryItemLink("player", sID)
+                local eqLink = GearLink(sID)
                 if not eqLink then
                     bestSlot = sID
                     break
@@ -443,7 +450,7 @@ local function GetReplacedCapStats(self, itemLink, equipLoc, targetSlotID, isEqu
 
     local repHit, repDef, repAvoid, repWpn = 0, 0, 0, 0
     if resolvedSlot then
-        local eqLink = GetInventoryItemLink("player", resolvedSlot)
+        local eqLink = GearLink(resolvedSlot)
         if eqLink then
             local eqStats = self:GetParsedStats(eqLink)
             if eqStats then
@@ -455,7 +462,7 @@ local function GetReplacedCapStats(self, itemLink, equipLoc, targetSlotID, isEqu
         end
         -- Equipping a 2H weapon in Main Hand also unequips Off Hand
         if equipLoc == "INVTYPE_2HWEAPON" and resolvedSlot == INVSLOT_MAINHAND then
-            local ohLink = GetInventoryItemLink("player", INVSLOT_OFFHAND)
+            local ohLink = GearLink(INVSLOT_OFFHAND)
             if ohLink then
                 local ohStats = self:GetParsedStats(ohLink)
                 if ohStats then
@@ -521,7 +528,9 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
 
     local slotKey = targetSlotID or 0
     local cacheKey = itemLink .. ":" .. tostring(specIndex) .. ":" .. tostring(modeKey) .. ":" .. tostring(slotKey)
-    if not overrideWeights and ScoreCache[cacheKey] then
+    -- in a setup other than the gear worn nothing is kept: the setup can change between calls
+    local keep = not overrideWeights and not lookSetup
+    if keep and ScoreCache[cacheKey] then
         return ScoreCache[cacheKey]
     end
 
@@ -557,17 +566,17 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
             isEquip = (_G.IsEquippableItem and _G.IsEquippableItem(itemLink))
         end
         if isEquip == false then
-            if not overrideWeights then ScoreCache[cacheKey] = 0 end
+            if keep then ScoreCache[cacheKey] = 0 end
             return 0
         end
     end
 
     if not equipLoc or type(equipLoc) ~= "string" or equipLoc == "" or equipLoc == "INVTYPE_NON_EQUIP" then
-        if not overrideWeights then ScoreCache[cacheKey] = 0 end
+        if keep then ScoreCache[cacheKey] = 0 end
         return 0
     end
     if not GSI_ClassicData or not GSI_ClassicData.EquipLocToSlot or not GSI_ClassicData.EquipLocToSlot[equipLoc] then
-        if not overrideWeights then ScoreCache[cacheKey] = 0 end
+        if keep then ScoreCache[cacheKey] = 0 end
         return 0
     end
 
@@ -578,7 +587,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
     -- Special rule Cat / Bear (Forever v2): Shields and Off-Hand items = Score 0
     if class == "DRUID" and (specIndex == 2 or specIndex == 3) then
         if equipLoc == "INVTYPE_SHIELD" or equipLoc == "INVTYPE_HOLDABLE" or equipLoc == "INVTYPE_WEAPONOFFHAND" or targetSlotID == INVSLOT_OFFHAND then
-            if not overrideWeights then ScoreCache[cacheKey] = 0 end
+            if keep then ScoreCache[cacheKey] = 0 end
             return 0
         end
     end
@@ -587,7 +596,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
     if IsShieldTankSpec(class, specIndex) then
         if equipLoc == "INVTYPE_2HWEAPON" or equipLoc == "INVTYPE_WEAPONOFFHAND" or equipLoc == "INVTYPE_HOLDABLE"
             or (targetSlotID == INVSLOT_OFFHAND and equipLoc ~= "INVTYPE_SHIELD") then
-            if not overrideWeights then ScoreCache[cacheKey] = 0 end
+            if keep then ScoreCache[cacheKey] = 0 end
             return 0
         end
     end
@@ -703,7 +712,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
         or (1 / 3)
 
     local hasAnyStat = false
-    local isEquipped = IsItemCurrentlyEquipped(itemLink, targetSlotID)
+    local isEquipped = not lookSetup and IsItemCurrentlyEquipped(itemLink, targetSlotID)
 
     -- Fetch v2.2 profile for marginal cap tiers (HIT, DEFENSE, AVOID_RED, WEAPON_SKILL)
     local v22Profile = (GSI_Config and GSI_Config.GetProfileV22 and GSI_Config:GetProfileV22(class, specIndex, modeKey))
@@ -756,7 +765,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
                     if wClassID == 2 and wSubClassID and subMap[wSubClassID] then
                         matchesWpn = true
                     elseif RANGED_WEAPON_SKILL_TYPES[stats.WeaponSkillType] then
-                        local rLink = GetInventoryItemLink("player", INVSLOT_RANGED)
+                        local rLink = GearLink(INVSLOT_RANGED)
                         if rLink then
                             local _, _, _, _, _, _, _, _, _, _, _, rClassID, rSubClassID = GetItemInfo(rLink)
                             if not rClassID then
@@ -769,8 +778,8 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
                             matchesWpn = true
                         end
                     else
-                        local mhLink = GetInventoryItemLink("player", INVSLOT_MAINHAND)
-                        local ohLink = GetInventoryItemLink("player", INVSLOT_OFFHAND)
+                        local mhLink = GearLink(INVSLOT_MAINHAND)
+                        local ohLink = GearLink(INVSLOT_OFFHAND)
                         if mhLink or ohLink then
                             if mhLink then
                                 local _, _, _, _, _, _, _, _, _, _, _, mhClassID, mhSubClassID = GetItemInfo(mhLink)
@@ -823,7 +832,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
                 if GSI_RaceBonus and GSI_RaceBonus.GetWeaponSkillBonus then
                     raceSkill = GetSafeNumber(GSI_RaceBonus:GetWeaponSkillBonus(stats.WeaponSkillType), 0)
                 end
-                local gearSkill = self:GetEquippedGearTotals().WeaponSkill or 0
+                local gearSkill = GearTotals(self).WeaponSkill
                 local startSkill = 300 + raceSkill + math.max(0, gearSkill - (repWpn or 0))
                 local endSkill = startSkill + val
                 local wpnScore = 0
@@ -859,7 +868,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
             -- Marginal Tiered Hit calculation (Melee, Ranged & Caster Spell Hit without clobbering 10% AoE caps)
             elseif stat == "Hit" and caps and (caps.HIT or caps.SPELL_HIT) then
                 if currentHit == nil then
-                    currentHit = GetEffectiveCurrentHit(self, class, specIndex, role, usesSpellHit)
+                    currentHit = GetEffectiveCurrentHit(self, class, specIndex, usesSpellHit)
                 end
                 local hitCapCfg = caps.HIT or caps.SPELL_HIT
                 local isAoEProfile = (v22Profile and v22Profile.isAoEProfile) or (modeKey == "AOE")
@@ -911,7 +920,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
 
             -- Marginal Tiered Defense calculation (440 Crit Immunity Cap)
             elseif stat == "Defense" and caps and caps.DEFENSE then
-                local baseDef = self:GetCurrentDefense()
+                local baseDef = GetEffectiveCurrentDefense(self, class, specIndex)
                 local startDef = math.max(300, baseDef - (repDef or 0))
                 local endDef = startDef + val
                 local defScore = 0
@@ -950,15 +959,16 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
             elseif stat == "AvoidanceReduction" and caps and caps.AVOID_RED then
                 local avoidCap = caps.AVOID_RED.cap_total_pct or caps.AVOID_RED.cap_total
                     or (GSI_Config and GSI_Config.Caps and GSI_Config.Caps.AvoidanceReductionCap) or 5.6
-                local rogueTalentAvoid = 0
-                if class == "ROGUE" and GSI_TalentIntegration and GSI_TalentIntegration.GetRogueWeaponExpertiseReduction then
-                    rogueTalentAvoid = GetSafeNumber(GSI_TalentIntegration:GetRogueWeaponExpertiseReduction(), 0)
-                end
+                local rogueTalentAvoid = CachedPassive("avoid:" .. specIndex, self.GetTalentAvoidanceReduction,
+                    self, class, specIndex)
 
                 local currentAvoid = nil
                 local avoidFromApi = false
                 local usedSwNoTalents = false
-                if GSI_StatWeights and GSI_StatWeights.GetCurrentAvoidanceReduction then
+                if lookSetup then
+                    -- a set's own gear; the client's expertise is that of the gear worn
+                    currentAvoid, usedSwNoTalents = GearTotals(self).AvoidanceReduction, true
+                elseif GSI_StatWeights and GSI_StatWeights.GetCurrentAvoidanceReduction then
                     local ok, swAvoid = pcall(GSI_StatWeights.GetCurrentAvoidanceReduction, GSI_StatWeights, false)
                     if ok then
                         currentAvoid = GetSafeNumber(swAvoid, nil)
@@ -1005,7 +1015,7 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
         score = score + (GSI_SocketBonus:GetSocketScore(itemLink) or 0)
     end
     if GSI_SetBonus and GSI_SetBonus.GetSetBonusScore then
-        score = score + (GSI_SetBonus:GetSetBonusScore(itemLink, weights, role, specIndex) or 0)
+        score = score + (GSI_SetBonus:GetSetBonusScore(itemLink, weights, role, specIndex, lookSetup) or 0)
     end
 
     -- 5. Overrides (Procs, On-Use & Situational effects; guard against flat-stat double counting)
@@ -1052,10 +1062,21 @@ function GSI_ItemScore:Calculate(itemLink, overrideSpecIndex, overrideWeights, o
     local finalScore = math.floor(score * 100 + 0.5) / 100
 
     -- Only cache once itemName or tooltip lines are available
-    if not overrideWeights and (itemName or (GSI_TooltipScanner and GSI_TooltipScanner.HasTooltipLines and GSI_TooltipScanner:HasTooltipLines())) then
+    if keep and (itemName or (GSI_TooltipScanner and GSI_TooltipScanner.HasTooltipLines and GSI_TooltipScanner:HasTooltipLines())) then
         ScoreCache[cacheKey] = finalScore
     end
     return finalScore
+end
+
+-- Calculate in a setup's place instead of the gear worn: the score an item has in a saved set, whatever is worn.
+-- setup: { [slotID] = { link = } }, nil for the gear worn. The gear worn is put back when it ends, with an error too.
+function GSI_ItemScore:CalculateIn(setup, ...)
+    local was = lookSetup
+    lookSetup = setup
+    local ok, score = pcall(self.Calculate, self, ...)
+    lookSetup = was
+    if not ok then error(score, 0) end
+    return score
 end
 
 -- Backward compatibility alias
