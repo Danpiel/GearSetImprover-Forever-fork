@@ -4,27 +4,27 @@
    "name": "Arms",
    "metric": "dps",
    "reference": "Strength",
-   "value": 648.7,
-   "ep": {"Agility":0.76,"ArmorPenetration":0.18,"AttackPower":0.45,"AvoidanceReduction":6.45,"Crit":13.89,"Haste":5.69,"Hit":18.26,"Strength":1,"WeaponDamage":7.67,"WeaponDamageOH":0,"WeaponSkill":7.38},
-   "ci": {"Agility":0.05,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.69,"Haste":0.5,"Hit":0.5,"Strength":0,"WeaponDamage":0.03,"WeaponDamageOH":0,"WeaponSkill":0.18},
-   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":6.45,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":17.59,"ci":0.5},{"run":"set","rating":10,"pct":1,"w":18.26,"ci":0.5},{"run":"above","rating":110,"pct":11,"w":0.14,"ci":0.07}]},
+   "value": 655.85,
+   "ep": {"Agility":0.75,"ArmorPenetration":0.18,"AttackPower":0.45,"AvoidanceReduction":5.82,"Crit":14.17,"Haste":4.81,"Hit":17.03,"Strength":1,"WeaponDamage":7.65,"WeaponDamageOH":0,"WeaponSkill":7.13},
+   "ci": {"Agility":0.05,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.7,"Haste":0.5,"Hit":0.5,"Strength":0,"WeaponDamage":0.03,"WeaponDamageOH":0,"WeaponSkill":0.17},
+   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":5.82,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":17.76,"ci":0.5},{"run":"set","rating":10,"pct":1,"w":17.03,"ci":0.5},{"run":"above","rating":110,"pct":11,"w":0.14,"ci":0.06}]},
    "hitKind": "melee",
-   "iterations": 40200,
+   "iterations": 36200,
    "setup": {"template":"warrior_dps","files":["warrior/dps/apls/arms.apl.json","warrior/dps/gear_sets/p1_arms.gear.json"],"race":"RaceNightElf","talents":"30303213132215201-05050005012-1","rotation":"warrior/dps/apls/arms.apl.json","gear":[12620,18404,12625,10148,11604,16735,13072,13077,12619,13070,18821,15855,10659,10779,12784,0,16996],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "krieger_furor": {
    "name": "Fury",
    "metric": "dps",
    "reference": "Strength",
-   "value": 553.49,
-   "ep": {"Agility":0.86,"ArmorPenetration":0.15,"AttackPower":0.45,"AvoidanceReduction":9.05,"Crit":15.62,"Haste":6.2,"Hit":15.42,"Strength":1,"WeaponDamage":4.1,"WeaponDamageOH":1.81,"WeaponSkill":6.27},
+   "value": 548.48,
+   "ep": {"Agility":0.87,"ArmorPenetration":0.15,"AttackPower":0.45,"AvoidanceReduction":8.03,"Crit":15.77,"Haste":6.11,"Hit":15.18,"Strength":1,"WeaponDamage":4.08,"WeaponDamageOH":1.85,"WeaponSkill":6.13},
    "ci": {"Agility":0.05,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.69,"Haste":0.5,"Hit":0.5,"Strength":0,"WeaponDamage":0.02,"WeaponDamageOH":0.01,"WeaponSkill":0.16},
-   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":9.05,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":15.16,"ci":0.5},{"run":"set","rating":10,"pct":1,"w":15.42,"ci":0.5},{"run":"above","rating":110,"pct":11,"w":6.22,"ci":0.5}]},
+   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":8.03,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":15.31,"ci":0.5},{"run":"set","rating":10,"pct":1,"w":15.18,"ci":0.5},{"run":"above","rating":110,"pct":11,"w":6.25,"ci":0.5}]},
    "hitKind": "melee",
-   "iterations": 28600,
+   "iterations": 28200,
    "setup": {"template":"warrior_dps","files":["warrior/dps/apls/fury.apl.json","warrior/dps/gear_sets/p1_fury.gear.json"],"race":"RaceNightElf","talents":"30303213002-050530045122100231","rotation":"warrior/dps/apls/fury.apl.json","gear":[12620,18404,12625,10148,11604,16735,13072,13077,12619,13070,18821,15855,10659,10779,12774,17016,16996],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "krieger_schutz_threat": {
    "name": "Protection Warrior (threat)",
@@ -37,72 +37,72 @@
    "hitKind": "melee",
    "iterations": 33500,
    "setup": {"template":"warrior_protection","files":["warrior/protection/apls/default.apl.json","warrior/protection/gear_sets/p1_bis.gear.json"],"race":"RaceNightElf","talents":"05-05050005-150531120300001351","rotation":"warrior/protection/apls/default.apl.json","gear":[12620,18404,12625,10148,11604,16735,16737,13077,12619,13070,18879,15855,10659,10779,12774,16998,16996],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "paladin_schutz_threat": {
    "name": "Protection Paladin (threat)",
    "metric": "tps",
    "reference": "Strength",
-   "value": 1734.61,
-   "ep": {"Agility":0.61,"Armor":0,"ArmorPenetration":0.06,"AttackPower":0.46,"AvoidanceReduction":43.98,"Block":6.8,"BlockValue":-0.05,"Crit":22.21,"Defense":-0.7,"Dodge":-6.92,"Haste":13.28,"Hit":15.11,"HolySpellPower":1.95,"Parry":-5.52,"SpellPower":1.95,"Stamina":0,"Strength":1,"WeaponDamage":5.83,"WeaponSkill":8.07},
-   "ci": {"Agility":0.05,"Armor":0,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.62,"Block":0.32,"BlockValue":0,"Crit":0.69,"Defense":0.05,"Dodge":0.6,"Haste":0.5,"Hit":0.49,"HolySpellPower":0,"Parry":0.75,"SpellPower":0,"Stamina":0,"Strength":0,"WeaponDamage":0.02,"WeaponSkill":0.16},
-   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":0,"w":48.41,"ci":0.74},{"run":"set","rating":43,"pct":4.3,"w":43.98,"ci":0.62},{"run":"above","rating":123,"pct":12.3,"w":19.09,"ci":0.5}],"Hit":[{"run":"none","rating":0,"pct":4,"w":45.73,"ci":0.62},{"run":"set","rating":50,"pct":9,"w":15.11,"ci":0.49},{"run":"above","rating":150,"pct":19,"w":0,"ci":0}]},
+   "value": 1734.41,
+   "ep": {"Agility":0.59,"Armor":0,"ArmorPenetration":0.06,"AttackPower":0.46,"AvoidanceReduction":44.02,"Block":6.5,"BlockValue":-0.05,"Crit":22.43,"Defense":-0.74,"Dodge":-7.25,"Haste":13.38,"Hit":15.36,"HolySpellPower":1.95,"Parry":-5.96,"SpellPower":1.95,"Stamina":0,"Strength":1,"WeaponDamage":5.83,"WeaponSkill":8.06},
+   "ci": {"Agility":0.05,"Armor":0,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.62,"Block":0.32,"BlockValue":0,"Crit":0.69,"Defense":0.05,"Dodge":0.6,"Haste":0.5,"Hit":0.5,"HolySpellPower":0,"Parry":0.75,"SpellPower":0,"Stamina":0,"Strength":0,"WeaponDamage":0.02,"WeaponSkill":0.16},
+   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":0,"w":48.23,"ci":0.75},{"run":"set","rating":43,"pct":4.3,"w":44.02,"ci":0.62},{"run":"above","rating":123,"pct":12.3,"w":18.86,"ci":0.5}],"Hit":[{"run":"none","rating":0,"pct":4,"w":45.2,"ci":0.62},{"run":"set","rating":50,"pct":9,"w":15.36,"ci":0.5},{"run":"above","rating":150,"pct":19,"w":0,"ci":0}]},
    "hitKind": "melee",
    "iterations": 100000,
    "setup": {"template":"paladin_protection","files":["paladin/protection/defaults.siml"],"race":"RaceDwarf","talents":"-05302102313501531-50233000201","rotation":"","gear":[250599,19426,226969,272411,226992,226985,226990,226986,226988,287033,272409,22339,14557,272437,22383,19321,23203],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "paladin_vergeltung": {
    "name": "Retribution",
    "metric": "dps",
    "reference": "Strength",
-   "value": 957.7,
-   "ep": {"Agility":0.79,"ArmorPenetration":0.09,"AttackPower":0.42,"AvoidanceReduction":23.29,"Crit":16.16,"Haste":12.32,"Hit":3.67,"HolySpellPower":0.67,"Intellect":0.63,"MP5":0,"SpellPenetration":0.27,"SpellPower":0.82,"Strength":1,"WeaponDamage":5.89,"WeaponSkill":8.4},
-   "ci": {"Agility":0.04,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.63,"Haste":0.5,"Hit":0.4,"HolySpellPower":0,"Intellect":0.01,"MP5":0.01,"SpellPenetration":0.01,"SpellPower":0,"Strength":0,"WeaponDamage":0.03,"WeaponSkill":0.07},
-   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":0,"w":24.28,"ci":0.5},{"run":"set","rating":21,"pct":2.1,"w":23.29,"ci":0.5},{"run":"above","rating":101,"pct":10.1,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":4,"w":32.69,"ci":0.5},{"run":"set","rating":60,"pct":10,"w":3.67,"ci":0.4},{"run":"above","rating":160,"pct":20,"w":0,"ci":0}]},
+   "value": 1087.97,
+   "ep": {"Agility":0.7,"ArmorPenetration":0.1,"AttackPower":0.4,"AvoidanceReduction":0,"Crit":13.57,"Haste":12.35,"Hit":1.9,"HolySpellPower":0.59,"Intellect":0.44,"MP5":0.01,"SpellPenetration":0.07,"SpellPower":0.59,"Strength":1,"WeaponDamage":5.69,"WeaponSkill":5.79},
+   "ci": {"Agility":0.04,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0,"Crit":0.53,"Haste":0.5,"Hit":0.17,"HolySpellPower":0,"Intellect":0.01,"MP5":0.01,"SpellPenetration":0,"SpellPower":0,"Strength":0,"WeaponDamage":0.02,"WeaponSkill":0.05},
+   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":0,"w":22.62,"ci":0.5},{"run":"set","rating":66,"pct":6.6,"w":0,"ci":0},{"run":"above","rating":146,"pct":14.6,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":4,"w":28.01,"ci":0.5},{"run":"set","rating":54,"pct":9.4,"w":1.9,"ci":0.17},{"run":"above","rating":154,"pct":19.4,"w":0,"ci":0}]},
    "hitKind": "melee",
-   "iterations": 27800,
-   "setup": {"template":"paladin_retribution","files":["paladin/retribution/defaults.siml","paladin/retribution/builds/unsealed_wrath.siml"],"race":"RaceDwarf","talents":"050050002-503-05233011201301351","rotation":"","gear":[12640,15411,226969,272411,226973,226970,226975,226971,252606,226974,19325,272406,22321,272437,647,0,23203],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "iterations": 18800,
+   "setup": {"template":"paladin_retribution","files":["paladin/retribution/defaults.siml","paladin/retribution/builds/unsealed_wrath.siml"],"race":"RaceDwarf","talents":"050050002-503-05233011201301351","rotation":"","gear":[278488,279498,278915,278446,278452,278948,279503,278989,278932,278459,278921,280212,11815,22321,278678,0,23203],"targets":1,"duration":180},
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "j_ger_tierherrschaft": {
    "name": "Beast Mastery",
    "metric": "dps",
    "reference": "Agility",
-   "value": 1085.97,
-   "ep": {"Agility":1,"ArmorPenetration":0.12,"AttackPower":0,"AvoidanceReduction":4.63,"Crit":12.77,"Haste":8.3,"Hit":2.16,"Intellect":0.37,"MP5":0,"RangedAttackPower":0.33,"RangedDPS":3.06,"Strength":0,"WeaponDamage":0.41},
-   "ci": {"Agility":0.02,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.5,"Haste":0.5,"Hit":0.49,"Intellect":0,"MP5":0,"RangedAttackPower":0,"RangedDPS":0.01,"Strength":0,"WeaponDamage":0},
-   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":4.63,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":14.8,"ci":0.5},{"run":"set","rating":79,"pct":7.9,"w":2.16,"ci":0.49},{"run":"above","rating":179,"pct":17.9,"w":0,"ci":0}]},
+   "value": 1086.37,
+   "ep": {"Agility":1,"ArmorPenetration":0.12,"AttackPower":0,"AvoidanceReduction":4.42,"Crit":12.79,"Haste":11.24,"Hit":1.85,"Intellect":0.37,"MP5":0,"RangedAttackPower":0.33,"RangedDPS":3.05,"Strength":0,"WeaponDamage":0.41},
+   "ci": {"Agility":0.02,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.48,"Haste":0.5,"Hit":0.48,"Intellect":0,"MP5":0,"RangedAttackPower":0,"RangedDPS":0.01,"Strength":0,"WeaponDamage":0},
+   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":4.42,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":15.26,"ci":0.5},{"run":"set","rating":79,"pct":7.9,"w":1.85,"ci":0.48},{"run":"above","rating":179,"pct":17.9,"w":0,"ci":0}]},
    "hitKind": "ranged",
-   "iterations": 9600,
+   "iterations": 9800,
    "setup": {"template":"hunter_dps","files":["hunter/dps/defaults.siml","hunter/dps/builds/bm.siml","hunter/dps/gear_sets/bis_turret.gear.siml"],"race":"RaceNightElf","talents":"5320001505101251-00530502014","rotation":"","gear":[252605,278271,280897,278962,252483,278499,278205,278308,278436,280894,278433,19325,13965,22321,278669,0,278219],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "j_ger_treffsicherheit": {
    "name": "Marksmanship",
    "metric": "dps",
    "reference": "Agility",
-   "value": 1121.75,
-   "ep": {"Agility":1,"ArmorPenetration":0.13,"AttackPower":0,"AvoidanceReduction":1.99,"Crit":12.79,"Haste":9.67,"Hit":1.78,"Intellect":0.38,"MP5":0,"RangedAttackPower":0.34,"RangedDPS":3.29,"Strength":0,"WeaponDamage":0},
-   "ci": {"Agility":0.02,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.44,"Haste":0.5,"Hit":0.49,"Intellect":0,"MP5":0,"RangedAttackPower":0,"RangedDPS":0.01,"Strength":0,"WeaponDamage":0},
-   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":1.99,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":14.75,"ci":0.5},{"run":"set","rating":79,"pct":7.9,"w":1.78,"ci":0.49},{"run":"above","rating":179,"pct":17.9,"w":0,"ci":0}]},
+   "value": 1121.62,
+   "ep": {"Agility":1,"ArmorPenetration":0.13,"AttackPower":0,"AvoidanceReduction":2.01,"Crit":12.64,"Haste":11.28,"Hit":2.15,"Intellect":0.37,"MP5":0,"RangedAttackPower":0.34,"RangedDPS":3.28,"Strength":0,"WeaponDamage":0},
+   "ci": {"Agility":0.02,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.43,"Haste":0.5,"Hit":0.49,"Intellect":0,"MP5":0,"RangedAttackPower":0,"RangedDPS":0.01,"Strength":0,"WeaponDamage":0},
+   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":2.01,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":14.85,"ci":0.5},{"run":"set","rating":79,"pct":7.9,"w":2.15,"ci":0.49},{"run":"above","rating":179,"pct":17.9,"w":0,"ci":0}]},
    "hitKind": "ranged",
-   "iterations": 10200,
+   "iterations": 10800,
    "setup": {"template":"hunter_dps","files":["hunter/dps/defaults.siml","hunter/dps/builds/mm.siml","hunter/dps/gear_sets/bis_turret.gear.siml"],"race":"RaceNightElf","talents":"502-0053552501520051-5","rotation":"","gear":[252605,278271,280897,278962,252483,278499,278205,278308,278436,280894,278433,19325,13965,22321,278669,0,278219],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "j_ger_ueberleben": {
    "name": "Survival (melee)",
    "metric": "dps",
    "reference": "Agility",
-   "value": 1140.85,
-   "ep": {"Agility":1,"ArmorPenetration":0.16,"AttackPower":0.36,"AvoidanceReduction":18.83,"Crit":16.29,"Haste":8.76,"Hit":9.13,"Intellect":0.6,"MP5":0.08,"RangedAttackPower":0.13,"RangedDPS":0.35,"Strength":0.4,"WeaponDamage":4.53,"WeaponDamageOH":1.16,"WeaponSkill":4.87},
-   "ci": {"Agility":0.02,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.39,"Haste":0.5,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"RangedAttackPower":0,"RangedDPS":0,"Strength":0,"WeaponDamage":0.01,"WeaponDamageOH":0,"WeaponSkill":0.09},
-   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":2,"w":19.89,"ci":0.5},{"run":"set","rating":21,"pct":4.1,"w":18.83,"ci":0.5},{"run":"above","rating":101,"pct":12.1,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":3,"w":26.7,"ci":0.5},{"run":"set","rating":82,"pct":11.2,"w":9.13,"ci":0.5},{"run":"above","rating":182,"pct":21.2,"w":6.12,"ci":0.5}]},
+   "value": 1141.3,
+   "ep": {"Agility":1,"ArmorPenetration":0.17,"AttackPower":0.37,"AvoidanceReduction":19.16,"Crit":15.93,"Haste":11.55,"Hit":10.15,"Intellect":0.62,"MP5":0.07,"RangedAttackPower":0.13,"RangedDPS":0.35,"Strength":0.4,"WeaponDamage":4.59,"WeaponDamageOH":1.18,"WeaponSkill":5.02},
+   "ci": {"Agility":0.02,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.39,"Haste":0.5,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"RangedAttackPower":0,"RangedDPS":0,"Strength":0,"WeaponDamage":0.02,"WeaponDamageOH":0,"WeaponSkill":0.09},
+   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":2,"w":19.27,"ci":0.5},{"run":"set","rating":21,"pct":4.1,"w":19.16,"ci":0.5},{"run":"above","rating":101,"pct":12.1,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":3,"w":26.05,"ci":0.5},{"run":"set","rating":82,"pct":11.2,"w":10.15,"ci":0.5},{"run":"above","rating":182,"pct":21.2,"w":6.14,"ci":0.5}]},
    "hitKind": "melee",
-   "iterations": 28000,
+   "iterations": 28600,
    "setup": {"template":"hunter_dps","files":["hunter/dps/defaults.siml","hunter/dps/builds/sv_melee.siml","hunter/dps/gear_sets/bis_melee.gear.siml"],"race":"RaceNightElf","talents":"53200005001-005005-5002302300500221","rotation":"","gear":[278488,18205,280897,18204,278935,278499,278205,278308,278436,280894,278433,19325,22321,19289,17068,18202,278666],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schurke_meucheln": {
    "name": "Assassination",
@@ -115,7 +115,7 @@
    "hitKind": "melee",
    "iterations": 24800,
    "setup": {"template":"rogue_dps","files":["rogue/dps/apls/default.apl.json","rogue/dps/gear_sets/muti/muti_preraid.gear.json"],"race":"RaceNightElf","talents":"00530311231251031-32030302020103-001","rotation":"rogue/dps/apls/default.apl.json","gear":[226829,15411,15058,272414,15056,226830,21278,272395,226827,226831,19325,272408,11815,22321,12590,18392,18323],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schurke_kampf": {
    "name": "Combat",
@@ -128,7 +128,7 @@
    "hitKind": "melee",
    "iterations": 13800,
    "setup": {"template":"rogue_dps","files":["rogue/dps/apls/default.apl.json","rogue/dps/gear_sets/sinister/sinister_preraid.gear.json"],"race":"RaceNightElf","talents":"00530320201-3200132202012321551","rotation":"rogue/dps/apls/default.apl.json","gear":[226829,15411,226826,272414,252483,226830,15063,272395,15062,226831,19325,272408,11815,22321,22384,871,18323],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schurke_taeuschung": {
    "name": "Subtlety",
@@ -141,20 +141,20 @@
    "hitKind": "melee",
    "iterations": 14800,
    "setup": {"template":"rogue_dps","files":["rogue/dps/apls/default.apl.json","rogue/dps/gear_sets/hemo/hemo_preraid.gear.json"],"race":"RaceNightElf","talents":"00530301-320003-025210231321101151","rotation":"rogue/dps/apls/default.apl.json","gear":[226829,15411,226826,272414,252483,226830,15063,272395,15062,226831,19325,272408,11815,22321,22384,871,18323],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_schatten": {
    "name": "Shadow",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 909.83,
-   "ep": {"Crit":13.28,"Haste":-0.52,"Hit":11.27,"HolySpellPower":0,"Intellect":0.25,"MP5":0.02,"Mana":0,"ShadowSpellPower":1,"SpellPenetration":3.33,"SpellPower":1,"Spirit":0},
-   "ci": {"Crit":0.51,"Haste":0.5,"Hit":0.5,"HolySpellPower":0,"Intellect":0.02,"MP5":0.03,"Mana":0,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.02},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":11.98,"ci":0.5},{"run":"set","rating":40,"pct":9,"w":11.27,"ci":0.5},{"run":"above","rating":140,"pct":19,"w":0.14,"ci":0.04}]},
+   "value": 1032.42,
+   "ep": {"Crit":13.87,"Haste":-1.01,"Hit":7.1,"HolySpellPower":0,"Intellect":0.26,"MP5":-0.01,"Mana":0,"ShadowSpellPower":1,"SpellPenetration":2.5,"SpellPower":1,"Spirit":0},
+   "ci": {"Crit":0.53,"Haste":0.48,"Hit":0.5,"HolySpellPower":0,"Intellect":0.02,"MP5":0.01,"Mana":0,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.01},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":12.74,"ci":0.5},{"run":"set","rating":82,"pct":13.2,"w":7.1,"ci":0.5},{"run":"above","rating":182,"pct":23.2,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 11700,
-   "setup": {"template":"priest_dps","files":["priest/dps/defaults.siml"],"race":"RaceUndead","talents":"00530200103-3-50042201251312051","rotation":"","gear":[22267,22403,226955,272411,14136,13409,14146,18405,10252,10247,12543,21563,272438,13968,13937,0,13396],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "iterations": 12400,
+   "setup": {"template":"priest_dps","files":["priest/dps/defaults.siml"],"race":"RaceUndead","talents":"00530200103-3-50042201251312051","rotation":"","gear":[278615,278546,278946,278270,278541,280208,278971,18405,279495,278463,278981,275982,272438,278304,278229,0,278226],"targets":1,"duration":180},
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_disziplin_dps": {
    "name": "Discipline DPS (Smite)",
@@ -167,124 +167,124 @@
    "hitKind": "spell",
    "iterations": 5400,
    "setup": {"template":"priest_smite","files":null,"race":"RaceUndead","talents":"525235031030001001-30515100002-3","rotation":"","gear":[260212,23125,19050,19121,14141,254071,254105,19047,14144,275606,275738,19523,10659,270225,274420,0,249385],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schamane_elementar": {
    "name": "Elemental",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 999.65,
-   "ep": {"Crit":9.67,"FireSpellPower":0.11,"Haste":16.92,"Hit":1.71,"Intellect":0.21,"MP5":0.1,"NatureSpellPower":0.89,"SpellPenetration":2.18,"SpellPower":1,"Spirit":0.02},
-   "ci": {"Crit":0.61,"FireSpellPower":0,"Haste":0.5,"Hit":0.49,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.05},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":17.97,"ci":0.5},{"run":"set","rating":119,"pct":16.9,"w":1.71,"ci":0.49},{"run":"above","rating":219,"pct":26.9,"w":0,"ci":0}]},
+   "value": 1004.46,
+   "ep": {"Crit":9.88,"FireSpellPower":0.11,"Haste":9,"Hit":1.87,"Intellect":0.25,"MP5":0.18,"NatureSpellPower":0.89,"SpellPenetration":2.15,"SpellPower":1,"Spirit":0.06},
+   "ci": {"Crit":0.61,"FireSpellPower":0,"Haste":0.5,"Hit":0.49,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.04},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":17.87,"ci":0.5},{"run":"set","rating":119,"pct":16.9,"w":1.87,"ci":0.49},{"run":"above","rating":219,"pct":26.9,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 14800,
+   "iterations": 12200,
    "setup": {"template":"shaman_elemental","files":["shaman/elemental/defaults.siml"],"race":"RaceTauren","talents":"3500331023101351-04-053150001001","rotation":"","gear":[278457,278495,278959,278270,278307,279494,278988,279489,278414,278301,278981,278395,272438,278304,278209,278658,23199],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schamane_verstaerker": {
    "name": "Enhancement",
    "metric": "dps",
    "reference": "Strength",
-   "value": 1036.08,
-   "ep": {"Agility":0.7,"ArmorPenetration":0.16,"AttackPower":0.45,"AvoidanceReduction":22.99,"Crit":19.78,"Haste":16.24,"Hit":36.07,"Intellect":1,"MP5":0.07,"NatureSpellPower":0.45,"SpellPenetration":2.34,"SpellPower":0.88,"Strength":1,"WeaponDamage":6.36,"WeaponDamageOH":0,"WeaponSkill":13.7},
-   "ci": {"Agility":0.05,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.69,"Haste":0.5,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Strength":0,"WeaponDamage":0.03,"WeaponDamageOH":0,"WeaponSkill":0.19},
-   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":0,"w":22.53,"ci":0.5},{"run":"set","rating":10,"pct":1,"w":22.99,"ci":0.5},{"run":"above","rating":90,"pct":9,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":1,"w":37.73,"ci":0.53},{"run":"set","rating":60,"pct":7,"w":36.07,"ci":0.5},{"run":"above","rating":160,"pct":17,"w":0,"ci":0}]},
+   "value": 1117.41,
+   "ep": {"Agility":0.72,"ArmorPenetration":0.19,"AttackPower":0.45,"AvoidanceReduction":24.78,"Crit":19.96,"Haste":11.73,"Hit":36.51,"Intellect":1.06,"MP5":0.21,"NatureSpellPower":0.44,"SpellPenetration":2.09,"SpellPower":0.67,"Strength":1,"WeaponDamage":6.48,"WeaponDamageOH":0,"WeaponSkill":14.71},
+   "ci": {"Agility":0.05,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.69,"Haste":0.5,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Strength":0,"WeaponDamage":0.03,"WeaponDamageOH":0,"WeaponSkill":0.17},
+   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":0,"w":25.6,"ci":0.5},{"run":"set","rating":39,"pct":3.9,"w":24.78,"ci":0.5},{"run":"above","rating":119,"pct":11.9,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":1,"w":38.17,"ci":0.5},{"run":"set","rating":59,"pct":6.9,"w":36.51,"ci":0.5},{"run":"above","rating":159,"pct":16.9,"w":0,"ci":0}]},
    "hitKind": "melee",
-   "iterations": 43300,
-   "setup": {"template":"shaman_enhancement","files":["shaman/enhancement/defaults.siml"],"race":"RaceTauren","talents":"053303102-055030110051212151-01","rotation":"","gear":[252605,22403,227019,272411,227024,227017,227006,227018,252486,227023,272406,19325,22321,13965,19323,0,272432],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "iterations": 39200,
+   "setup": {"template":"shaman_enhancement","files":["shaman/enhancement/defaults.siml"],"race":"RaceTauren","talents":"053303102-055030110051212151-01","rotation":"","gear":[280957,279498,280956,278539,280955,278948,278941,278308,280954,280953,278921,278311,22321,19289,278217,0,272432],"targets":1,"duration":180},
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "magier_arkan": {
    "name": "Arcane",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 903.88,
-   "ep": {"ArcaneSpellPower":0.89,"Crit":11.78,"FireSpellPower":0.11,"FrostSpellPower":0,"Haste":15.91,"Hit":1.23,"Intellect":1.03,"MP5":0.49,"Mana":0.03,"SpellPenetration":2.74,"SpellPower":1,"Spirit":0.34},
-   "ci": {"ArcaneSpellPower":0,"Crit":0.63,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.5,"Hit":0.49,"Intellect":0.05,"MP5":0.05,"Mana":0.03,"SpellPenetration":0.04,"SpellPower":0,"Spirit":0.05},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":7,"w":18.75,"ci":0.5},{"run":"set","rating":99,"pct":16.9,"w":1.23,"ci":0.49},{"run":"above","rating":199,"pct":26.9,"w":0,"ci":0}]},
+   "value": 965.47,
+   "ep": {"ArcaneSpellPower":0.89,"Crit":11.96,"FireSpellPower":0.11,"FrostSpellPower":0,"Haste":9.34,"Hit":0,"Intellect":1.02,"MP5":0.44,"Mana":0.05,"SpellPenetration":2.79,"SpellPower":1,"Spirit":0.34},
+   "ci": {"ArcaneSpellPower":0,"Crit":0.62,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"Mana":0.04,"SpellPenetration":0.04,"SpellPower":0,"Spirit":0.05},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":7,"w":19.02,"ci":0.5},{"run":"set","rating":101,"pct":17.1,"w":0,"ci":0},{"run":"above","rating":201,"pct":27.1,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 25400,
-   "setup": {"template":"mage_dps","files":["mage/dps/apls/arcane.apl.json","mage/dps/gear_sets/raidArcane.gear.json"],"race":"RaceUndead","talents":"050205223101311531-5500003-003","rotation":"mage/dps/apls/arcane.apl.json","gear":[280455,278495,280454,278270,280450,280208,280451,18405,278520,280452,272406,278395,272438,278304,278229,0,278226],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "iterations": 13000,
+   "setup": {"template":"mage_dps","files":["mage/dps/apls/arcane.apl.json","mage/dps/gear_sets/raidArcane.gear.json"],"race":"RaceUndead","talents":"050205223101311531-5500003-003","rotation":"mage/dps/apls/arcane.apl.json","gear":[280455,278495,280454,278270,280450,280208,280451,18405,278520,280452,278981,278395,272438,278304,278229,0,278226],"targets":1,"duration":180},
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "magier_feuer": {
    "name": "Fire",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 1010.48,
-   "ep": {"ArcaneSpellPower":0.12,"Crit":12.69,"FireSpellPower":0.88,"FrostSpellPower":0,"Haste":11.83,"Hit":0,"Intellect":0.38,"MP5":0.15,"Mana":0.01,"SpellPenetration":2.38,"SpellPower":1,"Spirit":0.09},
-   "ci": {"ArcaneSpellPower":0,"Crit":0.69,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"Mana":0.01,"SpellPenetration":0.04,"SpellPower":0,"Spirit":0.04},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":7,"w":18.33,"ci":0.5},{"run":"set","rating":116,"pct":18.6,"w":0,"ci":0},{"run":"above","rating":216,"pct":28.6,"w":0,"ci":0}]},
+   "value": 1098.99,
+   "ep": {"ArcaneSpellPower":0.12,"Crit":13.3,"FireSpellPower":0.88,"FrostSpellPower":0,"Haste":10.69,"Hit":1.53,"Intellect":0.6,"MP5":0.55,"Mana":0.01,"SpellPenetration":2.58,"SpellPower":1,"Spirit":0.28},
+   "ci": {"ArcaneSpellPower":0,"Crit":0.69,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.5,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"Mana":0.01,"SpellPenetration":0.04,"SpellPower":0,"Spirit":0.05},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":7,"w":20.12,"ci":0.5},{"run":"set","rating":99,"pct":16.9,"w":1.53,"ci":0.5},{"run":"above","rating":199,"pct":26.9,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 48200,
-   "setup": {"template":"mage_dps","files":["mage/dps/apls/deepFire.apl.json","mage/dps/gear_sets/raidFire.gear.json"],"race":"RaceUndead","talents":"0502052001001-55500001230133031-003","rotation":"mage/dps/apls/deepFire.apl.json","gear":[280455,278495,280454,278539,280450,279047,280451,18405,278389,280452,272406,278395,272438,278304,944,0,278226],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "iterations": 57400,
+   "setup": {"template":"mage_dps","files":["mage/dps/apls/deepFire.apl.json","mage/dps/gear_sets/raidFire.gear.json"],"race":"RaceUndead","talents":"0502052001001-55500001230133031-003","rotation":"mage/dps/apls/deepFire.apl.json","gear":[280455,278495,278946,278270,14152,279047,278971,18405,278389,280452,278981,278395,272438,278304,278229,0,278226],"targets":1,"duration":180},
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "magier_frost": {
    "name": "Frost",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 953.5,
-   "ep": {"ArcaneSpellPower":0,"Crit":9.58,"FireSpellPower":0,"FrostSpellPower":1,"Haste":10.06,"Hit":0.26,"Intellect":0.19,"MP5":0.06,"Mana":0,"SpellPenetration":2.18,"SpellPower":1,"Spirit":0.03},
-   "ci": {"ArcaneSpellPower":0,"Crit":0.57,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.49,"Hit":0.41,"Intellect":0.04,"MP5":0.05,"Mana":0,"SpellPenetration":0.04,"SpellPower":0,"Spirit":0.04},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":7,"w":17.48,"ci":0.5},{"run":"set","rating":88,"pct":15.8,"w":0.26,"ci":0.41},{"run":"above","rating":188,"pct":25.8,"w":0,"ci":0}]},
+   "value": 996.54,
+   "ep": {"ArcaneSpellPower":0,"Crit":9.72,"FireSpellPower":0,"FrostSpellPower":1,"Haste":11.58,"Hit":0.44,"Intellect":0.21,"MP5":0.02,"Mana":0.01,"SpellPenetration":2.04,"SpellPower":1,"Spirit":0.01},
+   "ci": {"ArcaneSpellPower":0,"Crit":0.57,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.49,"Hit":0.42,"Intellect":0.05,"MP5":0.05,"Mana":0.01,"SpellPenetration":0.04,"SpellPower":0,"Spirit":0.05},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":7,"w":17.87,"ci":0.5},{"run":"set","rating":45,"pct":11.5,"w":0.44,"ci":0.42},{"run":"above","rating":145,"pct":21.5,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 5600,
-   "setup": {"template":"mage_dps","files":["mage/dps/apls/frost.apl.json","mage/dps/gear_sets/raidFrost.gear.json"],"race":"RaceUndead","talents":"2032250100003--053500001121331251","rotation":"mage/dps/apls/frost.apl.json","gear":[280455,278495,280454,278539,14152,19595,280451,278659,280453,280452,272406,278395,272438,278304,944,0,278226],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "iterations": 4000,
+   "setup": {"template":"mage_dps","files":["mage/dps/apls/frost.apl.json","mage/dps/gear_sets/raidFrost.gear.json"],"race":"RaceUndead","talents":"2032250100003--053500001121331251","rotation":"mage/dps/apls/frost.apl.json","gear":[280455,278546,280454,280205,14152,280208,280451,18405,280453,280452,275982,278981,272438,278304,228166,0,278226],"targets":1,"duration":180},
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "hexenmeister_gebrechen": {
    "name": "Affliction",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 963.37,
-   "ep": {"Crit":11.04,"FireSpellPower":0,"Haste":5.14,"Hit":6.86,"Intellect":0.4,"MP5":0.36,"ShadowSpellPower":1,"SpellPenetration":0.39,"SpellPower":1,"Spirit":0.02,"Stamina":0.04},
-   "ci": {"Crit":0.39,"FireSpellPower":0,"Haste":0.49,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.02,"Stamina":0},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":7.62,"ci":0.49},{"run":"set","rating":20,"pct":7,"w":6.86,"ci":0.5},{"run":"above","rating":120,"pct":17,"w":0,"ci":0}]},
+   "value": 1109.73,
+   "ep": {"Crit":10.64,"FireSpellPower":0,"Haste":4.93,"Hit":7.46,"Intellect":0.38,"MP5":0.31,"ShadowSpellPower":1,"SpellPenetration":0.41,"SpellPower":1,"Spirit":0,"Stamina":0.03},
+   "ci": {"Crit":0.36,"FireSpellPower":0,"Haste":0.49,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.02,"Stamina":0},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":7.95,"ci":0.5},{"run":"set","rating":72,"pct":12.2,"w":7.46,"ci":0.5},{"run":"above","rating":172,"pct":22.2,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 4600,
-   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/aff_wrack.build.json","warlock/dps/gear_sets/aff_wrack.gear.json"],"race":"RaceUndead","talents":"25500020135201351-0050203001-05","rotation":"","gear":[22267,18691,18681,272411,14153,18497,18407,18405,22342,11822,22433,12545,18467,272438,13937,0,13396],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "iterations": 4200,
+   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/aff_wrack.build.json","warlock/dps/gear_sets/aff_wrack.gear.json"],"race":"RaceUndead","talents":"25500020135201351-0050203001-05","rotation":"","gear":[278280,278495,278946,278539,14153,19595,278971,18405,279495,278463,275982,278981,18467,272438,278229,0,278226],"targets":1,"duration":180},
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "hexenmeister_daemonologie": {
    "name": "Demonology",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 950.34,
-   "ep": {"Crit":8.45,"FireSpellPower":0.75,"Haste":6.97,"Hit":13.1,"Intellect":0.34,"MP5":0.25,"ShadowSpellPower":0.25,"SpellPenetration":1.58,"SpellPower":1,"Spirit":0.05,"Stamina":0.04},
+   "value": 1093.49,
+   "ep": {"Crit":8.53,"FireSpellPower":0.76,"Haste":11.02,"Hit":13.03,"Intellect":0.34,"MP5":0.32,"ShadowSpellPower":0.24,"SpellPenetration":1.64,"SpellPower":1,"Spirit":0.05,"Stamina":0.04},
    "ci": {"Crit":0.37,"FireSpellPower":0,"Haste":0.5,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.05,"Stamina":0},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":1,"w":14.02,"ci":0.5},{"run":"set","rating":60,"pct":7,"w":13.1,"ci":0.5},{"run":"above","rating":160,"pct":17,"w":0,"ci":0}]},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":1,"w":14.83,"ci":0.5},{"run":"set","rating":131,"pct":14.1,"w":13.03,"ci":0.5},{"run":"above","rating":231,"pct":24.1,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 15400,
-   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/demo_fire_brand.build.json","warlock/dps/gear_sets/demo_fire_brand.gear.json"],"race":"RaceUndead","talents":"011-0305003201220301351-0050055003","rotation":"","gear":[22267,22403,18681,272411,14153,18497,226911,18405,13170,11822,272406,22339,18467,13968,13937,0,13938],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "iterations": 12000,
+   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/demo_fire_brand.build.json","warlock/dps/gear_sets/demo_fire_brand.gear.json"],"race":"RaceUndead","talents":"011-0305003201220301351-0050055003","rotation":"","gear":[278615,278495,278946,278539,278236,279047,278971,18405,278389,278463,278981,278395,18467,272438,278229,0,278226],"targets":1,"duration":180},
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "hexenmeister_zerstoerung": {
    "name": "Destruction",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 907.17,
-   "ep": {"Crit":9.88,"FireSpellPower":0.65,"Haste":7.97,"Hit":10.93,"Intellect":0.36,"MP5":0.3,"ShadowSpellPower":0.35,"SpellPenetration":2.67,"SpellPower":1,"Spirit":0.1,"Stamina":0.04},
-   "ci": {"Crit":0.5,"FireSpellPower":0,"Haste":0.5,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.05,"Stamina":0},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":13.15,"ci":0.5},{"run":"set","rating":50,"pct":10,"w":10.93,"ci":0.5},{"run":"above","rating":150,"pct":20,"w":0,"ci":0}]},
+   "value": 1047.53,
+   "ep": {"Crit":9.95,"FireSpellPower":0.68,"Haste":8.48,"Hit":0.46,"Intellect":0.32,"MP5":0.38,"ShadowSpellPower":0.32,"SpellPenetration":1.47,"SpellPower":1,"Spirit":0.2,"Stamina":0.04},
+   "ci": {"Crit":0.51,"FireSpellPower":0,"Haste":0.5,"Hit":0.49,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.03,"SpellPower":0,"Spirit":0.05,"Stamina":0},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":14.1,"ci":0.5},{"run":"set","rating":118,"pct":16.8,"w":0.46,"ci":0.49},{"run":"above","rating":218,"pct":26.8,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 22600,
-   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/destro.build.json","warlock/dps/gear_sets/destro.gear.json"],"race":"RaceUndead","talents":"2550002013--0050355103101351","rotation":"","gear":[22267,22403,18681,272411,14153,18497,14146,18405,13170,11822,272406,22339,13968,272438,13937,0,13938],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "iterations": 21000,
+   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/destro.build.json","warlock/dps/gear_sets/destro.gear.json"],"race":"RaceUndead","talents":"2550002013--0050355103101351","rotation":"","gear":[278615,278495,278946,278539,278236,279047,278971,18405,278389,278501,278395,278981,18467,272438,278229,0,278226],"targets":1,"duration":180},
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "druide_gleichgewicht": {
    "name": "Balance",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 876.41,
-   "ep": {"ArcaneSpellPower":0.64,"Crit":9.98,"Haste":9.54,"Hit":11.27,"Intellect":0.21,"MP5":0.07,"NatureSpellPower":0.36,"SpellPenetration":2.06,"SpellPower":1,"Spirit":0.05},
-   "ci": {"ArcaneSpellPower":0,"Crit":0.68,"Haste":0.5,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.05},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":4,"w":11.51,"ci":0.5},{"run":"set","rating":40,"pct":8,"w":11.27,"ci":0.5},{"run":"above","rating":140,"pct":18,"w":0,"ci":0}]},
+   "value": 1023.66,
+   "ep": {"ArcaneSpellPower":0.66,"Crit":9.56,"Haste":9.16,"Hit":10.26,"Intellect":0.27,"MP5":0.09,"NatureSpellPower":0.34,"SpellPenetration":1.9,"SpellPower":1,"Spirit":0.03},
+   "ci": {"ArcaneSpellPower":0,"Crit":0.68,"Haste":0.5,"Hit":0.5,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.03,"SpellPower":0,"Spirit":0.04},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":4,"w":12.84,"ci":0.5},{"run":"set","rating":116,"pct":15.6,"w":10.26,"ci":0.5},{"run":"above","rating":216,"pct":25.6,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 17000,
-   "setup": {"template":"druid_balance","files":["druid/balance/defaults.siml"],"race":"RaceNightElf","talents":"5532220115001321--5553","rotation":"","gear":[226773,19426,226778,272411,226776,10256,226777,226772,252486,226774,272406,22339,272438,13968,13937,0,272430],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "iterations": 11600,
+   "setup": {"template":"druid_balance","files":["druid/balance/defaults.siml"],"race":"RaceNightElf","talents":"5532220115001321--5553","rotation":"","gear":[278457,278495,278946,278270,278307,280208,278941,18405,278414,278274,275982,278981,278304,272438,278229,0,272430],"targets":1,"duration":180},
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "druide_katze": {
    "name": "Feral Cat",
@@ -297,20 +297,20 @@
    "hitKind": "melee",
    "iterations": 9800,
    "setup": {"template":"druid_feralcat","files":["druid/feralcat/apls/adaptive.apl.siml","druid/feralcat/gear_sets/cat.gear.siml"],"race":"RaceTauren","talents":"050021-53200032123012125001-055","rotation":"druid/feralcat/apls/adaptive.apl.siml","gear":[226792,19491,226790,13340,252484,226788,19049,272396,15065,226794,19325,272408,13965,280065,19323,0,220606],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "druide_baer_threat": {
    "name": "Feral Bear (threat)",
    "metric": "tps",
    "reference": "Strength",
-   "value": 2009.86,
-   "ep": {"Agility":0.52,"Armor":0,"ArmorPenetration":0.15,"AttackPower":0.45,"AvoidanceReduction":26.13,"Crit":10.4,"Defense":-0.06,"Dodge":-1.02,"Haste":3.51,"Hit":14.07,"Stamina":0.01,"Strength":1,"WeaponDamage":6.36,"WeaponSkill":4.02},
-   "ci": {"Agility":0.05,"Armor":0,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.45,"Defense":0.05,"Dodge":0.56,"Haste":0.5,"Hit":0.5,"Stamina":0.01,"Strength":0,"WeaponDamage":0.02,"WeaponSkill":0.08},
-   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":2,"w":27.59,"ci":0.5},{"run":"set","rating":11,"pct":3.1,"w":26.13,"ci":0.5},{"run":"above","rating":91,"pct":11.1,"w":10.96,"ci":0.5}],"Hit":[{"run":"none","rating":0,"pct":4,"w":14.84,"ci":0.5},{"run":"set","rating":13,"pct":5.3,"w":14.07,"ci":0.5},{"run":"above","rating":113,"pct":15.3,"w":0.54,"ci":0.33}]},
+   "value": 2009.88,
+   "ep": {"Agility":0.52,"Armor":0,"ArmorPenetration":0.15,"AttackPower":0.45,"AvoidanceReduction":26.09,"Crit":10.44,"Defense":-0.07,"Dodge":-0.8,"Haste":3.58,"Hit":14.02,"Stamina":0.01,"Strength":1,"WeaponDamage":6.36,"WeaponSkill":4.03},
+   "ci": {"Agility":0.05,"Armor":0,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.46,"Defense":0.05,"Dodge":0.6,"Haste":0.5,"Hit":0.5,"Stamina":0.01,"Strength":0,"WeaponDamage":0.02,"WeaponSkill":0.08},
+   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":2,"w":27.72,"ci":0.5},{"run":"set","rating":11,"pct":3.1,"w":26.09,"ci":0.5},{"run":"above","rating":91,"pct":11.1,"w":11.05,"ci":0.5}],"Hit":[{"run":"none","rating":0,"pct":4,"w":14.91,"ci":0.5},{"run":"set","rating":13,"pct":5.3,"w":14.02,"ci":0.5},{"run":"above","rating":113,"pct":15.3,"w":0.63,"ci":0.38}]},
    "hitKind": "melee",
-   "iterations": 10000,
+   "iterations": 9800,
    "setup": {"template":"druid_feralbear","files":["druid/feralbear/apls/adaptive.apl.siml","druid/feralbear/gear_sets/bear.gear.siml"],"race":"RaceTauren","talents":"050022-5023030212310112501-055","rotation":"druid/feralbear/apls/adaptive.apl.siml","gear":[226801,275736,226798,18413,226804,226796,226802,226797,226799,226803,260216,15855,10418,272437,18531,0,23198],"targets":1,"duration":180},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "krieger_waffen_aoe": {
    "name": "Arms AoE",
@@ -324,63 +324,63 @@
    "iterations": 24800,
    "setup": {"template":"warrior_dps","files":["warrior/dps/gear_sets/p1_arms.gear.json"],"race":"RaceNightElf","talents":"30303213132215201-55050000002-2","rotation":"Arms · АоЕ (https://www.wowhead.com/forever/guide/classes/warrior/arms/rotation-cooldowns-pve-dps)","gear":[12620,18404,12625,10148,11604,16735,13072,13077,12619,13070,18821,15855,10659,10779,12784,0,16996],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "krieger_furor_aoe": {
    "name": "Fury AoE",
    "metric": "dps",
    "reference": "Strength",
-   "value": 900.67,
-   "ep": {"Agility":0.55,"ArmorPenetration":0.14,"AttackPower":0.45,"AvoidanceReduction":11.62,"Crit":10.93,"Haste":5.17,"Hit":12.22,"Strength":1,"WeaponDamage":4.24,"WeaponDamageOH":2.13,"WeaponSkill":2.99},
+   "value": 898.13,
+   "ep": {"Agility":0.55,"ArmorPenetration":0.14,"AttackPower":0.45,"AvoidanceReduction":11.61,"Crit":11.22,"Haste":4.83,"Hit":12.06,"Strength":1,"WeaponDamage":4.24,"WeaponDamageOH":2.13,"WeaponSkill":2.98},
    "ci": {"Agility":0.05,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.69,"Haste":0.5,"Hit":0.5,"Strength":0,"WeaponDamage":0.01,"WeaponDamageOH":0.01,"WeaponSkill":0.09},
-   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":11.62,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":11.23,"ci":0.5},{"run":"set","rating":10,"pct":1,"w":12.22,"ci":0.5},{"run":"above","rating":110,"pct":11,"w":3.63,"ci":0.5}]},
+   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":11.61,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":11.57,"ci":0.5},{"run":"set","rating":10,"pct":1,"w":12.06,"ci":0.5},{"run":"above","rating":110,"pct":11,"w":4.23,"ci":0.5}]},
    "hitKind": "melee",
    "iterations": 10700,
    "setup": {"template":"warrior_dps","files":["warrior/dps/gear_sets/p1_fury.gear.json"],"race":"RaceNightElf","talents":"30303213002-050530045122100231","rotation":"Fury · АоЕ (https://www.wowhead.com/forever/guide/classes/warrior/fury/rotation-cooldowns-pve-dps)","gear":[12620,18404,12625,10148,11604,16735,13072,13077,12619,13070,18821,15855,10659,10779,12774,17016,16996],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "paladin_vergeltung_aoe": {
    "name": "Retribution AoE",
    "metric": "dps",
    "reference": "Strength",
-   "value": 1399.79,
-   "ep": {"Agility":0.75,"ArmorPenetration":0.09,"AttackPower":0.42,"AvoidanceReduction":23.38,"Crit":18.71,"Haste":18.68,"Hit":0,"HolySpellPower":1,"Intellect":1.08,"MP5":0,"SpellPenetration":0.59,"SpellPower":1.36,"Strength":1,"WeaponDamage":5.89,"WeaponSkill":6.5},
-   "ci": {"Agility":0.04,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.57,"Haste":0.5,"Hit":0,"HolySpellPower":0,"Intellect":0.01,"MP5":0,"SpellPenetration":0.02,"SpellPower":0.01,"Strength":0,"WeaponDamage":0.02,"WeaponSkill":0.07},
-   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":0,"w":23.31,"ci":0.5},{"run":"set","rating":21,"pct":2.1,"w":23.38,"ci":0.5},{"run":"above","rating":101,"pct":10.1,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":2,"w":40.15,"ci":0.5},{"run":"set","rating":60,"pct":8,"w":0,"ci":0},{"run":"above","rating":160,"pct":18,"w":0,"ci":0}]},
+   "value": 1439.65,
+   "ep": {"Agility":0.68,"ArmorPenetration":0.1,"AttackPower":0.4,"AvoidanceReduction":0,"Crit":15.27,"Haste":10.37,"Hit":0,"HolySpellPower":0.85,"Intellect":0.68,"MP5":0,"SpellPenetration":0.13,"SpellPower":0.85,"Strength":1,"WeaponDamage":5.68,"WeaponSkill":4.04},
+   "ci": {"Agility":0.04,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0,"Crit":0.51,"Haste":0.5,"Hit":0,"HolySpellPower":0,"Intellect":0,"MP5":0,"SpellPenetration":0.01,"SpellPower":0,"Strength":0,"WeaponDamage":0.02,"WeaponSkill":0.05},
+   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":0,"w":21.65,"ci":0.5},{"run":"set","rating":66,"pct":6.6,"w":0,"ci":0},{"run":"above","rating":146,"pct":14.6,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":2,"w":32.06,"ci":0.5},{"run":"set","rating":54,"pct":7.4,"w":0,"ci":0},{"run":"above","rating":154,"pct":17.4,"w":0,"ci":0}]},
    "hitKind": "melee",
-   "iterations": 26600,
-   "setup": {"template":"paladin_retribution","files":["paladin/retribution/defaults.siml","paladin/retribution/builds/unsealed_wrath.siml"],"race":"RaceDwarf","talents":"050250002-501-05233011201301351","rotation":"Unsealed Wrath · АоЕ (https://www.wowhead.com/forever/guide/classes/paladin/retribution/rotation-cooldowns-pve-dps)","gear":[12640,15411,226969,272411,226973,226970,226975,226971,252606,226974,19325,272406,22321,272437,647,0,23203],"targets":4,"duration":180},
+   "iterations": 14800,
+   "setup": {"template":"paladin_retribution","files":["paladin/retribution/defaults.siml","paladin/retribution/builds/unsealed_wrath.siml"],"race":"RaceDwarf","talents":"050250002-501-05233011201301351","rotation":"Unsealed Wrath · АоЕ (https://www.wowhead.com/forever/guide/classes/paladin/retribution/rotation-cooldowns-pve-dps)","gear":[278488,279498,278915,278446,278452,278948,279503,278989,278932,278459,278921,280212,11815,22321,278678,0,23203],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "j_ger_tierherrschaft_aoe": {
    "name": "Beast Mastery AoE",
    "metric": "dps",
    "reference": "Agility",
-   "value": 1316.22,
-   "ep": {"Agility":1,"ArmorPenetration":0.12,"AttackPower":0.01,"AvoidanceReduction":3.06,"Crit":13.16,"Haste":15.27,"Hit":0,"Intellect":0.4,"MP5":0.01,"RangedAttackPower":0.33,"RangedDPS":3.42,"Strength":0.01,"WeaponDamage":0.18},
-   "ci": {"Agility":0.02,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.42,"Haste":0.5,"Hit":0,"Intellect":0,"MP5":0.01,"RangedAttackPower":0,"RangedDPS":0.01,"Strength":0,"WeaponDamage":0},
-   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":3.06,"ci":0.5},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":15.74,"ci":0.5},{"run":"set","rating":79,"pct":7.9,"w":0,"ci":0},{"run":"above","rating":179,"pct":17.9,"w":0,"ci":0}]},
+   "value": 1315.37,
+   "ep": {"Agility":1,"ArmorPenetration":0.12,"AttackPower":0.01,"AvoidanceReduction":3.51,"Crit":13.13,"Haste":17.01,"Hit":0,"Intellect":0.4,"MP5":0,"RangedAttackPower":0.33,"RangedDPS":3.44,"Strength":0.01,"WeaponDamage":0.18},
+   "ci": {"Agility":0.02,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.49,"Crit":0.41,"Haste":0.5,"Hit":0,"Intellect":0,"MP5":0,"RangedAttackPower":0,"RangedDPS":0.01,"Strength":0,"WeaponDamage":0},
+   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":3.51,"ci":0.49},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":16.35,"ci":0.5},{"run":"set","rating":79,"pct":7.9,"w":0,"ci":0},{"run":"above","rating":179,"pct":17.9,"w":0,"ci":0}]},
    "hitKind": "ranged",
-   "iterations": 8400,
+   "iterations": 9200,
    "setup": {"template":"hunter_dps","files":["hunter/dps/defaults.siml","hunter/dps/builds/bm.siml","hunter/dps/gear_sets/bis_turret.gear.siml"],"race":"RaceNightElf","talents":"5320001505101251-00530502014","rotation":"Beast Mastery · АоЕ (https://www.wowhead.com/forever/guide/classes/hunter/beast-mastery/rotation-cooldowns-pve-dps)","gear":[252605,278271,280897,278962,252483,278499,278205,278308,278436,280894,278433,19325,13965,22321,278669,0,278219],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "j_ger_treffsicherheit_aoe": {
    "name": "Marksmanship AoE",
    "metric": "dps",
    "reference": "Agility",
-   "value": 1266.05,
-   "ep": {"Agility":1,"ArmorPenetration":0.13,"AttackPower":0.01,"AvoidanceReduction":1.25,"Crit":12.64,"Haste":14.92,"Hit":0,"Intellect":0.41,"MP5":0.03,"RangedAttackPower":0.34,"RangedDPS":3.68,"Strength":0.01,"WeaponDamage":0.17},
+   "value": 1265.9,
+   "ep": {"Agility":1,"ArmorPenetration":0.13,"AttackPower":0.01,"AvoidanceReduction":1.21,"Crit":12.59,"Haste":15.95,"Hit":0,"Intellect":0.4,"MP5":0.02,"RangedAttackPower":0.34,"RangedDPS":3.62,"Strength":0.01,"WeaponDamage":0.17},
    "ci": {"Agility":0.02,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.49,"Crit":0.36,"Haste":0.5,"Hit":0,"Intellect":0,"MP5":0.01,"RangedAttackPower":0,"RangedDPS":0.01,"Strength":0,"WeaponDamage":0},
-   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":1.25,"ci":0.49},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":15.83,"ci":0.5},{"run":"set","rating":79,"pct":7.9,"w":0,"ci":0},{"run":"above","rating":179,"pct":17.9,"w":0,"ci":0}]},
+   "caps": {"AvoidanceReduction":[{"run":"set","rating":0,"pct":0,"w":1.21,"ci":0.49},{"run":"above","rating":80,"pct":8,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":0,"w":15.83,"ci":0.5},{"run":"set","rating":79,"pct":7.9,"w":0,"ci":0},{"run":"above","rating":179,"pct":17.9,"w":0,"ci":0}]},
    "hitKind": "ranged",
-   "iterations": 9000,
+   "iterations": 9600,
    "setup": {"template":"hunter_dps","files":["hunter/dps/defaults.siml","hunter/dps/builds/mm.siml","hunter/dps/gear_sets/bis_turret.gear.siml"],"race":"RaceNightElf","talents":"5-0053452511522051-5","rotation":"Marksmanship · АоЕ (https://www.wowhead.com/forever/guide/classes/hunter/marksmanship/rotation-cooldowns-pve-dps)","gear":[252605,278271,280897,278962,252483,278499,278205,278308,278436,280894,278433,19325,13965,22321,278669,0,278219],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schurke_kampf_aoe": {
    "name": "Combat AoE",
@@ -394,144 +394,144 @@
    "iterations": 11800,
    "setup": {"template":"rogue_dps","files":["rogue/dps/gear_sets/sinister/sinister_preraid.gear.json"],"race":"RaceNightElf","talents":"00530320201-3200132202012321551","rotation":"Combat · АоЕ (https://www.wowhead.com/forever/guide/classes/rogue/combat/rotation-cooldowns-pve-dps)","gear":[226829,15411,226826,272414,252483,226830,15063,272395,15062,226831,19325,272408,11815,22321,22384,871,18323],"targets":2,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_schatten_aoe": {
    "name": "Shadow AoE",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 1221.9,
-   "ep": {"Crit":12.79,"Haste":2.55,"Hit":0.13,"HolySpellPower":0,"Intellect":0.24,"MP5":0.03,"Mana":0,"ShadowSpellPower":1,"SpellPenetration":1.49,"SpellPower":1,"Spirit":-0.02},
-   "ci": {"Crit":0.39,"Haste":0.48,"Hit":0.03,"HolySpellPower":0,"Intellect":0.02,"MP5":0.05,"Mana":0,"ShadowSpellPower":0,"SpellPenetration":0.02,"SpellPower":0,"Spirit":0.04},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":6.19,"ci":0.5},{"run":"set","rating":40,"pct":9,"w":0.13,"ci":0.03},{"run":"above","rating":140,"pct":19,"w":0,"ci":0}]},
+   "value": 1336.91,
+   "ep": {"Crit":13.24,"Haste":2.49,"Hit":0,"HolySpellPower":0,"Intellect":0.26,"MP5":0.08,"Mana":0,"ShadowSpellPower":1,"SpellPenetration":1.48,"SpellPower":1,"Spirit":0.06},
+   "ci": {"Crit":0.4,"Haste":0.48,"Hit":0,"HolySpellPower":0,"Intellect":0.02,"MP5":0.05,"Mana":0,"ShadowSpellPower":0,"SpellPenetration":0.02,"SpellPower":0,"Spirit":0.05},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":7.31,"ci":0.5},{"run":"set","rating":82,"pct":13.2,"w":0,"ci":0},{"run":"above","rating":182,"pct":23.2,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 2000,
-   "setup": {"template":"priest_dps","files":["priest/dps/defaults.siml"],"race":"RaceUndead","talents":"00530300103-3-50042201251302051","rotation":"Shadow · АоЕ (https://www.wowhead.com/forever/guide/classes/priest/shadow/rotation-cooldowns-pve-dps)","gear":[22267,22403,226955,272411,14136,13409,14146,18405,10252,10247,12543,21563,272438,13968,13937,0,13396],"targets":4,"duration":180},
+   "iterations": 2400,
+   "setup": {"template":"priest_dps","files":["priest/dps/defaults.siml"],"race":"RaceUndead","talents":"00530300103-3-50042201251302051","rotation":"Shadow · АоЕ (https://www.wowhead.com/forever/guide/classes/priest/shadow/rotation-cooldowns-pve-dps)","gear":[278615,278546,278946,278270,278541,280208,278971,18405,279495,278463,278981,275982,272438,278304,278229,0,278226],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schamane_elementar_aoe": {
    "name": "Elemental AoE",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 1648.71,
-   "ep": {"Crit":12.44,"FireSpellPower":0.32,"Haste":2.09,"Hit":0,"Intellect":0.94,"MP5":1.77,"NatureSpellPower":0.68,"SpellPenetration":2.39,"SpellPower":1,"Spirit":0.66},
-   "ci": {"Crit":0.62,"FireSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.04,"SpellPower":0,"Spirit":0.05},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":21.82,"ci":0.5},{"run":"set","rating":119,"pct":16.9,"w":0,"ci":0},{"run":"above","rating":219,"pct":26.9,"w":0,"ci":0}]},
+   "value": 1639.91,
+   "ep": {"Crit":12.91,"FireSpellPower":0.32,"Haste":10.93,"Hit":0,"Intellect":0.97,"MP5":1.79,"NatureSpellPower":0.68,"SpellPenetration":2.33,"SpellPower":1,"Spirit":0.64},
+   "ci": {"Crit":0.63,"FireSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.04,"SpellPower":0,"Spirit":0.05},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":21.25,"ci":0.5},{"run":"set","rating":119,"pct":16.9,"w":0,"ci":0},{"run":"above","rating":219,"pct":26.9,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 18600,
+   "iterations": 14200,
    "setup": {"template":"shaman_elemental","files":["shaman/elemental/defaults.siml"],"race":"RaceTauren","talents":"5500331023001351-05500001-053","rotation":"Elemental · АоЕ (https://www.wowhead.com/forever/guide/classes/shaman/elemental/rotation-cooldowns-pve-dps)","gear":[278457,278495,278959,278270,278307,279494,278988,279489,278414,278301,278981,278395,272438,278304,278209,278658,23199],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schamane_verstaerker_aoe": {
    "name": "Enhancement AoE",
    "metric": "dps",
    "reference": "Strength",
-   "value": 1687.29,
-   "ep": {"Agility":0.69,"ArmorPenetration":0.17,"AttackPower":0.45,"AvoidanceReduction":24.28,"Crit":25.38,"Haste":21.86,"Hit":0,"Intellect":1.38,"MP5":0.03,"NatureSpellPower":0.29,"SpellPenetration":3.23,"SpellPower":1.66,"Strength":1,"WeaponDamage":6.44,"WeaponDamageOH":0,"WeaponSkill":7.18},
-   "ci": {"Agility":0.05,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.69,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.04,"NatureSpellPower":0,"SpellPenetration":0.05,"SpellPower":0.01,"Strength":0,"WeaponDamage":0.03,"WeaponDamageOH":0,"WeaponSkill":0.1},
-   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":0,"w":24.1,"ci":0.5},{"run":"set","rating":10,"pct":1,"w":24.28,"ci":0.5},{"run":"above","rating":90,"pct":9,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":2,"w":25,"ci":0.5},{"run":"set","rating":60,"pct":8,"w":0,"ci":0},{"run":"above","rating":160,"pct":18,"w":0,"ci":0}]},
+   "value": 1735.08,
+   "ep": {"Agility":0.7,"ArmorPenetration":0.19,"AttackPower":0.45,"AvoidanceReduction":24.34,"Crit":24.25,"Haste":14.56,"Hit":0,"Intellect":1.52,"MP5":0.4,"NatureSpellPower":0.28,"SpellPenetration":2.73,"SpellPower":1.19,"Strength":1,"WeaponDamage":6.47,"WeaponDamageOH":0,"WeaponSkill":7.69},
+   "ci": {"Agility":0.05,"ArmorPenetration":0,"AttackPower":0,"AvoidanceReduction":0.5,"Crit":0.69,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.04,"SpellPower":0,"Strength":0,"WeaponDamage":0.03,"WeaponDamageOH":0,"WeaponSkill":0.1},
+   "caps": {"AvoidanceReduction":[{"run":"none","rating":0,"pct":0,"w":25.52,"ci":0.5},{"run":"set","rating":39,"pct":3.9,"w":24.34,"ci":0.5},{"run":"above","rating":119,"pct":11.9,"w":0,"ci":0}],"Hit":[{"run":"none","rating":0,"pct":2,"w":25.51,"ci":0.5},{"run":"set","rating":59,"pct":7.9,"w":0,"ci":0},{"run":"above","rating":159,"pct":17.9,"w":0,"ci":0}]},
    "hitKind": "melee",
-   "iterations": 35200,
-   "setup": {"template":"shaman_enhancement","files":["shaman/enhancement/defaults.siml"],"race":"RaceTauren","talents":"053303102-053030310051012251-02","rotation":"Enhancement · АоЕ (https://www.wowhead.com/forever/guide/classes/shaman/enhancement/rotation-cooldowns-pve-dps)","gear":[252605,22403,227019,272411,227024,227017,227006,227018,252486,227023,272406,19325,22321,13965,19323,0,272432],"targets":4,"duration":180},
+   "iterations": 28600,
+   "setup": {"template":"shaman_enhancement","files":["shaman/enhancement/defaults.siml"],"race":"RaceTauren","talents":"053303102-053030310051012251-02","rotation":"Enhancement · АоЕ (https://www.wowhead.com/forever/guide/classes/shaman/enhancement/rotation-cooldowns-pve-dps)","gear":[280957,279498,280956,278539,280955,278948,278941,278308,280954,280953,278921,278311,22321,19289,278217,0,272432],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "magier_arkan_aoe": {
    "name": "Arcane AoE",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 1514.9,
-   "ep": {"ArcaneSpellPower":0.98,"Crit":19.46,"FireSpellPower":0.02,"FrostSpellPower":0,"Haste":0.03,"Hit":0,"Intellect":1.08,"MP5":1.77,"Mana":0.06,"SpellPenetration":4.34,"SpellPower":1,"Spirit":1.8},
-   "ci": {"ArcaneSpellPower":0,"Crit":0.48,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"Mana":0.02,"SpellPenetration":0.03,"SpellPower":0,"Spirit":0.05},
+   "value": 1508.79,
+   "ep": {"ArcaneSpellPower":0.99,"Crit":19.5,"FireSpellPower":0.01,"FrostSpellPower":0,"Haste":10.57,"Hit":0,"Intellect":1.39,"MP5":2.67,"Mana":0.04,"SpellPenetration":4.19,"SpellPower":1,"Spirit":2.73},
+   "ci": {"ArcaneSpellPower":0,"Crit":0.47,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"Mana":0.02,"SpellPenetration":0.03,"SpellPower":0,"Spirit":0.05},
    "hitKind": "spell",
-   "iterations": 12800,
-   "setup": {"template":"mage_dps","files":["mage/dps/gear_sets/raidArcane.gear.json"],"race":"RaceUndead","talents":"050205203100311531-525000012001-003","rotation":"Arcane · АоЕ (https://www.wowhead.com/forever/guide/classes/mage/arcane/rotation-cooldowns-pve-dps)","gear":[280455,278495,280454,278270,280450,280208,280451,18405,278520,280452,272406,278395,272438,278304,278229,0,278226],"targets":4,"duration":180},
+   "iterations": 11800,
+   "setup": {"template":"mage_dps","files":["mage/dps/gear_sets/raidArcane.gear.json"],"race":"RaceUndead","talents":"050205203100311531-525000012001-003","rotation":"Arcane · АоЕ (https://www.wowhead.com/forever/guide/classes/mage/arcane/rotation-cooldowns-pve-dps)","gear":[280455,278495,280454,278270,280450,280208,280451,18405,278520,280452,278981,278395,272438,278304,278229,0,278226],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "magier_feuer_aoe": {
    "name": "Fire AoE",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 1124.54,
-   "ep": {"ArcaneSpellPower":0.98,"Crit":11.37,"FireSpellPower":0.02,"FrostSpellPower":0,"Haste":-6.7,"Hit":0,"Intellect":0.93,"MP5":2.19,"Mana":0.05,"SpellPenetration":4.11,"SpellPower":1,"Spirit":1.95},
-   "ci": {"ArcaneSpellPower":0,"Crit":0.37,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"Mana":0.02,"SpellPenetration":0.03,"SpellPower":0,"Spirit":0.05},
+   "value": 1186.46,
+   "ep": {"ArcaneSpellPower":0.98,"Crit":12.12,"FireSpellPower":0.02,"FrostSpellPower":0,"Haste":-10.91,"Hit":0,"Intellect":1.29,"MP5":3.2,"Mana":0.05,"SpellPenetration":4.46,"SpellPower":1,"Spirit":3.05},
+   "ci": {"ArcaneSpellPower":0,"Crit":0.48,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"Mana":0.02,"SpellPenetration":0.03,"SpellPower":0,"Spirit":0.05},
    "hitKind": "spell",
-   "iterations": 12400,
-   "setup": {"template":"mage_dps","files":["mage/dps/gear_sets/raidFire.gear.json"],"race":"RaceUndead","talents":"0502052001001-55500001230133031-003","rotation":"Fire · АоЕ (https://www.wowhead.com/forever/guide/classes/mage/fire/rotation-cooldowns-pve-dps)","gear":[280455,278495,280454,278539,280450,279047,280451,18405,278389,280452,272406,278395,272438,278304,944,0,278226],"targets":4,"duration":180},
+   "iterations": 16200,
+   "setup": {"template":"mage_dps","files":["mage/dps/gear_sets/raidFire.gear.json"],"race":"RaceUndead","talents":"0502052001001-55500001230133031-003","rotation":"Fire · АоЕ (https://www.wowhead.com/forever/guide/classes/mage/fire/rotation-cooldowns-pve-dps)","gear":[280455,278495,278946,278270,14152,279047,278971,18405,278389,280452,278981,278395,272438,278304,278229,0,278226],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "magier_frost_aoe": {
    "name": "Frost AoE",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 1336.01,
-   "ep": {"ArcaneSpellPower":0,"Crit":25.57,"FireSpellPower":0,"FrostSpellPower":1,"Haste":-1,"Hit":0,"Intellect":1.76,"MP5":2.43,"Mana":0.06,"SpellPenetration":5.62,"SpellPower":1,"Spirit":1.73},
-   "ci": {"ArcaneSpellPower":0,"Crit":0.65,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.77,"Hit":0,"Intellect":0.1,"MP5":0.15,"Mana":0.05,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.12},
+   "value": 1391.18,
+   "ep": {"ArcaneSpellPower":0,"Crit":25.08,"FireSpellPower":0,"FrostSpellPower":1,"Haste":6.33,"Hit":0,"Intellect":2.18,"MP5":1.97,"Mana":0.01,"SpellPenetration":5.41,"SpellPower":1,"Spirit":1.35},
+   "ci": {"ArcaneSpellPower":0,"Crit":0.67,"FireSpellPower":0,"FrostSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.1,"MP5":0.15,"Mana":0.05,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.12},
    "hitKind": "spell",
    "iterations": 100000,
-   "setup": {"template":"mage_dps","files":["mage/dps/gear_sets/raidFrost.gear.json"],"race":"RaceUndead","talents":"203205-5-053500011121331251","rotation":"Frost · АоЕ (https://www.wowhead.com/forever/guide/classes/mage/frost/rotation-cooldowns-pve-dps)","gear":[280455,278495,280454,278539,14152,19595,280451,278659,280453,280452,272406,278395,272438,278304,944,0,278226],"targets":4,"duration":180},
+   "setup": {"template":"mage_dps","files":["mage/dps/gear_sets/raidFrost.gear.json"],"race":"RaceUndead","talents":"203205-5-053500011121331251","rotation":"Frost · АоЕ (https://www.wowhead.com/forever/guide/classes/mage/frost/rotation-cooldowns-pve-dps)","gear":[280455,278546,280454,280205,14152,280208,280451,18405,280453,280452,275982,278981,272438,278304,228166,0,278226],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "hexenmeister_gebrechen_aoe": {
    "name": "Affliction AoE",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 955.2,
-   "ep": {"Crit":24.41,"FireSpellPower":0.37,"Haste":6.83,"Hit":0,"Intellect":1.19,"MP5":1.32,"ShadowSpellPower":0.63,"SpellPenetration":8.92,"SpellPower":1,"Spirit":0.5,"Stamina":0.02},
-   "ci": {"Crit":0.53,"FireSpellPower":0,"Haste":0.48,"Hit":0,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.05,"Stamina":0},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":37.79,"ci":0.5},{"run":"set","rating":20,"pct":7,"w":0,"ci":0},{"run":"above","rating":120,"pct":17,"w":0,"ci":0}]},
+   "value": 1011.58,
+   "ep": {"Crit":23.05,"FireSpellPower":0.36,"Haste":6.75,"Hit":0,"Intellect":1.15,"MP5":1.31,"ShadowSpellPower":0.64,"SpellPenetration":9.63,"SpellPower":1,"Spirit":0.44,"Stamina":0.02},
+   "ci": {"Crit":0.51,"FireSpellPower":0,"Haste":0.49,"Hit":0,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.05,"Stamina":0},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":37.59,"ci":0.5},{"run":"set","rating":72,"pct":12.2,"w":0,"ci":0},{"run":"above","rating":172,"pct":22.2,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 4200,
-   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/aff_wrack.build.json","warlock/dps/gear_sets/aff_wrack.gear.json"],"race":"RaceUndead","talents":"25500020135201351-0050203001-05","rotation":"Affliction · АоЕ (https://www.wowhead.com/forever/guide/classes/warlock/affliction/rotation-cooldowns-pve-dps)","gear":[22267,18691,18681,272411,14153,18497,18407,18405,22342,11822,22433,12545,18467,272438,13937,0,13396],"targets":4,"duration":180},
+   "iterations": 4000,
+   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/aff_wrack.build.json","warlock/dps/gear_sets/aff_wrack.gear.json"],"race":"RaceUndead","talents":"25500020135201351-0050203001-05","rotation":"Affliction · АоЕ (https://www.wowhead.com/forever/guide/classes/warlock/affliction/rotation-cooldowns-pve-dps)","gear":[278280,278495,278946,278539,14153,19595,278971,18405,279495,278463,275982,278981,18467,272438,278229,0,278226],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "hexenmeister_daemonologie_aoe": {
    "name": "Demonology AoE",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 1482.27,
-   "ep": {"Crit":54.1,"FireSpellPower":0.58,"Haste":8.5,"Hit":0,"Intellect":2.37,"MP5":2.38,"ShadowSpellPower":0.42,"SpellPenetration":11.58,"SpellPower":1,"Spirit":0.74,"Stamina":0.01},
-   "ci": {"Crit":0.68,"FireSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.05,"Stamina":0},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":1,"w":63.94,"ci":0.5},{"run":"set","rating":60,"pct":7,"w":0,"ci":0},{"run":"above","rating":160,"pct":17,"w":0,"ci":0}]},
+   "value": 1567.73,
+   "ep": {"Crit":53.11,"FireSpellPower":0.57,"Haste":12.11,"Hit":0,"Intellect":2.83,"MP5":2.89,"ShadowSpellPower":0.43,"SpellPenetration":11.33,"SpellPower":1,"Spirit":0.72,"Stamina":0.01},
+   "ci": {"Crit":0.67,"FireSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.05,"Stamina":0},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":1,"w":74.6,"ci":0.5},{"run":"set","rating":131,"pct":14.1,"w":0,"ci":0},{"run":"above","rating":231,"pct":24.1,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 14400,
-   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/demo_fire_brand.build.json","warlock/dps/gear_sets/demo_fire_brand.gear.json"],"race":"RaceUndead","talents":"011-0305003201220301351-0050055003","rotation":"Demonology · АоЕ (https://www.wowhead.com/forever/guide/classes/warlock/demonology/rotation-cooldowns-pve-dps)","gear":[22267,22403,18681,272411,14153,18497,226911,18405,13170,11822,272406,22339,18467,13968,13937,0,13938],"targets":4,"duration":180},
+   "iterations": 14200,
+   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/demo_fire_brand.build.json","warlock/dps/gear_sets/demo_fire_brand.gear.json"],"race":"RaceUndead","talents":"011-0305003201220301351-0050055003","rotation":"Demonology · АоЕ (https://www.wowhead.com/forever/guide/classes/warlock/demonology/rotation-cooldowns-pve-dps)","gear":[278615,278495,278946,278539,278236,279047,278971,18405,278389,278463,278981,278395,18467,272438,278229,0,278226],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "hexenmeister_zerstoerung_aoe": {
    "name": "Destruction AoE",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 1398.96,
-   "ep": {"Crit":46.44,"FireSpellPower":0.45,"Haste":11.04,"Hit":1.41,"Intellect":1.94,"MP5":2.05,"ShadowSpellPower":0.55,"SpellPenetration":9.61,"SpellPower":1,"Spirit":0.51,"Stamina":0.07},
-   "ci": {"Crit":0.68,"FireSpellPower":0,"Haste":0.5,"Hit":0.48,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.05,"Stamina":0},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":57.19,"ci":0.5},{"run":"set","rating":50,"pct":10,"w":1.41,"ci":0.48},{"run":"above","rating":150,"pct":20,"w":0,"ci":0}]},
+   "value": 1475.71,
+   "ep": {"Crit":45.34,"FireSpellPower":0.5,"Haste":13.5,"Hit":0,"Intellect":1.91,"MP5":2.07,"ShadowSpellPower":0.5,"SpellPenetration":9.38,"SpellPower":1,"Spirit":0.46,"Stamina":0.07},
+   "ci": {"Crit":0.67,"FireSpellPower":0,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"ShadowSpellPower":0,"SpellPenetration":0.05,"SpellPower":0,"Spirit":0.05,"Stamina":0},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":5,"w":53.35,"ci":0.5},{"run":"set","rating":118,"pct":16.8,"w":0,"ci":0},{"run":"above","rating":218,"pct":26.8,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 12800,
-   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/destro.build.json","warlock/dps/gear_sets/destro.gear.json"],"race":"RaceUndead","talents":"2550002013--0050355103101351","rotation":"Destruction · АоЕ (https://www.wowhead.com/forever/guide/classes/warlock/destruction/rotation-cooldowns-pve-dps)","gear":[22267,22403,18681,272411,14153,18497,14146,18405,13170,11822,272406,22339,13968,272438,13937,0,13938],"targets":4,"duration":180},
+   "iterations": 13200,
+   "setup": {"template":"warlock_dps","files":["warlock/dps/builds/destro.build.json","warlock/dps/gear_sets/destro.gear.json"],"race":"RaceUndead","talents":"2550002013--0050355103101351","rotation":"Destruction · АоЕ (https://www.wowhead.com/forever/guide/classes/warlock/destruction/rotation-cooldowns-pve-dps)","gear":[278615,278495,278946,278539,278236,279047,278971,18405,278389,278501,278395,278981,18467,272438,278229,0,278226],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "druide_gleichgewicht_aoe": {
    "name": "Balance AoE",
    "metric": "dps",
    "reference": "SpellPower",
-   "value": 1404.13,
-   "ep": {"ArcaneSpellPower":0.26,"Crit":14.98,"Haste":14.5,"Hit":0,"Intellect":0.41,"MP5":0.26,"NatureSpellPower":0.74,"SpellPenetration":1.33,"SpellPower":1,"Spirit":0.12},
-   "ci": {"ArcaneSpellPower":0,"Crit":0.49,"Haste":0.5,"Hit":0,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.01,"SpellPower":0,"Spirit":0.05},
-   "caps": {"Hit":[{"run":"none","rating":0,"pct":4,"w":15.37,"ci":0.5},{"run":"set","rating":40,"pct":8,"w":0,"ci":0},{"run":"above","rating":140,"pct":18,"w":0,"ci":0}]},
+   "value": 1500.32,
+   "ep": {"ArcaneSpellPower":0.27,"Crit":14.58,"Haste":14.38,"Hit":0,"Intellect":0.44,"MP5":0.33,"NatureSpellPower":0.73,"SpellPenetration":1.32,"SpellPower":1,"Spirit":0.17},
+   "ci": {"ArcaneSpellPower":0,"Crit":0.49,"Haste":0.49,"Hit":0,"Intellect":0.05,"MP5":0.05,"NatureSpellPower":0,"SpellPenetration":0.01,"SpellPower":0,"Spirit":0.05},
+   "caps": {"Hit":[{"run":"none","rating":0,"pct":4,"w":4.05,"ci":0.5},{"run":"set","rating":116,"pct":15.6,"w":0,"ci":0},{"run":"above","rating":216,"pct":25.6,"w":0,"ci":0}]},
    "hitKind": "spell",
-   "iterations": 4400,
-   "setup": {"template":"druid_balance","files":["druid/balance/defaults.siml"],"race":"RaceNightElf","talents":"5232220115501351--5053","rotation":"Balance · АоЕ (https://www.wowhead.com/forever/guide/classes/druid/balance/rotation-cooldowns-pve-dps)","gear":[226773,19426,226778,272411,226776,10256,226777,226772,252486,226774,272406,22339,272438,13968,13937,0,272430],"targets":5,"duration":180},
+   "iterations": 6600,
+   "setup": {"template":"druid_balance","files":["druid/balance/defaults.siml"],"race":"RaceNightElf","talents":"5232220115501351--5053","rotation":"Balance · АоЕ (https://www.wowhead.com/forever/guide/classes/druid/balance/rotation-cooldowns-pve-dps)","gear":[278457,278495,278946,278270,278307,280208,278941,18405,278414,278274,275982,278981,278304,272438,278229,0,272430],"targets":5,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "druide_katze_aoe": {
    "name": "Feral Cat AoE",
@@ -545,32 +545,32 @@
    "iterations": 3800,
    "setup": {"template":"druid_feralcat","files":["druid/feralcat/gear_sets/cat.gear.siml"],"race":"RaceTauren","talents":"050021-53200032123012125001-055","rotation":"Feral · АоЕ (https://www.wowhead.com/forever/guide/classes/druid/feral/rotation-cooldowns-pve-dps)","gear":[226792,19491,226790,13340,252484,226788,19049,272396,15065,226794,19325,272408,13965,280065,19323,0,220606],"targets":4,"duration":180},
    "notes": ["targets at level 62 (trash)"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "druide_wiederherstellung": {
    "name": "Restoration Druid",
    "metric": "hps",
    "reference": "HealingPower",
    "value": 1044,
-   "ep": {"Crit":11.33,"Haste":1.83,"HealingPower":1,"Intellect":2,"MP5":4.89,"Mana":0.07,"Spirit":3.19},
-   "ci": {"Crit":0.33,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Mana":0.05,"Spirit":0.05},
-   "throughput": {"value":2197.63,"ep":{"Crit":11.78,"Haste":13.11,"HealingPower":1,"Intellect":0.24,"MP5":0.02,"Mana":0,"Spirit":0.46},"ci":{"Crit":0.25,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Mana":0,"Spirit":0.05},"iterations":26200},
+   "ep": {"Crit":11.25,"Haste":1.83,"HealingPower":1,"Intellect":1.99,"MP5":4.89,"Mana":0.07,"Spirit":3.19},
+   "ci": {"Crit":0.32,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Mana":0.05,"Spirit":0.05},
+   "throughput": {"value":2197.63,"ep":{"Crit":11.75,"Haste":13.11,"HealingPower":1,"Intellect":0.24,"MP5":0.02,"Mana":0,"Spirit":0.46},"ci":{"Crit":0.25,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Mana":0,"Spirit":0.05},"iterations":26200},
    "iterations": 37000,
    "setup": {"template":"druid_restoration","files":["druid/restoration/defaults.siml"],"race":"RaceTauren","talents":"05302001--0553005153113251","rotation":"","gear":[252561,18723,14139,18510,10020,18525,12554,14553,18682,275609,275983,16058,18470,272439,18717,0,22398],"targets":1,"duration":240},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "druide_wiederherstellung_aoe": {
    "name": "Restoration Druid",
    "metric": "hps",
    "reference": "HealingPower",
    "value": 1044,
-   "ep": {"Crit":11.33,"Haste":1.83,"HealingPower":1,"Intellect":2,"MP5":4.89,"Mana":0.07,"Spirit":3.19},
-   "ci": {"Crit":0.33,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Mana":0.05,"Spirit":0.05},
-   "throughput": {"value":2197.63,"ep":{"Crit":11.78,"Haste":13.11,"HealingPower":1,"Intellect":0.24,"MP5":0.02,"Mana":0,"Spirit":0.46},"ci":{"Crit":0.25,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Mana":0,"Spirit":0.05},"iterations":26200},
+   "ep": {"Crit":11.25,"Haste":1.83,"HealingPower":1,"Intellect":1.99,"MP5":4.89,"Mana":0.07,"Spirit":3.19},
+   "ci": {"Crit":0.32,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Mana":0.05,"Spirit":0.05},
+   "throughput": {"value":2197.63,"ep":{"Crit":11.75,"Haste":13.11,"HealingPower":1,"Intellect":0.24,"MP5":0.02,"Mana":0,"Spirit":0.46},"ci":{"Crit":0.25,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Mana":0,"Spirit":0.05},"iterations":26200},
    "iterations": 37000,
    "setup": {"template":"druid_restoration","files":["druid/restoration/defaults.siml"],"race":"RaceTauren","talents":"05302001--0553005153113251","rotation":"","gear":[252561,18723,14139,18510,10020,18525,12554,14553,18682,275609,275983,16058,18470,272439,18717,0,22398],"targets":1,"duration":240},
    "notes": ["the weights of druide_wiederherstellung: the same sim"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schamane_wiederherstellung": {
    "name": "Restoration Shaman",
@@ -582,7 +582,7 @@
    "throughput": {"value":1282.53,"ep":{"Crit":3.48,"Haste":13.89,"HealingPower":1,"Intellect":0.06,"MP5":-0.02,"Mana":0,"Spirit":0},"ci":{"Crit":0.69,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.02,"Mana":0,"Spirit":0.01},"iterations":15200},
    "iterations": 26400,
    "setup": {"template":"shaman_restoration","files":["shaman/restoration/defaults.siml"],"race":"RaceTauren","talents":"--5533523315513151","rotation":"","gear":[252561,18723,14139,18510,10020,13969,18527,14553,12945,275609,275983,16058,272439,18471,18717,0,272431],"targets":1,"duration":240},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "schamane_wiederherstellung_aoe": {
    "name": "Restoration Shaman",
@@ -595,7 +595,7 @@
    "iterations": 26400,
    "setup": {"template":"shaman_restoration","files":["shaman/restoration/defaults.siml"],"race":"RaceTauren","talents":"--5533523315513151","rotation":"","gear":[252561,18723,14139,18510,10020,13969,18527,14553,12945,275609,275983,16058,272439,18471,18717,0,272431],"targets":1,"duration":240},
    "notes": ["the weights of schamane_wiederherstellung: the same sim"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "paladin_heilig": {
    "name": "Holy Paladin",
@@ -607,7 +607,7 @@
    "throughput": {"value":1007.43,"ep":{"Crit":28.19,"Haste":29.98,"HealingPower":1,"Intellect":0.6,"MP5":0,"Mana":0,"Spirit":0},"ci":{"Crit":0.7,"Haste":0.82,"HealingPower":0,"Intellect":0.05,"MP5":0,"Mana":0,"Spirit":0},"iterations":100000},
    "iterations": 55600,
    "setup": {"template":"paladin_holy","files":["paladin/holy/defaults.siml"],"race":"RaceDwarf","talents":"55325215222121251-5","rotation":"","gear":[12633,15856,12625,272413,16726,16722,250554,250574,16728,16725,22681,272406,272439,11811,20648,276754,272436],"targets":1,"duration":240},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "paladin_heilig_aoe": {
    "name": "Holy Paladin",
@@ -620,32 +620,32 @@
    "iterations": 55600,
    "setup": {"template":"paladin_holy","files":["paladin/holy/defaults.siml"],"race":"RaceDwarf","talents":"55325215222121251-5","rotation":"","gear":[12633,15856,12625,272413,16726,16722,250554,250574,16728,16725,22681,272406,272439,11811,20648,276754,272436],"targets":1,"duration":240},
    "notes": ["the weights of paladin_heilig: the same sim"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_heilig": {
    "name": "Holy Priest",
    "metric": "hps",
    "reference": "HealingPower",
    "value": 594.57,
-   "ep": {"Crit":7.03,"Haste":-2.81,"HealingPower":1,"Intellect":2.45,"MP5":-0.52,"Mana":0.08,"Spirit":1.75},
-   "ci": {"Crit":0.26,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Mana":0.05,"Spirit":0.05},
-   "throughput": {"value":1129.86,"ep":{"Crit":6.9,"Haste":7.11,"HealingPower":1,"Intellect":0.14,"MP5":-0.01,"Mana":0,"Spirit":0.25},"ci":{"Crit":0.18,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Mana":0,"Spirit":0.05},"iterations":8200},
+   "ep": {"Crit":6.92,"Haste":-2.81,"HealingPower":1,"Intellect":2.45,"MP5":-0.52,"Mana":0.08,"Spirit":1.75},
+   "ci": {"Crit":0.25,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Mana":0.05,"Spirit":0.05},
+   "throughput": {"value":1129.86,"ep":{"Crit":6.85,"Haste":7.11,"HealingPower":1,"Intellect":0.14,"MP5":-0.01,"Mana":0,"Spirit":0.25},"ci":{"Crit":0.17,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Mana":0,"Spirit":0.05},"iterations":8200},
    "iterations": 29200,
    "setup": {"template":"priest_healer","files":["priest/healer/defaults.siml","priest/healer/builds/holy.siml"],"race":"RaceUndead","talents":"00500502103-33505003030121531","rotation":"","gear":[14140,22149,14139,19527,10020,254061,254095,19047,14137,275609,275740,275738,10659,272439,249454,0,249385],"targets":1,"duration":240},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_heilig_aoe": {
    "name": "Holy Priest",
    "metric": "hps",
    "reference": "HealingPower",
    "value": 594.57,
-   "ep": {"Crit":7.03,"Haste":-2.81,"HealingPower":1,"Intellect":2.45,"MP5":-0.52,"Mana":0.08,"Spirit":1.75},
-   "ci": {"Crit":0.26,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Mana":0.05,"Spirit":0.05},
-   "throughput": {"value":1129.86,"ep":{"Crit":6.9,"Haste":7.11,"HealingPower":1,"Intellect":0.14,"MP5":-0.01,"Mana":0,"Spirit":0.25},"ci":{"Crit":0.18,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Mana":0,"Spirit":0.05},"iterations":8200},
+   "ep": {"Crit":6.92,"Haste":-2.81,"HealingPower":1,"Intellect":2.45,"MP5":-0.52,"Mana":0.08,"Spirit":1.75},
+   "ci": {"Crit":0.25,"Haste":0.5,"HealingPower":0,"Intellect":0.05,"MP5":0.05,"Mana":0.05,"Spirit":0.05},
+   "throughput": {"value":1129.86,"ep":{"Crit":6.85,"Haste":7.11,"HealingPower":1,"Intellect":0.14,"MP5":-0.01,"Mana":0,"Spirit":0.25},"ci":{"Crit":0.17,"Haste":0.5,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Mana":0,"Spirit":0.05},"iterations":8200},
    "iterations": 29200,
    "setup": {"template":"priest_healer","files":["priest/healer/defaults.siml","priest/healer/builds/holy.siml"],"race":"RaceUndead","talents":"00500502103-33505003030121531","rotation":"","gear":[14140,22149,14139,19527,10020,254061,254095,19047,14137,275609,275740,275738,10659,272439,249454,0,249385],"targets":1,"duration":240},
    "notes": ["the weights of priester_heilig: the same sim"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_disziplin": {
    "name": "Discipline Priest",
@@ -657,7 +657,7 @@
    "throughput": {"value":724.15,"ep":{"Crit":7.75,"Haste":0,"HealingPower":1,"Intellect":0.15,"MP5":0.04,"Mana":0,"Spirit":0.06},"ci":{"Crit":0.26,"Haste":0,"HealingPower":0,"Intellect":0.01,"MP5":0.05,"Mana":0,"Spirit":0.05},"iterations":6000},
    "iterations": 9800,
    "setup": {"template":"priest_healer","files":["priest/healer/defaults.siml","priest/healer/builds/disc.siml"],"race":"RaceUndead","talents":"005005031330011531-335020030301","rotation":"","gear":[14140,22149,14139,19527,10020,254061,254095,19047,14137,275609,275740,275738,10659,272439,249454,0,249385],"targets":1,"duration":240},
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   },
   "priester_disziplin_aoe": {
    "name": "Discipline Priest",
@@ -670,7 +670,7 @@
    "iterations": 9800,
    "setup": {"template":"priest_healer","files":["priest/healer/defaults.siml","priest/healer/builds/disc.siml"],"race":"RaceUndead","talents":"005005031330011531-335020030301","rotation":"","gear":[14140,22149,14139,19527,10020,254061,254095,19047,14137,275609,275740,275738,10659,272439,249454,0,249385],"targets":1,"duration":240},
    "notes": ["the weights of priester_disziplin: the same sim"],
-   "source": {"wowsims":"abea724b480c4f71c2e755d9b3d81d4f5acbe0be","wowsimsDate":"2026-12-18","date":"2026-12-18","run":"50262786645","epCi":0.05,"repo":"Danpiel/forever"}
+   "source": {"wowsims":"040b06b0b326918a2d4a56c27eac76af365ae420","wowsimsDate":"2026-12-27","date":"2026-12-27","run":"52141288431","epCi":0.05,"repo":"Danpiel/forever"}
   }
  }
 }
