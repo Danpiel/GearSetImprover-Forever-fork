@@ -492,6 +492,19 @@ function GSI_UI:GetTextScale()
     return ClampTextScale(GearSetImproverDB and GearSetImproverDB.textScale)
 end
 
+-- A font file has the letters of some languages only: with a file without Cyrillic (the game's own on a
+-- western client, some of EllesmereUI's fonts) a set named in Russian is a row of boxes. Texts get a font
+-- with a file for every alphabet from the shared library, as the game's own texts have; font objects, and
+-- texts without the library, the file as it is.
+local BUNDLED_FONT = "Interface\\AddOns\\GearSetImprover\\Fonts\\Expressway.ttf"
+local function SetFontFile(region, font, size, flags)
+    local shared = _G.LibDanpielUI_1
+    if shared and shared.Font and region.GetObjectType and region:GetObjectType() ~= "Font" then
+        return shared:Font(region, size, flags, font, font == BUNDLED_FONT)
+    end
+    return region:SetFont(font, size, flags)
+end
+
 -- Sets the font of a font string, edit box or font object at `size` times the text size
 function GSI_UI:SetTextFont(region, font, size, flags)
     flags = flags or ""
@@ -501,14 +514,14 @@ function GSI_UI:SetTextFont(region, font, size, flags)
         sizedTexts[region] = kept
     end
     kept.font, kept.size, kept.flags = font, size, flags
-    return region:SetFont(font, size * self:GetTextScale(), flags)
+    return SetFontFile(region, font, size * self:GetTextScale(), flags)
 end
 
 -- Sets every kept text again at the saved text size
 function GSI_UI:ApplyTextScale()
     local scale = self:GetTextScale()
     for region, kept in pairs(sizedTexts) do
-        pcall(region.SetFont, region, kept.font, kept.size * scale, kept.flags)
+        pcall(SetFontFile, region, kept.font, kept.size * scale, kept.flags)
     end
 end
 

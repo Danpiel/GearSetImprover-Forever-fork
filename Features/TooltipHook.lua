@@ -115,7 +115,14 @@ local function SetBold(tip, fs, bold)
     list[fs] = true
     -- EllesmereUI's outline when it is installed (none: only one point larger)
     local flags = (GSI_UI and GSI_UI.GetOutlineFlag and GSI_UI:GetOutlineFlag("OUTLINE")) or "OUTLINE"
-    fs:SetFont(base.font, base.size + 1, flags)
+    -- The shared library's font keeps a file for every alphabet: after a SetFont the game's line would stay
+    -- with this one file, and a Russian name in a later tooltip would be boxes on a western client
+    local shared = _G.LibDanpielUI_1
+    if shared and shared.Font then
+        shared:Font(fs, base.size + 1, flags, base.font)
+    else
+        fs:SetFont(base.font, base.size + 1, flags)
+    end
 end
 
 -- Adds a line to the tooltip; with right, a two-column line (the score on
