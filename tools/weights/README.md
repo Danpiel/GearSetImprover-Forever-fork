@@ -26,7 +26,10 @@ copy.
 1. **Sim.** Never on a workstation.
    - Stat weights: GitHub → Actions → **Sim weights** → Run workflow
      (`.github/workflows/sim-weights.yml`, the tool in `tools/simweights`).
-     About 35 minutes for all profiles; `only` sims some of them.
+     About 35 minutes for all profiles; `only` sims some of them. Every
+     morning it runs by itself when the sim changed, on `Danpiel/forever`'s
+     branch `healing`, and keeps one pull request from `data/weights-auto`
+     with the newest weights.
    - Trinket, relic, set bonus and enchantment values: simbot's `trinkets`
      Job on hive (`scripts/trinkets.sh ids.txt sim-trinkets.json -iterations
      5000`, and the same with `-kind relic`, `-kind set`, `-kind enchant`

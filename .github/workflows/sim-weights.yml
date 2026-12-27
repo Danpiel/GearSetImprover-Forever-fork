@@ -4,8 +4,14 @@ name: Sim weights
 # tools/weights/update.js, the one way simmed numbers get into the addon (tools/weights/README.md): the
 # results and the files generated from them go to a branch data/weights-<run> with a pull request.
 # A release packs what the repository holds; it takes nothing from a run.
+#
+# Every morning it sims all profiles on Danpiel/forever's branch healing (wowsims/forever with the healers, which
+# takes upstream every night) when the sim changed since the last weights. Those runs share one branch,
+# data/weights-auto, and one pull request, which always holds the newest weights until somebody merges it.
 
 on:
+  schedule:
+    - cron: "41 5 * * *"
   workflow_dispatch:
     inputs:
       wowsims_repo:
@@ -43,6 +49,8 @@ jobs:
     name: Sim the weights
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    env:
+      SCHEDULED: ${{ github.event_name == 'schedule' }}
     defaults:
       run:
         shell: bash
@@ -54,8 +62,8 @@ jobs:
 
       - name: Checkout wowsims
         env:
-          REPO: ${{ inputs.wowsims_repo }}
-          REF: ${{ inputs.wowsims_ref }}
+          REPO: ${{ github.event_name == 'schedule' && 'Danpiel/forever' || inputs.wowsims_repo }}
+          REF: ${{ github.event_name == 'schedule' && 'healing' || inputs.wowsims_ref }}
         run: |
           REPO="${REPO:-wowsims/forever}"
           [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "::error::wowsims_repo must be owner/name"; exit 1; }
@@ -64,13 +72,36 @@ jobs:
           echo "WOWSIMS=$(git -C wowsims rev-parse HEAD)" >> "$GITHUB_ENV"
           git -C wowsims log -1 --format='wowsims %H (%cs) %s'
 
+      # The last weights are those of the open pull request, else the repository's. The item data, the rotations and
+      # gear, and the sim's code move them; its tests and the site do not.
+      - name: Did the sim change since the last weights?
+        id: last
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          results=tools/weights/results/stat-weights.json
+          from=HEAD
+          if [[ "$(gh pr list --head data/weights-auto --state open --json number --jq length)" != 0 ]]; then
+            git fetch --quiet --depth 1 origin data/weights-auto
+            from=FETCH_HEAD
+          fi
+          last=$(git show "$from:$results" | jq -r '[.profiles[].source] | max_by(.date) | .wowsims')
+          if git -C wowsims cat-file -e "$last^{commit}" 2>/dev/null &&
+            git -C wowsims diff --quiet "$last" HEAD -- sim proto assets/database ui/specs ':!*_test.go' ':!*.results' ':!*.test.ts'; then
+            echo "Nothing that moves the weights changed since wowsims ${last:0:7}." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Go
+        if: ${{ steps.last.outputs.changed != 'false' }}
         uses: actions/setup-go@v5
         with:
           go-version-file: tools/simweights/wowsims/go.mod
           cache: false
 
       - name: Generate the wowsims protos
+        if: ${{ steps.last.outputs.changed != 'false' }}
         working-directory: tools/simweights/wowsims
         run: |
           go install "google.golang.org/protobuf/cmd/protoc-gen-go@$(go list -m -f '{{.Version}}' google.golang.org/protobuf)"
@@ -79,6 +110,7 @@ jobs:
           ls sim/core/proto/*.pb.go | wc -l
 
       - name: Build simweights
+        if: ${{ steps.last.outputs.changed != 'false' }}
         run: |
           go mod tidy
           go vet -tags with_db .
@@ -87,6 +119,7 @@ jobs:
       # With `only`, just those profiles: the healers' setups exist only in the healing fork, so checking
       # all of them fails a run of other profiles on wowsims/forever
       - name: Check every setup
+        if: ${{ steps.last.outputs.changed != 'false' }}
         env:
           ONLY: ${{ inputs.only }}
         run: |
@@ -95,6 +128,7 @@ jobs:
           ./simweights "${args[@]}"
 
       - name: Sim
+        if: ${{ steps.last.outputs.changed != 'false' }}
         env:
           EP_CI: ${{ inputs.ep_ci }}
           ONLY: ${{ inputs.only }}
@@ -115,15 +149,18 @@ jobs:
           exit "$rc"
 
       - name: Install Lua 5.1 and luacheck
+        if: ${{ steps.last.outputs.changed != 'false' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.1 lua-check
 
       - name: Run every check
+        if: ${{ steps.last.outputs.changed != 'false' }}
         working-directory: .
         run: bash tools/check/all.sh
 
       - name: Upload the result
+        if: ${{ steps.last.outputs.changed != 'false' }}
         uses: actions/upload-artifact@v4
         with:
           name: sim-weights
@@ -142,12 +179,13 @@ jobs:
 
       # A push with the workflow's token starts no CI run; the checks above are the same ones.
       - name: Open a pull request with the new weights
-        if: ${{ inputs.pull_request }}
+        if: ${{ steps.last.outputs.changed != 'false' && (github.event_name == 'schedule' || inputs.pull_request) }}
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           branch="data/weights-${{ github.run_id }}"
+          [[ "$SCHEDULED" == true ]] && branch=data/weights-auto
           title="Weights from wowsims ${WOWSIMS:0:7} (Sim weights run ${{ github.run_id }})"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -158,11 +196,22 @@ jobs:
             exit 0
           fi
           git commit --quiet -m "$title"
-          git push origin "HEAD:refs/heads/$branch"
+          if [[ "$SCHEDULED" == true ]]; then
+            git push --force origin "HEAD:refs/heads/$branch"
+            open=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+            if [[ -n "$open" ]]; then
+              gh pr edit "$open" --title "$title" --body-file tools/simweights/report.md
+              exit 0
+            fi
+          else
+            git push origin "HEAD:refs/heads/$branch"
+          fi
           if ! gh pr create --base "$GITHUB_REF_NAME" --head "$branch" --title "$title" --body-file tools/simweights/report.md; then
             {
               echo
               echo "The weights are on the branch \`$branch\`, but the pull request could not be opened (the repository may not let Actions open them)."
               echo "Open it here: https://github.com/${GITHUB_REPOSITORY}/compare/${GITHUB_REF_NAME}...${branch}?expand=1"
             } | tee -a "$GITHUB_STEP_SUMMARY"
+            # nobody watches a scheduled run: a failed one is mailed
+            [[ "$SCHEDULED" != true ]]
           fi
